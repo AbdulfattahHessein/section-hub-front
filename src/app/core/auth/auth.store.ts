@@ -19,23 +19,21 @@ export class AuthStore {
   readonly error = this.errorSig.asReadonly();
   readonly isLoggedIn = computed(() => this.userSig() !== null);
 
-  init(): void {
-    if (this.initializedSig()) return;
+  init() {
+    if (this.initializedSig()) return of(void 0);
     this.loadingSig.set(true);
-    this.api
-      .me()
-      .pipe(
-        tap((u) => this.userSig.set(u)),
-        catchError(() => {
-          this.userSig.set(null);
-          return of(null);
-        }),
-        finalize(() => {
-          this.loadingSig.set(false);
-          this.initializedSig.set(true);
-        }),
-      )
-      .subscribe();
+    return this.api.me().pipe(
+      tap((u) => this.userSig.set(u)),
+      catchError(() => {
+        this.userSig.set(null);
+        return of(null);
+      }),
+      finalize(() => {
+        this.loadingSig.set(false);
+        this.initializedSig.set(true);
+      }),
+      tap(() => undefined),
+    );
   }
 
   login(email: string, password: string): void {

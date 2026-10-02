@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthStore } from '../../core/auth/auth.store';
-import { LanguageService } from '../../core/i18n/language.service';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AuthStore } from '../../../core/auth/auth.store';
+import { LanguageService } from '../../../core/i18n/language.service';
 
 @Component({
   selector: 'app-login',

@@ -1,0 +1,33 @@
+{
+  "app": {
+    "name": "SectionHub",
+    "tagline": "University Lab & Section Management"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "auth": {
+    "title": "Login",
+    "subtitle": "Sign in with your university email",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "loading": "Signing in...",
+    "required": "This field is required",
+    "invalidEmail": "Invalid email format",
+    "failed": "Invalid credentials or inactive account",
+    "welcome": "Welcome"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "empty": "No modules yet — modules will be added here one by one.",
+    "user": "User",
+    "roles": "Roles",
+    "next": "Next modules: Academic ← Venues ← Sections ← Curriculum ← Attendance ← Gradebook"
+  },
+  "lang": {
+    "toggle": "عربي"
+  }
+}

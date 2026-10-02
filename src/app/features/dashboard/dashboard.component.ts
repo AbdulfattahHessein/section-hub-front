@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AuthStore } from '../../core/auth/auth.store';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dashboard',
