@@ -29,5 +29,14 @@
   },
   "lang": {
     "toggle": "EN"
+  },
+  "dynamicReactiveFormErrors": {
+    "required": "هذا الحقل مطلوب",
+    "email": "صيغة البريد غير صحيحة",
+    "minlength": "الحد الأدنى {{requiredLength}} حروف",
+    "maxlength": "الحد الأقصى {{requiredLength}} حروف",
+    "min": "القيمة يجب أن تكون أكبر من أو تساوي {{min}}",
+    "max": "القيمة يجب أن تكون أصغر من أو تساوي {{max}}",
+    "pattern": "الصيغة غير صحيحة"
   }
 }

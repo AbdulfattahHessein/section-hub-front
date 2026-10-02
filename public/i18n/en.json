@@ -29,5 +29,14 @@
   },
   "lang": {
     "toggle": "عربي"
+  },
+  "dynamicReactiveFormErrors": {
+    "required": "This field is required",
+    "email": "Invalid email format",
+    "minlength": "Minimum {{requiredLength}} characters",
+    "maxlength": "Maximum {{requiredLength}} characters",
+    "min": "Value must be greater than or equal to {{min}}",
+    "max": "Value must be less than or equal to {{max}}",
+    "pattern": "Invalid format"
   }
 }

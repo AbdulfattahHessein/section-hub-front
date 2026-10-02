@@ -16,32 +16,25 @@
         {{ 'auth.email' | translate }}
         <input
           type="email"
-          formControlName="email"
+          [formControl]="form.controls.email"
           dir="ltr"
           class="rounded-lg border px-3 py-2 text-left outline-none focus:border-slate-900"
           placeholder="name@university.edu"
         />
-        @if (form.controls.email.touched && form.controls.email.hasError('required')) {
-          <span class="text-xs text-red-600">{{ 'auth.required' | translate }}</span>
-        }
-        @if (form.controls.email.touched && form.controls.email.hasError('email')) {
-          <span class="text-xs text-red-600">{{ 'auth.invalidEmail' | translate }}</span>
-        }
       </label>
       <label class="flex flex-col gap-1 text-sm">
         {{ 'auth.password' | translate }}
         <input
           type="password"
-          formControlName="password"
+          [formControl]="form.controls.password"
           dir="ltr"
           class="rounded-lg border px-3 py-2 text-left outline-none focus:border-slate-900"
         />
-        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
-          <span class="text-xs text-red-600">{{ 'auth.required' | translate }}</span>
-        }
       </label>
       @if (store.error()) {
-        <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ store.error()! | translate }}</p>
+        <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {{ store.error() | translate }}
+        </p>
       }
       <button
         type="submit"
