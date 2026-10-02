@@ -1,0 +1,55 @@
+<div class="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow">
+    <div class="mb-1 flex items-center justify-between">
+      <h1 class="text-xl font-bold">{{ 'auth.title' | t }}</h1>
+      <button
+        type="button"
+        (click)="lang.toggle()"
+        class="rounded-lg border px-3 py-1 text-sm hover:bg-slate-50"
+      >
+        {{ 'lang.toggle' | t }}
+      </button>
+    </div>
+    <p class="mb-5 text-sm text-slate-500">{{ 'auth.subtitle' | t }}</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1 text-sm">
+        {{ 'auth.email' | t }}
+        <input
+          type="email"
+          formControlName="email"
+          dir="ltr"
+          class="rounded-lg border px-3 py-2 text-left outline-none focus:border-slate-900"
+          placeholder="name@university.edu"
+        />
+        @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+          <span class="text-xs text-red-600">{{ 'auth.required' | t }}</span>
+        }
+        @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+          <span class="text-xs text-red-600">{{ 'auth.invalidEmail' | t }}</span>
+        }
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        {{ 'auth.password' | t }}
+        <input
+          type="password"
+          formControlName="password"
+          dir="ltr"
+          class="rounded-lg border px-3 py-2 text-left outline-none focus:border-slate-900"
+        />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="text-xs text-red-600">{{ 'auth.required' | t }}</span>
+        }
+      </label>
+      @if (store.error()) {
+        <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ store.error()! | t }}</p>
+      }
+      <button
+        type="submit"
+        [disabled]="form.invalid || store.loading()"
+        class="rounded-lg bg-slate-900 px-3 py-2 text-white disabled:opacity-50"
+      >
+        {{ store.loading() ? ('auth.loading' | t) : ('auth.submit' | t) }}
+      </button>
+    </form>
+  </div>
+</div>
