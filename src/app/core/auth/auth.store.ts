@@ -1,10 +1,10 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, forkJoin, of, tap } from 'rxjs';
 import { AuthService, MeUser } from './auth.service';
 import { AppPermission } from './permissions';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AuthStore {
   private readonly api = inject(AuthService);
   private readonly router = inject(Router);

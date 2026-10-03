@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
@@ -11,7 +11,7 @@ export interface OfferingsFilter {
   academicYearId?: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class OfferingsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/offerings`;

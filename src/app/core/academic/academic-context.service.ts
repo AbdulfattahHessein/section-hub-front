@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { LookupService, TermOption, YearOption } from '../lookup/lookup.service';
 
 /**
@@ -9,7 +9,7 @@ import { LookupService, TermOption, YearOption } from '../lookup/lookup.service'
  *   within the same year. Nothing stale is ever persisted.
  * Pages read yearId()/termId() and reload when they change.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AcademicContextService {
   private readonly lookup = inject(LookupService);
 

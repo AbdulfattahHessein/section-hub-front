@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Gradebook, Transcript } from '../models/grading.models';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class GradebookService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/gradebook`;
@@ -34,7 +34,12 @@ export class GradebookService {
     });
   }
 
-  grantBonus(offeringId: string, studentId: string, points: number, reason: string): Observable<unknown> {
+  grantBonus(
+    offeringId: string,
+    studentId: string,
+    points: number,
+    reason: string,
+  ): Observable<unknown> {
     return this.http.post(`${this.base}/bonus`, {
       studentId,
       courseOfferingId: offeringId,

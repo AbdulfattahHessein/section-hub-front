@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
 import { NotificationItem } from '../models/notification.models';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class NotificationsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/notifications`;
@@ -28,14 +28,12 @@ export class NotificationsService {
   }
 
   markRead(id: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/read`, {}).pipe(
-      tap(() => this.unreadCount.update((c) => Math.max(c - 1, 0))),
-    );
+    return this.http
+      .put(`${this.base}/${id}/read`, {})
+      .pipe(tap(() => this.unreadCount.update((c) => Math.max(c - 1, 0))));
   }
 
   markAllRead(): Observable<unknown> {
-    return this.http
-      .put(`${this.base}/read-all`, {})
-      .pipe(tap(() => this.unreadCount.set(0)));
+    return this.http.put(`${this.base}/read-all`, {}).pipe(tap(() => this.unreadCount.set(0)));
   }
 }

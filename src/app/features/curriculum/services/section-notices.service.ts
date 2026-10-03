@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { SectionNotice } from '../models/curriculum.models';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class SectionNoticesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/section-notices`;
@@ -21,7 +21,11 @@ export class SectionNoticesService {
 
   create(sectionIds: string[], curriculumWeekId: string, content: string): Observable<number> {
     return this.http
-      .post<ApiResponse<{ createdCount: number }>>(this.base, { sectionIds, curriculumWeekId, content })
+      .post<ApiResponse<{ createdCount: number }>>(this.base, {
+        sectionIds,
+        curriculumWeekId,
+        content,
+      })
       .pipe(map((res) => res.data?.createdCount ?? 0));
   }
 

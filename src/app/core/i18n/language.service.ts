@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, tap } from 'rxjs';
 
@@ -6,7 +6,7 @@ export type Lang = 'ar' | 'en';
 
 const STORAGE_KEY = 'sectionhub.lang';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LanguageService {
   private readonly translate = inject(TranslateService);
   private readonly langSig = signal<Lang>(this.initial());

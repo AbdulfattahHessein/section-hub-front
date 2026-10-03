@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
@@ -26,18 +26,21 @@ export interface MakeupPayload {
   changeReason: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class SessionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sessions`;
 
   get(id: string): Observable<Session> {
-    return this.http
-      .get<ApiResponse<Session>>(`${this.base}/${id}`)
-      .pipe(map((res) => res.data!));
+    return this.http.get<ApiResponse<Session>>(`${this.base}/${id}`).pipe(map((res) => res.data!));
   }
 
-  list(sectionId?: string, weekNumber?: number, status?: SessionStatus, termId?: string): Observable<Session[]> {
+  list(
+    sectionId?: string,
+    weekNumber?: number,
+    status?: SessionStatus,
+    termId?: string,
+  ): Observable<Session[]> {
     let params = new HttpParams();
     if (sectionId) params = params.set('sectionId', sectionId);
     if (weekNumber) params = params.set('weekNumber', weekNumber);

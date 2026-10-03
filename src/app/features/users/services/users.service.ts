@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
 import { CreateUserPayload, UpdateUserPayload, User, UsersFilter } from '../models/user.models';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class UsersService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/users`;

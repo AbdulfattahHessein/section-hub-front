@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 const STORAGE_KEY = 'sectionhub.theme';
 
@@ -8,7 +8,7 @@ const STORAGE_KEY = 'sectionhub.theme';
  * - Falls back to the OS preference on first run.
  * - Toggles the `dark` class on <html> (Tailwind class-based dark mode).
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ThemeService {
   readonly dark = signal(false);
   private loaded = false;

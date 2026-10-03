@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { RosterEntry } from '../models/section.models';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class EnrollmentsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sections`;
@@ -16,7 +16,10 @@ export class EnrollmentsService {
       .pipe(map((res) => res.data ?? []));
   }
 
-  enroll(sectionId: string, studentIds: string[]): Observable<{ enrolledCount: number; skippedCount: number }> {
+  enroll(
+    sectionId: string,
+    studentIds: string[],
+  ): Observable<{ enrolledCount: number; skippedCount: number }> {
     return this.http
       .post<ApiResponse<{ enrolledCount: number; skippedCount: number }>>(
         `${this.base}/${sectionId}/enrollments`,

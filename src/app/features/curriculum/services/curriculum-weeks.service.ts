@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { CurriculumWeek, WeekPayload } from '../models/curriculum.models';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class CurriculumWeeksService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/curriculum-weeks`;
@@ -25,7 +25,12 @@ export class CurriculumWeeksService {
       .pipe(map((res) => res.data!.id));
   }
 
-  update(id: string, weekNumber: number, title: string, objectives?: string | null): Observable<unknown> {
+  update(
+    id: string,
+    weekNumber: number,
+    title: string,
+    objectives?: string | null,
+  ): Observable<unknown> {
     return this.http.put(`${this.base}/${id}`, { id, weekNumber, title, objectives });
   }
 

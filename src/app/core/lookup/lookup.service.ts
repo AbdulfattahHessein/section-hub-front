@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../api/api-models';
@@ -65,7 +65,7 @@ export interface PersonOption {
  * Auth-only scoped dropdown options (GET /api/lookup/*).
  * Use for selects so TAs/students never hit 403 on full GetAll endpoints.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LookupService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/lookup`;
@@ -112,7 +112,10 @@ export class LookupService {
     return this.get<WeekOption>('weeks', params);
   }
 
-  people(roleName: 'TA' | 'Student' | 'LeadInstructor', searchTerm?: string): Observable<PersonOption[]> {
+  people(
+    roleName: 'TA' | 'Student' | 'LeadInstructor',
+    searchTerm?: string,
+  ): Observable<PersonOption[]> {
     let params = new HttpParams().set('roleName', roleName);
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     return this.get<PersonOption>('people', params);
