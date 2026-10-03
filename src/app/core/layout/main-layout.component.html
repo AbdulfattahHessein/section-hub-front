@@ -38,47 +38,93 @@
       >
         <span class="dot"></span>{{ 'nav.dashboard' | translate }}
       </a>
-      <a *appHasPermission="P.yearsView" routerLink="/academic/years" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'academic.years' | translate }}
-      </a>
-      <a *appHasPermission="P.termsView" routerLink="/academic/terms" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'academic.terms' | translate }}
-      </a>
-      <a *appHasPermission="P.coursesView" routerLink="/academic/courses" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'academic.courses' | translate }}
-      </a>
-      <a *appHasPermission="P.offeringsView" routerLink="/academic/offerings" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'academic.offerings' | translate }}
-      </a>
-      <a *appHasPermission="P.usersView" routerLink="/users" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'users.title' | translate }}
-      </a>
-      <a *appHasPermission="P.rolesView" routerLink="/roles" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'roles.title' | translate }}
-      </a>
+
+      @if (groupVisible(navGroups[0].perms)) {
+        <div class="nav-group">
+          <button type="button" (click)="toggleGroup(navGroups[0].key)" class="nav-group-head" [attr.aria-expanded]="isGroupOpen(navGroups[0].key)">
+            <span>{{ navGroups[0].titleKey | translate }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-group-chevron" [class.open]="isGroupOpen(navGroups[0].key)">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          @if (isGroupOpen(navGroups[0].key)) {
+            <div class="nav-group-items">
+              <a *appHasPermission="P.yearsView" routerLink="/academic/years" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'academic.years' | translate }}
+              </a>
+              <a *appHasPermission="P.termsView" routerLink="/academic/terms" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'academic.terms' | translate }}
+              </a>
+              <a *appHasPermission="P.coursesView" routerLink="/academic/courses" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'academic.courses' | translate }}
+              </a>
+              <a *appHasPermission="P.offeringsView" routerLink="/academic/offerings" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'academic.offerings' | translate }}
+              </a>
+            </div>
+          }
+        </div>
+      }
+
+      @if (groupVisible(navGroups[1].perms)) {
+        <div class="nav-group">
+          <button type="button" (click)="toggleGroup(navGroups[1].key)" class="nav-group-head" [attr.aria-expanded]="isGroupOpen(navGroups[1].key)">
+            <span>{{ navGroups[1].titleKey | translate }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-group-chevron" [class.open]="isGroupOpen(navGroups[1].key)">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          @if (isGroupOpen(navGroups[1].key)) {
+            <div class="nav-group-items">
+              <a *appHasPermission="P.sectionsView" routerLink="/sections" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'sections.title' | translate }}
+              </a>
+              <a *appHasPermission="P.sessionsView" routerLink="/sections/schedule" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'sections.schedule' | translate }}
+              </a>
+              <a *appHasPermission="P.calendarView" routerLink="/sections/calendar" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'sections.calendar' | translate }}
+              </a>
+              <a *appHasPermission="P.weeksView" routerLink="/curriculum" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'curriculum.title' | translate }}
+              </a>
+              <a *appHasPermission="P.gradesView" routerLink="/grading" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'grading.gradebook' | translate }}
+              </a>
+              <a *appHasPermission="P.itemsView" routerLink="/grading/items" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'grading.items' | translate }}
+              </a>
+            </div>
+          }
+        </div>
+      }
+
+      @if (groupVisible(navGroups[2].perms)) {
+        <div class="nav-group">
+          <button type="button" (click)="toggleGroup(navGroups[2].key)" class="nav-group-head" [attr.aria-expanded]="isGroupOpen(navGroups[2].key)">
+            <span>{{ navGroups[2].titleKey | translate }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-group-chevron" [class.open]="isGroupOpen(navGroups[2].key)">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          @if (isGroupOpen(navGroups[2].key)) {
+            <div class="nav-group-items">
+              <a *appHasPermission="P.usersView" routerLink="/users" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'users.title' | translate }}
+              </a>
+              <a *appHasPermission="P.studentProfilesView" routerLink="/students/profile" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'profile.title' | translate }}
+              </a>
+              <a *appHasPermission="P.rolesView" routerLink="/roles" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'roles.title' | translate }}
+              </a>
+            </div>
+          }
+        </div>
+      }
+
       <a *appHasPermission="P.venuesView" routerLink="/venues" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
         <span class="dot"></span>{{ 'venues.title' | translate }}
-      </a>
-      <a *appHasPermission="P.sectionsView" routerLink="/sections" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'sections.title' | translate }}
-      </a>
-      <a *appHasPermission="P.sessionsView" routerLink="/sections/schedule" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'sections.schedule' | translate }}
-      </a>
-      <a *appHasPermission="P.studentProfilesView" routerLink="/students/profile" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'profile.title' | translate }}
-      </a>
-      <a *appHasPermission="P.calendarView" routerLink="/sections/calendar" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'sections.calendar' | translate }}
-      </a>
-      <a *appHasPermission="P.weeksView" routerLink="/curriculum" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'curriculum.title' | translate }}
-      </a>
-      <a *appHasPermission="P.gradesView" routerLink="/grading" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'grading.gradebook' | translate }}
-      </a>
-      <a *appHasPermission="P.itemsView" routerLink="/grading/items" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-        <span class="dot"></span>{{ 'grading.items' | translate }}
       </a>
     </nav>
 

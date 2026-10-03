@@ -30,6 +30,26 @@ export class MainLayoutComponent {
   readonly sidebarOpen = signal(false);
   readonly confirmLogout = signal(false);
 
+  readonly navGroups = [
+    {
+      key: 'academic',
+      titleKey: 'nav.groups.academic',
+      perms: [AppPermissions.yearsView, AppPermissions.termsView, AppPermissions.coursesView, AppPermissions.offeringsView],
+    },
+    {
+      key: 'teaching',
+      titleKey: 'nav.groups.teaching',
+      perms: [AppPermissions.sectionsView, AppPermissions.sessionsView, AppPermissions.calendarView, AppPermissions.weeksView, AppPermissions.gradesView, AppPermissions.itemsView],
+    },
+    {
+      key: 'people',
+      titleKey: 'nav.groups.people',
+      perms: [AppPermissions.usersView, AppPermissions.studentProfilesView, AppPermissions.rolesView],
+    },
+  ];
+
+  readonly openGroups = signal<Record<string, boolean>>(this.loadGroups());
+
   constructor() {
     this.academic.init();
     this.notifications.refreshUnread();
@@ -47,6 +67,34 @@ export class MainLayoutComponent {
 
   toggleSidebar(): void {
     this.sidebarOpen.update((v) => !v);
+  }
+
+  groupVisible(perms: string[]): boolean {
+    return perms.some((p) => this.store.has(p));
+  }
+
+  isGroupOpen(key: string): boolean {
+    return this.openGroups()[key] ?? true;
+  }
+
+  toggleGroup(key: string): void {
+    const next = { ...this.openGroups(), [key]: !this.isGroupOpen(key) };
+    this.openGroups.set(next);
+    try {
+      localStorage.setItem('sectionhub.navGroups', JSON.stringify(next));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  private loadGroups(): Record<string, boolean> {
+    try {
+      const raw = localStorage.getItem('sectionhub.navGroups');
+      if (raw) return JSON.parse(raw) as Record<string, boolean>;
+    } catch {
+      /* fall through to defaults */
+    }
+    return {};
   }
 
   closeSidebar(): void {

@@ -6,7 +6,12 @@
   "nav": {
     "dashboard": "Dashboard",
     "login": "Login",
-    "logout": "Logout"
+    "logout": "Logout",
+    "groups": {
+      "academic": "Academic affairs",
+      "teaching": "Sections & teaching",
+      "people": "Users & roles"
+    }
   },
   "auth": {
     "title": "Login",

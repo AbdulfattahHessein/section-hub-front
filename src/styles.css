@@ -111,6 +111,21 @@ body {
   .side-link.active .dot {
     @apply bg-brand-800 opacity-100;
   }
+  .nav-group {
+    @apply mt-1 flex flex-col gap-0.5;
+  }
+  .nav-group-head {
+    @apply flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-500 transition hover:bg-slate-100 hover:text-slate-800;
+  }
+  .nav-group-chevron {
+    @apply shrink-0 opacity-60 transition-transform;
+  }
+  .nav-group-chevron.open {
+    @apply rotate-180;
+  }
+  .nav-group-items {
+    @apply flex flex-col gap-0.5 border-s-2 border-slate-200 ps-2;
+  }
   .sidebar-overlay {
     @apply fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[1px] lg:hidden;
   }
@@ -555,6 +570,16 @@ body {
 }
 .dark .contextbar {
   background: #2e2f31;
+  border-color: #444746;
+}
+.dark .nav-group-head {
+  color: #9aa0a6;
+}
+.dark .nav-group-head:hover {
+  background: rgba(68, 71, 70, 0.5);
+  color: #e3e3e3;
+}
+.dark .nav-group-items {
   border-color: #444746;
 }
 .dark .mainnav {
