@@ -228,6 +228,14 @@
     "addGuest": "Add guest student",
     "excuseReason": "Excuse reason"
   },
+  "profile": {
+    "title": "Student profile",
+    "hint": "Search by name, email or university code, then view schedule, attendance and stats",
+    "searchPlaceholder": "Search for a student...",
+    "sections": "Enrolled sections",
+    "attendanceRate": "Attendance rate",
+    "attendanceHistory": "Attendance history"
+  },
   "grading": {
     "gradebook": "Gradebook",
     "items": "Assessment items",

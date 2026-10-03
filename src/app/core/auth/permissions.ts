@@ -73,6 +73,7 @@ export const AppPermissions = {
   gradesUpdate: 'grade-records:update',
   bonusCreate: 'bonus:create',
   bonusDelete: 'bonus:delete',
+  studentProfilesView: 'student-profiles:view',
 } as const;
 
 export type AppPermission = (typeof AppPermissions)[keyof typeof AppPermissions];

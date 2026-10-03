@@ -74,7 +74,13 @@
                 }
               </td>
               <td>
-                <div class="row-actions" *appHasPermission="P.usersUpdate">
+                <div class="row-actions">
+                  @if (isStudent(row)) {
+                    <a *appHasPermission="P.studentProfilesView" [routerLink]="['/students', row.id, 'profile']" class="btn btn-ghost btn-sm">
+                      {{ 'profile.title' | translate }}
+                    </a>
+                  }
+                  <div class="row-actions" *appHasPermission="P.usersUpdate">
                   <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
                     {{ 'common.edit' | translate }}
                   </button>
@@ -87,6 +93,7 @@
                   <button type="button" (click)="toggleActive(row)" class="btn btn-ghost btn-sm">
                     {{ row.isActive ? ('users.deactivate' | translate) : ('users.activate' | translate) }}
                   </button>
+                </div>
                 </div>
               </td>
             </tr>

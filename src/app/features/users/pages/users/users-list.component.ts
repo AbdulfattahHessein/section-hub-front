@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -12,7 +13,7 @@ import { UsersService } from '../../services/users.service';
 @Component({
   selector: 'app-users-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.css',
 })
@@ -96,6 +97,10 @@ export class UsersListComponent {
 
   roleKey(name: string): string {
     return `users.roles.${name}`;
+  }
+
+  isStudent(row: User): boolean {
+    return row.roles.includes('Student');
   }
 
   load(): void {

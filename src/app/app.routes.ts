@@ -64,6 +64,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/roles/roles.routes').then((m) => m.rolesRoutes),
       },
+      {
+        path: 'students',
+        loadChildren: () =>
+          import('./features/students/students.routes').then((m) => m.studentsRoutes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
