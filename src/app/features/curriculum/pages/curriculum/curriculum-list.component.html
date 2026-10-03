@@ -200,7 +200,7 @@
           />
         </label>
         <label class="field">
-          {{ 'academic.courseTitle' | translate }}
+          {{ 'curriculum.weekTitle' | translate }}
           <input type="text" [formControl]="weekForm.controls.title" class="input" />
         </label>
         <label class="field">
@@ -229,7 +229,7 @@
       <h3 class="modal-title">{{ 'curriculum.addResource' | translate }}</h3>
       <form [formGroup]="resourceForm" (ngSubmit)="submitResource()" class="modal-form">
         <label class="field">
-          {{ 'academic.courseTitle' | translate }}
+          {{ 'curriculum.resourceTitle' | translate }}
           <input type="text" [formControl]="resourceForm.controls.title" class="input" />
         </label>
         <label class="field">

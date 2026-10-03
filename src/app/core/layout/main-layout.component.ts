@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from '../auth/auth.store';
 import { HasPermissionDirective } from '../auth/has-permission.directive';
@@ -25,6 +25,7 @@ export class MainLayoutComponent {
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
   private readonly router = inject(Router);
+  readonly sidebarOpen = signal(false);
 
   constructor() {
     this.academic.init();
@@ -39,6 +40,14 @@ export class MainLayoutComponent {
           ? this.translate.instant('academic.spring')
           : this.translate.instant('academic.summer');
     return `${t.academicYearName} — ${type}`;
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen.update((v) => !v);
+  }
+
+  closeSidebar(): void {
+    this.sidebarOpen.set(false);
   }
 
   logout(): void {

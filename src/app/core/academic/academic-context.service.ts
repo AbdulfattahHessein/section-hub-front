@@ -1,29 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { LookupService, TermOption, YearOption } from '../lookup/lookup.service';
 
-const YEAR_KEY = 'sectionhub.academicYearId';
-const TERM_KEY = 'sectionhub.termId';
-
-function stored(key: string): string {
-  try {
-    return localStorage.getItem(key) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function store(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* private mode */
-  }
-}
-
 /**
- * Global academic filter (year + term). Initialized to the active year and
- * current term; persisted in localStorage. Pages initialize their local
- * filters from here and resync when it changes.
+ * Global academic filter (year + term).
+ * - The year defaults to the ACTIVE year on every load.
+ * - The term is always derived from the selected year (current term of that
+ *   year, else its first term, else empty) unless the user picks one manually
+ *   within the same year. Nothing stale is ever persisted.
+ * Pages read yearId()/termId() and reload when they change.
  */
 @Injectable({ providedIn: 'root' })
 export class AcademicContextService {
@@ -31,59 +15,49 @@ export class AcademicContextService {
 
   private readonly yearsSig = signal<YearOption[]>([]);
   private readonly termsSig = signal<TermOption[]>([]);
-  private readonly yearIdSig = signal<string>(stored(YEAR_KEY));
-  private readonly termIdSig = signal<string>(stored(TERM_KEY));
+  private readonly yearIdSig = signal<string>('');
+  private readonly termOverrideSig = signal<string>('');
   private loaded = false;
 
   readonly years = this.yearsSig.asReadonly();
   readonly yearId = this.yearIdSig.asReadonly();
-  readonly termId = this.termIdSig.asReadonly();
 
   readonly yearTerms = computed(() => {
     const yid = this.yearIdSig();
     return this.termsSig().filter((t) => !yid || t.academicYearId === yid);
   });
 
+  /** Effective term: manual pick if still in year, else year current/first. */
+  readonly termId = computed(() => {
+    const inYear = this.yearTerms();
+    const manual = this.termOverrideSig();
+    if (manual && inYear.some((t) => t.id === manual)) return manual;
+    return inYear.find((t) => t.isCurrent)?.id ?? inYear[0]?.id ?? '';
+  });
+
   init(): void {
     if (this.loaded) return;
     this.loaded = true;
-    this.lookup.years().subscribe({ next: (years) => this.resolveYear(years) });
-    this.lookup.terms().subscribe({ next: (terms) => this.resolveTerm(terms) });
+    // Sequential: the year must resolve before terms are considered.
+    this.lookup.years().subscribe({
+      next: (years) => {
+        this.yearsSig.set(years);
+        const active = years.find((y) => y.isActive) ?? years[0];
+        this.yearIdSig.set(active?.id ?? '');
+        this.termOverrideSig.set('');
+        this.lookup.terms().subscribe({ next: (terms) => this.termsSig.set(terms) });
+      },
+    });
   }
 
   setYear(id: string): void {
     this.yearIdSig.set(id);
-    store(YEAR_KEY, id);
-    // Keep a term that belongs to the new year; otherwise prefer current, then first.
-    const inYear = this.termsSig().filter((t) => !id || t.academicYearId === id);
-    if (!inYear.some((t) => t.id === this.termIdSig())) {
-      const next = inYear.find((t) => t.isCurrent) ?? inYear[0];
-      this.setTerm(next?.id ?? '');
-    }
+    this.termOverrideSig.set('');
   }
 
   setTerm(id: string): void {
-    this.termIdSig.set(id);
-    store(TERM_KEY, id);
-  }
-
-  private resolveYear(years: YearOption[]): void {
-    this.yearsSig.set(years);
-    const saved = this.yearIdSig();
-    if (!saved || !years.some((y) => y.id === saved)) {
-      const active = years.find((y) => y.isActive) ?? years[0];
-      this.yearIdSig.set(active?.id ?? '');
-    }
-  }
-
-  private resolveTerm(terms: TermOption[]): void {
-    this.termsSig.set(terms);
-    const saved = this.termIdSig();
-    const inYear = terms.filter((t) => !this.yearIdSig() || t.academicYearId === this.yearIdSig());
-    const pool = inYear.length > 0 ? inYear : terms;
-    if (!saved || !pool.some((t) => t.id === saved)) {
-      const current = pool.find((t) => t.isCurrent) ?? pool[0];
-      this.termIdSig.set(current?.id ?? '');
-    }
+    // Accept only terms of the current year; anything else clears the override.
+    const ok = !id || this.yearTerms().some((t) => t.id === id);
+    this.termOverrideSig.set(ok ? id : '');
   }
 }

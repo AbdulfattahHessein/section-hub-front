@@ -8,29 +8,6 @@
     </button>
   </div>
 
-  <div class="mb-4 grid gap-2 sm:grid-cols-2">
-    <select
-      [value]="filterYearId()"
-      (change)="onFilterYear($any($event.target).value)"
-      class="input"
-    >
-      <option value="">{{ 'academic.allYears' | translate }}</option>
-      @for (y of academic.years(); track y.id) {
-        <option [value]="y.id">{{ y.name }}</option>
-      }
-    </select>
-    <select
-      [value]="filterTermId()"
-      (change)="onFilterTerm($any($event.target).value)"
-      class="input"
-    >
-      <option value="">{{ 'academic.allTerms' | translate }}</option>
-      @for (t of filteredTerms(); track t.id) {
-        <option [value]="t.id">{{ termLabel(t) }}</option>
-      }
-    </select>
-  </div>
-
   @if (error()) {
     <div class="alert-error">
       <span>{{ error() }}</span>
@@ -110,7 +87,7 @@
           {{ 'academic.term' | translate }}
           <select [formControl]="form.controls.termId" class="input">
             <option value="">{{ 'common.empty' | translate }}</option>
-            @for (t of filteredTerms(); track t.id) {
+            @for (t of academic.yearTerms(); track t.id) {
               <option [value]="t.id">{{ termLabel(t) }}</option>
             }
           </select>

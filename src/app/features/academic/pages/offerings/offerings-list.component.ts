@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -30,23 +30,15 @@ export class OfferingsListComponent {
   readonly P = AppPermissions;
 
   readonly items = signal<Offering[]>([]);
-  readonly terms = signal<TermOption[]>([]);
   readonly courses = signal<CourseOption[]>([]);
   readonly instructors = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly filterYearId = signal('');
-  readonly filterTermId = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<Offering | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
   readonly pendingDeleteId = signal<string | null>(null);
-
-  readonly filteredTerms = computed(() => {
-    const yid = this.filterYearId();
-    return yid ? this.terms().filter((t) => t.academicYearId === yid) : this.terms();
-  });
 
   readonly form = new FormGroup({
     courseId: new FormControl<string>('', {
@@ -68,22 +60,13 @@ export class OfferingsListComponent {
   });
 
   constructor() {
-    this.lookup.terms().subscribe({ next: (t) => this.terms.set(t) });
     this.lookup.courses().subscribe({ next: (c) => this.courses.set(c) });
     this.lookup.people('LeadInstructor').subscribe({ next: (i) => this.instructors.set(i) });
+    // The list strictly follows the global year + term.
     effect(() => {
-      const y = this.academic.yearId();
-      const t = this.academic.termId();
-      let changed = false;
-      if (y !== this.filterYearId()) {
-        this.filterYearId.set(y);
-        changed = true;
-      }
-      if (t !== this.filterTermId()) {
-        this.filterTermId.set(t);
-        changed = true;
-      }
-      if (changed) this.load();
+      this.academic.yearId();
+      this.academic.termId();
+      this.load();
     });
   }
 
@@ -92,8 +75,8 @@ export class OfferingsListComponent {
     this.error.set(null);
     this.api
       .list({
-        academicYearId: this.filterYearId() || undefined,
-        termId: this.filterTermId() || undefined,
+        academicYearId: this.academic.yearId() || undefined,
+        termId: this.academic.termId() || undefined,
       })
       .subscribe({
         next: (rows) => {
@@ -107,19 +90,6 @@ export class OfferingsListComponent {
       });
   }
 
-  onFilterYear(value: string): void {
-    this.filterYearId.set(value);
-    // Reset term if it belongs to another year.
-    const termOk = this.terms().some((t) => t.id === this.filterTermId() && (!value || t.academicYearId === value));
-    if (!termOk) this.filterTermId.set('');
-    this.load();
-  }
-
-  onFilterTerm(value: string): void {
-    this.filterTermId.set(value);
-    this.load();
-  }
-
   termTypeKey(t: TermType): string {
     return t === TermType.Fall ? 'academic.fall' : t === TermType.Spring ? 'academic.spring' : 'academic.summer';
   }
@@ -130,9 +100,10 @@ export class OfferingsListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.form.reset({ courseId: '', termId: '', leadInstructorId: '', yearWorkMaxScore: 20 });
+    // The term is fixed to the global selection.
+    this.form.reset({ courseId: '', termId: this.academic.termId(), leadInstructorId: '', yearWorkMaxScore: 20 });
     this.form.controls.courseId.enable();
-    this.form.controls.termId.enable();
+    this.form.controls.termId.disable();
     this.formError.set(null);
     this.showModal.set(true);
   }

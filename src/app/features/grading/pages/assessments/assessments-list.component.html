@@ -43,7 +43,7 @@
       <table class="grid-table min-w-160">
         <thead>
           <tr>
-            <th>{{ 'academic.courseTitle' | translate }}</th>
+            <th>{{ 'grading.itemTitle' | translate }}</th>
             <th>{{ 'grading.category' | translate }}</th>
             <th>{{ 'sections.week' | translate }}</th>
             <th>{{ 'grading.maxScore' | translate }}</th>
@@ -94,7 +94,7 @@
       </h3>
       <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
         <label class="field">
-          {{ 'academic.courseTitle' | translate }}
+          {{ 'grading.itemTitle' | translate }}
           <input type="text" [formControl]="form.controls.title" class="input" />
         </label>
         <label class="field">

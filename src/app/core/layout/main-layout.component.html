@@ -1,114 +1,118 @@
-<div class="min-h-screen">
-  <header class="topbar">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5">
-      <a routerLink="/" class="topbar-brand">
-        <span class="topbar-brand-name">{{ 'app.name' | translate }}</span>
-        <span class="topbar-brand-tag">{{ 'app.tagline' | translate }}</span>
-      </a>
-      <div class="flex items-center gap-2">
-        <span class="topbar-user">{{ store.user()?.name }}</span>
-        <a
-          *appHasPermission="P.notificationsView"
-          routerLink="/notifications"
-          class="btn-icon relative"
-          [attr.aria-label]="'notifications.title' | translate"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-          </svg>
-          @if (notifications.unreadCount() > 0) {
-            <span class="absolute -top-1.5 -start-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold">
-              {{ notifications.unreadCount() }}
-            </span>
+<div class="app-shell">
+  @if (sidebarOpen()) {
+    <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="sidebar" [class.translate-x-full]="!sidebarOpen()">
+    <a routerLink="/" class="sidebar-brand" (click)="closeSidebar()">
+      <span class="topbar-brand-name">{{ 'app.name' | translate }}</span>
+      <span class="topbar-brand-tag">{{ 'app.tagline' | translate }}</span>
+    </a>
+    <div class="sidebar-context">
+      <label class="flex flex-col gap-1 font-semibold text-indigo-100">
+        {{ 'academic.academicYear' | translate }}
+        <select (change)="academic.setYear($any($event.target).value)">
+          @for (y of academic.years(); track y.id) {
+            <option [value]="y.id" [selected]="y.id === academic.yearId()">{{ y.name }}</option>
           }
-        </a>
-        <button type="button" (click)="lang.toggle()" class="btn-icon">
-          {{ 'lang.toggle' | translate }}
-        </button>
-        <button type="button" (click)="logout()" class="btn-logout">
-          {{ 'nav.logout' | translate }}
-        </button>
-      </div>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 font-semibold text-indigo-100">
+        {{ 'academic.term' | translate }}
+        <select (change)="academic.setTerm($any($event.target).value)">
+          @for (t of academic.yearTerms(); track t.id) {
+            <option [value]="t.id" [selected]="t.id === academic.termId()">{{ termLabel(t) }}</option>
+          }
+        </select>
+      </label>
+
     </div>
-  </header>
-  <nav class="mainnav">
-    <div class="mainnav-inner">
+
+    <nav class="sidebar-nav">
       <a
         routerLink="/"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        class="nav-link"
+        class="side-link"
+        (click)="closeSidebar()"
       >
-        {{ 'nav.dashboard' | translate }}
+        <span class="dot"></span>{{ 'nav.dashboard' | translate }}
       </a>
-      <a *appHasPermission="P.yearsView" routerLink="/academic/years" routerLinkActive="active" class="nav-link">
-        {{ 'academic.years' | translate }}
+      <a *appHasPermission="P.yearsView" routerLink="/academic/years" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'academic.years' | translate }}
       </a>
-      <a *appHasPermission="P.termsView" routerLink="/academic/terms" routerLinkActive="active" class="nav-link">
-        {{ 'academic.terms' | translate }}
+      <a *appHasPermission="P.termsView" routerLink="/academic/terms" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'academic.terms' | translate }}
       </a>
-      <a *appHasPermission="P.coursesView" routerLink="/academic/courses" routerLinkActive="active" class="nav-link">
-        {{ 'academic.courses' | translate }}
+      <a *appHasPermission="P.coursesView" routerLink="/academic/courses" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'academic.courses' | translate }}
       </a>
-      <a *appHasPermission="P.offeringsView" routerLink="/academic/offerings" routerLinkActive="active" class="nav-link">
-        {{ 'academic.offerings' | translate }}
+      <a *appHasPermission="P.offeringsView" routerLink="/academic/offerings" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'academic.offerings' | translate }}
       </a>
-      <a *appHasPermission="P.usersView" routerLink="/users" routerLinkActive="active" class="nav-link">
-        {{ 'users.title' | translate }}
+      <a *appHasPermission="P.usersView" routerLink="/users" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'users.title' | translate }}
       </a>
-      <a *appHasPermission="P.rolesView" routerLink="/roles" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
-        {{ 'roles.title' | translate }}
+      <a *appHasPermission="P.rolesView" routerLink="/roles" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'roles.title' | translate }}
       </a>
-      <a *appHasPermission="P.venuesView" routerLink="/venues" routerLinkActive="active" class="nav-link">
-        {{ 'venues.title' | translate }}
+      <a *appHasPermission="P.venuesView" routerLink="/venues" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'venues.title' | translate }}
       </a>
-      <a *appHasPermission="P.sectionsView" routerLink="/sections" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
-        {{ 'sections.title' | translate }}
+      <a *appHasPermission="P.sectionsView" routerLink="/sections" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'sections.title' | translate }}
       </a>
-      <a *appHasPermission="P.calendarView" routerLink="/sections/calendar" routerLinkActive="active" class="nav-link">
-        {{ 'sections.calendar' | translate }}
+      <a *appHasPermission="P.calendarView" routerLink="/sections/calendar" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'sections.calendar' | translate }}
       </a>
-      <a *appHasPermission="P.weeksView" routerLink="/curriculum" routerLinkActive="active" class="nav-link">
-        {{ 'curriculum.title' | translate }}
+      <a *appHasPermission="P.weeksView" routerLink="/curriculum" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'curriculum.title' | translate }}
       </a>
-      <a *appHasPermission="P.gradesView" routerLink="/grading" routerLinkActive="active" class="nav-link">
-        {{ 'grading.gradebook' | translate }}
+      <a *appHasPermission="P.gradesView" routerLink="/grading" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'grading.gradebook' | translate }}
       </a>
-      <a *appHasPermission="P.itemsView" routerLink="/grading/items" routerLinkActive="active" class="nav-link">
-        {{ 'grading.items' | translate }}
+      <a *appHasPermission="P.itemsView" routerLink="/grading/items" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'grading.items' | translate }}
       </a>
-    </div>
-  </nav>
-  <div class="contextbar">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-1.5 text-xs">
-      <label class="flex items-center gap-1.5 font-semibold text-slate-600">
-        {{ 'academic.academicYear' | translate }}
-        <select
-          [value]="academic.yearId()"
-          (change)="academic.setYear($any($event.target).value)"
-          class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs outline-none focus:border-indigo-400"
-        >
-          @for (y of academic.years(); track y.id) {
-            <option [value]="y.id">{{ y.name }}</option>
-          }
-        </select>
-      </label>
-      <label class="flex items-center gap-1.5 font-semibold text-slate-600">
-        {{ 'academic.term' | translate }}
-        <select
-          [value]="academic.termId()"
-          (change)="academic.setTerm($any($event.target).value)"
-          class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs outline-none focus:border-indigo-400"
-        >
-          @for (t of academic.yearTerms(); track t.id) {
-            <option [value]="t.id">{{ termLabel(t) }}</option>
-          }
-        </select>
-      </label>
-    </div>
+    </nav>
+
+    <div class="px-4 pb-4 text-[11px] text-indigo-200/70">{{ store.user()?.name }}</div>
+  </aside>
+
+  <div class="content-col">
+    <header class="slimbar">
+      <button type="button" (click)="toggleSidebar()" class="btn btn-ghost btn-sm lg:hidden" aria-label="menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <span class="font-extrabold lg:hidden">{{ 'app.name' | translate }}</span>
+      <span class="flex-1"></span>
+      <a
+        *appHasPermission="P.notificationsView"
+        routerLink="/notifications"
+        class="btn btn-ghost btn-sm relative"
+        [attr.aria-label]="'notifications.title' | translate"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+        </svg>
+        @if (notifications.unreadCount() > 0) {
+          <span class="absolute -top-1.5 -start-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white">
+            {{ notifications.unreadCount() }}
+          </span>
+        }
+      </a>
+      <button type="button" (click)="lang.toggle()" class="btn btn-ghost btn-sm">
+        {{ 'lang.toggle' | translate }}
+      </button>
+      <button type="button" (click)="logout()" class="btn btn-danger-soft btn-sm">
+        {{ 'nav.logout' | translate }}
+      </button>
+    </header>
+    <main class="page-wrap">
+      <router-outlet />
+    </main>
   </div>
-  <main class="page-wrap">
-    <router-outlet />
-  </main>
 </div>
