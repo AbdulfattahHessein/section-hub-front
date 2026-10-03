@@ -12,6 +12,7 @@ import { routes } from './app.routes';
 import { AuthStore } from './core/auth/auth.store';
 import { authInterceptor } from './core/http/auth.interceptor';
 import { LanguageService } from './core/i18n/language.service';
+import { ThemeService } from './core/theme/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,6 +26,10 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       const lang = inject(LanguageService);
       return lang.init();
+    }),
+    provideAppInitializer(() => {
+      const theme = inject(ThemeService);
+      theme.init();
     }),
     provideAppInitializer(() => {
       const store = inject(AuthStore);

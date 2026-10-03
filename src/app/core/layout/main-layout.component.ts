@@ -6,6 +6,7 @@ import { LanguageService } from '../i18n/language.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../academic/academic-context.service';
 import { TermOption } from '../lookup/lookup.service';
+import { ThemeService } from '../theme/theme.service';
 import { TermType } from '../../features/academic/models/academic.models';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
 import { AppPermissions } from '../auth/permissions';
@@ -20,12 +21,14 @@ import { AppPermissions } from '../auth/permissions';
 export class MainLayoutComponent {
   readonly store = inject(AuthStore);
   readonly lang = inject(LanguageService);
+  readonly theme = inject(ThemeService);
   readonly notifications = inject(NotificationsService);
   readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
   private readonly router = inject(Router);
   readonly sidebarOpen = signal(false);
+  readonly confirmLogout = signal(false);
 
   constructor() {
     this.academic.init();

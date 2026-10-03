@@ -38,6 +38,9 @@
   "lang": {
     "toggle": "EN"
   },
+  "theme": {
+    "toggle": "المظهر الداكن / الفاتح"
+  },
   "dynamicReactiveFormErrors": {
     "required": "هذا الحقل مطلوب",
     "email": "صيغة البريد غير صحيحة",

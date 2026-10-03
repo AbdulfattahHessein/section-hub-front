@@ -38,6 +38,9 @@
   "lang": {
     "toggle": "عربي"
   },
+  "theme": {
+    "toggle": "Dark / light mode"
+  },
   "dynamicReactiveFormErrors": {
     "required": "This field is required",
     "email": "Invalid email format",

@@ -173,7 +173,7 @@
       <p class="page-subtitle mb-4">{{ staffTarget()!.sectionNumber }}</p>
       <div class="mb-4 flex flex-col gap-2">
         @for (s of staffTarget()!.staff; track s.tA_UserId) {
-          <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm">
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-[#444746]">
             <span class="font-bold">
               {{ s.tA_Name }}
               @if (s.isPrimary) {

@@ -41,7 +41,7 @@
   } @else {
     <div class="flex flex-col gap-3">
       @for (w of weeks(); track w.id) {
-        <article class="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <article class="rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-[#444746] dark:bg-[#2e2f31]">
           <button
             type="button"
             (click)="toggleWeek(w.id)"
@@ -56,13 +56,13 @@
                 <span class="badge badge-slate">{{ 'curriculum.draft' | translate }}</span>
               }
             </span>
-            <span class="text-slate-400">{{ expandedWeekId() === w.id ? '▾' : '▸' }}</span>
+            <span class="text-slate-400 dark:text-slate-500">{{ expandedWeekId() === w.id ? '▾' : '▸' }}</span>
           </button>
 
           @if (expandedWeekId() === w.id) {
-            <div class="border-t border-slate-100 px-4 py-3">
+            <div class="border-t border-slate-100 px-4 py-3 dark:border-[#444746]">
               @if (w.objectives) {
-                <p class="mb-3 text-sm text-slate-600">{{ w.objectives }}</p>
+                <p class="mb-3 text-sm text-slate-600 dark:text-slate-300">{{ w.objectives }}</p>
               }
               <div class="mb-3 flex flex-wrap gap-1.5">
                 <button *appHasPermission="P.weeksUpdate" type="button" (click)="openWeekEdit(w)" class="btn btn-ghost btn-sm">
@@ -93,7 +93,7 @@
                 </button>
               </div>
 
-              <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+              <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 {{ 'curriculum.resources' | translate }}
               </h4>
               @if (w.resources.length === 0) {
@@ -101,10 +101,10 @@
               } @else {
                 <div class="mb-3 flex flex-col gap-2">
                   @for (r of w.resources; track r.id) {
-                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm dark:bg-white/5">
                       <span class="flex flex-wrap items-center gap-1.5">
                         <span class="badge badge-indigo">{{ resourceTypeKey(r.resourceType) | translate }}</span>
-                        <a [href]="r.url" target="_blank" rel="noopener" class="font-semibold text-indigo-700 underline underline-offset-2">
+                        <a [href]="r.url" target="_blank" rel="noopener" class="font-semibold text-brand-800 underline underline-offset-2">
                           {{ r.title }}
                         </a>
                         <span class="badge" [class.badge-amber]="r.targetAudience !== 1" [class.badge-slate]="r.targetAudience === 1">
@@ -135,7 +135,7 @@
                 </div>
               }
 
-              <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+              <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                 {{ 'curriculum.notices' | translate }}
               </h4>
               @if (weekNotices(w.id).length === 0) {
@@ -143,8 +143,8 @@
               } @else {
                 <div class="flex flex-col gap-2">
                   @for (n of weekNotices(w.id); track n.id) {
-                    <div class="rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2 text-sm">
-                      <div class="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                    <div class="rounded-xl border border-[#f5d9a8] bg-[#fef7e0] px-3 py-2 text-sm">
+                      <div class="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                         <span class="badge badge-amber">{{ n.sectionNumber }}</span>
                         <span>{{ n.tA_Name }}</span>
                         <span>•</span>
@@ -305,3 +305,5 @@
     </div>
   </div>
 }
+
+

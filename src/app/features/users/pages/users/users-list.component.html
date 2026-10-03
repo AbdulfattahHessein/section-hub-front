@@ -183,7 +183,7 @@
       <p class="page-subtitle mb-4">{{ rolesTarget()!.name }}</p>
       <div class="flex flex-col gap-2">
         @for (r of roles(); track r.id) {
-          <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm transition hover:border-indigo-300 hover:bg-indigo-50/50">
+          <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-[#444746] dark:hover:bg-white/5">
             <input
               type="checkbox"
               class="check"
@@ -245,3 +245,5 @@
     </div>
   </div>
 }
+
+
