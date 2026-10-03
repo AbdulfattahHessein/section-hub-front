@@ -36,6 +36,7 @@ export class OfferingsListComponent {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly filterYearId = signal('');
+  readonly filterTermId = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<Offering | null>(null);
   readonly saving = signal(false);
@@ -72,30 +73,50 @@ export class OfferingsListComponent {
     this.lookup.people('LeadInstructor').subscribe({ next: (i) => this.instructors.set(i) });
     effect(() => {
       const y = this.academic.yearId();
+      const t = this.academic.termId();
+      let changed = false;
       if (y !== this.filterYearId()) {
         this.filterYearId.set(y);
-        this.load();
+        changed = true;
       }
+      if (t !== this.filterTermId()) {
+        this.filterTermId.set(t);
+        changed = true;
+      }
+      if (changed) this.load();
     });
   }
 
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api.list({ academicYearId: this.filterYearId() || undefined }).subscribe({
-      next: (rows) => {
-        this.items.set(rows);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(this.msg(err));
-        this.loading.set(false);
-      },
-    });
+    this.api
+      .list({
+        academicYearId: this.filterYearId() || undefined,
+        termId: this.filterTermId() || undefined,
+      })
+      .subscribe({
+        next: (rows) => {
+          this.items.set(rows);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.error.set(this.msg(err));
+          this.loading.set(false);
+        },
+      });
   }
 
   onFilterYear(value: string): void {
     this.filterYearId.set(value);
+    // Reset term if it belongs to another year.
+    const termOk = this.terms().some((t) => t.id === this.filterTermId() && (!value || t.academicYearId === value));
+    if (!termOk) this.filterTermId.set('');
+    this.load();
+  }
+
+  onFilterTerm(value: string): void {
+    this.filterTermId.set(value);
     this.load();
   }
 

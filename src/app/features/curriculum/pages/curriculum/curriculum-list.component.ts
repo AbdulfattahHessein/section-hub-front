@@ -93,7 +93,10 @@ export class CurriculumListComponent {
   });
 
   readonly noticeForm = new FormGroup({
-    sectionId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
+    sectionIds: new FormControl<string[]>([], {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
     content: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(2000)],
@@ -333,15 +336,16 @@ export class CurriculumListComponent {
   openNoticeCreate(week: CurriculumWeek): void {
     this.targetWeek.set(week);
     this.editingNotice.set(null);
-    this.noticeForm.reset({ sectionId: '', content: '' });
+    this.noticeForm.reset({ sectionIds: [], content: '' });
+    this.noticeForm.controls.sectionIds.enable();
     this.formError.set(null);
     this.modal.set('notice');
   }
 
   openNoticeEdit(notice: SectionNotice): void {
     this.editingNotice.set(notice);
-    this.noticeForm.reset({ sectionId: notice.sectionId, content: notice.content });
-    this.noticeForm.controls.sectionId.disable();
+    this.noticeForm.reset({ sectionIds: [notice.sectionId], content: notice.content });
+    this.noticeForm.controls.sectionIds.disable();
     this.formError.set(null);
     this.modal.set('notice');
   }
@@ -357,12 +361,12 @@ export class CurriculumListComponent {
     this.formError.set(null);
     const req = this.editingNotice()
       ? this.noticesApi.update(this.editingNotice()!.id, v.content.trim())
-      : this.noticesApi.create(v.sectionId, week!.id, v.content.trim());
+      : this.noticesApi.create(v.sectionIds, week!.id, v.content.trim());
     req.subscribe({
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.noticeForm.controls.sectionId.enable();
+        this.noticeForm.controls.sectionIds.enable();
         this.loadSectionsAndNotices();
       },
       error: (err) => {
@@ -387,7 +391,7 @@ export class CurriculumListComponent {
   closeModal(): void {
     this.modal.set(null);
     this.weekForm.controls.courseOfferingId.enable();
-    this.noticeForm.controls.sectionId.enable();
+    this.noticeForm.controls.sectionIds.enable();
   }
 
   private msg(err: unknown): string {

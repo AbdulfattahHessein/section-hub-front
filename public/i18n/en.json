@@ -140,6 +140,7 @@
     "staff": "Staff",
     "manage": "Manage",
     "primary": "Primary",
+    "setPrimary": "Set as primary",
     "assignTA": "Assign TA",
     "slots": "Weekly slots",
     "newSlot": "New slot",
@@ -239,7 +240,8 @@
     "cappedNote": "Year-work cap applied",
     "allSections": "All sections",
     "transcript": "Transcript",
-    "scoreRange": "Score must be between 0 and {{max}}"
+    "scoreRange": "Score must be between 0 and {{max}}",
+    "halfStep": "Score must be a multiple of 0.5 (e.g. 1, 1.5, 2)"
   },
   "roles": {
     "title": "Roles",

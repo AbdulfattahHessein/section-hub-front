@@ -133,6 +133,12 @@ export class GradebookComponent {
       this.load();
       return;
     }
+    // Half-step grades only (1, 1.5, 2, ...).
+    if (Math.round(score * 2) !== score * 2) {
+      this.error.set(this.translate.instant('grading.halfStep'));
+      this.load();
+      return;
+    }
     const current = row.scores[itemId];
     if (current !== null && current !== undefined && Number(current) === score) return;
     const key = this.cellKey(itemId, row.studentId);

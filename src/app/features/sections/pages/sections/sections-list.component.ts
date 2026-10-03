@@ -97,6 +97,14 @@ export class SectionsListComponent {
     return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
+  dayKey(d: number): string {
+    return ['days.sunday', 'days.monday', 'days.tuesday', 'days.wednesday', 'days.thursday', 'days.friday', 'days.saturday'][d] ?? '';
+  }
+
+  shortTime(t: string): string {
+    return t.slice(0, 5);
+  }
+
   load(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -217,6 +225,15 @@ export class SectionsListComponent {
     const target = this.staffTarget();
     if (!target) return;
     this.api.removeTA(target.id, taUserId).subscribe({
+      next: () => this.refreshStaffTarget(target.id),
+      error: (err) => this.staffError.set(this.msg(err)),
+    });
+  }
+
+  setPrimary(taUserId: string): void {
+    const target = this.staffTarget();
+    if (!target) return;
+    this.api.setPrimary(target.id, taUserId).subscribe({
       next: () => this.refreshStaffTarget(target.id),
       error: (err) => this.staffError.set(this.msg(err)),
     });

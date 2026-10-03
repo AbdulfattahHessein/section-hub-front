@@ -22,13 +22,23 @@ export interface SectionStaffMember {
   isPrimary: boolean;
 }
 
+export interface SectionSlotBrief {
+  venueId: string;
+  venueName: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}
+
 export interface Section {
   id: string;
   courseOfferingId: string;
   courseCode: string;
+  courseTitle: string;
   sectionNumber: string;
   maxCapacity: number;
   staff: SectionStaffMember[];
+  slots: SectionSlotBrief[];
   scheduleSlotsCount: number;
 }
 

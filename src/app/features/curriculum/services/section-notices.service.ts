@@ -19,10 +19,10 @@ export class SectionNoticesService {
       .pipe(map((res) => res.data ?? []));
   }
 
-  create(sectionId: string, curriculumWeekId: string, content: string): Observable<string> {
+  create(sectionIds: string[], curriculumWeekId: string, content: string): Observable<number> {
     return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, { sectionId, curriculumWeekId, content })
-      .pipe(map((res) => res.data!.id));
+      .post<ApiResponse<{ createdCount: number }>>(this.base, { sectionIds, curriculumWeekId, content })
+      .pipe(map((res) => res.data?.createdCount ?? 0));
   }
 
   update(id: string, content: string): Observable<unknown> {

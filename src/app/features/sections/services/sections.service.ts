@@ -49,4 +49,11 @@ export class SectionsService {
   removeTA(sectionId: string, taUserId: string): Observable<unknown> {
     return this.http.delete(`${this.base}/${sectionId}/staff/${taUserId}`);
   }
+
+  setPrimary(sectionId: string, taUserId: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${sectionId}/staff/primary`, {
+      sectionId,
+      ta_UserId: taUserId,
+    });
+  }
 }

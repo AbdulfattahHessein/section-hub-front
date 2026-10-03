@@ -37,6 +37,7 @@
           <tr>
             <th>{{ 'academic.course' | translate }}</th>
             <th>{{ 'sections.number' | translate }}</th>
+            <th>{{ 'sections.slots' | translate }}</th>
             <th>{{ 'sections.capacity' | translate }}</th>
             <th>{{ 'sections.staff' | translate }}</th>
             <th>{{ 'common.actions' | translate }}</th>
@@ -45,8 +46,26 @@
         <tbody>
           @for (row of items(); track row.id) {
             <tr>
-              <td class="cell-main">{{ row.courseCode }}</td>
+              <td>
+                <div class="cell-main" dir="ltr">{{ row.courseCode }}</div>
+                <div class="cell-dim">{{ row.courseTitle }}</div>
+              </td>
               <td><span class="badge badge-indigo">{{ row.sectionNumber }}</span></td>
+              <td>
+                @if (row.slots.length === 0) {
+                  <span class="cell-dim">—</span>
+                } @else {
+                  <span class="flex flex-col gap-1.5">
+                    @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
+                      <span class="flex items-center gap-1.5 whitespace-nowrap text-xs">
+                        <span class="badge badge-slate">{{ dayKey(sl.dayOfWeek) | translate }}</span>
+                        <span dir="ltr" class="font-semibold">{{ shortTime(sl.startTime) }} - {{ shortTime(sl.endTime) }}</span>
+                        <span class="cell-dim">• {{ sl.venueName }}</span>
+                      </span>
+                    }
+                  </span>
+                }
+              </td>
               <td>{{ row.maxCapacity }}</td>
               <td>
                 <span class="flex flex-wrap gap-1">
@@ -161,9 +180,16 @@
                 <span class="badge badge-green">{{ 'sections.primary' | translate }}</span>
               }
             </span>
-            <button type="button" (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
-              {{ 'common.delete' | translate }}
-            </button>
+            <span class="row-actions">
+              @if (!s.isPrimary) {
+                <button type="button" (click)="setPrimary(s.tA_UserId)" class="btn btn-success-soft btn-sm">
+                  {{ 'sections.setPrimary' | translate }}
+                </button>
+              }
+              <button type="button" (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
+                {{ 'common.delete' | translate }}
+              </button>
+            </span>
           </div>
         }
         @if (staffTarget()!.staff.length === 0) {

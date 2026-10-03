@@ -280,8 +280,7 @@
       <form [formGroup]="noticeForm" (ngSubmit)="submitNotice()" class="modal-form">
         <label class="field">
           {{ 'sections.title' | translate }}
-          <select [formControl]="noticeForm.controls.sectionId" class="input">
-            <option value="">{{ 'common.empty' | translate }}</option>
+          <select [formControl]="noticeForm.controls.sectionIds" multiple size="4" class="input min-h-24">
             @for (s of sections(); track s.id) {
               <option [value]="s.id">{{ s.sectionNumber }}</option>
             }
