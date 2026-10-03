@@ -1,0 +1,142 @@
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'academic.terms' | translate }}</h2>
+    </div>
+    <button *appHasPermission="P.termsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      {{ 'academic.newTerm' | translate }}
+    </button>
+  </div>
+
+  <select
+    [value]="filterYearId()"
+    (change)="onFilterYear($any($event.target).value)"
+    class="input mb-4 max-w-sm"
+  >
+    <option value="">{{ 'academic.allYears' | translate }}</option>
+    @for (y of years(); track y.id) {
+      <option [value]="y.id">{{ y.name }}</option>
+    }
+  </select>
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="grid-table min-w-160">
+        <thead>
+          <tr>
+            <th>{{ 'academic.academicYear' | translate }}</th>
+            <th>{{ 'academic.termType' | translate }}</th>
+            <th>{{ 'academic.startDate' | translate }}</th>
+            <th>{{ 'academic.endDate' | translate }}</th>
+            <th>{{ 'academic.status' | translate }}</th>
+            <th>{{ 'common.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of items(); track row.id) {
+            <tr>
+              <td>{{ row.academicYearName }}</td>
+              <td class="cell-main">{{ termTypeKey(row.termType) | translate }}</td>
+              <td>{{ row.startDate | localDate }}</td>
+              <td>{{ row.endDate | localDate }}</td>
+              <td>
+                @if (row.isCurrent) {
+                  <span class="badge badge-green">{{ 'academic.current' | translate }}</span>
+                }
+                <span class="cell-dim">({{ row.offeringsCount }})</span>
+              </td>
+              <td>
+                <div class="row-actions" *appHasPermission="P.termsUpdate">
+                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                  @if (!row.isCurrent) {
+                    <button type="button" (click)="setCurrent(row)" class="btn btn-success-soft btn-sm">
+                      {{ 'academic.setCurrent' | translate }}
+                    </button>
+                    <button
+                      *appHasPermission="P.termsDelete"
+                      type="button"
+                      (click)="delete(row)"
+                      class="btn btn-sm"
+                      [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                      [class.btn-ghost]="pendingDeleteId() !== row.id"
+                    >
+                      {{
+                        pendingDeleteId() === row.id
+                          ? ('common.confirmYes' | translate)
+                          : ('common.delete' | translate)
+                      }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">
+        {{ editing() ? ('academic.editTerm' | translate) : ('academic.newTerm' | translate) }}
+      </h3>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <label class="field">
+          {{ 'academic.academicYear' | translate }}
+          <select [formControl]="form.controls.academicYearId" class="input">
+            <option value="">{{ 'academic.allYears' | translate }}</option>
+            @for (y of years(); track y.id) {
+              <option [value]="y.id">{{ y.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'academic.termType' | translate }}
+          <select [formControl]="form.controls.termType" class="input">
+            @for (t of termTypes; track t) {
+              <option [ngValue]="t">{{ termTypeKey(t) | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'academic.startDate' | translate }}
+          <input type="date" [formControl]="form.controls.startDate" class="input" />
+        </label>
+        <label class="field">
+          {{ 'academic.endDate' | translate }}
+          <input type="date" [formControl]="form.controls.endDate" class="input" />
+        </label>
+        @if (form.hasError('dateRange') && (form.touched || form.dirty)) {
+          <p class="field-hint-error">{{ 'academic.dateRangeError' | translate }}</p>
+        }
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

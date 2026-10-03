@@ -1,0 +1,127 @@
+<div class="mb-4">
+  @if (session(); as s) {
+    <a [routerLink]="['/sections', s.sectionId]" class="btn btn-ghost btn-sm">
+      ‹ {{ s.sectionNumber }} — {{ 'sections.week' | translate }} {{ s.weekNumber }}
+    </a>
+  }
+</div>
+
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'attendance.title' | translate }}</h2>
+      @if (session(); as s) {
+        <p class="page-subtitle">{{ s.venueName }} • {{ presentCount }}/{{ rows().length }}</p>
+      }
+    </div>
+    <div class="flex gap-2" *appHasPermission="P.attendanceCreate">
+      <button type="button" (click)="openGuest()" class="btn btn-ghost btn-sm">
+        {{ 'attendance.addGuest' | translate }}
+      </button>
+      <button type="button" (click)="markAll()" [disabled]="markingAll()" class="btn btn-primary btn-sm">
+        {{ 'attendance.markAll' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (rows().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="grid-table min-w-180">
+        <thead>
+          <tr>
+            <th>{{ 'users.name' | translate }}</th>
+            <th>{{ 'attendance.status' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.studentId) {
+            <tr>
+              <td>
+                <span class="cell-main">{{ row.name }}</span>
+                @if (row.isGuest) {
+                  <span class="badge badge-amber">{{ 'attendance.guest' | translate }}</span>
+                }
+                @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
+                  <div class="cell-dim mt-0.5">{{ row.excusedReason }}</div>
+                }
+              </td>
+              <td>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  @for (st of statuses; track st) {
+                    <button
+                      type="button"
+                      (click)="setStatus(row, st)"
+                      [disabled]="savingId() === row.studentId || !auth.has(P.attendanceCreate)"
+                      class="btn btn-sm"
+                      [class.btn-primary]="row.status === st"
+                      [class.btn-ghost]="row.status !== st"
+                    >
+                      {{ statusKey(st) | translate }}
+                    </button>
+                  }
+                  @if (savingId() === row.studentId) {
+                    <span class="cell-dim">…</span>
+                  }
+                </div>
+                @if (excuseTargetId() === row.studentId) {
+                  <form [formGroup]="excuseForm" (ngSubmit)="submitExcuse(row)" class="mt-2 flex gap-2">
+                    <input
+                      type="text"
+                      [formControl]="excuseForm.controls.reason"
+                      [placeholder]="'attendance.excuseReason' | translate"
+                      class="input max-w-xs"
+                    />
+                    <button type="submit" class="btn btn-primary btn-sm">
+                      {{ 'common.save' | translate }}
+                    </button>
+                  </form>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showGuestModal()) {
+  <div class="modal-backdrop" (click)="showGuestModal.set(false)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'attendance.addGuest' | translate }}</h3>
+      <form [formGroup]="guestForm" (ngSubmit)="submitGuest()" class="modal-form">
+        <label class="field">
+          {{ 'users.name' | translate }}
+          <select [formControl]="guestForm.controls.studentId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (s of students(); track s.id) {
+              <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>
+            }
+          </select>
+        </label>
+        @if (guestError()) {
+          <p class="form-error">{{ guestError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="showGuestModal.set(false)" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="guestSaving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

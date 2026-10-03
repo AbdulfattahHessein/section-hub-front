@@ -1,0 +1,308 @@
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'curriculum.title' | translate }}</h2>
+    </div>
+    <button
+      *appHasPermission="P.weeksCreate"
+      type="button"
+      (click)="openWeekCreate()"
+      [disabled]="!filterOfferingId()"
+      class="btn btn-primary"
+    >
+      {{ 'curriculum.newWeek' | translate }}
+    </button>
+  </div>
+
+  <select
+    [value]="filterOfferingId()"
+    (change)="onFilterOffering($any($event.target).value)"
+    class="input mb-4 max-w-sm"
+  >
+    <option value="">{{ 'curriculum.selectOffering' | translate }}</option>
+    @for (o of offerings(); track o.id) {
+      <option [value]="o.id">{{ offeringLabel(o) }}</option>
+    }
+  </select>
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (!filterOfferingId()) {
+    <p class="empty-state">{{ 'curriculum.selectOffering' | translate }}</p>
+  } @else if (weeks().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="flex flex-col gap-3">
+      @for (w of weeks(); track w.id) {
+        <article class="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <button
+            type="button"
+            (click)="toggleWeek(w.id)"
+            class="flex w-full items-center justify-between gap-3 px-4 py-3 text-start"
+          >
+            <span class="flex items-center gap-2">
+              <span class="badge badge-indigo">{{ w.weekNumber }}</span>
+              <span class="font-bold">{{ w.title }}</span>
+              @if (w.isPublished) {
+                <span class="badge badge-green">{{ 'curriculum.published' | translate }}</span>
+              } @else {
+                <span class="badge badge-slate">{{ 'curriculum.draft' | translate }}</span>
+              }
+            </span>
+            <span class="text-slate-400">{{ expandedWeekId() === w.id ? '▾' : '▸' }}</span>
+          </button>
+
+          @if (expandedWeekId() === w.id) {
+            <div class="border-t border-slate-100 px-4 py-3">
+              @if (w.objectives) {
+                <p class="mb-3 text-sm text-slate-600">{{ w.objectives }}</p>
+              }
+              <div class="mb-3 flex flex-wrap gap-1.5">
+                <button *appHasPermission="P.weeksUpdate" type="button" (click)="openWeekEdit(w)" class="btn btn-ghost btn-sm">
+                  {{ 'common.edit' | translate }}
+                </button>
+                <button *appHasPermission="P.weeksUpdate" type="button" (click)="togglePublish(w)" class="btn btn-ghost btn-sm">
+                  {{ w.isPublished ? ('curriculum.unpublish' | translate) : ('curriculum.publish' | translate) }}
+                </button>
+                <button
+                  *appHasPermission="P.weeksDelete"
+                  type="button"
+                  (click)="deleteWeek(w)"
+                  class="btn btn-sm"
+                  [class.btn-danger-soft]="pendingDeleteId() === w.id"
+                  [class.btn-ghost]="pendingDeleteId() !== w.id"
+                >
+                  {{
+                    pendingDeleteId() === w.id
+                      ? ('common.confirmYes' | translate)
+                      : ('common.delete' | translate)
+                  }}
+                </button>
+                <button *appHasPermission="P.resourcesCreate" type="button" (click)="openResourceCreate(w)" class="btn btn-ghost btn-sm">
+                  {{ 'curriculum.addResource' | translate }}
+                </button>
+                <button *appHasPermission="P.noticesCreate" type="button" (click)="openNoticeCreate(w)" class="btn btn-ghost btn-sm">
+                  {{ 'curriculum.addNotice' | translate }}
+                </button>
+              </div>
+
+              <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+                {{ 'curriculum.resources' | translate }}
+              </h4>
+              @if (w.resources.length === 0) {
+                <p class="cell-dim mb-3">{{ 'common.empty' | translate }}</p>
+              } @else {
+                <div class="mb-3 flex flex-col gap-2">
+                  @for (r of w.resources; track r.id) {
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm">
+                      <span class="flex flex-wrap items-center gap-1.5">
+                        <span class="badge badge-indigo">{{ resourceTypeKey(r.resourceType) | translate }}</span>
+                        <a [href]="r.url" target="_blank" rel="noopener" class="font-semibold text-indigo-700 underline underline-offset-2">
+                          {{ r.title }}
+                        </a>
+                        <span class="badge" [class.badge-amber]="r.targetAudience !== 1" [class.badge-slate]="r.targetAudience === 1">
+                          {{ audienceKey(r.targetAudience) | translate }}
+                        </span>
+                      </span>
+                      <span class="row-actions">
+                        <button *appHasPermission="P.resourcesUpdate" type="button" (click)="openResourceEdit(w, r)" class="btn btn-ghost btn-sm">
+                          {{ 'common.edit' | translate }}
+                        </button>
+                        <button
+                          *appHasPermission="P.resourcesDelete"
+                          type="button"
+                          (click)="deleteResource(r)"
+                          class="btn btn-sm"
+                          [class.btn-danger-soft]="pendingDeleteId() === r.id"
+                          [class.btn-ghost]="pendingDeleteId() !== r.id"
+                        >
+                          {{
+                            pendingDeleteId() === r.id
+                              ? ('common.confirmYes' | translate)
+                              : ('common.delete' | translate)
+                          }}
+                        </button>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+
+              <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+                {{ 'curriculum.notices' | translate }}
+              </h4>
+              @if (weekNotices(w.id).length === 0) {
+                <p class="cell-dim">{{ 'common.empty' | translate }}</p>
+              } @else {
+                <div class="flex flex-col gap-2">
+                  @for (n of weekNotices(w.id); track n.id) {
+                    <div class="rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2 text-sm">
+                      <div class="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                        <span class="badge badge-amber">{{ n.sectionNumber }}</span>
+                        <span>{{ n.tA_Name }}</span>
+                        <span>•</span>
+                        <span>{{ n.createdAt | localDate }}</span>
+                      </div>
+                      <p class="mb-1">{{ n.content }}</p>
+                      <span class="row-actions">
+                        <button *appHasPermission="P.noticesUpdate" type="button" (click)="openNoticeEdit(n)" class="btn btn-ghost btn-sm">
+                          {{ 'common.edit' | translate }}
+                        </button>
+                        <button
+                          *appHasPermission="P.noticesDelete"
+                          type="button"
+                          (click)="deleteNotice(n)"
+                          class="btn btn-sm"
+                          [class.btn-danger-soft]="pendingDeleteId() === n.id"
+                          [class.btn-ghost]="pendingDeleteId() !== n.id"
+                        >
+                          {{
+                            pendingDeleteId() === n.id
+                              ? ('common.confirmYes' | translate)
+                              : ('common.delete' | translate)
+                          }}
+                        </button>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (modal() === 'week') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">
+        {{ editingWeek() ? ('curriculum.editWeek' | translate) : ('curriculum.newWeek' | translate) }}
+      </h3>
+      <form [formGroup]="weekForm" (ngSubmit)="submitWeek()" class="modal-form">
+        <label class="field">
+          {{ 'sections.week' | translate }}
+          <input
+            type="number"
+            [formControl]="weekForm.controls.weekNumber"
+            min="1"
+            dir="ltr"
+            class="input text-left"
+          />
+        </label>
+        <label class="field">
+          {{ 'academic.courseTitle' | translate }}
+          <input type="text" [formControl]="weekForm.controls.title" class="input" />
+        </label>
+        <label class="field">
+          {{ 'curriculum.objectives' | translate }}
+          <textarea [formControl]="weekForm.controls.objectives" rows="3" class="input"></textarea>
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'resource') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'curriculum.addResource' | translate }}</h3>
+      <form [formGroup]="resourceForm" (ngSubmit)="submitResource()" class="modal-form">
+        <label class="field">
+          {{ 'academic.courseTitle' | translate }}
+          <input type="text" [formControl]="resourceForm.controls.title" class="input" />
+        </label>
+        <label class="field">
+          {{ 'curriculum.resourceType' | translate }}
+          <select [formControl]="resourceForm.controls.resourceType" class="input">
+            @for (t of resourceTypes; track t) {
+              <option [ngValue]="t">{{ resourceTypeKey(t) | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'curriculum.url' | translate }}
+          <input
+            type="url"
+            [formControl]="resourceForm.controls.url"
+            dir="ltr"
+            class="input text-left"
+            placeholder="https://..."
+          />
+        </label>
+        <label class="field">
+          {{ 'curriculum.audience' | translate }}
+          <select [formControl]="resourceForm.controls.targetAudience" class="input">
+            <option [ngValue]="1">{{ 'curriculum.forAll' | translate }}</option>
+            <option [ngValue]="2">{{ 'curriculum.instructorsOnly' | translate }}</option>
+          </select>
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'notice') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'curriculum.addNotice' | translate }}</h3>
+      <form [formGroup]="noticeForm" (ngSubmit)="submitNotice()" class="modal-form">
+        <label class="field">
+          {{ 'sections.title' | translate }}
+          <select [formControl]="noticeForm.controls.sectionId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (s of sections(); track s.id) {
+              <option [value]="s.id">{{ s.sectionNumber }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'curriculum.noticeContent' | translate }}
+          <textarea [formControl]="noticeForm.controls.content" rows="3" class="input"></textarea>
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

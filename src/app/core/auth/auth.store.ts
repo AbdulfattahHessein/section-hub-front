@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { catchError, finalize, forkJoin, of, tap } from 'rxjs';
 import { AuthService, MeUser } from './auth.service';
+import { AppPermission } from './permissions';
 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
@@ -9,24 +10,37 @@ export class AuthStore {
   private readonly router = inject(Router);
 
   private readonly userSig = signal<MeUser | null>(null);
+  private readonly permissionsSig = signal<string[]>([]);
   private readonly loadingSig = signal(false);
   private readonly initializedSig = signal(false);
   private readonly errorSig = signal<string | null>(null);
 
   readonly user = this.userSig.asReadonly();
+  readonly permissions = this.permissionsSig.asReadonly();
   readonly loading = this.loadingSig.asReadonly();
   readonly initialized = this.initializedSig.asReadonly();
   readonly error = this.errorSig.asReadonly();
   readonly isLoggedIn = computed(() => this.userSig() !== null);
 
+  has(permission: AppPermission | string): boolean {
+    return this.permissionsSig().includes(permission);
+  }
+
   init() {
     if (this.initializedSig()) return of(void 0);
     this.loadingSig.set(true);
-    return this.api.me().pipe(
-      tap((u) => this.userSig.set(u)),
-      catchError(() => {
-        this.userSig.set(null);
-        return of(null);
+    return forkJoin({
+      user: this.api.me().pipe(
+        catchError(() => {
+          this.userSig.set(null);
+          return of(null);
+        }),
+      ),
+      permissions: this.api.myPermissions().pipe(catchError(() => of([] as string[]))),
+    }).pipe(
+      tap(({ user, permissions }) => {
+        this.userSig.set(user);
+        this.permissionsSig.set(user ? permissions : []);
       }),
       finalize(() => {
         this.loadingSig.set(false);
@@ -50,6 +64,10 @@ export class AuthStore {
             isActive: true,
             roles: res.roles,
           });
+          this.api.myPermissions().subscribe({
+            next: (p) => this.permissionsSig.set(p),
+            error: () => this.permissionsSig.set([]),
+          });
           this.router.navigateByUrl('/');
         }),
         catchError(() => {
@@ -64,6 +82,7 @@ export class AuthStore {
   logout(): void {
     this.api.logout().subscribe();
     this.userSig.set(null);
+    this.permissionsSig.set([]);
     this.router.navigateByUrl('/login');
   }
 }

@@ -19,8 +19,51 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
-      // Future modules (module-by-module):
-      // academic, venues, sections, curriculum, attendance, gradebook
+      {
+        path: 'academic',
+        loadChildren: () =>
+          import('./features/academic/academic.routes').then((m) => m.academicRoutes),
+      },
+      {
+        path: 'users',
+        loadChildren: () =>
+          import('./features/users/users.routes').then((m) => m.usersRoutes),
+      },
+      {
+        path: 'venues',
+        loadChildren: () =>
+          import('./features/venues/venues.routes').then((m) => m.venuesRoutes),
+      },
+      {
+        path: 'sections',
+        loadChildren: () =>
+          import('./features/sections/sections.routes').then((m) => m.sectionsRoutes),
+      },
+      {
+        path: 'curriculum',
+        loadChildren: () =>
+          import('./features/curriculum/curriculum.routes').then((m) => m.curriculumRoutes),
+      },
+      {
+        path: 'attendance',
+        loadChildren: () =>
+          import('./features/attendance/attendance.routes').then((m) => m.attendanceRoutes),
+      },
+      {
+        path: 'grading',
+        loadChildren: () =>
+          import('./features/grading/grading.routes').then((m) => m.gradingRoutes),
+      },
+      {
+        path: 'notifications',
+        loadChildren: () =>
+          import('./features/notifications/notifications.routes').then((m) => m.notificationsRoutes),
+      },
+      {
+        path: 'roles',
+        loadChildren: () =>
+          import('./features/roles/roles.routes').then((m) => m.rolesRoutes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -1,0 +1,142 @@
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'grading.items' | translate }}</h2>
+    </div>
+    <button
+      *appHasPermission="P.itemsCreate"
+      type="button"
+      (click)="openCreate()"
+      [disabled]="!filterOfferingId()"
+      class="btn btn-primary"
+    >
+      {{ 'grading.newItem' | translate }}
+    </button>
+  </div>
+
+  <select
+    [value]="filterOfferingId()"
+    (change)="onFilterOffering($any($event.target).value)"
+    class="input mb-4 max-w-sm"
+  >
+    <option value="">{{ 'curriculum.selectOffering' | translate }}</option>
+    @for (o of offerings(); track o.id) {
+      <option [value]="o.id">{{ offeringLabel(o) }}</option>
+    }
+  </select>
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (!filterOfferingId()) {
+    <p class="empty-state">{{ 'curriculum.selectOffering' | translate }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="grid-table min-w-160">
+        <thead>
+          <tr>
+            <th>{{ 'academic.courseTitle' | translate }}</th>
+            <th>{{ 'grading.category' | translate }}</th>
+            <th>{{ 'sections.week' | translate }}</th>
+            <th>{{ 'grading.maxScore' | translate }}</th>
+            <th>{{ 'common.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of items(); track row.id) {
+            <tr>
+              <td class="cell-main">{{ row.title }}</td>
+              <td><span class="badge badge-indigo">{{ categoryKey(row.category) | translate }}</span></td>
+              <td>{{ row.weekNumber ?? '—' }}</td>
+              <td>{{ row.maxScore }}</td>
+              <td>
+                <div class="row-actions" *appHasPermission="P.itemsUpdate">
+                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                  <button
+                    *appHasPermission="P.itemsDelete"
+                    type="button"
+                    (click)="delete(row)"
+                    class="btn btn-sm"
+                    [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                    [class.btn-ghost]="pendingDeleteId() !== row.id"
+                  >
+                    {{
+                      pendingDeleteId() === row.id
+                        ? ('common.confirmYes' | translate)
+                        : ('common.delete' | translate)
+                    }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">
+        {{ editing() ? ('grading.editItem' | translate) : ('grading.newItem' | translate) }}
+      </h3>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <label class="field">
+          {{ 'academic.courseTitle' | translate }}
+          <input type="text" [formControl]="form.controls.title" class="input" />
+        </label>
+        <label class="field">
+          {{ 'grading.category' | translate }}
+          <select [formControl]="form.controls.category" class="input">
+            @for (c of categories; track c) {
+              <option [ngValue]="c">{{ categoryKey(c) | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'sections.week' | translate }} ({{ 'sections.optional' | translate }})
+          <select [formControl]="form.controls.curriculumWeekId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (w of weeks(); track w.id) {
+              <option [value]="w.id">{{ w.weekNumber }} — {{ w.title }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'grading.maxScore' | translate }}
+          <input
+            type="number"
+            [formControl]="form.controls.maxScore"
+            min="0.01"
+            step="0.5"
+            dir="ltr"
+            class="input text-left"
+          />
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

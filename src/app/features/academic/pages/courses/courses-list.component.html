@@ -1,0 +1,130 @@
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'academic.courses' | translate }}</h2>
+    </div>
+    <button *appHasPermission="P.coursesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      {{ 'academic.newCourse' | translate }}
+    </button>
+  </div>
+
+  <input
+    type="search"
+    [value]="search()"
+    (input)="onSearch($any($event.target).value)"
+    [placeholder]="'common.search' | translate"
+    class="input mb-4 max-w-sm"
+  />
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="grid-table min-w-160">
+        <thead>
+          <tr>
+            <th>{{ 'academic.code' | translate }}</th>
+            <th>{{ 'academic.courseTitle' | translate }}</th>
+            <th>{{ 'academic.department' | translate }}</th>
+            <th>{{ 'academic.level' | translate }}</th>
+            <th>{{ 'academic.offeringsCount' | translate }}</th>
+            <th>{{ 'common.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of items(); track row.id) {
+            <tr>
+              <td class="cell-main" dir="ltr">{{ row.code }}</td>
+              <td>{{ row.title }}</td>
+              <td>{{ row.department }}</td>
+              <td><span class="badge badge-indigo">{{ row.academicLevel }}</span></td>
+              <td>{{ row.offeringsCount }}</td>
+              <td>
+                <div class="row-actions" *appHasPermission="P.coursesUpdate">
+                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                  <button
+                    *appHasPermission="P.coursesDelete"
+                    type="button"
+                    (click)="delete(row)"
+                    class="btn btn-sm"
+                    [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                    [class.btn-ghost]="pendingDeleteId() !== row.id"
+                  >
+                    {{
+                      pendingDeleteId() === row.id
+                        ? ('common.confirmYes' | translate)
+                        : ('common.delete' | translate)
+                    }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">
+        {{ editing() ? ('academic.editCourse' | translate) : ('academic.newCourse' | translate) }}
+      </h3>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <label class="field">
+          {{ 'academic.code' | translate }}
+          <input
+            type="text"
+            [formControl]="form.controls.code"
+            dir="ltr"
+            class="input text-left"
+            placeholder="CS211"
+          />
+        </label>
+        <label class="field">
+          {{ 'academic.courseTitle' | translate }}
+          <input type="text" [formControl]="form.controls.title" class="input" />
+        </label>
+        <label class="field">
+          {{ 'academic.department' | translate }}
+          <input type="text" [formControl]="form.controls.department" class="input" />
+        </label>
+        <label class="field">
+          {{ 'academic.level' | translate }}
+          <input
+            type="number"
+            [formControl]="form.controls.academicLevel"
+            min="1"
+            max="7"
+            dir="ltr"
+            class="input text-left"
+          />
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

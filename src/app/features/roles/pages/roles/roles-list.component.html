@@ -1,0 +1,168 @@
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'roles.title' | translate }}</h2>
+    </div>
+    <button *appHasPermission="P.rolesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      {{ 'roles.newRole' | translate }}
+    </button>
+  </div>
+
+  <input
+    type="search"
+    [value]="search()"
+    (input)="onSearch($any($event.target).value)"
+    [placeholder]="'common.search' | translate"
+    class="input mb-4 max-w-sm"
+  />
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="grid-table min-w-160">
+        <thead>
+          <tr>
+            <th>{{ 'roles.name' | translate }}</th>
+            <th>{{ 'roles.description' | translate }}</th>
+            <th>{{ 'roles.users' | translate }}</th>
+            <th>{{ 'roles.permissions' | translate }}</th>
+            <th>{{ 'common.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of items(); track row.id) {
+            <tr>
+              <td class="cell-main" dir="ltr">{{ row.name }}</td>
+              <td>{{ row.description ?? '—' }}</td>
+              <td><span class="badge badge-indigo">{{ row.usersCount }}</span></td>
+              <td><span class="badge badge-slate">{{ row.permissionsCount }}</span></td>
+              <td>
+                <div class="row-actions" *appHasPermission="P.rolesUpdate">
+                  <button type="button" (click)="openPermissions(row)" class="btn btn-primary btn-sm">
+                    {{ 'roles.permissions' | translate }}
+                  </button>
+                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                  <button
+                    *appHasPermission="P.rolesDelete"
+                    type="button"
+                    (click)="delete(row)"
+                    class="btn btn-sm"
+                    [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                    [class.btn-ghost]="pendingDeleteId() !== row.id"
+                  >
+                    {{
+                      pendingDeleteId() === row.id
+                        ? ('common.confirmYes' | translate)
+                        : ('common.delete' | translate)
+                    }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">
+        {{ editing() ? ('roles.editRole' | translate) : ('roles.newRole' | translate) }}
+      </h3>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <label class="field">
+          {{ 'roles.name' | translate }}
+          <input
+            type="text"
+            [formControl]="form.controls.name"
+            dir="ltr"
+            class="input text-left"
+            placeholder="Supervisor"
+          />
+        </label>
+        <label class="field">
+          {{ 'roles.description' | translate }}
+          <textarea [formControl]="form.controls.description" rows="2" class="input"></textarea>
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showPermsModal() && permsTarget()) {
+  <div class="modal-backdrop" (click)="showPermsModal.set(false)">
+    <div class="modal-panel max-w-2xl!" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'roles.permissions' | translate }} — {{ permsTarget()!.name }}</h3>
+      <p class="page-subtitle mb-4">{{ 'roles.matrixHint' | translate }}</p>
+      <div class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
+        @for (group of grouped(); track group[0]) {
+          <fieldset class="rounded-xl border border-slate-200 p-3">
+            <label class="mb-2 flex cursor-pointer items-center gap-2 text-sm font-extrabold">
+              <input
+                type="checkbox"
+                class="check"
+                [checked]="resourceChecked(group[0])"
+                (change)="toggleResource(group[0], $any($event.target).checked)"
+              />
+              {{ group[0] }}
+              <span class="badge badge-slate">{{ group[1].length }}</span>
+            </label>
+            <div class="grid gap-1.5 sm:grid-cols-2">
+              @for (p of group[1]; track p.id) {
+                <label
+                  class="flex cursor-pointer items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs transition hover:bg-indigo-50"
+                  [title]="p.name"
+                >
+                  <input
+                    type="checkbox"
+                    class="check"
+                    [checked]="selectedPerms().includes(p.id)"
+                    (change)="togglePerm(p.id, $any($event.target).checked)"
+                  />
+                  <span class="font-semibold">{{ p.displayName }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+      </div>
+      @if (permsError()) {
+        <p class="form-error mt-3">{{ permsError() }}</p>
+      }
+      <div class="modal-actions mt-4">
+        <button type="button" (click)="showPermsModal.set(false)" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="button" (click)="savePermissions()" [disabled]="permsSaving()" class="btn btn-primary">
+          {{ 'common.save' | translate }} ({{ selectedPerms().length }})
+        </button>
+      </div>
+    </div>
+  </div>
+}

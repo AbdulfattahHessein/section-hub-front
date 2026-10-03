@@ -1,0 +1,443 @@
+<div class="mb-4">
+  <a routerLink="/sections" class="btn btn-ghost btn-sm">‹ {{ 'sections.title' | translate }}</a>
+</div>
+
+@if (error() && !section()) {
+  <div class="alert-error">
+    <span>{{ error() }}</span>
+    <button type="button" (click)="loadAll()">{{ 'common.retry' | translate }}</button>
+  </div>
+}
+
+@if (loading() && !section()) {
+  <p class="loading-state">{{ 'common.loading' | translate }}</p>
+}
+
+@if (section(); as s) {
+  <section class="card mb-4">
+    <div class="page-head">
+      <div>
+        <h2 class="page-title">{{ s.courseCode }} — {{ s.sectionNumber }}</h2>
+        <p class="page-subtitle">
+          {{ 'sections.capacity' | translate }}: {{ s.maxCapacity }} •
+          {{ 'sections.staff' | translate }}:
+          @for (m of s.staff; track m.tA_UserId) {
+            {{ m.tA_Name }}@if (m.isPrimary) { ({{ 'sections.primary' | translate }}) }@if (!$last) {،}
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card mb-4">
+    <div class="page-head">
+      <h3 class="page-title text-base">{{ 'sections.slots' | translate }}</h3>
+      <button *appHasPermission="P.slotsCreate" type="button" (click)="openSlotCreate()" class="btn btn-primary btn-sm">
+        {{ 'sections.newSlot' | translate }}
+      </button>
+    </div>
+    @if (slots().length === 0) {
+      <p class="cell-dim">{{ 'common.empty' | translate }}</p>
+    } @else {
+      <div class="table-scroll">
+        <table class="grid-table min-w-140">
+          <thead>
+            <tr>
+              <th>{{ 'sections.day' | translate }}</th>
+              <th>{{ 'sections.time' | translate }}</th>
+              <th>{{ 'venues.title' | translate }}</th>
+              <th>{{ 'common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of slots(); track row.id) {
+              <tr>
+                <td class="cell-main">{{ dayKey(row.dayOfWeek) | translate }}</td>
+                <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
+                <td>{{ row.venueName }}</td>
+                <td>
+                  <div class="row-actions" *appHasPermission="P.slotsUpdate">
+                    <button type="button" (click)="openSlotEdit(row)" class="btn btn-ghost btn-sm">
+                      {{ 'common.edit' | translate }}
+                    </button>
+                    <button
+                      *appHasPermission="P.slotsDelete"
+                      type="button"
+                      (click)="deleteSlot(row)"
+                      class="btn btn-sm"
+                      [class.btn-danger-soft]="pendingDeleteSlotId() === row.id"
+                      [class.btn-ghost]="pendingDeleteSlotId() !== row.id"
+                    >
+                      {{
+                        pendingDeleteSlotId() === row.id
+                          ? ('common.confirmYes' | translate)
+                          : ('common.delete' | translate)
+                      }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="card mb-4">
+    <div class="page-head">
+      <h3 class="page-title text-base">{{ 'sections.roster' | translate }} ({{ roster().length }})</h3>
+      <button *appHasPermission="P.enrollmentsCreate" type="button" (click)="openEnroll()" class="btn btn-primary btn-sm">
+        {{ 'sections.enroll' | translate }}
+      </button>
+    </div>
+    @if (roster().length === 0) {
+      <p class="cell-dim">{{ 'common.empty' | translate }}</p>
+    } @else {
+      <div class="table-scroll">
+        <table class="grid-table min-w-140">
+          <thead>
+            <tr>
+              <th>{{ 'users.name' | translate }}</th>
+              <th>{{ 'users.email' | translate }}</th>
+              <th>{{ 'users.universityCode' | translate }}</th>
+              <th>{{ 'common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of roster(); track row.studentId) {
+              <tr>
+                <td class="cell-main">{{ row.name }}</td>
+                <td dir="ltr">{{ row.email }}</td>
+                <td dir="ltr">{{ row.universityCode ?? '—' }}</td>
+                <td>
+                  <button
+                    *appHasPermission="P.enrollmentsDelete"
+                    type="button"
+                    (click)="unenroll(row)"
+                    class="btn btn-sm"
+                    [class.btn-danger-soft]="pendingUnenrollId() === row.studentId"
+                    [class.btn-ghost]="pendingUnenrollId() !== row.studentId"
+                  >
+                    {{
+                      pendingUnenrollId() === row.studentId
+                        ? ('common.confirmYes' | translate)
+                        : ('sections.unenroll' | translate)
+                    }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <div class="page-head">
+      <h3 class="page-title text-base">{{ 'sections.sessions' | translate }}</h3>
+      <div class="flex gap-2" *appHasPermission="P.sessionsCreate">
+        <button type="button" (click)="openSessionCreate()" class="btn btn-ghost btn-sm">
+          {{ 'sections.newSession' | translate }}
+        </button>
+        <button type="button" (click)="openMakeup()" class="btn btn-primary btn-sm">
+          {{ 'sections.makeup' | translate }}
+        </button>
+      </div>
+    </div>
+    @if (sessions().length === 0) {
+      <p class="cell-dim">{{ 'common.empty' | translate }}</p>
+    } @else {
+      <div class="table-scroll">
+        <table class="grid-table min-w-180">
+          <thead>
+            <tr>
+              <th>{{ 'sections.week' | translate }}</th>
+              <th>{{ 'academic.startDate' | translate }}</th>
+              <th>{{ 'sections.time' | translate }}</th>
+              <th>{{ 'venues.title' | translate }}</th>
+              <th>{{ 'sections.effectiveTA' | translate }}</th>
+              <th>{{ 'academic.status' | translate }}</th>
+              <th>{{ 'common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of sessions(); track row.id) {
+              <tr>
+                <td><span class="badge badge-indigo">{{ row.weekNumber }}</span></td>
+                <td>{{ row.date | localDate }}</td>
+                <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
+                <td>{{ row.venueName }}</td>
+                <td>{{ row.effectiveTA_Name }}</td>
+                <td>
+                  <span class="badge" [class]="statusBadge(row.status)">{{ statusKey(row.status) | translate }}</span>
+                  @if (row.changeReason) {
+                    <div class="cell-dim mt-1">{{ row.changeReason }}</div>
+                  }
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <a *appHasPermission="P.attendanceView" [routerLink]="['/attendance', row.id]" class="btn btn-primary btn-sm">
+                      {{ 'attendance.title' | translate }}
+                    </a>
+                    <button *appHasPermission="P.sessionsUpdate" type="button" (click)="openUpdate(row)" class="btn btn-ghost btn-sm">
+                      {{ 'sections.reschedule' | translate }}
+                    </button>
+                    <button *appHasPermission="P.sessionsUpdate" type="button" (click)="openSubstitute(row)" class="btn btn-ghost btn-sm">
+                      {{ 'sections.substitute' | translate }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+
+@if (modal() === 'slot') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.newSlot' | translate }}</h3>
+      <form [formGroup]="slotForm" (ngSubmit)="submitSlot()" class="modal-form">
+        <label class="field">
+          {{ 'venues.title' | translate }}
+          <select [formControl]="slotForm.controls.venueId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (v of venues(); track v.id) {
+              <option [value]="v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'sections.day' | translate }}
+          <select [formControl]="slotForm.controls.dayOfWeek" class="input">
+            @for (d of weekDays; track d) {
+              <option [ngValue]="d">{{ dayKey(d) | translate }}</option>
+            }
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field">
+            {{ 'sections.from' | translate }}
+            <input type="time" [formControl]="slotForm.controls.startTime" dir="ltr" class="input text-left" />
+          </label>
+          <label class="field">
+            {{ 'sections.to' | translate }}
+            <input type="time" [formControl]="slotForm.controls.endTime" dir="ltr" class="input text-left" />
+          </label>
+        </div>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">{{ 'common.cancel' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'enroll') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.enroll' | translate }}</h3>
+      <form [formGroup]="enrollForm" (ngSubmit)="submitEnroll()" class="modal-form">
+        <label class="field">
+          {{ 'users.name' | translate }}
+          <select [formControl]="enrollForm.controls.studentId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (s of students(); track s.id) {
+              <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>
+            }
+          </select>
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">{{ 'common.cancel' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'session') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.newSession' | translate }}</h3>
+      <form [formGroup]="sessionForm" (ngSubmit)="submitSession()" class="modal-form">
+        <label class="field">
+          {{ 'sections.week' | translate }}
+          <input type="number" [formControl]="sessionForm.controls.weekNumber" min="1" dir="ltr" class="input text-left" />
+        </label>
+        <label class="field">
+          {{ 'academic.startDate' | translate }}
+          <input type="date" [formControl]="sessionForm.controls.date" class="input" />
+        </label>
+        <label class="field">
+          {{ 'venues.title' | translate }} ({{ 'sections.optional' | translate }})
+          <select [formControl]="sessionForm.controls.venueId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (v of venues(); track v.id) {
+              <option [value]="v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field">
+            {{ 'sections.from' | translate }}
+            <input type="time" [formControl]="sessionForm.controls.startTime" dir="ltr" class="input text-left" />
+          </label>
+          <label class="field">
+            {{ 'sections.to' | translate }}
+            <input type="time" [formControl]="sessionForm.controls.endTime" dir="ltr" class="input text-left" />
+          </label>
+        </div>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">{{ 'common.cancel' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'makeup') {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.makeup' | translate }}</h3>
+      <form [formGroup]="makeupForm" (ngSubmit)="submitMakeup()" class="modal-form">
+        <label class="field">
+          {{ 'sections.week' | translate }}
+          <input type="number" [formControl]="makeupForm.controls.weekNumber" min="1" dir="ltr" class="input text-left" />
+        </label>
+        <label class="field">
+          {{ 'venues.title' | translate }}
+          <select [formControl]="makeupForm.controls.venueId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (v of venues(); track v.id) {
+              <option [value]="v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'academic.startDate' | translate }}
+          <input type="date" [formControl]="makeupForm.controls.date" class="input" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field">
+            {{ 'sections.from' | translate }}
+            <input type="time" [formControl]="makeupForm.controls.startTime" dir="ltr" class="input text-left" />
+          </label>
+          <label class="field">
+            {{ 'sections.to' | translate }}
+            <input type="time" [formControl]="makeupForm.controls.endTime" dir="ltr" class="input text-left" />
+          </label>
+        </div>
+        <label class="field">
+          {{ 'sections.reason' | translate }}
+          <input type="text" [formControl]="makeupForm.controls.changeReason" class="input" />
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">{{ 'common.cancel' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'update' && targetSession()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.reschedule' | translate }}</h3>
+      <form [formGroup]="updateForm" (ngSubmit)="submitUpdate()" class="modal-form">
+        <label class="field">
+          {{ 'venues.title' | translate }}
+          <select [formControl]="updateForm.controls.venueId" class="input">
+            @for (v of venues(); track v.id) {
+              <option [value]="v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'academic.startDate' | translate }}
+          <input type="date" [formControl]="updateForm.controls.date" class="input" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field">
+            {{ 'sections.from' | translate }}
+            <input type="time" [formControl]="updateForm.controls.startTime" dir="ltr" class="input text-left" />
+          </label>
+          <label class="field">
+            {{ 'sections.to' | translate }}
+            <input type="time" [formControl]="updateForm.controls.endTime" dir="ltr" class="input text-left" />
+          </label>
+        </div>
+        <label class="field">
+          {{ 'academic.status' | translate }}
+          <select [formControl]="updateForm.controls.status" class="input">
+            @for (s of statuses; track s) {
+              <option [ngValue]="s">{{ statusKey(s) | translate }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'sections.reason' | translate }}
+          <input type="text" [formControl]="updateForm.controls.changeReason" class="input" />
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">{{ 'common.cancel' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (modal() === 'substitute' && targetSession()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.substitute' | translate }}</h3>
+      <p class="page-subtitle mb-4">{{ targetSession()!.effectiveTA_Name }}</p>
+      <form [formGroup]="substituteForm" (ngSubmit)="submitSubstitute()" class="modal-form">
+        <label class="field">
+          {{ 'sections.substituteTA' | translate }}
+          <select [formControl]="substituteForm.controls.taId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (t of tas(); track t.id) {
+              <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'sections.reason' | translate }}
+          <input type="text" [formControl]="substituteForm.controls.changeReason" class="input" />
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">{{ 'common.cancel' | translate }}</button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">{{ 'common.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

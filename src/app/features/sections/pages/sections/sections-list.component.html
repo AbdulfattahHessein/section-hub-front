@@ -1,0 +1,201 @@
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'sections.title' | translate }}</h2>
+    </div>
+    <button *appHasPermission="P.sectionsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      {{ 'sections.newSection' | translate }}
+    </button>
+  </div>
+
+  <select
+    [value]="filterOfferingId()"
+    (change)="onFilterOffering($any($event.target).value)"
+    class="input mb-4 max-w-sm"
+  >
+    <option value="">{{ 'sections.allOfferings' | translate }}</option>
+    @for (o of offerings(); track o.id) {
+      <option [value]="o.id">{{ offeringLabel(o) }}</option>
+    }
+  </select>
+
+  @if (error()) {
+    <div class="alert-error">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+  } @else {
+    <div class="table-scroll">
+      <table class="grid-table min-w-180">
+        <thead>
+          <tr>
+            <th>{{ 'academic.course' | translate }}</th>
+            <th>{{ 'sections.number' | translate }}</th>
+            <th>{{ 'sections.capacity' | translate }}</th>
+            <th>{{ 'sections.staff' | translate }}</th>
+            <th>{{ 'common.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of items(); track row.id) {
+            <tr>
+              <td class="cell-main">{{ row.courseCode }}</td>
+              <td><span class="badge badge-indigo">{{ row.sectionNumber }}</span></td>
+              <td>{{ row.maxCapacity }}</td>
+              <td>
+                <span class="flex flex-wrap gap-1">
+                  @for (s of row.staff; track s.tA_UserId) {
+                    <span class="badge" [class.badge-green]="s.isPrimary" [class.badge-slate]="!s.isPrimary">
+                      {{ s.tA_Name }}
+                    </span>
+                  }
+                  @if (row.staff.length === 0) {
+                    <span class="cell-dim">—</span>
+                  }
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
+                    {{ 'sections.manage' | translate }}
+                  </a>
+                  <button *appHasPermission="P.sectionsUpdate" type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+                    {{ 'common.edit' | translate }}
+                  </button>
+                  <button *appHasPermission="P.sectionsUpdate" type="button" (click)="openStaff(row)" class="btn btn-ghost btn-sm">
+                    {{ 'sections.staff' | translate }}
+                  </button>
+                  <button
+                    *appHasPermission="P.sectionsDelete"
+                    type="button"
+                    (click)="delete(row)"
+                    class="btn btn-sm"
+                    [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                    [class.btn-ghost]="pendingDeleteId() !== row.id"
+                  >
+                    {{
+                      pendingDeleteId() === row.id
+                        ? ('common.confirmYes' | translate)
+                        : ('common.delete' | translate)
+                    }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">
+        {{ editing() ? ('sections.editSection' | translate) : ('sections.newSection' | translate) }}
+      </h3>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <label class="field">
+          {{ 'academic.offerings' | translate }}
+          <select [formControl]="form.controls.courseOfferingId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (o of offerings(); track o.id) {
+              <option [value]="o.id">{{ offeringLabel(o) }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          {{ 'sections.number' | translate }}
+          <input
+            type="text"
+            [formControl]="form.controls.sectionNumber"
+            dir="ltr"
+            class="input text-left"
+            placeholder="S1"
+          />
+        </label>
+        <label class="field">
+          {{ 'sections.capacity' | translate }}
+          <input
+            type="number"
+            [formControl]="form.controls.maxCapacity"
+            min="1"
+            dir="ltr"
+            class="input text-left"
+          />
+        </label>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="closeModal()" class="btn btn-ghost">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" [disabled]="saving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showStaffModal() && staffTarget()) {
+  <div class="modal-backdrop" (click)="showStaffModal.set(false)">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'sections.staff' | translate }}</h3>
+      <p class="page-subtitle mb-4">{{ staffTarget()!.sectionNumber }}</p>
+      <div class="mb-4 flex flex-col gap-2">
+        @for (s of staffTarget()!.staff; track s.tA_UserId) {
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <span class="font-bold">
+              {{ s.tA_Name }}
+              @if (s.isPrimary) {
+                <span class="badge badge-green">{{ 'sections.primary' | translate }}</span>
+              }
+            </span>
+            <button type="button" (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
+              {{ 'common.delete' | translate }}
+            </button>
+          </div>
+        }
+        @if (staffTarget()!.staff.length === 0) {
+          <p class="cell-dim">{{ 'common.empty' | translate }}</p>
+        }
+      </div>
+      <form [formGroup]="staffForm" (ngSubmit)="assignStaff()" class="modal-form">
+        <label class="field">
+          {{ 'sections.assignTA' | translate }}
+          <select [formControl]="staffForm.controls.taUserId" class="input">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (t of tas(); track t.id) {
+              <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
+            }
+          </select>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
+          <input type="checkbox" [formControl]="staffForm.controls.isPrimary" class="check" />
+          {{ 'sections.primary' | translate }}
+        </label>
+        @if (staffError()) {
+          <p class="form-error">{{ staffError() }}</p>
+        }
+        <div class="modal-actions">
+          <button type="button" (click)="showStaffModal.set(false)" class="btn btn-ghost">
+            {{ 'common.close' | translate }}
+          </button>
+          <button type="submit" [disabled]="staffSaving()" class="btn btn-primary">
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

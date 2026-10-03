@@ -41,6 +41,12 @@ export class AuthService {
       .pipe(map((res) => res.data?.user ?? null));
   }
 
+  myPermissions(): Observable<string[]> {
+    return this.http
+      .get<ApiResponse<string[]>>(`${this.base}/api/permissions/mine`)
+      .pipe(map((res) => res.data ?? []));
+  }
+
   logout(): Observable<unknown> {
     return this.http.post(`${this.base}/api/auth/logout`, {});
   }

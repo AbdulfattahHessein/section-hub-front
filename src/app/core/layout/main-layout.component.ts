@@ -1,20 +1,29 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from '../auth/auth.store';
+import { HasPermissionDirective } from '../auth/has-permission.directive';
 import { LanguageService } from '../i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { NotificationsService } from '../../features/notifications/services/notifications.service';
+import { AppPermissions } from '../auth/permissions';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, HasPermissionDirective],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css',
 })
 export class MainLayoutComponent {
   readonly store = inject(AuthStore);
   readonly lang = inject(LanguageService);
+  readonly notifications = inject(NotificationsService);
+  readonly P = AppPermissions;
   private readonly router = inject(Router);
+
+  constructor() {
+    this.notifications.refreshUnread();
+  }
 
   logout(): void {
     this.store.logout();

@@ -1,15 +1,27 @@
-<section class="rounded-2xl bg-white p-6 shadow">
-  <h2 class="mb-1 text-lg font-bold">{{ 'dashboard.title' | translate }}</h2>
-  <p class="mb-4 text-sm text-slate-500">{{ 'dashboard.empty' | translate }}</p>
-  <div class="grid gap-3 text-sm sm:grid-cols-2">
-    <div class="rounded-xl bg-slate-50 p-4">
-      <div class="text-slate-500">{{ 'dashboard.user' | translate }}</div>
-      <div class="font-semibold">{{ store.user()?.name }} ({{ store.user()?.email }})</div>
-    </div>
-    <div class="rounded-xl bg-slate-50 p-4">
-      <div class="text-slate-500">{{ 'dashboard.roles' | translate }}</div>
-      <div class="font-semibold">{{ store.user()?.roles?.join('، ') }}</div>
-    </div>
-  </div>
-  <p class="mt-4 text-xs text-slate-400">{{ 'dashboard.next' | translate }}</p>
+<section class="card mb-4">
+  <h2 class="page-title">{{ 'dashboard.welcome' | translate }}، {{ store.user()?.name }}</h2>
+  <p class="page-subtitle">
+    {{ store.user()?.email }} •
+    {{ store.user()?.roles?.join('، ') }}
+    @if (notifications.unreadCount() > 0) {
+      • <a routerLink="/notifications" class="font-bold text-indigo-700 underline underline-offset-2">
+        {{ 'dashboard.unread' | translate }}: {{ notifications.unreadCount() }}
+      </a>
+    }
+  </p>
+</section>
+
+<section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  @for (link of links; track link.route) {
+    <a
+      *appHasPermission="link.permission"
+      [routerLink]="link.route"
+      class="card group p-5 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg"
+    >
+      <span class="mb-1 block font-extrabold text-slate-900 group-hover:text-indigo-700">
+        {{ link.titleKey | translate }}
+      </span>
+      <span class="block text-sm text-slate-500">{{ link.descKey | translate }}</span>
+    </a>
+  }
 </section>

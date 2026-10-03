@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import {
-  FormBuilder,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
@@ -21,7 +20,6 @@ import { DynamicValidatorMessage } from '../../../shared/dynamic-error/core/dyna
 export class LoginComponent {
   readonly store = inject(AuthStore);
   readonly lang = inject(LanguageService);
-  private readonly fb = inject(FormBuilder);
 
   readonly form = new FormGroup({
     email: new FormControl('', {
