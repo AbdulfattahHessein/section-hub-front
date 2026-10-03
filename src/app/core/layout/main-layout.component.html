@@ -62,6 +62,9 @@
       <a *appHasPermission="P.sectionsView" routerLink="/sections" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
         <span class="dot"></span>{{ 'sections.title' | translate }}
       </a>
+      <a *appHasPermission="P.sessionsView" routerLink="/sections/schedule" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+        <span class="dot"></span>{{ 'sections.schedule' | translate }}
+      </a>
       <a *appHasPermission="P.calendarView" routerLink="/sections/calendar" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
         <span class="dot"></span>{{ 'sections.calendar' | translate }}
       </a>

@@ -29,8 +29,12 @@ export class CurriculumWeeksService {
     return this.http.put(`${this.base}/${id}`, { id, weekNumber, title, objectives });
   }
 
-  publish(id: string, isPublished: boolean): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/publish`, { id, isPublished });
+  publish(id: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/publish`, null);
+  }
+
+  unpublish(id: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/unpublish`, null);
   }
 
   delete(id: string): Observable<unknown> {

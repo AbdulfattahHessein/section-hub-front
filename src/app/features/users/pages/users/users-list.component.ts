@@ -284,7 +284,8 @@ export class UsersListComponent {
   }
 
   toggleActive(row: User): void {
-    this.api.setActive(row.id, !row.isActive).subscribe({
+    const call = row.isActive ? this.api.deactivate(row.id) : this.api.activate(row.id);
+    call.subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
     });

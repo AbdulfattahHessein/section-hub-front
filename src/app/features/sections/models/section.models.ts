@@ -71,6 +71,8 @@ export interface Session {
   id: string;
   sectionId: string;
   sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
   weekNumber: number;
   venueId: string;
   venueName: string;

@@ -32,7 +32,11 @@ export class AcademicYearsService {
     return this.http.put(`${this.base}/${id}/active`, {});
   }
 
-  setArchived(id: string, isArchived: boolean): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/archive`, { id, isArchived });
+  archive(id: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/archive`, null);
+  }
+
+  unarchive(id: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/unarchive`, null);
   }
 }

@@ -149,7 +149,8 @@ export class YearsListComponent {
   }
 
   toggleArchive(row: AcademicYear): void {
-    this.api.setArchived(row.id, !row.isArchived).subscribe({
+    const call = row.isArchived ? this.api.unarchive(row.id) : this.api.archive(row.id);
+    call.subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
     });

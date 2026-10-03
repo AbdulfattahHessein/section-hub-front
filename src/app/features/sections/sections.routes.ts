@@ -18,6 +18,13 @@ export const sectionsRoutes: Routes = [
       import('./pages/calendar/calendar-list.component').then((m) => m.CalendarListComponent),
   },
   {
+    path: 'schedule',
+    canActivate: [permissionGuard],
+    data: { permission: AppPermissions.sessionsView },
+    loadComponent: () =>
+      import('./pages/schedule/schedule-list.component').then((m) => m.ScheduleListComponent),
+  },
+  {
     path: ':id',
     canActivate: [permissionGuard],
     data: { permission: AppPermissions.sectionsView },

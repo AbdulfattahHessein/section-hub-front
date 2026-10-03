@@ -36,8 +36,12 @@ export class UsersService {
     return this.http.put(`${this.base}/${id}/roles`, { id, roleNames });
   }
 
-  setActive(id: string, isActive: boolean): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/active`, { id, isActive });
+  activate(id: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/activate`, null);
+  }
+
+  deactivate(id: string): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/deactivate`, null);
   }
 
   resetPassword(id: string, newPassword: string): Observable<unknown> {

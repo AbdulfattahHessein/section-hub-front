@@ -249,7 +249,8 @@ export class CurriculumListComponent {
   }
 
   togglePublish(row: CurriculumWeek): void {
-    this.weeksApi.publish(row.id, !row.isPublished).subscribe({
+    const call = row.isPublished ? this.weeksApi.unpublish(row.id) : this.weeksApi.publish(row.id);
+    call.subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
     });
