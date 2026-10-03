@@ -1,5 +1,5 @@
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -22,6 +22,7 @@ import {
 import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
 import { CurriculumWeeksService } from '../../services/curriculum-weeks.service';
 import { SectionNoticesService } from '../../services/section-notices.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 
 type ModalKind =
   | null
@@ -40,6 +41,7 @@ export class CurriculumListComponent {
   private readonly weeksApi = inject(CurriculumWeeksService);
   private readonly resourcesApi = inject(CurriculumResourcesService);
   private readonly noticesApi = inject(SectionNoticesService);
+  private readonly academic = inject(AcademicContextService);
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
@@ -99,7 +101,19 @@ export class CurriculumListComponent {
   });
 
   constructor() {
-    this.lookup.offerings().subscribe({ next: (o) => this.offerings.set(o) });
+    effect(() => {
+      const t = this.academic.termId();
+      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
+        next: (o) => {
+          this.offerings.set(o);
+          if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
+            this.filterOfferingId.set('');
+            this.expandedWeekId.set(null);
+            this.load();
+          }
+        },
+      });
+    });
     this.load();
   }
 
@@ -124,7 +138,7 @@ export class CurriculumListComponent {
         : o.termType === TermType.Spring
           ? this.translate.instant('academic.spring')
           : this.translate.instant('academic.summer');
-    return `${o.courseCode} — ${o.academicYearName} (${term})`;
+    return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
   weekNotices(weekId: string): SectionNotice[] {

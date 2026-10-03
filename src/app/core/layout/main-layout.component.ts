@@ -3,7 +3,10 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthStore } from '../auth/auth.store';
 import { HasPermissionDirective } from '../auth/has-permission.directive';
 import { LanguageService } from '../i18n/language.service';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AcademicContextService } from '../academic/academic-context.service';
+import { TermOption } from '../lookup/lookup.service';
+import { TermType } from '../../features/academic/models/academic.models';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
 import { AppPermissions } from '../auth/permissions';
 
@@ -18,11 +21,24 @@ export class MainLayoutComponent {
   readonly store = inject(AuthStore);
   readonly lang = inject(LanguageService);
   readonly notifications = inject(NotificationsService);
+  readonly academic = inject(AcademicContextService);
+  private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
   private readonly router = inject(Router);
 
   constructor() {
+    this.academic.init();
     this.notifications.refreshUnread();
+  }
+
+  termLabel(t: TermOption): string {
+    const type =
+      t.termType === TermType.Fall
+        ? this.translate.instant('academic.fall')
+        : t.termType === TermType.Spring
+          ? this.translate.instant('academic.spring')
+          : this.translate.instant('academic.summer');
+    return `${t.academicYearName} — ${type}`;
   }
 
   logout(): void {

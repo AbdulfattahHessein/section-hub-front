@@ -14,7 +14,7 @@
     class="input mb-4 max-w-sm"
   >
     <option value="">{{ 'academic.allYears' | translate }}</option>
-    @for (y of years(); track y.id) {
+    @for (y of academic.years(); track y.id) {
       <option [value]="y.id">{{ y.name }}</option>
     }
   </select>

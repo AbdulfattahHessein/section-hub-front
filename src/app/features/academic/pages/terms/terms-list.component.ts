@@ -1,5 +1,5 @@
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -15,7 +15,7 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { Term, TermType } from '../../models/academic.models';
-import { LookupService, YearOption } from '../../../../core/lookup/lookup.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { TermsService } from '../../services/terms.service';
 
 const dateRangeValidator: ValidatorFn = (
@@ -37,7 +37,7 @@ const dateRangeValidator: ValidatorFn = (
 })
 export class TermsListComponent {
   private readonly api = inject(TermsService);
-  private readonly lookup = inject(LookupService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
 
@@ -45,7 +45,6 @@ export class TermsListComponent {
   readonly termTypes = [TermType.Fall, TermType.Spring, TermType.Summer];
 
   readonly items = signal<Term[]>([]);
-  readonly years = signal<YearOption[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly filterYearId = signal('');
@@ -78,8 +77,15 @@ export class TermsListComponent {
   );
 
   constructor() {
-    this.lookup.years().subscribe({ next: (y) => this.years.set(y) });
-    this.load();
+    // Global academic year is the default filter; local override sticks
+    // until the global selection changes again.
+    effect(() => {
+      const y = this.academic.yearId();
+      if (y !== this.filterYearId()) {
+        this.filterYearId.set(y);
+        this.load();
+      }
+    });
   }
 
   load(): void {

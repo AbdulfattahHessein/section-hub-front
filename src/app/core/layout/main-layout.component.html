@@ -80,6 +80,34 @@
       </a>
     </div>
   </nav>
+  <div class="contextbar">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-1.5 text-xs">
+      <label class="flex items-center gap-1.5 font-semibold text-slate-600">
+        {{ 'academic.academicYear' | translate }}
+        <select
+          [value]="academic.yearId()"
+          (change)="academic.setYear($any($event.target).value)"
+          class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs outline-none focus:border-indigo-400"
+        >
+          @for (y of academic.years(); track y.id) {
+            <option [value]="y.id">{{ y.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="flex items-center gap-1.5 font-semibold text-slate-600">
+        {{ 'academic.term' | translate }}
+        <select
+          [value]="academic.termId()"
+          (change)="academic.setTerm($any($event.target).value)"
+          class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs outline-none focus:border-indigo-400"
+        >
+          @for (t of academic.yearTerms(); track t.id) {
+            <option [value]="t.id">{{ termLabel(t) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
   <main class="page-wrap">
     <router-outlet />
   </main>

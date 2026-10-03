@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { AuthStore } from '../../../../core/auth/auth.store';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { TermType } from '../../../academic/models/academic.models';
@@ -27,6 +28,7 @@ export class GradebookComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   readonly auth = inject(AuthStore);
+  private readonly academic = inject(AcademicContextService);
   readonly P = AppPermissions;
 
   readonly offerings = signal<OfferingOption[]>([]);
@@ -59,7 +61,21 @@ export class GradebookComponent {
   });
 
   constructor() {
-    this.lookup.offerings().subscribe({ next: (o) => this.offerings.set(o) });
+    // Offerings dropdown follows the global term; stale selection resets.
+    effect(() => {
+      const t = this.academic.termId();
+      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
+        next: (o) => {
+          this.offerings.set(o);
+          if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
+            this.filterOfferingId.set('');
+            this.filterSectionId.set('');
+            this.book.set(null);
+            this.sections.set([]);
+          }
+        },
+      });
+    });
   }
 
   offeringLabel(o: OfferingOption): string {
@@ -69,7 +85,7 @@ export class GradebookComponent {
         : o.termType === TermType.Spring
           ? this.translate.instant('academic.spring')
           : this.translate.instant('academic.summer');
-    return `${o.courseCode} — ${o.academicYearName} (${term})`;
+    return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
   load(): void {

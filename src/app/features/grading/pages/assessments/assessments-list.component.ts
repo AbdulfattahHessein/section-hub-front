@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -11,6 +11,7 @@ import {
   OfferingOption,
   WeekOption,
 } from '../../../../core/lookup/lookup.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
 import { AssessmentsService } from '../../services/assessments.service';
 
@@ -24,6 +25,7 @@ import { AssessmentsService } from '../../services/assessments.service';
 export class AssessmentsListComponent {
   private readonly api = inject(AssessmentsService);
   private readonly lookup = inject(LookupService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
 
@@ -61,7 +63,19 @@ export class AssessmentsListComponent {
   });
 
   constructor() {
-    this.lookup.offerings().subscribe({ next: (o) => this.offerings.set(o) });
+    effect(() => {
+      const t = this.academic.termId();
+      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
+        next: (o) => {
+          this.offerings.set(o);
+          if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
+            this.filterOfferingId.set('');
+            this.weeks.set([]);
+            this.load();
+          }
+        },
+      });
+    });
     this.load();
   }
 
@@ -81,7 +95,7 @@ export class AssessmentsListComponent {
         : o.termType === TermType.Spring
           ? this.translate.instant('academic.spring')
           : this.translate.instant('academic.summer');
-    return `${o.courseCode} — ${o.academicYearName} (${term})`;
+    return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
   load(): void {

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -11,6 +11,7 @@ import {
   OfferingOption,
   PersonOption as LookupPerson,
 } from '../../../../core/lookup/lookup.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
@@ -25,6 +26,7 @@ import { SectionsService } from '../../services/sections.service';
 export class SectionsListComponent {
   private readonly api = inject(SectionsService);
   private readonly lookup = inject(LookupService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
 
@@ -69,9 +71,20 @@ export class SectionsListComponent {
   });
 
   constructor() {
-    this.lookup.offerings().subscribe({ next: (o) => this.offerings.set(o) });
     this.lookup.people('TA').subscribe({ next: (t) => this.tas.set(t) });
-    this.load();
+    // Offerings dropdown follows the global term; stale selection resets.
+    effect(() => {
+      const t = this.academic.termId();
+      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
+        next: (o) => {
+          this.offerings.set(o);
+          if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
+            this.filterOfferingId.set('');
+          }
+          this.load();
+        },
+      });
+    });
   }
 
   offeringLabel(o: OfferingOption): string {
@@ -81,7 +94,7 @@ export class SectionsListComponent {
         : o.termType === TermType.Spring
           ? this.translate.instant('academic.spring')
           : this.translate.instant('academic.summer');
-    return `${o.courseCode} — ${o.academicYearName} (${term})`;
+    return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
   load(): void {

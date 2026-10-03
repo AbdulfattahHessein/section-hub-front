@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -12,8 +12,8 @@ import {
   LookupService,
   PersonOption as LookupPerson,
   TermOption,
-  YearOption,
 } from '../../../../core/lookup/lookup.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 
 @Component({
   selector: 'app-offerings-list',
@@ -25,11 +25,11 @@ import {
 export class OfferingsListComponent {
   private readonly api = inject(OfferingsService);
   private readonly lookup = inject(LookupService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
 
   readonly items = signal<Offering[]>([]);
-  readonly years = signal<YearOption[]>([]);
   readonly terms = signal<TermOption[]>([]);
   readonly courses = signal<CourseOption[]>([]);
   readonly instructors = signal<LookupPerson[]>([]);
@@ -67,11 +67,16 @@ export class OfferingsListComponent {
   });
 
   constructor() {
-    this.lookup.years().subscribe({ next: (y) => this.years.set(y) });
     this.lookup.terms().subscribe({ next: (t) => this.terms.set(t) });
     this.lookup.courses().subscribe({ next: (c) => this.courses.set(c) });
     this.lookup.people('LeadInstructor').subscribe({ next: (i) => this.instructors.set(i) });
-    this.load();
+    effect(() => {
+      const y = this.academic.yearId();
+      if (y !== this.filterYearId()) {
+        this.filterYearId.set(y);
+        this.load();
+      }
+    });
   }
 
   load(): void {

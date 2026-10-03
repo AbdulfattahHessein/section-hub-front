@@ -11,6 +11,7 @@ export interface OfferingOption {
   termType: number;
   academicYearName: string;
   courseCode: string;
+  courseTitle: string;
 }
 
 export interface SectionOption {
@@ -31,6 +32,7 @@ export interface TermOption {
   academicYearId: string;
   academicYearName: string;
   termType: number;
+  isCurrent: boolean;
 }
 
 export interface CourseOption {
@@ -74,8 +76,12 @@ export class LookupService {
       .pipe(map((res) => res.data ?? []));
   }
 
-  offerings(): Observable<OfferingOption[]> {
-    return this.get<OfferingOption>('offerings');
+  offerings(filter?: { termId?: string; academicYearId?: string }): Observable<OfferingOption[]> {
+    let params: HttpParams | undefined;
+    if (filter?.termId) params = (params ?? new HttpParams()).set('termId', filter.termId);
+    if (filter?.academicYearId)
+      params = (params ?? new HttpParams()).set('academicYearId', filter.academicYearId);
+    return this.get<OfferingOption>('offerings', params);
   }
 
   sections(courseOfferingId?: string): Observable<SectionOption[]> {

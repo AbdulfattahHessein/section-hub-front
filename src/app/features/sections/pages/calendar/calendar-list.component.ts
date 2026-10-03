@@ -1,5 +1,5 @@
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -7,6 +7,7 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { TermType } from '../../../academic/models/academic.models';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { LookupService, TermOption } from '../../../../core/lookup/lookup.service';
 import { CalendarException, CalendarExceptionScope } from '../../models/section.models';
 import { CalendarService } from '../../services/calendar.service';
@@ -21,6 +22,7 @@ import { CalendarService } from '../../services/calendar.service';
 export class CalendarListComponent {
   private readonly api = inject(CalendarService);
   private readonly lookup = inject(LookupService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
 
@@ -48,7 +50,13 @@ export class CalendarListComponent {
 
   constructor() {
     this.lookup.terms().subscribe({ next: (t) => this.terms.set(t) });
-    this.load();
+    effect(() => {
+      const t = this.academic.termId();
+      if (t !== this.filterTermId()) {
+        this.filterTermId.set(t);
+        this.load();
+      }
+    });
   }
 
   termLabel(t: TermOption): string {
