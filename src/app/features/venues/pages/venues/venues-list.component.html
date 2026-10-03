@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'venues.title' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.venuesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'venues.newVenue' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.venuesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'venues.newVenue' | translate }}
+      </button>
+    </div>
   </div>
 
   <div class="filters-grid sm:grid-cols-2">
@@ -36,7 +39,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-180">
         <thead>
           <tr>
@@ -104,6 +107,56 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.name }}</span>
+            <span class="badge badge-indigo">{{ row.capacity }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'venues.type' | translate }}</span>
+            <span>{{ venueTypeKey(row.venueType) | translate }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'venues.building' | translate }}</span>
+            <span>{{ row.building ?? '—' }}@if (row.floor) { • {{ row.floor }} }</span>
+          </div>
+          @if (hasLabInfo(row)) {
+            <div class="flex flex-wrap gap-1">
+              @if (row.labDetails!.computersCount != null) {
+                <span class="badge badge-slate">{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span>
+              }
+              @if (row.labDetails!.hasProjector) {
+                <span class="badge badge-slate">{{ 'venues.projector' | translate }}</span>
+              }
+              @if (row.labDetails!.hasInternet) {
+                <span class="badge badge-slate">{{ 'venues.internet' | translate }}</span>
+              }
+            </div>
+          }
+          <div class="m-card-actions" *appHasPermission="P.venuesUpdate">
+            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.venuesDelete"
+              type="button"
+              (click)="delete(row)"
+              class="btn btn-sm"
+              [class.btn-danger-soft]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </article>
+      }
     </div>
   }
 </section>

@@ -1,6 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -19,7 +20,7 @@ import { GradebookService } from '../../services/gradebook.service';
 @Component({
   selector: 'app-gradebook',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './gradebook.component.html',
   styleUrl: './gradebook.component.css',
 })
@@ -29,6 +30,7 @@ export class GradebookComponent {
   private readonly translate = inject(TranslateService);
   readonly auth = inject(AuthStore);
   private readonly academic = inject(AcademicContextService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly offerings = signal<OfferingOption[]>([]);
@@ -241,3 +243,5 @@ export class GradebookComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+

@@ -2,6 +2,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -19,7 +20,7 @@ import { SectionsService } from '../../services/sections.service';
 @Component({
   selector: 'app-sections-list',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './sections-list.component.html',
   styleUrl: './sections-list.component.css',
 })
@@ -28,6 +29,7 @@ export class SectionsListComponent {
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly items = signal<Section[]>([]);
@@ -97,6 +99,17 @@ export class SectionsListComponent {
     return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
+  sectionTerm(row: Section): string {
+    if (!row.termId) return '—';
+    const term =
+      row.termType === TermType.Fall
+        ? this.translate.instant('academic.fall')
+        : row.termType === TermType.Spring
+          ? this.translate.instant('academic.spring')
+          : this.translate.instant('academic.summer');
+    return `${row.academicYearName} — ${term}`;
+  }
+
   dayKey(d: number): string {
     return ['days.sunday', 'days.monday', 'days.tuesday', 'days.wednesday', 'days.thursday', 'days.friday', 'days.saturday'][d] ?? '';
   }
@@ -108,7 +121,8 @@ export class SectionsListComponent {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api.list(this.filterOfferingId() || undefined).subscribe({
+    const termId = this.academic.termId() || undefined;
+    this.api.list(this.filterOfferingId() || undefined, termId).subscribe({
       next: (rows) => {
         this.items.set(rows);
         this.loading.set(false);
@@ -253,3 +267,6 @@ export class SectionsListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

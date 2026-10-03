@@ -10,9 +10,10 @@ export class SectionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sections`;
 
-  list(courseOfferingId?: string): Observable<Section[]> {
+  list(courseOfferingId?: string, termId?: string): Observable<Section[]> {
     let params = new HttpParams();
     if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
+    if (termId) params = params.set('termId', termId);
     return this.http
       .get<ApiResponse<Section[]>>(this.base, { params })
       .pipe(map((res) => res.data ?? []));

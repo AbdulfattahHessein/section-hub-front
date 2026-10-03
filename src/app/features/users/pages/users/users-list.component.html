@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'users.title' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.usersCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'users.newUser' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.usersCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'users.newUser' | translate }}
+      </button>
+    </div>
   </div>
 
   <div class="filters-grid">
@@ -18,8 +21,8 @@
     />
     <select [value]="filterRole()" (change)="onFilterRole($any($event.target).value)" class="input">
       <option value="">{{ 'users.allRoles' | translate }}</option>
-      @for (r of roleNames; track r) {
-        <option [value]="r">{{ roleKey(r) | translate }}</option>
+      @for (r of roles(); track r.id) {
+        <option [value]="r.name">{{ roleKey(r.name) | translate }}</option>
       }
     </select>
     <select [value]="filterActive()" (change)="onFilterActive($any($event.target).value)" class="input">
@@ -41,7 +44,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-180">
         <thead>
           <tr>
@@ -101,6 +104,54 @@
         </tbody>
       </table>
     </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.name }}</span>
+            @if (row.isActive) {
+              <span class="badge badge-green">{{ 'users.active' | translate }}</span>
+            } @else {
+              <span class="badge badge-slate">{{ 'users.inactive' | translate }}</span>
+            }
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'users.email' | translate }}</span>
+            <span dir="ltr">{{ row.email }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'users.universityCode' | translate }}</span>
+            <span dir="ltr">{{ row.universityCode ?? '—' }}</span>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            @for (r of row.roles; track r) {
+              <span class="badge badge-indigo">{{ roleKey(r) | translate }}</span>
+            }
+          </div>
+          <div class="m-card-actions">
+            @if (isStudent(row)) {
+              <a *appHasPermission="P.studentProfilesView" [routerLink]="['/students', row.id, 'profile']" class="btn btn-ghost btn-sm">
+                {{ 'profile.title' | translate }}
+              </a>
+            }
+            <div class="m-card-actions" *appHasPermission="P.usersUpdate">
+              <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+                {{ 'common.edit' | translate }}
+              </button>
+              <button type="button" (click)="openRoles(row)" class="btn btn-ghost btn-sm">
+                {{ 'users.manageRoles' | translate }}
+              </button>
+              <button type="button" (click)="openPassword(row)" class="btn btn-ghost btn-sm">
+                {{ 'users.resetPassword' | translate }}
+              </button>
+              <button type="button" (click)="toggleActive(row)" class="btn btn-ghost btn-sm">
+                {{ row.isActive ? ('users.deactivate' | translate) : ('users.activate' | translate) }}
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
     <div class="pager">
       <span>{{ 'common.total' | translate }}: {{ totalCount() }}</span>
       <div class="flex items-center gap-2">
@@ -152,8 +203,8 @@
           <label class="field">
             {{ 'users.role' | translate }}
             <select [formControl]="form.controls.roleName" class="input">
-              @for (r of roleNames; track r) {
-                <option [value]="r">{{ roleKey(r) | translate }}</option>
+              @for (r of roles(); track r.id) {
+                <option [value]="r.name">{{ roleKey(r.name) | translate }}</option>
               }
             </select>
           </label>

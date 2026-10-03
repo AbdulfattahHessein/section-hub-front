@@ -1,17 +1,20 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'grading.items' | translate }}</h2>
     </div>
-    <button
-      *appHasPermission="P.itemsCreate"
-      type="button"
-      (click)="openCreate()"
-      [disabled]="!filterOfferingId()"
-      class="btn btn-primary"
-    >
-      {{ 'grading.newItem' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button
+        *appHasPermission="P.itemsCreate"
+        type="button"
+        (click)="openCreate()"
+        [disabled]="!filterOfferingId()"
+        class="btn btn-primary"
+      >
+        {{ 'grading.newItem' | translate }}
+      </button>
+    </div>
   </div>
 
   <select
@@ -39,7 +42,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-160">
         <thead>
           <tr>
@@ -82,6 +85,43 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.title }}</span>
+            <span class="badge badge-indigo">{{ categoryKey(row.category) | translate }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'sections.week' | translate }}</span>
+            <span>{{ row.weekNumber ?? '—' }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
+            <span>{{ row.maxScore }}</span>
+          </div>
+          <div class="m-card-actions" *appHasPermission="P.itemsUpdate">
+            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.itemsDelete"
+              type="button"
+              (click)="delete(row)"
+              class="btn btn-sm"
+              [class.btn-danger-soft]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </article>
+      }
     </div>
   }
 </section>

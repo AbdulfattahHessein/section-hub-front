@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'roles.title' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.rolesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'roles.newRole' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.rolesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'roles.newRole' | translate }}
+      </button>
+    </div>
   </div>
 
   <input
@@ -28,12 +31,13 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-160">
         <thead>
           <tr>
             <th>{{ 'roles.name' | translate }}</th>
             <th>{{ 'roles.description' | translate }}</th>
+            <th>{{ 'roles.capabilities' | translate }}</th>
             <th>{{ 'roles.users' | translate }}</th>
             <th>{{ 'roles.permissions' | translate }}</th>
             <th>{{ 'common.actions' | translate }}</th>
@@ -44,6 +48,22 @@
             <tr>
               <td class="cell-main" dir="ltr">{{ row.name }}</td>
               <td>{{ row.description ?? '—' }}</td>
+              <td>
+                <span class="flex flex-wrap gap-1">
+                  @if (row.canEnroll) {
+                    <span class="badge badge-green">{{ 'roles.canEnroll' | translate }}</span>
+                  }
+                  @if (row.canTeach) {
+                    <span class="badge badge-indigo">{{ 'roles.canTeach' | translate }}</span>
+                  }
+                  @if (row.canLead) {
+                    <span class="badge badge-amber">{{ 'roles.canLead' | translate }}</span>
+                  }
+                  @if (!row.canEnroll && !row.canTeach && !row.canLead) {
+                    <span class="cell-dim">—</span>
+                  }
+                </span>
+              </td>
               <td><span class="badge badge-indigo">{{ row.usersCount }}</span></td>
               <td><span class="badge badge-slate">{{ row.permissionsCount }}</span></td>
               <td>
@@ -75,6 +95,58 @@
         </tbody>
       </table>
     </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span dir="ltr">{{ row.name }}</span>
+          </div>
+          @if (row.description) {
+            <div class="text-sm text-slate-600 dark:text-slate-300">{{ row.description }}</div>
+          }
+          <div class="flex flex-wrap gap-1">
+            @if (row.canEnroll) {
+              <span class="badge badge-green">{{ 'roles.canEnroll' | translate }}</span>
+            }
+            @if (row.canTeach) {
+              <span class="badge badge-indigo">{{ 'roles.canTeach' | translate }}</span>
+            }
+            @if (row.canLead) {
+              <span class="badge badge-amber">{{ 'roles.canLead' | translate }}</span>
+            }
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span>
+            <span>
+              <span class="badge badge-indigo">{{ row.usersCount }}</span>
+              <span class="badge badge-slate">{{ row.permissionsCount }}</span>
+            </span>
+          </div>
+          <div class="m-card-actions" *appHasPermission="P.rolesUpdate">
+            <button type="button" (click)="openPermissions(row)" class="btn btn-primary btn-sm">
+              {{ 'roles.permissions' | translate }}
+            </button>
+            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.rolesDelete"
+              type="button"
+              (click)="delete(row)"
+              class="btn btn-sm"
+              [class.btn-danger-soft]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
   }
 </section>
 
@@ -99,6 +171,21 @@
           {{ 'roles.description' | translate }}
           <textarea [formControl]="form.controls.description" rows="2" class="input"></textarea>
         </label>
+        <fieldset class="fieldset-soft">
+          <legend>{{ 'roles.capabilities' | translate }}</legend>
+          <label class="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" class="check" [formControl]="form.controls.canEnroll" />
+            {{ 'roles.canEnroll' | translate }}
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" class="check" [formControl]="form.controls.canTeach" />
+            {{ 'roles.canTeach' | translate }}
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" class="check" [formControl]="form.controls.canLead" />
+            {{ 'roles.canLead' | translate }}
+          </label>
+        </fieldset>
         @if (formError()) {
           <p class="form-error">{{ formError() }}</p>
         }

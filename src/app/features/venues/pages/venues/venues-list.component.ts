@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -11,13 +12,14 @@ import { VenuesService } from '../../services/venues.service';
 @Component({
   selector: 'app-venues-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './venues-list.component.html',
   styleUrl: './venues-list.component.css',
 })
 export class VenuesListComponent {
   private readonly api = inject(VenuesService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly venueTypes = [VenueType.Lab, VenueType.LectureHall, VenueType.Classroom];
@@ -206,3 +208,6 @@ export class VenuesListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

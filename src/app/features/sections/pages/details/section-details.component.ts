@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -30,7 +31,7 @@ type ModalKind = null | 'slot' | 'enroll' | 'session' | 'makeup' | 'update' | 's
 @Component({
   selector: 'app-section-details',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './section-details.component.html',
   styleUrl: './section-details.component.css',
 })
@@ -42,6 +43,7 @@ export class SectionDetailsComponent {
   private readonly enrollApi = inject(EnrollmentsService);
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly SessionStatus = SessionStatus;
@@ -490,3 +492,6 @@ export class SectionDetailsComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

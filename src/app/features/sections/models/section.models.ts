@@ -35,6 +35,9 @@ export interface Section {
   courseOfferingId: string;
   courseCode: string;
   courseTitle: string;
+  termId: string;
+  termType: number;
+  academicYearName: string;
   sectionNumber: string;
   maxCapacity: number;
   staff: SectionStaffMember[];
@@ -52,6 +55,8 @@ export interface Slot {
   id: string;
   sectionId: string;
   sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
   venueId: string;
   venueName: string;
   dayOfWeek: number;

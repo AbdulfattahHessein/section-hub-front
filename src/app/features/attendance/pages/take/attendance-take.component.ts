@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -19,7 +20,7 @@ import { AttendanceService } from '../../services/attendance.service';
 @Component({
   selector: 'app-attendance-take',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './attendance-take.component.html',
   styleUrl: './attendance-take.component.css',
 })
@@ -30,6 +31,7 @@ export class AttendanceTakeComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   readonly auth = inject(AuthStore);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly AttendanceStatus = AttendanceStatus;
@@ -190,3 +192,5 @@ export class AttendanceTakeComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+

@@ -1,9 +1,10 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'sections.schedule' | translate }}</h2>
       <p class="page-subtitle">{{ 'sections.scheduleHint' | translate }}</p>
     </div>
+    <app-view-switch [(mode)]="view" />
   </div>
 
   @if (error()) {
@@ -22,9 +23,8 @@
       <article class="mb-5 last:mb-0">
         <h3 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
           <span class="badge badge-indigo">{{ dayKey(day[0]) | translate }}</span>
-          <span class="cell-main">{{ day[0] | localDate }}</span>
         </h3>
-        <div class="table-scroll">
+        <div class="table-scroll hidden sm:block">
           <table class="grid-table min-w-160">
             <thead>
               <tr>
@@ -32,8 +32,6 @@
                 <th>{{ 'academic.courses' | translate }}</th>
                 <th>{{ 'sections.number' | translate }}</th>
                 <th>{{ 'venues.title' | translate }}</th>
-                <th>{{ 'sections.effectiveTA' | translate }}</th>
-                <th>{{ 'academic.status' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -45,17 +43,25 @@
                   </td>
                   <td>{{ row.sectionNumber }}</td>
                   <td>{{ row.venueName }}</td>
-                  <td>{{ row.effectiveTA_Name }}</td>
-                  <td>
-                    <span class="badge" [class]="statusBadge(row.status)">{{ statusKey(row.status) | translate }}</span>
-                    @if (row.changeReason) {
-                      <div class="cell-dim mt-1">{{ row.changeReason }}</div>
-                    }
-                  </td>
                 </tr>
               }
             </tbody>
           </table>
+        </div>
+        <div class="m-cards sm:hidden">
+          @for (row of day[1]; track row.id) {
+            <article class="m-card">
+              <div class="m-card-head">
+                <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
+                <span class="badge badge-indigo">{{ row.sectionNumber }}</span>
+              </div>
+              <div class="cell-main">{{ row.courseCode }} — {{ row.courseTitle }}</div>
+              <div class="m-card-row">
+                <span class="m-card-label">{{ 'venues.title' | translate }}</span>
+                <span>{{ row.venueName }}</span>
+              </div>
+            </article>
+          }
         </div>
       </article>
     }

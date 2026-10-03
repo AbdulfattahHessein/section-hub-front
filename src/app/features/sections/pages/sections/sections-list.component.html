@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'sections.title' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.sectionsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'sections.newSection' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.sectionsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'sections.newSection' | translate }}
+      </button>
+    </div>
   </div>
 
   <select
@@ -31,11 +34,12 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-180">
         <thead>
           <tr>
             <th>{{ 'academic.course' | translate }}</th>
+            <th>{{ 'academic.term' | translate }}</th>
             <th>{{ 'sections.number' | translate }}</th>
             <th>{{ 'sections.slots' | translate }}</th>
             <th>{{ 'sections.capacity' | translate }}</th>
@@ -50,6 +54,7 @@
                 <div class="cell-main" dir="ltr">{{ row.courseCode }}</div>
                 <div class="cell-dim">{{ row.courseTitle }}</div>
               </td>
+              <td><span class="badge badge-slate whitespace-nowrap">{{ sectionTerm(row) }}</span></td>
               <td><span class="badge badge-indigo">{{ row.sectionNumber }}</span></td>
               <td>
                 @if (row.slots.length === 0) {
@@ -111,6 +116,70 @@
         </tbody>
       </table>
     </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span dir="ltr">{{ row.courseCode }}</span>
+            <span class="badge badge-indigo">{{ row.sectionNumber }}</span>
+          </div>
+          <div class="text-sm text-slate-600 dark:text-slate-300">{{ row.courseTitle }}</div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.term' | translate }}</span>
+            <span class="badge badge-slate whitespace-nowrap">{{ sectionTerm(row) }}</span>
+          </div>
+          @if (row.slots.length > 0) {
+            <div class="flex flex-col gap-1.5">
+              @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
+                <span class="flex items-center gap-1.5 text-xs">
+                  <span class="badge badge-slate">{{ dayKey(sl.dayOfWeek) | translate }}</span>
+                  <span dir="ltr" class="font-semibold">{{ shortTime(sl.startTime) }} - {{ shortTime(sl.endTime) }}</span>
+                  <span class="cell-dim">• {{ sl.venueName }}</span>
+                </span>
+              }
+            </div>
+          }
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'sections.capacity' | translate }}</span>
+            <span>{{ row.maxCapacity }}</span>
+          </div>
+          @if (row.staff.length > 0) {
+            <div class="flex flex-wrap gap-1">
+              @for (s of row.staff; track s.tA_UserId) {
+                <span class="badge" [class.badge-green]="s.isPrimary" [class.badge-slate]="!s.isPrimary">
+                  {{ s.tA_Name }}
+                </span>
+              }
+            </div>
+          }
+          <div class="m-card-actions">
+            <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
+              {{ 'sections.manage' | translate }}
+            </a>
+            <button *appHasPermission="P.sectionsUpdate" type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button *appHasPermission="P.sectionsUpdate" type="button" (click)="openStaff(row)" class="btn btn-ghost btn-sm">
+              {{ 'sections.staff' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.sectionsDelete"
+              type="button"
+              (click)="delete(row)"
+              class="btn btn-sm"
+              [class.btn-danger-soft]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
   }
 </section>
 
@@ -121,15 +190,22 @@
         {{ editing() ? ('sections.editSection' | translate) : ('sections.newSection' | translate) }}
       </h3>
       <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
-        <label class="field">
-          {{ 'academic.offerings' | translate }}
-          <select [formControl]="form.controls.courseOfferingId" class="input">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (o of offerings(); track o.id) {
-              <option [value]="o.id">{{ offeringLabel(o) }}</option>
-            }
-          </select>
-        </label>
+        @if (editing()) {
+          <div class="field">
+            {{ 'academic.offerings' | translate }}
+            <div class="input bg-slate-50 dark:bg-white/5" dir="ltr">{{ editing()!.courseCode }} — {{ editing()!.courseTitle }}</div>
+          </div>
+        } @else {
+          <label class="field">
+            {{ 'academic.offerings' | translate }}
+            <select [formControl]="form.controls.courseOfferingId" class="input">
+              <option value="">{{ 'common.empty' | translate }}</option>
+              @for (o of offerings(); track o.id) {
+                <option [value]="o.id">{{ offeringLabel(o) }}</option>
+              }
+            </select>
+          </label>
+        }
         <label class="field">
           {{ 'sections.number' | translate }}
           <input

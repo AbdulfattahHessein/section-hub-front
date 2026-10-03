@@ -1,9 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { LookupService, PersonOption } from '../../../../core/lookup/lookup.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { SessionStatus } from '../../../sections/models/section.models';
 import { StudentProfile } from '../../models/student-profile.models';
@@ -29,23 +29,21 @@ const weekdayKeys = [
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe],
+  imports: [TranslatePipe, LocalizedDatePipe, ViewSwitchComponent],
   templateUrl: './student-profile.component.html',
   styleUrl: './student-profile.component.css',
 })
 export class StudentProfileComponent {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly api = inject(StudentProfileService);
-  private readonly lookup = inject(LookupService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
 
   readonly profile = signal<StudentProfile | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-
-  readonly search = new FormControl<string>('', { nonNullable: true });
-  readonly matches = signal<PersonOption[]>([]);
+  private lastKey = '';
 
   readonly scheduleDays = computed(() => {
     const groups = new Map<string, NonNullable<StudentProfile>['schedule']>();
@@ -66,12 +64,21 @@ export class StudentProfileComponent {
         this.error.set(null);
       }
     });
+    effect(() => {
+      this.academic.termId();
+      const id = this.route.snapshot.paramMap.get('studentId');
+      if (id) this.load(id);
+    });
   }
 
   load(id: string): void {
+    const term = this.academic.termId() || '';
+    const key = `${id}|${term}`;
+    if (key === this.lastKey) return;
+    this.lastKey = key;
     this.loading.set(true);
     this.error.set(null);
-    this.api.get(id).subscribe({
+    this.api.get(id, this.academic.termId() || undefined).subscribe({
       next: (p) => {
         this.profile.set(p);
         this.loading.set(false);
@@ -81,24 +88,6 @@ export class StudentProfileComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  onSearch(): void {
-    const term = this.search.value.trim();
-    if (term.length < 2) {
-      this.matches.set([]);
-      return;
-    }
-    this.lookup.people('Student', term).subscribe({
-      next: (r) => this.matches.set(r.slice(0, 8)),
-      error: () => this.matches.set([]),
-    });
-  }
-
-  openMatch(id: string): void {
-    this.matches.set([]);
-    this.search.setValue('');
-    this.router.navigate(['/students', id, 'profile']);
   }
 
   dayKey(date: string): string {
@@ -158,3 +147,6 @@ export class StudentProfileComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

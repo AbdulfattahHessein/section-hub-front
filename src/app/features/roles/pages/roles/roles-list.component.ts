@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -12,7 +13,7 @@ import { RolesManageService } from '../../services/roles-manage.service';
 @Component({
   selector: 'app-roles-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './roles-list.component.html',
   styleUrl: './roles-list.component.css',
 })
@@ -20,6 +21,7 @@ export class RolesListComponent {
   private readonly api = inject(RolesManageService);
   private readonly permissionsApi = inject(PermissionsService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly items = signal<Role[]>([]);
@@ -58,6 +60,9 @@ export class RolesListComponent {
       nonNullable: true,
       validators: [Validators.maxLength(500)],
     }),
+    canEnroll: new FormControl<boolean>(false, { nonNullable: true }),
+    canTeach: new FormControl<boolean>(false, { nonNullable: true }),
+    canLead: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
   constructor() {
@@ -87,14 +92,20 @@ export class RolesListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.form.reset({ name: '', description: '' });
+    this.form.reset({ name: '', description: '', canEnroll: false, canTeach: false, canLead: false });
     this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: Role): void {
     this.editing.set(row);
-    this.form.reset({ name: row.name, description: row.description ?? '' });
+    this.form.reset({
+      name: row.name,
+      description: row.description ?? '',
+      canEnroll: row.canEnroll,
+      canTeach: row.canTeach,
+      canLead: row.canLead,
+    });
     this.formError.set(null);
     this.showModal.set(true);
   }
@@ -109,7 +120,13 @@ export class RolesListComponent {
       return;
     }
     const v = this.form.getRawValue();
-    const payload = { name: v.name.trim(), description: v.description.trim() || null };
+    const payload = {
+      name: v.name.trim(),
+      description: v.description.trim() || null,
+      canEnroll: v.canEnroll,
+      canTeach: v.canTeach,
+      canLead: v.canLead,
+    };
     this.saving.set(true);
     this.formError.set(null);
     const req = this.editing()
@@ -193,3 +210,6 @@ export class RolesListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

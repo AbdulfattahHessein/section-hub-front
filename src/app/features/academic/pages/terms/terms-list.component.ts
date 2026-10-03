@@ -10,6 +10,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -31,7 +32,7 @@ const dateRangeValidator: ValidatorFn = (
 @Component({
   selector: 'app-terms-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './terms-list.component.html',
   styleUrl: './terms-list.component.css',
 })
@@ -39,6 +40,7 @@ export class TermsListComponent {
   private readonly api = inject(TermsService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly TermType = TermType;
@@ -191,3 +193,6 @@ export class TermsListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

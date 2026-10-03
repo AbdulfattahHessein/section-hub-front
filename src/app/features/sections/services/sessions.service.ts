@@ -37,11 +37,12 @@ export class SessionsService {
       .pipe(map((res) => res.data!));
   }
 
-  list(sectionId?: string, weekNumber?: number, status?: SessionStatus): Observable<Session[]> {
+  list(sectionId?: string, weekNumber?: number, status?: SessionStatus, termId?: string): Observable<Session[]> {
     let params = new HttpParams();
     if (sectionId) params = params.set('sectionId', sectionId);
     if (weekNumber) params = params.set('weekNumber', weekNumber);
     if (status) params = params.set('status', status);
+    if (termId) params = params.set('termId', termId);
     return this.http
       .get<ApiResponse<Session[]>>(this.base, { params })
       .pipe(map((res) => res.data ?? []));

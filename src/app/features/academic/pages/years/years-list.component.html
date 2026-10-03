@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'academic.years' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.yearsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'academic.newYear' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.yearsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'academic.newYear' | translate }}
+      </button>
+    </div>
   </div>
 
   <input
@@ -28,7 +31,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-160">
         <thead>
           <tr>
@@ -78,6 +81,50 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.name }}</span>
+            <span class="flex flex-wrap gap-1">
+              @if (row.isActive) {
+                <span class="badge badge-green">{{ 'academic.active' | translate }}</span>
+              }
+              @if (row.isArchived) {
+                <span class="badge badge-slate">{{ 'academic.archived' | translate }}</span>
+              }
+            </span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
+            <span>{{ row.startDate | localDate }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
+            <span>{{ row.endDate | localDate }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.termsCount' | translate }}</span>
+            <span>{{ row.termsCount }}</span>
+          </div>
+          <div class="m-card-actions" *appHasPermission="P.yearsUpdate">
+            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            @if (!row.isActive && !row.isArchived) {
+              <button type="button" (click)="setActive(row)" class="btn btn-success-soft btn-sm">
+                {{ 'academic.setActive' | translate }}
+              </button>
+            }
+            @if (!row.isActive) {
+              <button type="button" (click)="toggleArchive(row)" class="btn btn-ghost btn-sm">
+                {{ row.isArchived ? ('academic.unarchive' | translate) : ('academic.archive' | translate) }}
+              </button>
+            }
+          </div>
+        </article>
+      }
     </div>
   }
 </section>

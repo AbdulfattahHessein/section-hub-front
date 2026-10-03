@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'academic.terms' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.termsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'academic.newTerm' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.termsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'academic.newTerm' | translate }}
+      </button>
+    </div>
   </div>
 
   <select
@@ -31,7 +34,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-160">
         <thead>
           <tr>
@@ -89,6 +92,54 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
+            @if (row.isCurrent) {
+              <span class="badge badge-green">{{ 'academic.current' | translate }}</span>
+            }
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
+            <span>{{ row.startDate | localDate }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
+            <span>{{ row.endDate | localDate }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
+            <span class="badge badge-slate">{{ row.offeringsCount }}</span>
+          </div>
+          <div class="m-card-actions" *appHasPermission="P.termsUpdate">
+            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            @if (!row.isCurrent) {
+              <button type="button" (click)="setCurrent(row)" class="btn btn-success-soft btn-sm">
+                {{ 'academic.setCurrent' | translate }}
+              </button>
+              <button
+                *appHasPermission="P.termsDelete"
+                type="button"
+                (click)="delete(row)"
+                class="btn btn-sm"
+                [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                [class.btn-ghost]="pendingDeleteId() !== row.id"
+              >
+                {{
+                  pendingDeleteId() === row.id
+                    ? ('common.confirmYes' | translate)
+                    : ('common.delete' | translate)
+                }}
+              </button>
+            }
+          </div>
+        </article>
+      }
     </div>
   }
 </section>

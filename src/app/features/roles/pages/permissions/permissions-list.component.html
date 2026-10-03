@@ -1,9 +1,10 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'roles.permissionsTitle' | translate }}</h2>
       <p class="page-subtitle">{{ 'roles.permissionsHint' | translate }}</p>
     </div>
+    <app-view-switch [(mode)]="view" />
   </div>
 
   <div class="filters-grid sm:grid-cols-2">
@@ -34,7 +35,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-160">
         <thead>
           <tr>
@@ -61,6 +62,29 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.displayName }}</span>
+            <span class="badge badge-indigo">{{ row.resource }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'roles.codeName' | translate }}</span>
+            <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-white/10" dir="ltr">{{ row.name }}</code>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'roles.action' | translate }}</span>
+            <span dir="ltr">{{ row.action }}</span>
+          </div>
+          <div class="m-card-actions">
+            <button *appHasPermission="P.permissionsUpdate" type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+          </div>
+        </article>
+      }
     </div>
   }
 </section>

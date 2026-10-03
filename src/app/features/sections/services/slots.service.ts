@@ -10,9 +10,10 @@ export class SlotsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/schedule-slots`;
 
-  list(sectionId?: string): Observable<Slot[]> {
+  list(sectionId?: string, termId?: string): Observable<Slot[]> {
     let params = new HttpParams();
     if (sectionId) params = params.set('sectionId', sectionId);
+    if (termId) params = params.set('termId', termId);
     return this.http
       .get<ApiResponse<Slot[]>>(this.base, { params })
       .pipe(map((res) => res.data ?? []));

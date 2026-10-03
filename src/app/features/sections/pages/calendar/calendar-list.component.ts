@@ -2,6 +2,7 @@ import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe'
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -15,7 +16,7 @@ import { CalendarService } from '../../services/calendar.service';
 @Component({
   selector: 'app-calendar-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './calendar-list.component.html',
   styleUrl: './calendar-list.component.css',
 })
@@ -24,6 +25,7 @@ export class CalendarListComponent {
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly items = signal<CalendarException[]>([]);
@@ -146,3 +148,6 @@ export class CalendarListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

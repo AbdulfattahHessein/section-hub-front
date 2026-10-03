@@ -1,6 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
@@ -18,7 +19,7 @@ import { AssessmentsService } from '../../services/assessments.service';
 @Component({
   selector: 'app-assessments-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './assessments-list.component.html',
   styleUrl: './assessments-list.component.css',
 })
@@ -27,6 +28,7 @@ export class AssessmentsListComponent {
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly categories = [
@@ -211,3 +213,5 @@ export class AssessmentsListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+

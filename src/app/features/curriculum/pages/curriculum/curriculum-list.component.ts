@@ -400,3 +400,4 @@ export class CurriculumListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+

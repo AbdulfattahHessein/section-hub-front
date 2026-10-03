@@ -2,18 +2,19 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
-import { Role, RoleNames, User } from '../../models/user.models';
+import { Role, User } from '../../models/user.models';
 import { RolesService } from '../../services/roles.service';
 import { UsersService } from '../../services/users.service';
 
 @Component({
   selector: 'app-users-list',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.css',
 })
@@ -21,9 +22,8 @@ export class UsersListComponent {
   private readonly api = inject(UsersService);
   private readonly rolesApi = inject(RolesService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
-
-  readonly roleNames = RoleNames;
 
   readonly items = signal<User[]>([]);
   readonly roles = signal<Role[]>([]);
@@ -82,10 +82,10 @@ export class UsersListComponent {
 
   constructor() {
     this.rolesApi.list().subscribe({ next: (r) => this.roles.set(r) });
-    // University code is mandatory for students (backend rule).
+    // University code is mandatory for enrollable roles (backend rule).
     this.form.controls.roleName.valueChanges.subscribe((role) => {
       const code = this.form.controls.universityCode;
-      if (role === 'Student') {
+      if (this.roleCanEnroll(role)) {
         code.setValidators([Validators.required, Validators.maxLength(50)]);
       } else {
         code.setValidators([Validators.maxLength(50)]);
@@ -95,12 +95,16 @@ export class UsersListComponent {
     this.load();
   }
 
+  roleCanEnroll(name: string | null): boolean {
+    return this.roles().some((r) => r.name === name && r.canEnroll);
+  }
+
   roleKey(name: string): string {
     return `users.roles.${name}`;
   }
 
   isStudent(row: User): boolean {
-    return row.roles.includes('Student');
+    return row.roles.some((name) => this.roleCanEnroll(name));
   }
 
   load(): void {
@@ -301,3 +305,6 @@ export class UsersListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+

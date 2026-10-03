@@ -1,11 +1,14 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'academic.courses' | translate }}</h2>
     </div>
-    <button *appHasPermission="P.coursesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
-      {{ 'academic.newCourse' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <app-view-switch [(mode)]="view" />
+      <button *appHasPermission="P.coursesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+        {{ 'academic.newCourse' | translate }}
+      </button>
+    </div>
   </div>
 
   <input
@@ -28,7 +31,7 @@
   } @else if (items().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-160">
         <thead>
           <tr>
@@ -73,6 +76,44 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of items(); track row.id) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span dir="ltr">{{ row.code }}</span>
+            <span class="badge badge-indigo">{{ row.academicLevel }}</span>
+          </div>
+          <div class="cell-main">{{ row.title }}</div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.department' | translate }}</span>
+            <span>{{ row.department }}</span>
+          </div>
+          <div class="m-card-row">
+            <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
+            <span>{{ row.offeringsCount }}</span>
+          </div>
+          <div class="m-card-actions" *appHasPermission="P.coursesUpdate">
+            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.coursesDelete"
+              type="button"
+              (click)="delete(row)"
+              class="btn btn-sm"
+              [class.btn-danger-soft]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </article>
+      }
     </div>
   }
 </section>

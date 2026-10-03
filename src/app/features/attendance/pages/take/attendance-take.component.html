@@ -6,7 +6,7 @@
   }
 </div>
 
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'attendance.title' | translate }}</h2>
@@ -15,6 +15,7 @@
       }
     </div>
     <div class="flex gap-2" *appHasPermission="P.attendanceCreate">
+      <app-view-switch [(mode)]="view" />
       <button type="button" (click)="openGuest()" class="btn btn-ghost btn-sm">
         {{ 'attendance.addGuest' | translate }}
       </button>
@@ -36,7 +37,7 @@
   } @else if (rows().length === 0) {
     <p class="empty-state">{{ 'common.empty' | translate }}</p>
   } @else {
-    <div class="table-scroll">
+    <div class="table-scroll hidden sm:block">
       <table class="grid-table min-w-180">
         <thead>
           <tr>
@@ -92,6 +93,51 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="m-cards sm:hidden">
+      @for (row of rows(); track row.studentId) {
+        <article class="m-card">
+          <div class="m-card-head">
+            <span>{{ row.name }}</span>
+            @if (row.isGuest) {
+              <span class="badge badge-amber">{{ 'attendance.guest' | translate }}</span>
+            }
+          </div>
+          @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
+            <div class="cell-dim">{{ row.excusedReason }}</div>
+          }
+          <div class="flex flex-wrap items-center gap-1.5">
+            @for (st of statuses; track st) {
+              <button
+                type="button"
+                (click)="setStatus(row, st)"
+                [disabled]="savingId() === row.studentId || !auth.has(P.attendanceCreate)"
+                class="btn btn-sm"
+                [class.btn-primary]="row.status === st"
+                [class.btn-ghost]="row.status !== st"
+              >
+                {{ statusKey(st) | translate }}
+              </button>
+            }
+            @if (savingId() === row.studentId) {
+              <span class="cell-dim">…</span>
+            }
+          </div>
+          @if (excuseTargetId() === row.studentId) {
+            <form [formGroup]="excuseForm" (ngSubmit)="submitExcuse(row)" class="flex gap-2">
+              <input
+                type="text"
+                [formControl]="excuseForm.controls.reason"
+                [placeholder]="'attendance.excuseReason' | translate"
+                class="input"
+              />
+              <button type="submit" class="btn btn-primary btn-sm">
+                {{ 'common.save' | translate }}
+              </button>
+            </form>
+          }
+        </article>
+      }
     </div>
   }
 </section>

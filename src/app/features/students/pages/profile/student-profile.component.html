@@ -1,29 +1,10 @@
-<section class="card mb-4">
+<section class="card mb-4" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'profile.title' | translate }}</h2>
       <p class="page-subtitle">{{ 'profile.hint' | translate }}</p>
     </div>
-  </div>
-
-  <div class="relative max-w-sm">
-    <input
-      type="text"
-      [formControl]="search"
-      (input)="onSearch()"
-      class="input"
-      [placeholder]="'profile.searchPlaceholder' | translate"
-    />
-    @if (matches().length > 0) {
-      <div class="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-[#444746] dark:bg-[#2e2f31]">
-        @for (m of matches(); track m.id) {
-          <button type="button" (click)="openMatch(m.id)" class="flex w-full flex-col px-3 py-2 text-start hover:bg-brand-50 dark:hover:bg-white/5">
-            <span class="text-sm font-bold">{{ m.name }}</span>
-            <span class="cell-dim" dir="ltr">{{ m.email }}{{ m.universityCode ? ' • ' + m.universityCode : '' }}</span>
-          </button>
-        }
-      </div>
-    }
+    <app-view-switch [(mode)]="view" />
   </div>
 </section>
 
@@ -36,7 +17,7 @@
 @if (loading()) {
   <p class="loading-state">{{ 'common.loading' | translate }}</p>
 } @else if (profile(); as p) {
-  <section class="card mb-4">
+  <section class="card mb-4" [attr.data-view]="view()">
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="page-title">{{ p.student.name }}</h2>
       @if (p.student.isActive) {
@@ -67,12 +48,12 @@
     </div>
   </section>
 
-  <section class="card mb-4">
+  <section class="card mb-4" [attr.data-view]="view()">
     <h3 class="page-title mb-3 text-base">{{ 'profile.sections' | translate }}</h3>
     @if (p.sections.length === 0) {
       <p class="empty-state">{{ 'common.empty' | translate }}</p>
     } @else {
-      <div class="table-scroll">
+      <div class="table-scroll hidden sm:block">
         <table class="grid-table">
           <thead>
             <tr>
@@ -95,10 +76,28 @@
           </tbody>
         </table>
       </div>
+      <div class="m-cards sm:hidden">
+        @for (s of p.bySection; track s.sectionId) {
+          <article class="m-card">
+            <div class="m-card-head">
+              <span>{{ s.courseCode }} — {{ s.courseTitle }}</span>
+              <span class="badge badge-indigo">{{ s.rate }}%</span>
+            </div>
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'sections.number' | translate }}</span>
+              <span>{{ s.sectionNumber }}</span>
+            </div>
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'attendance.present' | translate }}</span>
+              <span>{{ s.present }} / {{ s.present + s.absent + s.late + s.excused }}</span>
+            </div>
+          </article>
+        }
+      </div>
     }
   </section>
 
-  <section class="card mb-4">
+  <section class="card mb-4" [attr.data-view]="view()">
     <h3 class="page-title mb-3 text-base">{{ 'sections.schedule' | translate }}</h3>
     @if (scheduleDays().length === 0) {
       <p class="empty-state">{{ 'common.empty' | translate }}</p>
@@ -109,7 +108,7 @@
             <span class="badge badge-indigo">{{ dayKey(day[0]) | translate }}</span>
             <span class="cell-main">{{ day[0] | localDate }}</span>
           </h4>
-          <div class="table-scroll">
+          <div class="table-scroll hidden sm:block">
             <table class="grid-table min-w-160">
               <thead>
                 <tr>
@@ -133,17 +132,36 @@
               </tbody>
             </table>
           </div>
+          <div class="m-cards sm:hidden">
+            @for (row of day[1]; track row.sessionId) {
+              <article class="m-card">
+                <div class="m-card-head">
+                  <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
+                  <span class="badge" [class]="sessionBadge(row.status)">{{ sessionKey(row.status) | translate }}</span>
+                </div>
+                <div class="cell-main">{{ row.courseCode }} — {{ row.courseTitle }}</div>
+                <div class="m-card-row">
+                  <span class="m-card-label">{{ 'sections.number' | translate }}</span>
+                  <span>{{ row.sectionNumber }}</span>
+                </div>
+                <div class="m-card-row">
+                  <span class="m-card-label">{{ 'venues.title' | translate }}</span>
+                  <span>{{ row.venueName }}</span>
+                </div>
+              </article>
+            }
+          </div>
         </article>
       }
     }
   </section>
 
-  <section class="card">
+  <section class="card" [attr.data-view]="view()">
     <h3 class="page-title mb-3 text-base">{{ 'profile.attendanceHistory' | translate }}</h3>
     @if (p.attendance.length === 0) {
       <p class="empty-state">{{ 'common.empty' | translate }}</p>
     } @else {
-      <div class="table-scroll">
+      <div class="table-scroll hidden sm:block">
         <table class="grid-table min-w-160">
           <thead>
             <tr>
@@ -172,6 +190,29 @@
             }
           </tbody>
         </table>
+      </div>
+      <div class="m-cards sm:hidden">
+        @for (row of p.attendance; track row.sessionId) {
+          <article class="m-card">
+            <div class="m-card-head">
+              <span>{{ row.date | localDate }}</span>
+              <span class="flex flex-wrap gap-1">
+                <span class="badge" [class]="attendanceBadge(row.status)">{{ attendanceKey(row.status) | translate }}</span>
+                @if (row.isGuest) {
+                  <span class="badge badge-slate">{{ 'attendance.guest' | translate }}</span>
+                }
+              </span>
+            </div>
+            <div class="cell-main">{{ row.courseCode }} — {{ row.courseTitle }}</div>
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'sections.number' | translate }}</span>
+              <span>{{ row.sectionNumber }}</span>
+            </div>
+            @if (row.excusedReason) {
+              <div class="cell-dim">{{ row.excusedReason }}</div>
+            }
+          </article>
+        }
       </div>
     }
   </section>

@@ -112,9 +112,6 @@
               <a *appHasPermission="P.usersView" routerLink="/users" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
                 <span class="dot"></span>{{ 'users.title' | translate }}
               </a>
-              <a *appHasPermission="P.studentProfilesView" routerLink="/students/profile" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-                <span class="dot"></span>{{ 'profile.title' | translate }}
-              </a>
               <a *appHasPermission="P.rolesView" routerLink="/roles" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link" (click)="closeSidebar()">
                 <span class="dot"></span>{{ 'roles.title' | translate }}
               </a>

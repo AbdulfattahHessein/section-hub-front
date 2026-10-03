@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { Session, SessionStatus } from '../../models/section.models';
-import { SessionsService } from '../../services/sessions.service';
+import { Slot } from '../../models/section.models';
+import { SlotsService } from '../../services/slots.service';
 
 const weekdayKeys = [
   'days.sunday',
@@ -18,38 +19,43 @@ const weekdayKeys = [
 @Component({
   selector: 'app-schedule-list',
   standalone: true,
-  imports: [TranslatePipe, LocalizedDatePipe],
+  imports: [TranslatePipe, ViewSwitchComponent],
   templateUrl: './schedule-list.component.html',
   styleUrl: './schedule-list.component.css',
 })
 export class ScheduleListComponent {
-  private readonly api = inject(SessionsService);
+  private readonly api = inject(SlotsService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
+  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
 
-  readonly sessions = signal<Session[]>([]);
+  readonly slots = signal<Slot[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
   readonly days = computed(() => {
-    const groups = new Map<string, Session[]>();
-    for (const s of this.sessions()) {
-      const list = groups.get(s.date);
+    const groups = new Map<number, Slot[]>();
+    for (const s of this.slots()) {
+      const list = groups.get(s.dayOfWeek);
       if (list) list.push(s);
-      else groups.set(s.date, [s]);
+      else groups.set(s.dayOfWeek, [s]);
     }
-    return [...groups.entries()];
+    return [...groups.entries()].sort((a, b) => a[0] - b[0]);
   });
 
   constructor() {
-    this.load();
+    effect(() => {
+      this.academic.termId();
+      this.load();
+    });
   }
 
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api.list().subscribe({
+    this.api.list(undefined, this.academic.termId() || undefined).subscribe({
       next: (r) => {
-        this.sessions.set(r);
+        this.slots.set(r);
         this.loading.set(false);
       },
       error: (err) => {
@@ -59,30 +65,8 @@ export class ScheduleListComponent {
     });
   }
 
-  dayKey(date: string): string {
-    return weekdayKeys[new Date(date + 'T00:00').getDay()];
-  }
-
-  statusKey(s: SessionStatus): string {
-    switch (s) {
-      case SessionStatus.Scheduled: return 'sections.scheduled';
-      case SessionStatus.Rescheduled: return 'sections.rescheduled';
-      case SessionStatus.Cancelled: return 'sections.cancelled';
-      case SessionStatus.CancelledDueToHoliday: return 'sections.holiday';
-      case SessionStatus.Makeup: return 'sections.makeup';
-      case SessionStatus.Completed: return 'sections.completed';
-    }
-  }
-
-  statusBadge(s: SessionStatus): string {
-    switch (s) {
-      case SessionStatus.Scheduled: return 'badge-indigo';
-      case SessionStatus.Rescheduled: return 'badge-amber';
-      case SessionStatus.Cancelled:
-      case SessionStatus.CancelledDueToHoliday: return 'badge-red';
-      case SessionStatus.Makeup: return 'badge-amber';
-      case SessionStatus.Completed: return 'badge-green';
-    }
+  dayKey(d: number): string {
+    return weekdayKeys[d] ?? '';
   }
 
   shortTime(t: string): string {
@@ -94,3 +78,7 @@ export class ScheduleListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
+
+
+
+

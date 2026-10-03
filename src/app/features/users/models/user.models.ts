@@ -1,6 +1,3 @@
-export const RoleNames = ['Admin', 'LeadInstructor', 'TA', 'Student'] as const;
-export type RoleName = (typeof RoleNames)[number];
-
 export interface User {
   id: string;
   name: string;
@@ -27,6 +24,9 @@ export interface Role {
   id: string;
   name: string;
   description?: string | null;
+  canEnroll: boolean;
+  canTeach: boolean;
+  canLead: boolean;
   usersCount: number;
   permissionsCount: number;
 }

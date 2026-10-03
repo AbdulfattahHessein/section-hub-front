@@ -1,8 +1,9 @@
-<section class="card">
+<section class="card" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'grading.gradebook' | translate }}</h2>
     </div>
+    <app-view-switch [(mode)]="view" />
   </div>
 
   <div class="filters-grid sm:grid-cols-2">
@@ -40,7 +41,7 @@
     @if (b.rows.length === 0) {
       <p class="empty-state">{{ 'common.empty' | translate }}</p>
     } @else {
-      <div class="table-scroll">
+      <div class="table-scroll hidden sm:block">
         <table class="grid-table min-w-200">
           <thead>
             <tr>
@@ -97,6 +98,52 @@
           </tbody>
         </table>
       </div>
+      <div class="m-cards sm:hidden">
+        @for (row of b.rows; track row.studentId) {
+          <article class="m-card">
+            <div class="m-card-head">
+              <button type="button" (click)="openTranscript(row)" class="cell-main text-start underline decoration-dotted underline-offset-2">
+                {{ row.name }}
+              </button>
+              <span class="cell-main">{{ row.cappedTotal }}</span>
+            </div>
+            @for (item of b.items; track item.id) {
+              <div class="m-card-row">
+                <span class="m-card-label">{{ item.title }} ({{ item.maxScore }})</span>
+                <input
+                  type="number"
+                  [value]="row.scores[item.id] ?? ''"
+                  (change)="saveCell(item.id, item.maxScore, row, $any($event.target).value)"
+                  [max]="item.maxScore"
+                  min="0"
+                  step="0.5"
+                  dir="ltr"
+                  [disabled]="!auth.has(P.gradesUpdate)"
+                  class="input w-20 px-2 py-1 text-left"
+                  [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
+                />
+              </div>
+            }
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'grading.bonus' | translate }}</span>
+              @if (row.bonusTotal > 0) {
+                <span class="badge badge-green">+{{ row.bonusTotal }}</span>
+              } @else {
+                <span class="cell-dim">—</span>
+              }
+            </div>
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'grading.raw' | translate }} / {{ 'grading.capped' | translate }}</span>
+              <span>{{ row.rawTotal }} / {{ row.cappedTotal }}</span>
+            </div>
+            <div class="m-card-actions">
+              <button *appHasPermission="P.bonusCreate" type="button" (click)="openBonus(row)" class="btn btn-ghost btn-sm">
+                {{ 'grading.addBonus' | translate }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
     }
   }
 </section>
@@ -140,12 +187,12 @@
 
 @if (showTranscriptModal()) {
   <div class="modal-backdrop" (click)="showTranscriptModal.set(false)">
-    <div class="modal-panel" (click)="$event.stopPropagation()">
+    <div class="modal-panel" (click)="$event.stopPropagation()" [attr.data-view]="view()">
       <h3 class="modal-title">{{ 'grading.transcript' | translate }}</h3>
       @if (transcriptLoading() || !transcript()) {
         <p class="loading-state">{{ 'common.loading' | translate }}</p>
       } @else if (transcript(); as t) {
-        <div class="table-scroll mb-3">
+        <div class="table-scroll mb-3 hidden sm:block">
           <table class="grid-table">
             <thead>
               <tr>
@@ -164,6 +211,23 @@
               }
             </tbody>
           </table>
+        </div>
+        <div class="m-cards mb-3 sm:hidden">
+          @for (g of t.grades; track g.assessmentItemId) {
+            <article class="m-card">
+              <div class="m-card-head">
+                <span>{{ g.title }}</span>
+              </div>
+              <div class="m-card-row">
+                <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
+                <span>{{ g.maxScore }}</span>
+              </div>
+              <div class="m-card-row">
+                <span class="m-card-label">{{ 'grading.score' | translate }}</span>
+                <span>{{ g.score ?? '—' }}</span>
+              </div>
+            </article>
+          }
         </div>
         <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
           {{ 'grading.bonus' | translate }} ({{ t.bonusTotal }})
