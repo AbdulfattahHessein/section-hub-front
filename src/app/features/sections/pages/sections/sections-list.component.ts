@@ -73,7 +73,7 @@ export class SectionsListComponent {
   });
 
   constructor() {
-    this.lookup.people('TA').subscribe({ next: (t) => this.tas.set(t) });
+    this.lookup.people({ canTeach: true }).subscribe({ next: (t) => this.tas.set(t) });
     // Offerings dropdown follows the global term; stale selection resets.
     effect(() => {
       const t = this.academic.termId();

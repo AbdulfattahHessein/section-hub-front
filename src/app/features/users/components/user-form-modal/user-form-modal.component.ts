@@ -3,7 +3,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { Role, User } from '../../models/user.models';
-import { roleKey } from '../../utils/user-display';
 
 export interface UserFormValue {
   name: string;
@@ -28,8 +27,6 @@ export class UserFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<UserFormValue>();
 
-  protected readonly roleKey = roleKey;
-
   readonly form = new FormGroup({
     name: new FormControl<string>('', {
       nonNullable: true,
@@ -43,7 +40,7 @@ export class UserFormModalComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128)],
     }),
-    roleName: new FormControl<string>('TA', {
+    roleName: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],
     }),
@@ -52,12 +49,14 @@ export class UserFormModalComponent implements OnInit {
 
   ngOnInit(): void {
     const editing = this.editing();
+    // Default role comes from the live roles list, never a hardcoded name.
+    const fallbackRole = this.roles()[0]?.name ?? '';
     if (editing) {
       this.form.reset({
         name: editing.name,
         email: editing.email,
         password: '',
-        roleName: editing.roles[0] ?? 'TA',
+        roleName: editing.roles[0] ?? fallbackRole,
         universityCode: editing.universityCode ?? '',
       });
       // Backend update supports name + code only; identity fields are fixed.
@@ -75,6 +74,9 @@ export class UserFormModalComponent implements OnInit {
       }
       code.updateValueAndValidity();
     });
+    if (!editing) {
+      this.form.controls.roleName.setValue(fallbackRole);
+    }
   }
 
   roleCanEnroll(name: string | null): boolean {

@@ -149,8 +149,8 @@ export class SectionDetailsComponent {
       reason.updateValueAndValidity();
     });
     this.lookup.venues().subscribe({ next: (v) => this.venues.set(v) });
-    this.lookup.people('TA').subscribe({ next: (t) => this.tas.set(t) });
-    this.lookup.people('Student').subscribe({ next: (s) => this.students.set(s) });
+    this.lookup.people({ canTeach: true }).subscribe({ next: (t) => this.tas.set(t) });
+    this.lookup.people({ canEnroll: true }).subscribe({ next: (s) => this.students.set(s) });
     this.loadAll();
   }
 

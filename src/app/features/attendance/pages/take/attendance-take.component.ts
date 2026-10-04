@@ -70,7 +70,7 @@ export class AttendanceTakeComponent {
     const id = this.route.snapshot.paramMap.get('sessionId') ?? '';
     this.sessionId.set(id);
     this.sessionsApi.get(id).subscribe({ next: (s) => this.session.set(s) });
-    this.lookup.people('Student').subscribe({ next: (s) => this.students.set(s) });
+    this.lookup.people({ canEnroll: true }).subscribe({ next: (s) => this.students.set(s) });
     this.load();
   }
 

@@ -26,7 +26,7 @@
           {{ 'users.role' | translate }}
           <select [formControl]="form.controls.roleName" class="input">
             @for (r of roles(); track r.id) {
-              <option [value]="r.name">{{ roleKey(r.name) | translate }}</option>
+              <option [value]="r.name">{{ r.name }}</option>
             }
           </select>
         </label>

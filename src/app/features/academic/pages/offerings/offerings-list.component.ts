@@ -63,7 +63,7 @@ export class OfferingsListComponent {
 
   constructor() {
     this.lookup.courses().subscribe({ next: (c) => this.courses.set(c) });
-    this.lookup.people('LeadInstructor').subscribe({ next: (i) => this.instructors.set(i) });
+    this.lookup.people({ canLead: true }).subscribe({ next: (i) => this.instructors.set(i) });
     // The list strictly follows the global year + term.
     effect(() => {
       this.academic.yearId();

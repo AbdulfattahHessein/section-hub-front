@@ -309,12 +309,6 @@
     "manageRoles": "Manage roles",
     "resetPassword": "Reset password",
     "activate": "Activate",
-    "deactivate": "Deactivate",
-    "roles": {
-      "Admin": "Admin",
-      "LeadInstructor": "Lead instructor",
-      "TA": "TA",
-      "Student": "Student"
-    }
+    "deactivate": "Deactivate"
   }
 }

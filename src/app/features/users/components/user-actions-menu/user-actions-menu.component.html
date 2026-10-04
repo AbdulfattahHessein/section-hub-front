@@ -12,7 +12,7 @@
   </button>
   @if (opened()) {
     <div class="menu-pop" role="menu">
-      @if (isStudent()) {
+      @if (isEnrollable()) {
         <a
           *appHasPermission="P.studentProfilesView"
           [routerLink]="['/students', user().id, 'profile']"

@@ -1,7 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Role } from '../../models/user.models';
-import { roleKey } from '../../utils/user-display';
 
 @Component({
   selector: 'app-users-filters',
@@ -18,6 +17,4 @@ export class UsersFiltersComponent {
   readonly searchChange = output<string>();
   readonly filterRoleChange = output<string>();
   readonly filterActiveChange = output<string>();
-
-  protected readonly roleKey = roleKey;
 }

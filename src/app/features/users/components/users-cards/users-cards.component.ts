@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { User } from '../../models/user.models';
-import { roleKey, userInitial } from '../../utils/user-display';
+import { userInitial } from '../../utils/user-display';
 import { UserActionsMenuComponent } from '../user-actions-menu/user-actions-menu.component';
 
 @Component({
@@ -22,6 +22,5 @@ export class UsersCardsComponent {
   readonly password = output<User>();
   readonly toggleActive = output<User>();
 
-  protected readonly roleKey = roleKey;
   protected readonly userInitial = userInitial;
 }

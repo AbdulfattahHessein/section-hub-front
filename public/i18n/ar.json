@@ -309,12 +309,6 @@
     "manageRoles": "إدارة الأدوار",
     "resetPassword": "تعيين كلمة المرور",
     "activate": "تفعيل",
-    "deactivate": "تعطيل",
-    "roles": {
-      "Admin": "مدير",
-      "LeadInstructor": "أستاذ مقرر",
-      "TA": "معيد",
-      "Student": "طالب"
-    }
+    "deactivate": "تعطيل"
   }
 }

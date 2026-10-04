@@ -54,6 +54,12 @@ export interface WeekOption {
   title: string;
 }
 
+export interface PeopleCapabilityFilter {
+  canEnroll?: boolean;
+  canTeach?: boolean;
+  canLead?: boolean;
+}
+
 export interface PersonOption {
   id: string;
   name: string;
@@ -113,10 +119,13 @@ export class LookupService {
   }
 
   people(
-    roleName: 'TA' | 'Student' | 'LeadInstructor',
+    filter: PeopleCapabilityFilter,
     searchTerm?: string,
   ): Observable<PersonOption[]> {
-    let params = new HttpParams().set('roleName', roleName);
+    let params = new HttpParams();
+    if (filter.canEnroll) params = params.set('canEnroll', 'true');
+    if (filter.canTeach) params = params.set('canTeach', 'true');
+    if (filter.canLead) params = params.set('canLead', 'true');
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     return this.get<PersonOption>('people', params);
   }

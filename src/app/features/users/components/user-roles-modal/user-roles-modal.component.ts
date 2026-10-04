@@ -1,7 +1,6 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Role } from '../../models/user.models';
-import { roleKey } from '../../utils/user-display';
 
 @Component({
   selector: 'app-user-roles-modal',
@@ -19,7 +18,6 @@ export class UserRolesModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly saved = output<string[]>();
 
-  protected readonly roleKey = roleKey;
   protected readonly selectedRoles = signal<string[]>([]);
 
   ngOnInit(): void {

@@ -24,7 +24,7 @@ export class UserActionsMenuComponent {
   readonly toggleActive = output<void>();
 
   protected readonly P = AppPermissions;
-  protected readonly isStudent = computed(() =>
+  protected readonly isEnrollable = computed(() =>
     this.user().roles.some((r) => this.enrollableRoles().includes(r)),
   );
 }
