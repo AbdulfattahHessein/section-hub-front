@@ -1,0 +1,38 @@
+@for (row of users(); track row.id) {
+  <article class="user-card">
+    <div class="user-card-top">
+      <span class="user-avatar" aria-hidden="true">{{ userInitial(row.name) }}</span>
+      <div class="user-card-id">
+        <span class="user-card-name">{{ row.name }}</span>
+        <span class="user-card-email" dir="ltr">{{ row.email }}</span>
+      </div>
+      <div class="m-card-head-side">
+        @if (row.isActive) {
+          <span class="badge badge-green">{{ 'users.active' | translate }}</span>
+        } @else {
+          <span class="badge badge-slate">{{ 'users.inactive' | translate }}</span>
+        }
+        <app-user-actions-menu
+          [user]="row"
+          [enrollableRoles]="enrollableRoles()"
+          [opened]="openMenuId() === row.id"
+          (toggled)="menuToggled.emit(row.id)"
+          (edit)="edit.emit(row)"
+          (roles)="roles.emit(row)"
+          (password)="password.emit(row)"
+          (toggleActive)="toggleActive.emit(row)"
+        />
+      </div>
+    </div>
+    <div class="user-card-meta">
+      <span class="user-card-code"
+        >{{ 'users.universityCode' | translate }}: <bdi>{{ row.universityCode ?? '—' }}</bdi></span
+      >
+      <span class="user-card-roles">
+        @for (r of row.roles; track r) {
+          <span class="badge badge-indigo">{{ roleKey(r) | translate }}</span>
+        }
+      </span>
+    </div>
+  </article>
+}

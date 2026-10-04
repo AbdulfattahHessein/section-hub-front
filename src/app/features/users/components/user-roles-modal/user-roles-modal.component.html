@@ -1,0 +1,38 @@
+<div class="modal-backdrop" (click)="closed.emit()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">{{ 'users.manageRoles' | translate }}</h3>
+    <p class="page-subtitle mb-4">{{ userName() }}</p>
+    <div class="flex flex-col gap-2">
+      @for (r of roles(); track r.id) {
+        <label
+          class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-[#444746] dark:hover:bg-white/5"
+        >
+          <input
+            type="checkbox"
+            class="check"
+            [checked]="selectedRoles().includes(r.name)"
+            (change)="toggleRole(r.name, $any($event.target).checked)"
+          />
+          <span class="font-bold">{{ roleKey(r.name) | translate }}</span>
+          <span class="cell-dim">({{ r.usersCount }})</span>
+        </label>
+      }
+    </div>
+    @if (rolesError()) {
+      <p class="form-error mt-3">{{ rolesError() }}</p>
+    }
+    <div class="modal-actions mt-4">
+      <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button
+        type="button"
+        (click)="save()"
+        [disabled]="saving() || selectedRoles().length === 0"
+        class="btn btn-primary"
+      >
+        {{ 'common.save' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

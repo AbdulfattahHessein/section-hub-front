@@ -1,0 +1,41 @@
+<div class="actions-menu" (click)="$event.stopPropagation()">
+  <button
+    type="button"
+    (click)="$event.stopPropagation(); toggled.emit()"
+    class="btn btn-ghost btn-sm menu-trigger menu-trigger-icon"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="opened()"
+    [attr.aria-label]="'common.actions' | translate"
+    [attr.title]="'common.actions' | translate"
+  >
+    <span aria-hidden="true">⋮</span>
+  </button>
+  @if (opened()) {
+    <div class="menu-pop" role="menu">
+      @if (isStudent()) {
+        <a
+          *appHasPermission="P.studentProfilesView"
+          [routerLink]="['/students', user().id, 'profile']"
+          class="menu-item"
+          role="menuitem"
+        >
+          {{ 'profile.title' | translate }}
+        </a>
+      }
+      <ng-container *appHasPermission="P.usersUpdate">
+        <button type="button" (click)="edit.emit()" class="menu-item" role="menuitem">
+          {{ 'common.edit' | translate }}
+        </button>
+        <button type="button" (click)="roles.emit()" class="menu-item" role="menuitem">
+          {{ 'users.manageRoles' | translate }}
+        </button>
+        <button type="button" (click)="password.emit()" class="menu-item" role="menuitem">
+          {{ 'users.resetPassword' | translate }}
+        </button>
+        <button type="button" (click)="toggleActive.emit()" class="menu-item menu-item-danger" role="menuitem">
+          {{ user().isActive ? ('users.deactivate' | translate) : ('users.activate' | translate) }}
+        </button>
+      </ng-container>
+    </div>
+  }
+</div>

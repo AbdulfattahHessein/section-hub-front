@@ -1,0 +1,24 @@
+<div class="filters-grid">
+  <input
+    type="search"
+    [value]="search()"
+    (input)="searchChange.emit($any($event.target).value)"
+    [placeholder]="'common.search' | translate"
+    class="input"
+  />
+  <select [value]="filterRole()" (change)="filterRoleChange.emit($any($event.target).value)" class="input">
+    <option value="">{{ 'users.allRoles' | translate }}</option>
+    @for (r of roles(); track r.id) {
+      <option [value]="r.name">{{ roleKey(r.name) | translate }}</option>
+    }
+  </select>
+  <select
+    [value]="filterActive()"
+    (change)="filterActiveChange.emit($any($event.target).value)"
+    class="input"
+  >
+    <option value="">{{ 'users.allStatuses' | translate }}</option>
+    <option value="true">{{ 'users.active' | translate }}</option>
+    <option value="false">{{ 'users.inactive' | translate }}</option>
+  </select>
+</div>

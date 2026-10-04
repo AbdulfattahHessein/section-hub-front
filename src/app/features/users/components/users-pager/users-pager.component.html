@@ -1,0 +1,10 @@
+<div class="pager">
+  <span>{{ 'common.total' | translate }}: {{ totalCount() }}</span>
+  <div class="flex items-center gap-2">
+    <button type="button" (click)="prev.emit()" [disabled]="page() <= 1" class="pager-btn">‹</button>
+    <span>{{ page() }} / {{ totalPages() }}</span>
+    <button type="button" (click)="next.emit()" [disabled]="page() >= totalPages()" class="pager-btn">
+      ›
+    </button>
+  </div>
+</div>

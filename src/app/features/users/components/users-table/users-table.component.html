@@ -1,0 +1,55 @@
+<table class="grid-table users-table">
+  <colgroup>
+    <col class="col-name" />
+    <col class="col-email" />
+    <col class="col-code" />
+    <col class="col-roles" />
+    <col class="col-status" />
+    <col class="col-actions" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th class="col-name">{{ 'users.name' | translate }}</th>
+      <th class="col-email">{{ 'users.email' | translate }}</th>
+      <th class="col-code">{{ 'users.universityCode' | translate }}</th>
+      <th class="col-roles">{{ 'users.rolesLabel' | translate }}</th>
+      <th class="col-status">{{ 'users.status' | translate }}</th>
+      <th class="col-actions"><span class="sr-only">{{ 'common.actions' | translate }}</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of users(); track row.id) {
+      <tr>
+        <td class="cell-main cell-name">{{ row.name }}</td>
+        <td class="cell-email" dir="ltr">{{ row.email }}</td>
+        <td class="cell-code" dir="ltr">{{ row.universityCode ?? '—' }}</td>
+        <td class="cell-roles">
+          <span class="flex flex-wrap justify-center gap-1">
+            @for (r of row.roles; track r) {
+              <span class="badge badge-indigo">{{ roleKey(r) | translate }}</span>
+            }
+          </span>
+        </td>
+        <td class="cell-status">
+          @if (row.isActive) {
+            <span class="badge badge-green">{{ 'users.active' | translate }}</span>
+          } @else {
+            <span class="badge badge-slate">{{ 'users.inactive' | translate }}</span>
+          }
+        </td>
+        <td class="cell-actions">
+          <app-user-actions-menu
+            [user]="row"
+            [enrollableRoles]="enrollableRoles()"
+            [opened]="openMenuId() === row.id"
+            (toggled)="menuToggled.emit(row.id)"
+            (edit)="edit.emit(row)"
+            (roles)="roles.emit(row)"
+            (password)="password.emit(row)"
+            (toggleActive)="toggleActive.emit(row)"
+          />
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

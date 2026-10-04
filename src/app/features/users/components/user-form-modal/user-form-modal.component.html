@@ -1,0 +1,56 @@
+<div class="modal-backdrop" (click)="closed.emit()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">
+      {{ editing() ? ('users.editUser' | translate) : ('users.newUser' | translate) }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+      <label class="field">
+        {{ 'users.name' | translate }}
+        <input type="text" [formControl]="form.controls.name" class="input" />
+      </label>
+      <label class="field">
+        {{ 'users.email' | translate }}
+        <input type="email" [formControl]="form.controls.email" dir="ltr" class="input text-left" />
+      </label>
+      @if (!editing()) {
+        <label class="field">
+          {{ 'users.password' | translate }}
+          <input
+            type="password"
+            [formControl]="form.controls.password"
+            dir="ltr"
+            class="input text-left"
+          />
+        </label>
+        <label class="field">
+          {{ 'users.role' | translate }}
+          <select [formControl]="form.controls.roleName" class="input">
+            @for (r of roles(); track r.id) {
+              <option [value]="r.name">{{ roleKey(r.name) | translate }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label class="field">
+        {{ 'users.universityCode' | translate }}
+        <input
+          type="text"
+          [formControl]="form.controls.universityCode"
+          dir="ltr"
+          class="input text-left"
+        />
+      </label>
+      @if (formError()) {
+        <p class="form-error">{{ formError() }}</p>
+      }
+      <div class="modal-actions">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
