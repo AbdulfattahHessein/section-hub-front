@@ -36,6 +36,10 @@ export class OfferingsService {
     return this.http.put(`${this.base}/${id}`, { id, leadInstructorId, yearWorkMaxScore });
   }
 
+  updateScore(id: string, yearWorkMaxScore: number): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}/year-work-max-score`, { yearWorkMaxScore });
+  }
+
   delete(id: string): Observable<unknown> {
     return this.http.delete(`${this.base}/${id}`);
   }

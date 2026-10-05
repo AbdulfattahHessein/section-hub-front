@@ -42,6 +42,18 @@ export class OfferingsListComponent {
   readonly formError = signal<string | null>(null);
   readonly pendingDeleteId = signal<string | null>(null);
 
+  readonly showScoreModal = signal(false);
+  readonly scoreTarget = signal<Offering | null>(null);
+  readonly scoreSaving = signal(false);
+  readonly scoreError = signal<string | null>(null);
+
+  readonly scoreForm = new FormGroup({
+    yearWorkMaxScore: new FormControl<number>(20, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(0.01)],
+    }),
+  });
+
   readonly form = new FormGroup({
     courseId: new FormControl<string>('', {
       nonNullable: true,
@@ -171,6 +183,34 @@ export class OfferingsListComponent {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
+    });
+  }
+
+  openScore(row: Offering): void {
+    this.scoreTarget.set(row);
+    this.scoreForm.reset({ yearWorkMaxScore: row.yearWorkMaxScore });
+    this.scoreError.set(null);
+    this.showScoreModal.set(true);
+  }
+
+  saveScore(): void {
+    const target = this.scoreTarget();
+    if (!target || this.scoreForm.invalid || this.scoreSaving()) {
+      this.scoreForm.markAllAsTouched();
+      return;
+    }
+    this.scoreSaving.set(true);
+    this.scoreError.set(null);
+    this.api.updateScore(target.id, Number(this.scoreForm.getRawValue().yearWorkMaxScore)).subscribe({
+      next: () => {
+        this.scoreSaving.set(false);
+        this.showScoreModal.set(false);
+        this.load();
+      },
+      error: (err) => {
+        this.scoreError.set(this.msg(err));
+        this.scoreSaving.set(false);
+      },
     });
   }
 

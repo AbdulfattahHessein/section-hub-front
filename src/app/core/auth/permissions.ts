@@ -29,6 +29,7 @@ export const AppPermissions = {
   offeringsView: 'offerings:view',
   offeringsCreate: 'offerings:create',
   offeringsUpdate: 'offerings:update',
+  offeringsUpdateScore: 'offerings:update-score',
   offeringsDelete: 'offerings:delete',
   venuesView: 'venues:view',
   venuesCreate: 'venues:create',
