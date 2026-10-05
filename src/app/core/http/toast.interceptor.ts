@@ -1,0 +1,30 @@
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { HotToastService } from '@ngxpert/hot-toast';
+import { catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { extractApiErrorMessage } from '../api/api-error';
+
+/**
+ * Global backend-error toasts (API calls only).
+ * - Non-API requests (i18n assets, …) bypass it entirely — this also avoids
+ *   a circular dependency when TranslateService loads its own files.
+ * - 401 is skipped (auth flow owns it: redirect + inline login message).
+ * - Everything else shows a translated toast AND rethrows,
+ *   so pages keep their inline handling (alerts keep retry buttons).
+ */
+export const toastInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!req.url.startsWith(environment.apiBaseUrl)) return next(req);
+  const toast = inject(HotToastService);
+  const translate = inject(TranslateService);
+  return next(req).pipe(
+    catchError((err: unknown) => {
+      if (err instanceof HttpErrorResponse && err.status !== 401) {
+        const key = extractApiErrorMessage(err);
+        toast.error(key.startsWith('common.') ? translate.instant(key) : key);
+      }
+      return throwError(() => err);
+    }),
+  );
+};

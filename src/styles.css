@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@ngxpert/hot-toast/styles.css';
 @import './sectionhub.theme.css';
 
 @plugin "daisyui" {

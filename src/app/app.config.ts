@@ -8,9 +8,11 @@ import {
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { provideHotToastConfig } from '@ngxpert/hot-toast';
 import { routes } from './app.routes';
 import { AuthStore } from './core/auth/auth.store';
 import { authInterceptor } from './core/http/auth.interceptor';
+import { toastInterceptor } from './core/http/toast.interceptor';
 import { LanguageService } from './core/i18n/language.service';
 import { ThemeService } from './core/theme/theme.service';
 
@@ -18,7 +20,17 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, toastInterceptor])),
+    provideHotToastConfig({
+      position: 'top-right',
+      duration: 4000,
+      dismissible: true,
+      style: {
+        background: 'var(--color-base-100)',
+        color: 'var(--color-base-content)',
+        border: '1px solid var(--color-base-300)',
+      },
+    }),
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
       fallbackLang: 'en',
