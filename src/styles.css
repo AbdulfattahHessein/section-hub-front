@@ -1,42 +1,16 @@
 @import 'tailwindcss';
+@import './sectionhub.theme.css';
 
 @plugin "daisyui" {
   themes:
-    light --default,
-    dark --prefersdark;
+    emerald --default,
+    forest --prefersdark,
+    sectionhub,
+    sectionhub-dark;
 }
-
-/* Brand identity on top of DaisyUI built-in themes */
-@plugin "daisyui/theme" {
-  name: 'light';
-  default: true;
-  --color-primary: #1a73e8;
-  --color-primary-content: #ffffff;
-}
-
-@plugin "daisyui/theme" {
-  name: 'dark';
-  prefersdark: true;
-  --color-primary: #a8c7fa;
-  --color-primary-content: #062e6f;
-}
-
-@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
   --font-sans: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
-  --color-brand-50: #eef4fd;
-  --color-brand-100: #e8f0fe;
-  --color-brand-200: #d2e3fc;
-  --color-brand-300: #a8c7fa;
-  --color-brand-400: #7cacf8;
-  --color-brand-500: #4b93f1;
-  --color-brand-600: #1a73e8;
-  --color-brand-700: #1b66c9;
-  --color-brand-800: #0b57d0;
-  --color-brand-900: #174ea6;
-  --color-brand-950: #062e6f;
-  --color-ink-900: #1f1f1f;
 }
 
 html {
@@ -160,15 +134,16 @@ body {
 }
 
 /* Unlayered: beats every cascade layer (including DaisyUI's).
-   DaisyUI badge-soft neutral is unreadable on the dark theme (dark-on-dark),
-   so drive it from base-content and keep it theme-adaptive. */
-[data-theme='dark'] .badge-soft.badge-neutral {
+   Generic, theme-adaptive polish (driven by each theme's own vars).
+   DaisyUI badge-soft neutral is unreadable on dark themes (dark-on-dark),
+   so drive it from base-content. */
+.badge-soft.badge-neutral {
   --badge-color: var(--color-base-content);
 }
 
 /* Unlayered table polish (theme-adaptive): tinted header + row hover. */
 .table thead th {
-  background: color-mix(in oklab, var(--color-base-content) 3%, var(--color-base-100));
+  background: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
   color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
 }
 .table tbody tr {
