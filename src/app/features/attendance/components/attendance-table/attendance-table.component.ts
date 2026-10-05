@@ -2,6 +2,7 @@ import { Component, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
 
 export interface AttendanceMark {
@@ -13,7 +14,7 @@ export interface AttendanceMark {
 @Component({
   selector: 'app-attendance-table',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe],
   templateUrl: './attendance-table.component.html',
 })
 export class AttendanceTableComponent {
@@ -24,8 +25,6 @@ export class AttendanceTableComponent {
 
   readonly mark = output<AttendanceMark>();
 
-  protected readonly AttendanceStatus = AttendanceStatus;
-
   protected readonly excuseTargetId = signal<string | null>(null);
   protected readonly excuseForm = new FormGroup({
     reason: new FormControl<string>('', {
@@ -34,18 +33,8 @@ export class AttendanceTableComponent {
     }),
   });
 
-  statusKey(s: AttendanceStatus): string {
-    switch (s) {
-      case AttendanceStatus.Present:
-        return 'attendance.present';
-      case AttendanceStatus.Absent:
-        return 'attendance.absent';
-      case AttendanceStatus.Late:
-        return 'attendance.late';
-      case AttendanceStatus.Excused:
-        return 'attendance.excused';
-    }
-  }
+  protected readonly isExcusedWithReason = (row: AttendanceRow): boolean =>
+    row.status === AttendanceStatus.Excused && !!row.excusedReason;
 
   setStatus(row: AttendanceRow, status: AttendanceStatus): void {
     if (status === AttendanceStatus.Excused) {

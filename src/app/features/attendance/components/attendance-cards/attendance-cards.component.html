@@ -6,7 +6,7 @@
         <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
       }
     </div>
-    @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
+    @if (isExcusedWithReason(row)) {
       <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
     }
     <div class="flex flex-wrap items-center gap-1.5">
@@ -19,7 +19,7 @@
           [class.btn-primary]="row.status === st"
           [class.btn-ghost]="row.status !== st"
         >
-          {{ statusKey(st) | translate }}
+          {{ st | attendanceStatus | translate }}
         </button>
       }
       @if (savingId() === row.studentId) {
