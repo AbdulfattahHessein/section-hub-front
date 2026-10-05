@@ -1,6 +1,6 @@
-<div class="modal-backdrop" (click)="closed.emit()">
-  <div class="modal-panel" (click)="$event.stopPropagation()">
-    <h3 class="modal-title">{{ 'users.manageRoles' | translate }}</h3>
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'users.manageRoles' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ userName() }}</p>
     <div class="flex flex-col gap-2">
       @for (r of roles(); track r.id) {
@@ -9,19 +9,19 @@
         >
           <input
             type="checkbox"
-            class="check"
+            class="checkbox checkbox-primary"
             [checked]="selectedRoles().includes(r.name)"
             (change)="toggleRole(r.name, $any($event.target).checked)"
           />
           <span class="font-bold">{{ r.name }}</span>
-          <span class="cell-dim">({{ r.usersCount }})</span>
+          <span class="text-xs opacity-60">({{ r.usersCount }})</span>
         </label>
       }
     </div>
     @if (rolesError()) {
-      <p class="form-error mt-3">{{ rolesError() }}</p>
+      <p class="text-error text-sm mt-3">{{ rolesError() }}</p>
     }
-    <div class="modal-actions mt-4">
+    <div class="modal-action">
       <button type="button" (click)="closed.emit()" class="btn btn-ghost">
         {{ 'common.cancel' | translate }}
       </button>

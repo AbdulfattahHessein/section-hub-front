@@ -1,11 +1,16 @@
-<section class="card" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'users.title' | translate }}</h2>
     </div>
     <div class="flex items-center gap-2">
       <app-view-switch [(mode)]="view" />
-      <button *appHasPermission="P.usersCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      <button
+        *appHasPermission="P.usersCreate"
+        type="button"
+        (click)="openCreate()"
+        class="btn btn-primary"
+      >
         {{ 'users.newUser' | translate }}
       </button>
     </div>
@@ -22,18 +27,23 @@
   />
 
   @if (error()) {
-    <div class="alert-error">
+    <div class="alert alert-error">
       <span>{{ error() }}</span>
       <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
     </div>
   }
 
   @if (loading()) {
-    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
   } @else if (items().length === 0) {
-    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   } @else {
-    <div class="table-scroll hidden sm:block">
+    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
       <app-users-table
         [users]="items()"
         [enrollableRoles]="enrollableRoles()"

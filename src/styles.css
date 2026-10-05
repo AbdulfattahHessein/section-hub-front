@@ -1,6 +1,27 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@plugin "daisyui" {
+  themes:
+    light --default,
+    dark --prefersdark;
+}
+
+/* Brand identity on top of DaisyUI built-in themes */
+@plugin "daisyui/theme" {
+  name: 'light';
+  default: true;
+  --color-primary: #1a73e8;
+  --color-primary-content: #ffffff;
+}
+
+@plugin "daisyui/theme" {
+  name: 'dark';
+  prefersdark: true;
+  --color-primary: #a8c7fa;
+  --color-primary-content: #062e6f;
+}
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
   --font-sans: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
@@ -24,8 +45,8 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background: #f0f4f9;
-  color: #1f1f1f;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
   min-height: 100vh;
 }
 
@@ -48,34 +69,14 @@ body {
 }
 
 @layer components {
-  /* ---------- layout ---------- */
-  .topbar {
-    @apply border-b border-slate-200 bg-white text-slate-900 shadow-sm;
-  }
-  .topbar-brand {
-    @apply flex flex-col leading-tight;
-  }
+  /* ---------- app chrome (layout shell; components are DaisyUI) ---------- */
   .topbar-brand-name {
     @apply text-lg font-extrabold tracking-tight;
   }
   .topbar-brand-tag {
     @apply text-xs text-slate-500;
   }
-  .topbar-user {
-    @apply hidden rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-800 sm:inline;
-  }
 
-  .mainnav {
-    @apply sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur;
-  }
-  .mainnav-inner {
-    @apply mx-auto flex max-w-6xl flex-wrap gap-1 px-4 py-2 text-sm;
-  }
-  .contextbar {
-    @apply border-b border-slate-200 bg-white;
-  }
-
-  /* ---------- sidebar layout ---------- */
   .app-shell {
     @apply flex min-h-screen;
   }
@@ -89,12 +90,6 @@ body {
   }
   .sidebar-context {
     @apply mx-3 mb-2 flex flex-col gap-2 rounded-xl bg-[#f0f4f9] p-3 text-xs;
-  }
-  .sidebar-context select {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 outline-none focus:border-brand-600;
-  }
-  .sidebar-context select option {
-    @apply text-slate-900;
   }
   .sidebar-nav {
     @apply flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2 text-sm;
@@ -140,20 +135,10 @@ body {
       @apply sticky top-0 h-screen shrink-0;
       translate: none !important;
     }
-  }  .nav-link {
-    @apply rounded-full px-4 py-1.5 font-medium text-[#444746] transition hover:bg-[#f0f4f9] hover:text-slate-900;
-  }
-  .nav-link.active {
-    @apply bg-brand-100 font-bold text-brand-800 shadow-none hover:bg-brand-100 hover:text-brand-800;
   }
 
   .page-wrap {
     @apply mx-auto w-full max-w-6xl px-4 py-6;
-  }
-
-  /* ---------- cards & sections ---------- */
-  .card {
-    @apply rounded-2xl border border-slate-200/70 bg-white p-6 shadow-[0_1px_3px_rgba(60,64,67,0.15)];
   }
   .page-head {
     @apply mb-4 flex flex-wrap items-center justify-between gap-3;
@@ -164,177 +149,20 @@ body {
   .page-subtitle {
     @apply mt-0.5 text-sm text-slate-500;
   }
-  .stat-grid {
-    @apply grid gap-3 text-sm sm:grid-cols-2;
-  }
-  .stat-tile {
-    @apply rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white p-4;
-  }
-  .stat-label {
-    @apply mb-1 text-xs font-medium text-slate-500;
-  }
-  .stat-value {
-    @apply font-bold text-slate-900;
+
+  /* Retry buttons inside DaisyUI alerts (old pages render plain <button>) */
+  .alert button {
+    @apply btn btn-sm;
   }
 
-  /* ---------- buttons ---------- */
-  .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .btn-primary {
-    @apply bg-[#1a73e8] text-white shadow-sm hover:bg-[#1b66c9] hover:shadow;
-  }
-  .btn-ghost {
-    @apply border border-slate-200 bg-white text-[#444746] hover:border-brand-200 hover:bg-brand-50 hover:text-brand-800;
-  }
-  .btn-danger-soft {
-    @apply border border-[#f5c6c2] bg-[#fce8e6] text-[#b3261e] hover:bg-[#f9dedc];
-  }
-  .btn-success-soft {
-    @apply border border-[#ceead6] bg-[#e6f4ea] text-[#137333] hover:bg-[#d3eadd];
-  }
-  .btn-sm {
-    @apply rounded-lg px-2.5 py-1 text-xs;
-  }
-  .btn-icon {
-    @apply inline-flex items-center rounded-lg border border-slate-300 px-3 py-1 text-sm text-[#444746] transition hover:bg-[#f0f4f9];
-  }
-  .btn-logout {
-    @apply rounded-lg bg-[#d93025] px-3 py-1 text-sm font-semibold text-white shadow-sm transition hover:bg-[#b3261e];
-  }
-
-  /* ---------- forms ---------- */
-  .field {
-    @apply flex flex-col gap-1.5 text-sm font-medium text-slate-700;
-  }
-  .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-400;
-  }
-  select.input {
-    @apply cursor-pointer;
-  }
-  .check {
-    @apply h-4 w-4 accent-brand-600;
-  }
-  .filters-grid {
-    @apply mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3;
-  }
-  .fieldset-soft {
-    @apply flex flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3;
-  }
-  .fieldset-soft legend {
-    @apply px-1 text-sm font-bold text-brand-800;
-  }
-
-  /* ---------- tables ---------- */
-  .table-scroll {
-    @apply overflow-x-auto rounded-xl border border-slate-100;
-  }
-  table.grid-table {
-    @apply w-full text-sm;
-  }
-  table.grid-table thead tr {
-    @apply bg-slate-50 text-slate-500;
-  }
-  table.grid-table th {
-    @apply whitespace-nowrap px-3 py-2.5 text-start text-xs font-bold uppercase tracking-wide;
-  }
-  table.grid-table tbody tr {
-    @apply border-t border-slate-100 transition hover:bg-brand-50;
-  }
-  table.grid-table tbody tr:first-child {
-    @apply border-t-0;
-  }
-  table.grid-table td {
-    @apply px-3 py-2.5 align-middle;
-  }
-  .cell-main {
-    @apply font-bold text-slate-900;
-  }
-  .cell-dim {
-    @apply text-xs text-slate-400;
-  }
-
-  /* ---------- badges ---------- */
-  .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold;
-  }
-  .badge-green {
-    @apply bg-[#e6f4ea] text-[#137333];
-  }
-  .badge-slate {
-    @apply bg-slate-200/80 text-slate-600;
-  }
-  .badge-indigo {
-    @apply bg-brand-100 font-bold text-brand-800;
-  }
-  .badge-amber {
-    @apply bg-[#fef7e0] text-[#b06000];
-  }
-  .badge-red {
-    @apply bg-[#fce8e6] text-[#b3261e];
-  }
-
-  /* ---------- feedback ---------- */
-  .alert-error {
-    @apply mb-4 flex items-center justify-between gap-2 rounded-xl border border-[#f5c6c2] bg-[#fce8e6] px-3 py-2.5 text-sm text-[#b3261e];
-  }
-  .alert-error button {
-    @apply font-bold underline underline-offset-2;
-  }
-  .form-error {
-    @apply rounded-xl border border-[#f5c6c2] bg-[#fce8e6] px-3 py-2 text-sm text-[#b3261e];
-  }
-  .field-hint-error {
-    @apply text-xs font-medium text-[#b3261e];
-  }
-  .empty-state {
-    @apply flex flex-col items-center gap-1 py-10 text-center text-sm text-slate-400;
-  }
-  .loading-state {
-    @apply flex items-center justify-center gap-2 py-10 text-center text-sm text-slate-400;
-  }
-  .loading-state::before {
-    content: '';
-    @apply h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand-600;
-  }
-
-  /* ---------- modal ---------- */
-  .modal-backdrop {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px];
-    animation: fade-in 0.15s ease-out;
-  }
-  .modal-panel {
-    @apply max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl;
-    animation: pop-in 0.18s ease-out;
-  }
-  .modal-title {
-    @apply mb-4 text-lg font-extrabold tracking-tight text-slate-900;
-  }
-  .modal-form {
-    @apply flex flex-col gap-4;
-  }
-  .modal-actions {
-    @apply flex justify-end gap-2 pt-1;
-  }
-
-  /* ---------- misc ---------- */
-  .pager {
-    @apply mt-4 flex items-center justify-between text-sm text-slate-500;
-  }
-  .pager-btn {
-    @apply rounded-lg border border-slate-200 bg-white px-3 py-1 font-bold transition hover:border-brand-300 hover:text-brand-800 disabled:opacity-40;
-  }
-  .row-actions {
-    @apply flex flex-wrap gap-1.5;
-  }
-
-  /* ---------- bespoke mobile cards (used with .table-scroll) ---------- */
+  /* ---------- responsive mobile cards (no DaisyUI equivalent; theme-tokenized) ---------- */
   .m-cards {
     @apply flex flex-col gap-2.5;
   }
   .m-card {
-    @apply flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+    @apply flex flex-col gap-1.5 rounded-2xl border p-4 shadow-sm;
+    background: var(--color-base-100);
+    border-color: var(--color-base-200);
   }
   .m-card-head {
     @apply flex items-center justify-between gap-2 font-extrabold;
@@ -343,42 +171,21 @@ body {
     @apply flex items-center justify-between gap-3 text-sm;
   }
   .m-card-label {
-    @apply shrink-0 text-xs font-bold text-slate-500;
+    @apply shrink-0 text-xs font-bold opacity-60;
   }
   .m-card-actions {
     @apply flex flex-wrap gap-1.5 pt-1;
   }
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-}
-
-/* ---------- dark mode (Google dark tones) ---------- */
+/* ---------- dark mode for app chrome (components follow data-theme) ---------- */
 .dark {
   color-scheme: dark;
-}
-.dark body {
-  background: #202124;
-  color: #e3e3e3;
 }
 .dark *::-webkit-scrollbar-thumb {
   background: #444746;
   border: 2px solid transparent;
   background-clip: content-box;
-}
-.dark .topbar {
-  background: #2e2f31;
-  border-color: #444746;
-  color: #e3e3e3;
 }
 .dark .slimbar {
   background: rgba(30, 31, 32, 0.9);
@@ -392,15 +199,6 @@ body {
 }
 .dark .sidebar-context {
   background: #202124;
-}
-.dark .sidebar-context select {
-  background: #2e2f31;
-  border-color: #444746;
-  color: #e3e3e3;
-}
-.dark .sidebar-context select option {
-  background: #2e2f31;
-  color: #e3e3e3;
 }
 .dark .side-link {
   color: #c7c7c7;
@@ -416,181 +214,11 @@ body {
 .dark .side-link.active .dot {
   background: #c2e7ff;
 }
-.dark .card {
-  background: #2e2f31;
-  border-color: #444746;
-  box-shadow: none;
-}
 .dark .page-title {
   color: #e3e3e3;
 }
 .dark .page-subtitle {
   color: #9aa0a6;
-}
-.dark .stat-tile {
-  background: #3a3b3d;
-  border-color: #444746;
-}
-.dark .stat-label {
-  color: #9aa0a6;
-}
-.dark .stat-value {
-  color: #e3e3e3;
-}
-.dark .btn-ghost {
-  background: #2e2f31;
-  border-color: #444746;
-  color: #e3e3e3;
-}
-.dark .btn-ghost:hover {
-  background: #3a3b3d;
-  border-color: #a8c7fa;
-  color: #a8c7fa;
-}
-.dark .btn-primary {
-  background: #a8c7fa;
-  color: #062e6f;
-}
-.dark .btn-primary:hover {
-  background: #d2e3fc;
-}
-.dark .btn-icon {
-  border-color: #444746;
-  color: #c7c7c7;
-}
-.dark .btn-icon:hover {
-  background: #3a3b3d;
-}
-.dark .field {
-  color: #c7c7c7;
-}
-.dark .input {
-  background: #202124;
-  border-color: #444746;
-  color: #e3e3e3;
-}
-.dark .input::placeholder {
-  color: #80868b;
-}
-.dark .input:focus {
-  border-color: #a8c7fa;
-  box-shadow: 0 0 0 4px rgba(168, 199, 250, 0.2);
-}
-.dark .input:disabled {
-  background: #3a3b3d;
-  color: #80868b;
-}
-.dark .fieldset-soft {
-  background: rgba(168, 199, 250, 0.06);
-  border-color: #444746;
-}
-.dark .fieldset-soft legend {
-  color: #a8c7fa;
-}
-.dark .table-scroll {
-  border-color: #444746;
-}
-.dark table.grid-table thead tr {
-  background: #3a3b3d;
-  color: #9aa0a6;
-}
-.dark table.grid-table tbody tr {
-  border-color: #444746;
-}
-.dark table.grid-table tbody tr:hover {
-  background: rgba(168, 199, 250, 0.06);
-}
-.dark .cell-main {
-  color: #e3e3e3;
-}
-.dark .cell-dim {
-  color: #9aa0a6;
-}
-.dark .badge-indigo {
-  background: #004a77;
-  color: #c2e7ff;
-}
-.dark .badge-green {
-  background: rgba(129, 201, 149, 0.15);
-  color: #81c995;
-}
-.dark .badge-red {
-  background: rgba(242, 184, 181, 0.15);
-  color: #f2b8b5;
-}
-.dark .badge-amber {
-  background: rgba(253, 214, 99, 0.15);
-  color: #fdd663;
-}
-.dark .badge-slate {
-  background: #444746;
-  color: #e3e3e3;
-}
-.dark .btn-danger-soft {
-  background: rgba(217, 48, 37, 0.15);
-  border-color: rgba(217, 48, 37, 0.4);
-  color: #f2b8b5;
-}
-.dark .btn-danger-soft:hover {
-  background: rgba(217, 48, 37, 0.25);
-}
-.dark .btn-success-soft {
-  background: rgba(129, 201, 149, 0.12);
-  border-color: rgba(129, 201, 149, 0.35);
-  color: #81c995;
-}
-.dark .btn-success-soft:hover {
-  background: rgba(129, 201, 149, 0.2);
-}
-.dark .alert-error,
-.dark .form-error {
-  background: rgba(217, 48, 37, 0.12);
-  border-color: rgba(217, 48, 37, 0.4);
-  color: #f2b8b5;
-}
-.dark .field-hint-error {
-  color: #f2b8b5;
-}
-.dark .modal-backdrop {
-  background: rgba(0, 0, 0, 0.6);
-}
-.dark .modal-panel {
-  background: #2e2f31;
-  border-color: #444746;
-}
-.dark .modal-title {
-  color: #e3e3e3;
-}
-.dark .pager {
-  color: #9aa0a6;
-}
-.dark .pager-btn {
-  background: #2e2f31;
-  border-color: #444746;
-  color: #e3e3e3;
-}
-.dark .pager-btn:hover {
-  border-color: #a8c7fa;
-  color: #a8c7fa;
-}
-.dark .empty-state,
-.dark .loading-state {
-  color: #9aa0a6;
-}
-.dark .nav-link {
-  color: #c7c7c7;
-}
-.dark .nav-link:hover {
-  background: rgba(68, 71, 70, 0.5);
-  color: #fff;
-}
-.dark .nav-link.active {
-  background: #004a77;
-  color: #c2e7ff;
-}
-.dark .contextbar {
-  background: #2e2f31;
-  border-color: #444746;
 }
 .dark .nav-group-head {
   color: #9aa0a6;
@@ -602,31 +230,17 @@ body {
 .dark .nav-group-items {
   border-color: #444746;
 }
-.dark .mainnav {
-  background: rgba(30, 31, 32, 0.9);
-  border-color: #444746;
-}
-.dark .m-card {
-  background: #2e2f31;
-  border-color: #444746;
-}
-.dark .m-card-label {
-  color: #9aa0a6;
-}
 
 /* ---------- per-page forced table/cards view (beats responsive utilities) ---------- */
-[data-view='cards'] .table-scroll {
+[data-view='cards'] .d-table {
   display: none;
 }
 [data-view='cards'] .m-cards {
   display: flex;
 }
-[data-view='table'] .table-scroll {
+[data-view='table'] .d-table {
   display: block;
 }
 [data-view='table'] .m-cards {
   display: none;
 }
-
-
-

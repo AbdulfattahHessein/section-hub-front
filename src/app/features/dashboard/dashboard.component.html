@@ -1,14 +1,17 @@
-<section class="card mb-4">
-  <h2 class="page-title">{{ 'dashboard.welcome' | translate }}، {{ store.user()?.name }}</h2>
-  <p class="page-subtitle">
-    {{ store.user()?.email }} •
-    {{ store.user()?.roles?.join('، ') }}
-    @if (notifications.unreadCount() > 0) {
-      • <a routerLink="/notifications" class="font-bold text-brand-800 underline underline-offset-2 dark:text-brand-300">
-        {{ 'dashboard.unread' | translate }}: {{ notifications.unreadCount() }}
-      </a>
-    }
-  </p>
+<section class="card bg-base-100 mb-4 shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">{{ 'dashboard.welcome' | translate }}، {{ store.user()?.name }}</h2>
+    <p class="text-sm opacity-60">
+      {{ store.user()?.email }} •
+      {{ store.user()?.roles?.join('، ') }}
+      @if (notifications.unreadCount() > 0) {
+        •
+        <a routerLink="/notifications" class="link link-primary font-bold">
+          {{ 'dashboard.unread' | translate }}: {{ notifications.unreadCount() }}
+        </a>
+      }
+    </p>
+  </div>
 </section>
 
 <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -16,14 +19,14 @@
     <a
       *appHasPermission="link.permission"
       [routerLink]="link.route"
-      class="card group p-5 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg"
+      class="card bg-base-100 group shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
     >
-      <span class="mb-1 block font-extrabold text-slate-900 group-hover:text-brand-800 dark:text-white dark:group-hover:text-brand-300">
-        {{ link.titleKey | translate }}
+      <span class="card-body gap-1 p-5">
+        <span class="block font-extrabold group-hover:text-primary">
+          {{ link.titleKey | translate }}
+        </span>
+        <span class="block text-sm opacity-60">{{ link.descKey | translate }}</span>
       </span>
-      <span class="block text-sm text-slate-500 dark:text-slate-400">{{ link.descKey | translate }}</span>
     </a>
   }
 </section>
-
-

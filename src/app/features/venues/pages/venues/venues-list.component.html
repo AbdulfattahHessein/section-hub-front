@@ -1,25 +1,34 @@
-<section class="card" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'venues.title' | translate }}</h2>
     </div>
     <div class="flex items-center gap-2">
       <app-view-switch [(mode)]="view" />
-      <button *appHasPermission="P.venuesCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      <button
+        *appHasPermission="P.venuesCreate"
+        type="button"
+        (click)="openCreate()"
+        class="btn btn-primary"
+      >
         {{ 'venues.newVenue' | translate }}
       </button>
     </div>
   </div>
 
-  <div class="filters-grid sm:grid-cols-2">
+  <div class="mb-4 grid gap-2 sm:grid-cols-2">
     <input
       type="search"
       [value]="search()"
       (input)="onSearch($any($event.target).value)"
       [placeholder]="'common.search' | translate"
-      class="input"
+      class="input w-full"
     />
-    <select [value]="filterType()" (change)="onFilterType($any($event.target).value)" class="input">
+    <select
+      [value]="filterType()"
+      (change)="onFilterType($any($event.target).value)"
+      class="select w-full"
+    >
       <option value="">{{ 'venues.allTypes' | translate }}</option>
       @for (t of venueTypes; track t) {
         <option [value]="t">{{ venueTypeKey(t) | translate }}</option>
@@ -28,19 +37,24 @@
   </div>
 
   @if (error()) {
-    <div class="alert-error">
+    <div class="alert alert-error">
       <span>{{ error() }}</span>
       <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
     </div>
   }
 
   @if (loading()) {
-    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
   } @else if (items().length === 0) {
-    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   } @else {
-    <div class="table-scroll hidden sm:block">
-      <table class="grid-table min-w-180">
+    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+      <table class="table min-w-180">
         <thead>
           <tr>
             <th>{{ 'venues.name' | translate }}</th>
@@ -54,28 +68,35 @@
         <tbody>
           @for (row of items(); track row.id) {
             <tr>
-              <td class="cell-main">{{ row.name }}</td>
+              <td class="font-medium">{{ row.name }}</td>
               <td>{{ venueTypeKey(row.venueType) | translate }}</td>
               <td>
                 <div>{{ row.building ?? '—' }}</div>
                 @if (row.floor) {
-                  <div class="cell-dim">{{ row.floor }}</div>
+                  <div class="text-xs opacity-60">{{ row.floor }}</div>
                 }
               </td>
-              <td><span class="badge badge-indigo">{{ row.capacity }}</span></td>
+              <td>
+                <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
+              </td>
               <td>
                 @if (hasLabInfo(row)) {
                   <span class="flex flex-wrap gap-1">
                     @if (row.labDetails!.computersCount != null) {
-                      <span class="badge badge-slate"
-                        >{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span
+                      <span class="badge badge-soft badge-neutral"
+                        >{{ 'venues.computers' | translate }}:
+                        {{ row.labDetails!.computersCount }}</span
                       >
                     }
                     @if (row.labDetails!.hasProjector) {
-                      <span class="badge badge-slate">{{ 'venues.projector' | translate }}</span>
+                      <span class="badge badge-soft badge-neutral">{{
+                        'venues.projector' | translate
+                      }}</span>
                     }
                     @if (row.labDetails!.hasInternet) {
-                      <span class="badge badge-slate">{{ 'venues.internet' | translate }}</span>
+                      <span class="badge badge-soft badge-neutral">{{
+                        'venues.internet' | translate
+                      }}</span>
                     }
                   </span>
                 } @else {
@@ -83,7 +104,7 @@
                 }
               </td>
               <td>
-                <div class="row-actions" *appHasPermission="P.venuesUpdate">
+                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.venuesUpdate">
                   <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
                     {{ 'common.edit' | translate }}
                   </button>
@@ -92,7 +113,8 @@
                     type="button"
                     (click)="delete(row)"
                     class="btn btn-sm"
-                    [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                    [class.btn-soft]="pendingDeleteId() === row.id"
+                    [class.btn-error]="pendingDeleteId() === row.id"
                     [class.btn-ghost]="pendingDeleteId() !== row.id"
                   >
                     {{
@@ -113,7 +135,7 @@
         <article class="m-card">
           <div class="m-card-head">
             <span>{{ row.name }}</span>
-            <span class="badge badge-indigo">{{ row.capacity }}</span>
+            <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
           </div>
           <div class="m-card-row">
             <span class="m-card-label">{{ 'venues.type' | translate }}</span>
@@ -121,18 +143,29 @@
           </div>
           <div class="m-card-row">
             <span class="m-card-label">{{ 'venues.building' | translate }}</span>
-            <span>{{ row.building ?? '—' }}@if (row.floor) { • {{ row.floor }} }</span>
+            <span
+              >{{ row.building ?? '—' }}
+              @if (row.floor) {
+                • {{ row.floor }}
+              }
+            </span>
           </div>
           @if (hasLabInfo(row)) {
             <div class="flex flex-wrap gap-1">
               @if (row.labDetails!.computersCount != null) {
-                <span class="badge badge-slate">{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span>
+                <span class="badge badge-soft badge-neutral"
+                  >{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span
+                >
               }
               @if (row.labDetails!.hasProjector) {
-                <span class="badge badge-slate">{{ 'venues.projector' | translate }}</span>
+                <span class="badge badge-soft badge-neutral">{{
+                  'venues.projector' | translate
+                }}</span>
               }
               @if (row.labDetails!.hasInternet) {
-                <span class="badge badge-slate">{{ 'venues.internet' | translate }}</span>
+                <span class="badge badge-soft badge-neutral">{{
+                  'venues.internet' | translate
+                }}</span>
               }
             </div>
           }
@@ -145,7 +178,8 @@
               type="button"
               (click)="delete(row)"
               class="btn btn-sm"
-              [class.btn-danger-soft]="pendingDeleteId() === row.id"
+              [class.btn-soft]="pendingDeleteId() === row.id"
+              [class.btn-error]="pendingDeleteId() === row.id"
               [class.btn-ghost]="pendingDeleteId() !== row.id"
             >
               {{
@@ -162,82 +196,94 @@
 </section>
 
 @if (showModal()) {
-  <div class="modal-backdrop" (click)="closeModal()">
-    <div class="modal-panel" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">
+  <div class="modal modal-open" (click)="closeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-bold">
         {{ editing() ? ('venues.editVenue' | translate) : ('venues.newVenue' | translate) }}
       </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
-        <label class="field">
-          {{ 'venues.name' | translate }}
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+        <fieldset class="fieldset">
+          <label class="label">{{ 'venues.name' | translate }}</label>
           <input
             type="text"
             [formControl]="form.controls.name"
-            class="input"
+            class="input w-full"
             placeholder="معمل حاسب 3"
           />
-        </label>
-        <label class="field">
-          {{ 'venues.type' | translate }}
-          <select [formControl]="form.controls.venueType" class="input">
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label">{{ 'venues.type' | translate }}</label>
+          <select [formControl]="form.controls.venueType" class="select w-full">
             @for (t of venueTypes; track t) {
               <option [ngValue]="t">{{ venueTypeKey(t) | translate }}</option>
             }
           </select>
-        </label>
+        </fieldset>
         <div class="grid grid-cols-2 gap-3">
-          <label class="field">
-            {{ 'venues.building' | translate }}
-            <input type="text" [formControl]="form.controls.building" class="input" />
-          </label>
-          <label class="field">
-            {{ 'venues.floor' | translate }}
-            <input type="text" [formControl]="form.controls.floor" class="input" />
-          </label>
+          <fieldset class="fieldset">
+            <label class="label">{{ 'venues.building' | translate }}</label>
+            <input type="text" [formControl]="form.controls.building" class="input w-full" />
+          </fieldset>
+          <fieldset class="fieldset">
+            <label class="label">{{ 'venues.floor' | translate }}</label>
+            <input type="text" [formControl]="form.controls.floor" class="input w-full" />
+          </fieldset>
         </div>
-        <label class="field">
-          {{ 'venues.capacity' | translate }}
+        <fieldset class="fieldset">
+          <label class="label">{{ 'venues.capacity' | translate }}</label>
           <input
             type="number"
             [formControl]="form.controls.capacity"
             min="1"
             dir="ltr"
-            class="input text-left"
+            class="input w-full text-left"
           />
-        </label>
+        </fieldset>
 
         @if (isLabSelected) {
-          <fieldset class="fieldset-soft">
-            <legend>{{ 'venues.labDetails' | translate }}</legend>
-            <label class="field">
-              {{ 'venues.computers' | translate }}
+          <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
+            <legend class="fieldset-legend">{{ 'venues.labDetails' | translate }}</legend>
+            <fieldset class="fieldset">
+              <label class="label">{{ 'venues.computers' | translate }}</label>
               <input
                 type="number"
                 [formControl]="form.controls.computersCount"
                 min="0"
                 dir="ltr"
-                class="input text-left"
+                class="input w-full text-left"
               />
-            </label>
+            </fieldset>
             <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-              <input type="checkbox" [formControl]="form.controls.hasProjector" class="check" />
+              <input
+                type="checkbox"
+                [formControl]="form.controls.hasProjector"
+                class="checkbox checkbox-primary"
+              />
               {{ 'venues.projector' | translate }}
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-              <input type="checkbox" [formControl]="form.controls.hasInternet" class="check" />
+              <input
+                type="checkbox"
+                [formControl]="form.controls.hasInternet"
+                class="checkbox checkbox-primary"
+              />
               {{ 'venues.internet' | translate }}
             </label>
-            <label class="field">
-              {{ 'venues.notes' | translate }}
-              <textarea [formControl]="form.controls.notes" rows="2" class="input"></textarea>
-            </label>
+            <fieldset class="fieldset">
+              <label class="label">{{ 'venues.notes' | translate }}</label>
+              <textarea
+                [formControl]="form.controls.notes"
+                rows="2"
+                class="textarea w-full"
+              ></textarea>
+            </fieldset>
           </fieldset>
         }
 
         @if (formError()) {
-          <p class="form-error">{{ formError() }}</p>
+          <p class="text-error text-sm">{{ formError() }}</p>
         }
-        <div class="modal-actions">
+        <div class="modal-action">
           <button type="button" (click)="closeModal()" class="btn btn-ghost">
             {{ 'common.cancel' | translate }}
           </button>

@@ -1,11 +1,16 @@
-<section class="card" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'academic.years' | translate }}</h2>
     </div>
     <div class="flex items-center gap-2">
       <app-view-switch [(mode)]="view" />
-      <button *appHasPermission="P.yearsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      <button
+        *appHasPermission="P.yearsCreate"
+        type="button"
+        (click)="openCreate()"
+        class="btn btn-primary"
+      >
         {{ 'academic.newYear' | translate }}
       </button>
     </div>
@@ -16,23 +21,28 @@
     [value]="search()"
     (input)="onSearch($any($event.target).value)"
     [placeholder]="'common.search' | translate"
-    class="input mb-4 max-w-sm"
+    class="input w-full mb-4 max-w-sm"
   />
 
   @if (error()) {
-    <div class="alert-error">
+    <div class="alert alert-error">
       <span>{{ error() }}</span>
       <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
     </div>
   }
 
   @if (loading()) {
-    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
   } @else if (items().length === 0) {
-    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   } @else {
-    <div class="table-scroll hidden sm:block">
-      <table class="grid-table min-w-160">
+    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+      <table class="table min-w-160">
         <thead>
           <tr>
             <th>{{ 'academic.name' | translate }}</th>
@@ -46,33 +56,45 @@
         <tbody>
           @for (row of items(); track row.id) {
             <tr>
-              <td class="cell-main">{{ row.name }}</td>
+              <td class="font-medium">{{ row.name }}</td>
               <td>{{ row.startDate | localDate }}</td>
               <td>{{ row.endDate | localDate }}</td>
               <td>
                 <span class="flex flex-wrap gap-1">
                   @if (row.isActive) {
-                    <span class="badge badge-green">{{ 'academic.active' | translate }}</span>
+                    <span class="badge badge-soft badge-success">{{
+                      'academic.active' | translate
+                    }}</span>
                   }
                   @if (row.isArchived) {
-                    <span class="badge badge-slate">{{ 'academic.archived' | translate }}</span>
+                    <span class="badge badge-soft badge-neutral">{{
+                      'academic.archived' | translate
+                    }}</span>
                   }
                 </span>
               </td>
               <td>{{ row.termsCount }}</td>
               <td>
-                <div class="row-actions" *appHasPermission="P.yearsUpdate">
+                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.yearsUpdate">
                   <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
                     {{ 'common.edit' | translate }}
                   </button>
                   @if (!row.isActive && !row.isArchived) {
-                    <button type="button" (click)="setActive(row)" class="btn btn-success-soft btn-sm">
+                    <button
+                      type="button"
+                      (click)="setActive(row)"
+                      class="btn btn-soft btn-success btn-sm"
+                    >
                       {{ 'academic.setActive' | translate }}
                     </button>
                   }
                   @if (!row.isActive) {
                     <button type="button" (click)="toggleArchive(row)" class="btn btn-ghost btn-sm">
-                      {{ row.isArchived ? ('academic.unarchive' | translate) : ('academic.archive' | translate) }}
+                      {{
+                        row.isArchived
+                          ? ('academic.unarchive' | translate)
+                          : ('academic.archive' | translate)
+                      }}
                     </button>
                   }
                 </div>
@@ -89,10 +111,14 @@
             <span>{{ row.name }}</span>
             <span class="flex flex-wrap gap-1">
               @if (row.isActive) {
-                <span class="badge badge-green">{{ 'academic.active' | translate }}</span>
+                <span class="badge badge-soft badge-success">{{
+                  'academic.active' | translate
+                }}</span>
               }
               @if (row.isArchived) {
-                <span class="badge badge-slate">{{ 'academic.archived' | translate }}</span>
+                <span class="badge badge-soft badge-neutral">{{
+                  'academic.archived' | translate
+                }}</span>
               }
             </span>
           </div>
@@ -113,13 +139,21 @@
               {{ 'common.edit' | translate }}
             </button>
             @if (!row.isActive && !row.isArchived) {
-              <button type="button" (click)="setActive(row)" class="btn btn-success-soft btn-sm">
+              <button
+                type="button"
+                (click)="setActive(row)"
+                class="btn btn-soft btn-success btn-sm"
+              >
                 {{ 'academic.setActive' | translate }}
               </button>
             }
             @if (!row.isActive) {
               <button type="button" (click)="toggleArchive(row)" class="btn btn-ghost btn-sm">
-                {{ row.isArchived ? ('academic.unarchive' | translate) : ('academic.archive' | translate) }}
+                {{
+                  row.isArchived
+                    ? ('academic.unarchive' | translate)
+                    : ('academic.archive' | translate)
+                }}
               </button>
             }
           </div>
@@ -130,36 +164,36 @@
 </section>
 
 @if (showModal()) {
-  <div class="modal-backdrop" (click)="closeModal()">
-    <div class="modal-panel" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">
+  <div class="modal modal-open" (click)="closeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-bold">
         {{ editing() ? ('academic.editYear' | translate) : ('academic.newYear' | translate) }}
       </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
-        <label class="field">
-          {{ 'academic.name' | translate }}
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.name' | translate }}</label>
           <input
             type="text"
             [formControl]="form.controls.name"
-            class="input"
+            class="input w-full"
             placeholder="2026/2027"
           />
-        </label>
-        <label class="field">
-          {{ 'academic.startDate' | translate }}
-          <input type="date" [formControl]="form.controls.startDate" class="input" />
-        </label>
-        <label class="field">
-          {{ 'academic.endDate' | translate }}
-          <input type="date" [formControl]="form.controls.endDate" class="input" />
-        </label>
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.startDate' | translate }}</label>
+          <input type="date" [formControl]="form.controls.startDate" class="input w-full" />
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.endDate' | translate }}</label>
+          <input type="date" [formControl]="form.controls.endDate" class="input w-full" />
+        </fieldset>
         @if (form.hasError('dateRange') && (form.touched || form.dirty)) {
-          <p class="field-hint-error">{{ 'academic.dateRangeError' | translate }}</p>
+          <p class="text-error text-xs">{{ 'academic.dateRangeError' | translate }}</p>
         }
         @if (formError()) {
-          <p class="form-error">{{ formError() }}</p>
+          <p class="text-error text-sm">{{ formError() }}</p>
         }
-        <div class="modal-actions">
+        <div class="modal-action">
           <button type="button" (click)="closeModal()" class="btn btn-ghost">
             {{ 'common.cancel' | translate }}
           </button>

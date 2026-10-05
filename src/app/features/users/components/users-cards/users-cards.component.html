@@ -8,9 +8,9 @@
       </div>
       <div class="m-card-head-side">
         @if (row.isActive) {
-          <span class="badge badge-green">{{ 'users.active' | translate }}</span>
+          <span class="badge badge-soft badge-success">{{ 'users.active' | translate }}</span>
         } @else {
-          <span class="badge badge-slate">{{ 'users.inactive' | translate }}</span>
+          <span class="badge badge-soft badge-neutral">{{ 'users.inactive' | translate }}</span>
         }
         <app-user-actions-menu
           [user]="row"
@@ -30,7 +30,7 @@
       >
       <span class="user-card-roles">
         @for (r of row.roles; track r) {
-          <span class="badge badge-indigo">{{ r }}</span>
+          <span class="badge badge-soft badge-primary">{{ r }}</span>
         }
       </span>
     </div>

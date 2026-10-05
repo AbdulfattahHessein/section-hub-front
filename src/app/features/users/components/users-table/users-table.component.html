@@ -1,4 +1,4 @@
-<table class="grid-table users-table">
+<table class="table users-table">
   <colgroup>
     <col class="col-name" />
     <col class="col-email" />
@@ -14,27 +14,29 @@
       <th class="col-code">{{ 'users.universityCode' | translate }}</th>
       <th class="col-roles">{{ 'users.rolesLabel' | translate }}</th>
       <th class="col-status">{{ 'users.status' | translate }}</th>
-      <th class="col-actions"><span class="sr-only">{{ 'common.actions' | translate }}</span></th>
+      <th class="col-actions">
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
   </thead>
   <tbody>
     @for (row of users(); track row.id) {
       <tr>
-        <td class="cell-main cell-name">{{ row.name }}</td>
+        <td class="font-medium cell-name">{{ row.name }}</td>
         <td class="cell-email" dir="ltr">{{ row.email }}</td>
         <td class="cell-code" dir="ltr">{{ row.universityCode ?? '—' }}</td>
         <td class="cell-roles">
           <span class="flex flex-wrap justify-center gap-1">
             @for (r of row.roles; track r) {
-              <span class="badge badge-indigo">{{ r }}</span>
+              <span class="badge badge-soft badge-primary">{{ r }}</span>
             }
           </span>
         </td>
         <td class="cell-status">
           @if (row.isActive) {
-            <span class="badge badge-green">{{ 'users.active' | translate }}</span>
+            <span class="badge badge-soft badge-success">{{ 'users.active' | translate }}</span>
           } @else {
-            <span class="badge badge-slate">{{ 'users.inactive' | translate }}</span>
+            <span class="badge badge-soft badge-neutral">{{ 'users.inactive' | translate }}</span>
           }
         </td>
         <td class="cell-actions">

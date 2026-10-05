@@ -1,4 +1,4 @@
-<section class="card" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'sections.teachingLoad' | translate }}</h2>
@@ -9,11 +9,11 @@
     </div>
   </div>
 
-  <div class="filters-grid">
+  <div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
     <select
       [value]="filterOfferingId()"
       (change)="onFilterOffering($any($event.target).value)"
-      class="input"
+      class="select w-full"
     >
       <option value="">{{ 'sections.allOfferings' | translate }}</option>
       @for (o of offerings(); track o.id) {
@@ -23,19 +23,24 @@
   </div>
 
   @if (error()) {
-    <div class="alert-error">
+    <div class="alert alert-error">
       <span>{{ error() }}</span>
       <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
     </div>
   }
 
   @if (loading()) {
-    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
   } @else if (rows().length === 0) {
-    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   } @else {
-    <div class="table-scroll hidden sm:block">
-      <table class="grid-table">
+    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+      <table class="table">
         <thead>
           <tr>
             <th>{{ 'sections.ta' | translate }}</th>
@@ -48,18 +53,22 @@
         <tbody>
           @for (row of rows(); track row.taId + row.courseOfferingId) {
             <tr>
-              <td class="cell-main">
+              <td class="font-medium">
                 {{ row.taName }}
-                <span class="cell-dim" dir="ltr">{{ row.taEmail }}</span>
+                <span class="text-xs opacity-60" dir="ltr">{{ row.taEmail }}</span>
               </td>
               <td>{{ row.courseCode }} — {{ row.courseTitle }}</td>
-              <td><span class="badge badge-indigo">{{ row.sessionsCount }}</span></td>
-              <td><span class="badge badge-indigo">{{ row.weeksCount }}</span></td>
+              <td>
+                <span class="badge badge-soft badge-primary">{{ row.sessionsCount }}</span>
+              </td>
+              <td>
+                <span class="badge badge-soft badge-primary">{{ row.weeksCount }}</span>
+              </td>
               <td>
                 @if (row.emptySessionsCount > 0) {
-                  <span class="badge badge-amber">{{ row.emptySessionsCount }}</span>
+                  <span class="badge badge-soft badge-warning">{{ row.emptySessionsCount }}</span>
                 } @else {
-                  <span class="cell-dim">—</span>
+                  <span class="text-xs opacity-60">—</span>
                 }
               </td>
             </tr>
@@ -72,7 +81,9 @@
         <article class="m-card">
           <div class="m-card-head">
             <span>{{ row.taName }}</span>
-            <span class="badge badge-indigo">{{ 'sections.teachingSessions' | translate }}: {{ row.sessionsCount }}</span>
+            <span class="badge badge-soft badge-primary"
+              >{{ 'sections.teachingSessions' | translate }}: {{ row.sessionsCount }}</span
+            >
           </div>
           <div class="m-card-row">
             <span class="m-card-label">{{ 'academic.course' | translate }}</span>
@@ -85,9 +96,9 @@
           <div class="m-card-row">
             <span class="m-card-label">{{ 'sections.teachingEmpty' | translate }}</span>
             @if (row.emptySessionsCount > 0) {
-              <span class="badge badge-amber">{{ row.emptySessionsCount }}</span>
+              <span class="badge badge-soft badge-warning">{{ row.emptySessionsCount }}</span>
             } @else {
-              <span class="cell-dim">—</span>
+              <span class="text-xs opacity-60">—</span>
             }
           </div>
         </article>

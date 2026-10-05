@@ -4,11 +4,11 @@
 }
 
 .error-message {
-  color: #ae0101;
+  color: var(--color-error);
   font-size: 12px;
   font-weight: 500;
   animation: slideDown 0.5s ease forwards;
-  padding-right: 0.5rem;
+  padding-inline-start: 0.5rem;
   margin-top: 0.25rem;
 }
 

@@ -8,6 +8,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { LanguageService } from '../../../core/i18n/language.service';
+import { ThemeService } from '../../../core/theme/theme.service';
 import { DynamicValidatorMessage } from '../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 
 @Component({
@@ -20,6 +21,7 @@ import { DynamicValidatorMessage } from '../../../shared/dynamic-error/core/dyna
 export class LoginComponent {
   readonly store = inject(AuthStore);
   readonly lang = inject(LanguageService);
+  readonly theme = inject(ThemeService);
 
   readonly form = new FormGroup({
     email: new FormControl('', {

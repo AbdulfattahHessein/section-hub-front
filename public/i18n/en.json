@@ -181,14 +181,12 @@
     "completed": "Completed",
     "teachingLoad": "Teaching load",
     "teachingLoadHint": "Actual sessions and weeks per TA — by effective TA, excluding cancelled",
-    "allOfferings": "All offerings",
     "ta": "TA",
     "teachingSessions": "Sessions",
     "teachingWeeks": "Weeks",
     "teachingEmpty": "No attendance",
     "schedule": "My schedule",
     "scheduleHint": "Your fixed weekly slots in enrolled sections"
-  },
   },
   "days": {
     "sunday": "Sunday",

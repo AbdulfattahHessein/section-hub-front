@@ -1,30 +1,40 @@
-<section class="card" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'academic.offerings' | translate }}</h2>
     </div>
     <div class="flex items-center gap-2">
       <app-view-switch [(mode)]="view" />
-      <button *appHasPermission="P.offeringsCreate" type="button" (click)="openCreate()" class="btn btn-primary">
+      <button
+        *appHasPermission="P.offeringsCreate"
+        type="button"
+        (click)="openCreate()"
+        class="btn btn-primary"
+      >
         {{ 'academic.newOffering' | translate }}
       </button>
     </div>
   </div>
 
   @if (error()) {
-    <div class="alert-error">
+    <div class="alert alert-error">
       <span>{{ error() }}</span>
       <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
     </div>
   }
 
   @if (loading()) {
-    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
   } @else if (items().length === 0) {
-    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   } @else {
-    <div class="table-scroll hidden sm:block">
-      <table class="grid-table min-w-160">
+    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+      <table class="table min-w-160">
         <thead>
           <tr>
             <th>{{ 'academic.course' | translate }}</th>
@@ -37,12 +47,14 @@
         <tbody>
           @for (row of items(); track row.id) {
             <tr>
-              <td class="cell-main">{{ row.courseCode }} — {{ row.courseTitle }}</td>
+              <td class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</td>
               <td>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</td>
               <td>{{ row.leadInstructorName }}</td>
-              <td><span class="badge badge-indigo">{{ row.yearWorkMaxScore }}</span></td>
               <td>
-                <div class="row-actions">
+                <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
+              </td>
+              <td>
+                <div class="flex flex-wrap gap-1.5">
                   <button
                     *appHasPermission="P.offeringsUpdateScore"
                     type="button"
@@ -51,7 +63,7 @@
                   >
                     {{ 'academic.editYearWork' | translate }}
                   </button>
-                  <div class="row-actions" *appHasPermission="P.offeringsUpdate">
+                  <div class="flex flex-wrap gap-1.5" *appHasPermission="P.offeringsUpdate">
                     <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
                       {{ 'common.edit' | translate }}
                     </button>
@@ -60,7 +72,8 @@
                       type="button"
                       (click)="delete(row)"
                       class="btn btn-sm"
-                      [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                      [class.btn-soft]="pendingDeleteId() === row.id"
+                      [class.btn-error]="pendingDeleteId() === row.id"
                       [class.btn-ghost]="pendingDeleteId() !== row.id"
                     >
                       {{
@@ -93,7 +106,7 @@
           </div>
           <div class="m-card-row">
             <span class="m-card-label">{{ 'academic.maxScore' | translate }}</span>
-            <span class="badge badge-indigo">{{ row.yearWorkMaxScore }}</span>
+            <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
           </div>
           <div class="m-card-actions">
             <button
@@ -113,7 +126,8 @@
                 type="button"
                 (click)="delete(row)"
                 class="btn btn-sm"
-                [class.btn-danger-soft]="pendingDeleteId() === row.id"
+                [class.btn-soft]="pendingDeleteId() === row.id"
+                [class.btn-error]="pendingDeleteId() === row.id"
                 [class.btn-ghost]="pendingDeleteId() !== row.id"
               >
                 {{
@@ -131,26 +145,28 @@
 </section>
 
 @if (showScoreModal() && scoreTarget()) {
-  <div class="modal-backdrop" (click)="showScoreModal.set(false)">
-    <div class="modal-panel" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">{{ 'academic.editYearWork' | translate }}</h3>
-      <p class="page-subtitle mb-4">{{ scoreTarget()!.courseCode }} — {{ scoreTarget()!.courseTitle }}</p>
-      <form [formGroup]="scoreForm" (ngSubmit)="saveScore()" class="modal-form">
-        <label class="field">
-          {{ 'academic.maxScore' | translate }}
+  <div class="modal modal-open" (click)="showScoreModal.set(false)">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-bold">{{ 'academic.editYearWork' | translate }}</h3>
+      <p class="page-subtitle mb-4">
+        {{ scoreTarget()!.courseCode }} — {{ scoreTarget()!.courseTitle }}
+      </p>
+      <form [formGroup]="scoreForm" (ngSubmit)="saveScore()" class="flex flex-col gap-4">
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.maxScore' | translate }}</label>
           <input
             type="number"
             [formControl]="scoreForm.controls.yearWorkMaxScore"
             min="0.01"
             step="0.5"
             dir="ltr"
-            class="input text-left"
+            class="input w-full text-left"
           />
-        </label>
+        </fieldset>
         @if (scoreError()) {
-          <p class="form-error">{{ scoreError() }}</p>
+          <p class="text-error text-sm">{{ scoreError() }}</p>
         }
-        <div class="modal-actions">
+        <div class="modal-action">
           <button type="button" (click)="showScoreModal.set(false)" class="btn btn-ghost">
             {{ 'common.cancel' | translate }}
           </button>
@@ -164,54 +180,56 @@
 }
 
 @if (showModal()) {
-  <div class="modal-backdrop" (click)="closeModal()">
-    <div class="modal-panel" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">
-        {{ editing() ? ('academic.editOffering' | translate) : ('academic.newOffering' | translate) }}
+  <div class="modal modal-open" (click)="closeModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-bold">
+        {{
+          editing() ? ('academic.editOffering' | translate) : ('academic.newOffering' | translate)
+        }}
       </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
-        <label class="field">
-          {{ 'academic.course' | translate }}
-          <select [formControl]="form.controls.courseId" class="input">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.course' | translate }}</label>
+          <select [formControl]="form.controls.courseId" class="select w-full">
             <option value="">{{ 'common.empty' | translate }}</option>
             @for (c of courses(); track c.id) {
               <option [value]="c.id">{{ c.code }} — {{ c.title }}</option>
             }
           </select>
-        </label>
-        <label class="field">
-          {{ 'academic.term' | translate }}
-          <select [formControl]="form.controls.termId" class="input">
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.term' | translate }}</label>
+          <select [formControl]="form.controls.termId" class="select w-full">
             <option value="">{{ 'common.empty' | translate }}</option>
             @for (t of academic.yearTerms(); track t.id) {
               <option [value]="t.id">{{ termLabel(t) }}</option>
             }
           </select>
-        </label>
-        <label class="field">
-          {{ 'academic.instructor' | translate }}
-          <select [formControl]="form.controls.leadInstructorId" class="input">
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.instructor' | translate }}</label>
+          <select [formControl]="form.controls.leadInstructorId" class="select w-full">
             <option value="">{{ 'common.empty' | translate }}</option>
             @for (i of instructors(); track i.id) {
               <option [value]="i.id">{{ i.name }} ({{ i.email }})</option>
             }
           </select>
-        </label>
-        <label class="field">
-          {{ 'academic.maxScore' | translate }}
+        </fieldset>
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.maxScore' | translate }}</label>
           <input
             type="number"
             [formControl]="form.controls.yearWorkMaxScore"
             min="0.01"
             step="0.5"
             dir="ltr"
-            class="input text-left"
+            class="input w-full text-left"
           />
-        </label>
+        </fieldset>
         @if (formError()) {
-          <p class="form-error">{{ formError() }}</p>
+          <p class="text-error text-sm">{{ formError() }}</p>
         }
-        <div class="modal-actions">
+        <div class="modal-action">
           <button type="button" (click)="closeModal()" class="btn btn-ghost">
             {{ 'common.cancel' | translate }}
           </button>

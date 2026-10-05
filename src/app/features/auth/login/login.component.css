@@ -1,1 +1,19 @@
-/* Login page styles (Tailwind utilities are used in the template) */
+/* Login backdrop: theme-aware DaisyUI base with subtle brand glows. */
+.login-hero {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(
+      40rem 20rem at 85% -5%,
+      color-mix(in oklab, var(--color-primary) 14%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      36rem 18rem at 10% 110%,
+      color-mix(in oklab, var(--color-primary) 10%, transparent),
+      transparent
+    ),
+    var(--color-base-200);
+}

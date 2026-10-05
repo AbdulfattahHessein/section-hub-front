@@ -1,4 +1,4 @@
-<section class="card" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'sections.schedule' | translate }}</h2>
@@ -8,24 +8,29 @@
   </div>
 
   @if (error()) {
-    <div class="alert-error">
+    <div class="alert alert-error">
       <span>{{ error() }}</span>
       <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
     </div>
   }
 
   @if (loading()) {
-    <p class="loading-state">{{ 'common.loading' | translate }}</p>
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
   } @else if (days().length === 0) {
-    <p class="empty-state">{{ 'common.empty' | translate }}</p>
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   } @else {
     @for (day of days(); track day[0]) {
       <article class="mb-5 last:mb-0">
         <h3 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-          <span class="badge badge-indigo">{{ dayKey(day[0]) | translate }}</span>
+          <span class="badge badge-soft badge-primary">{{ dayKey(day[0]) | translate }}</span>
         </h3>
-        <div class="table-scroll hidden sm:block">
-          <table class="grid-table min-w-160">
+        <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+          <table class="table min-w-160">
             <thead>
               <tr>
                 <th>{{ 'sections.time' | translate }}</th>
@@ -37,9 +42,11 @@
             <tbody>
               @for (row of day[1]; track row.id) {
                 <tr>
-                  <td dir="ltr" class="whitespace-nowrap">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
+                  <td dir="ltr" class="whitespace-nowrap">
+                    {{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}
+                  </td>
                   <td>
-                    <span class="cell-main">{{ row.courseCode }} — {{ row.courseTitle }}</span>
+                    <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
                   </td>
                   <td>{{ row.sectionNumber }}</td>
                   <td>{{ row.venueName }}</td>
@@ -53,9 +60,9 @@
             <article class="m-card">
               <div class="m-card-head">
                 <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
-                <span class="badge badge-indigo">{{ row.sectionNumber }}</span>
+                <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
               </div>
-              <div class="cell-main">{{ row.courseCode }} — {{ row.courseTitle }}</div>
+              <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
               <div class="m-card-row">
                 <span class="m-card-label">{{ 'venues.title' | translate }}</span>
                 <span>{{ row.venueName }}</span>

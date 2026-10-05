@@ -7,7 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-input-error',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './input-error.component.html',
-  styleUrl: './input-error.component.scss',
+  styleUrl: './input-error.component.css',
   imports: [TranslatePipe, KeyValuePipe],
 })
 export class InputErrorComponent {

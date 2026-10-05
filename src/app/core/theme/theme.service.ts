@@ -28,6 +28,8 @@ export class ThemeService {
   private apply(isDark: boolean): void {
     this.dark.set(isDark);
     document.documentElement.classList.toggle('dark', isDark);
+    // DaisyUI theme sync (data-theme drives btn/card/modal/etc colors)
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light');
   }
 }
