@@ -4,9 +4,9 @@
   }
 
   <aside class="sidebar" [class.translate-x-full]="!sidebarOpen()">
-    <a routerLink="/" class="sidebar-brand" (click)="closeSidebar()">
-      <span class="topbar-brand-name">{{ 'app.name' | translate }}</span>
-      <span class="topbar-brand-tag">{{ 'app.tagline' | translate }}</span>
+    <a routerLink="/" class="flex flex-col px-5 pb-3 pt-5 leading-tight" (click)="closeSidebar()">
+      <span class="text-lg font-extrabold tracking-tight">{{ 'app.name' | translate }}</span>
+      <span class="text-xs text-base-content/60">{{ 'app.tagline' | translate }}</span>
     </a>
     <div class="sidebar-context">
       <label class="flex flex-col gap-1 font-semibold text-base-content/70">
@@ -35,71 +35,76 @@
       </label>
     </div>
 
-    <nav class="sidebar-nav">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="side-link"
-        (click)="closeSidebar()"
-      >
-        <span class="dot"></span>{{ 'nav.dashboard' | translate }}
-      </a>
+    <nav class="flex-1 overflow-y-auto px-3 py-2">
+      <ul class="menu w-full gap-0.5 p-0 text-sm">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="menu-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeSidebar()"
+          >
+            {{ 'nav.dashboard' | translate }}
+          </a>
+        </li>
 
-      @for (group of navGroups; track group.key) {
-        @if (groupVisible(group)) {
-          <div class="nav-group">
-            <button
-              type="button"
-              (click)="toggleGroup(group.key)"
-              class="nav-group-head"
-              [attr.aria-expanded]="isGroupOpen(group.key)"
-            >
-              <span>{{ group.titleKey | translate }}</span>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="nav-group-chevron"
-                [class.open]="isGroupOpen(group.key)"
+        @for (group of navGroups; track group.key) {
+          @if (groupVisible(group)) {
+            <li>
+              <button
+                type="button"
+                (click)="toggleGroup(group.key)"
+                [attr.aria-expanded]="isGroupOpen(group.key)"
+                class="font-bold"
               >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            @if (isGroupOpen(group.key)) {
-              <div class="nav-group-items">
-                @for (item of group.items; track item.route) {
-                  <a
-                    *appHasPermission="item.perm"
-                    [routerLink]="item.route"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: !!item.exact }"
-                    class="side-link"
-                    (click)="closeSidebar()"
-                  >
-                    <span class="dot"></span>{{ item.labelKey | translate }}
-                  </a>
-                }
-              </div>
-            }
-          </div>
+                <span>{{ group.titleKey | translate }}</span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="shrink-0 opacity-60 transition-transform"
+                  [class.rotate-180]="isGroupOpen(group.key)"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              @if (isGroupOpen(group.key)) {
+                <ul>
+                  @for (item of group.items; track item.route) {
+                    <li>
+                      <a
+                        *appHasPermission="item.perm"
+                        [routerLink]="item.route"
+                        routerLinkActive="menu-active"
+                        [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                        (click)="closeSidebar()"
+                      >
+                        {{ item.labelKey | translate }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
         }
-      }
 
-      <a
-        *appHasPermission="P.venuesView"
-        routerLink="/venues"
-        routerLinkActive="active"
-        class="side-link"
-        (click)="closeSidebar()"
-      >
-        <span class="dot"></span>{{ 'venues.title' | translate }}
-      </a>
+        <li>
+          <a
+            *appHasPermission="P.venuesView"
+            routerLink="/venues"
+            routerLinkActive="menu-active"
+            (click)="closeSidebar()"
+          >
+            {{ 'venues.title' | translate }}
+          </a>
+        </li>
+      </ul>
     </nav>
 
     <div class="border-t border-base-300 px-4 py-3">
@@ -153,62 +158,35 @@
   </aside>
 
   <div class="content-col">
-    <header class="slimbar">
-      <button
-        type="button"
-        (click)="toggleSidebar()"
-        class="btn btn-ghost btn-sm lg:hidden"
-        aria-label="menu"
-      >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
+    <header class="navbar bg-base-100 border-b border-base-300 sticky top-0 z-20 min-h-0 px-4 py-2">
+      <div class="navbar-start gap-1">
+        <button
+          type="button"
+          (click)="toggleSidebar()"
+          class="btn btn-ghost btn-sm lg:hidden"
+          aria-label="menu"
         >
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-      <span class="font-extrabold lg:hidden">{{ 'app.name' | translate }}</span>
-      <span class="flex-1"></span>
-      <a
-        *appHasPermission="P.notificationsView"
-        routerLink="/notifications"
-        class="btn btn-ghost btn-sm relative"
-        [attr.aria-label]="'notifications.title' | translate"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
-        @if (notifications.unreadCount() > 0) {
-          <span
-            class="absolute -top-1.5 -start-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1 text-[11px] font-bold text-error-content"
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
           >
-            {{ notifications.unreadCount() }}
-          </span>
-        }
-      </a>
-      <button
-        type="button"
-        (click)="theme.toggle()"
-        class="btn btn-ghost btn-sm"
-        [attr.aria-label]="'theme.toggle' | translate"
-        [attr.title]="'theme.toggle' | translate"
-      >
-        @if (theme.dark()) {
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <span class="font-extrabold lg:hidden">{{ 'app.name' | translate }}</span>
+      </div>
+      <div class="navbar-end gap-1">
+        <a
+          *appHasPermission="P.notificationsView"
+          routerLink="/notifications"
+          class="btn btn-ghost btn-sm relative"
+          [attr.aria-label]="'notifications.title' | translate"
+        >
           <svg
             width="16"
             height="16"
@@ -219,29 +197,57 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <circle cx="12" cy="12" r="4" />
-            <path
-              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
-            />
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
           </svg>
-        } @else {
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-          </svg>
-        }
-      </button>
-      <button type="button" (click)="lang.toggle()" class="btn btn-ghost btn-sm">
-        {{ 'lang.toggle' | translate }}
-      </button>
+          @if (notifications.unreadCount() > 0) {
+            <span class="badge badge-error badge-xs absolute -top-1.5 -start-1.5">
+              {{ notifications.unreadCount() }}
+            </span>
+          }
+        </a>
+        <button
+          type="button"
+          (click)="theme.toggle()"
+          class="btn btn-ghost btn-sm"
+          [attr.aria-label]="'theme.toggle' | translate"
+          [attr.title]="'theme.toggle' | translate"
+        >
+          @if (theme.dark()) {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              />
+            </svg>
+          } @else {
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          }
+        </button>
+        <button type="button" (click)="lang.toggle()" class="btn btn-ghost btn-sm">
+          {{ 'lang.toggle' | translate }}
+        </button>
+      </div>
     </header>
     <main class="page-wrap">
       <router-outlet />

@@ -70,13 +70,6 @@ body {
 
 @layer components {
   /* ---------- app chrome (layout shell; components are DaisyUI) ---------- */
-  .topbar-brand-name {
-    @apply text-lg font-extrabold tracking-tight;
-  }
-  .topbar-brand-tag {
-    @apply text-xs text-base-content/60;
-  }
-
   .app-shell {
     @apply flex min-h-screen;
   }
@@ -85,50 +78,14 @@ body {
     inset-inline-start: 0;
     border-inline-end: 1px solid var(--color-base-300);
   }
-  .sidebar-brand {
-    @apply flex flex-col px-5 pb-3 pt-5 leading-tight;
-  }
   .sidebar-context {
     @apply mx-3 mb-2 flex flex-col gap-2 rounded-xl bg-base-200 p-3 text-xs;
-  }
-  .sidebar-nav {
-    @apply flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2 text-sm;
-  }
-  .side-link {
-    @apply flex items-center gap-2.5 rounded-full px-4 py-2 font-medium text-base-content/70 transition hover:bg-base-200 hover:text-base-content;
-  }
-  .side-link.active {
-    @apply bg-primary/10 font-bold text-primary shadow-none;
-  }
-  .side-link .dot {
-    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-40;
-  }
-  .side-link.active .dot {
-    @apply bg-primary opacity-100;
-  }
-  .nav-group {
-    @apply mt-1 flex flex-col gap-0.5;
-  }
-  .nav-group-head {
-    @apply flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-base-content/50 transition hover:bg-base-200 hover:text-base-content;
-  }
-  .nav-group-chevron {
-    @apply shrink-0 opacity-60 transition-transform;
-  }
-  .nav-group-chevron.open {
-    @apply rotate-180;
-  }
-  .nav-group-items {
-    @apply flex flex-col gap-0.5 border-s-2 border-base-300 ps-2;
   }
   .sidebar-overlay {
     @apply fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[1px] lg:hidden;
   }
   .content-col {
     @apply flex min-w-0 flex-1 flex-col;
-  }
-  .slimbar {
-    @apply sticky top-0 z-20 flex items-center gap-2 border-b border-base-300 bg-base-100/85 px-4 py-2 backdrop-blur;
   }
   @media (min-width: 1024px) {
     .sidebar {
@@ -188,7 +145,8 @@ body {
   background-clip: content-box;
 }
 
-/* ---------- per-page forced table/cards view (beats responsive utilities) ---------- */[data-view='cards'] .d-table {
+/* ---------- per-page forced table/cards view (beats responsive utilities) ---------- */
+[data-view='cards'] .d-table {
   display: none;
 }
 [data-view='cards'] .m-cards {
@@ -208,7 +166,8 @@ body {
   --badge-color: var(--color-base-content);
 }
 
-/* Unlayered table polish (theme-adaptive): tinted header + row hover. */.table thead th {
+/* Unlayered table polish (theme-adaptive): tinted header + row hover. */
+.table thead th {
   background: color-mix(in oklab, var(--color-base-content) 3%, var(--color-base-100));
   color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
 }
@@ -231,4 +190,26 @@ body {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 18%, transparent);
   outline: none;
+}
+
+/* Unlayered: brand the DaisyUI menu active item (default is solid neutral). */
+.menu :where(li > .menu-active) {
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+/* Unlayered: menu group headers are plain buttons — keep press state subtle
+   instead of DaisyUI's solid active fill. */
+.menu :where(li > button:active) {
+  background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  color: inherit;
+}
+
+/* Unlayered: same for inner menu links while pressed (persistent selection
+   keeps coming from .menu-active above, this only softens the click flash). */
+.menu :where(li > a:active) {
+  background: color-mix(in oklab, var(--color-primary) 18%, transparent);
+  color: var(--color-primary);
 }
