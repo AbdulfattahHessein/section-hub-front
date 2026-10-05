@@ -1,0 +1,53 @@
+@for (row of roles(); track row.id) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span dir="ltr">{{ row.name }}</span>
+    </div>
+    @if (row.description) {
+      <div class="text-sm text-base-content/70">{{ row.description }}</div>
+    }
+    <div class="flex flex-wrap gap-1">
+      @if (row.canEnroll) {
+        <span class="badge badge-soft badge-success">{{ 'roles.canEnroll' | translate }}</span>
+      }
+      @if (row.canTeach) {
+        <span class="badge badge-soft badge-primary">{{ 'roles.canTeach' | translate }}</span>
+      }
+      @if (row.canLead) {
+        <span class="badge badge-soft badge-warning">{{ 'roles.canLead' | translate }}</span>
+      }
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label"
+        >{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span
+      >
+      <span>
+        <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
+        <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
+      </span>
+    </div>
+    <div class="m-card-actions" *appHasPermission="P.rolesUpdate">
+      <button type="button" (click)="permissions.emit(row)" class="btn btn-primary btn-sm">
+        {{ 'roles.permissions' | translate }}
+      </button>
+      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+        {{ 'common.edit' | translate }}
+      </button>
+      <button
+        *appHasPermission="P.rolesDelete"
+        type="button"
+        (click)="confirmDelete(row)"
+        class="btn btn-sm"
+        [class.btn-soft]="pendingDeleteId() === row.id"
+        [class.btn-error]="pendingDeleteId() === row.id"
+        [class.btn-ghost]="pendingDeleteId() !== row.id"
+      >
+        {{
+          pendingDeleteId() === row.id
+            ? ('common.confirmYes' | translate)
+            : ('common.delete' | translate)
+        }}
+      </button>
+    </div>
+  </article>
+}

@@ -74,43 +74,43 @@ body {
     @apply text-lg font-extrabold tracking-tight;
   }
   .topbar-brand-tag {
-    @apply text-xs text-slate-500;
+    @apply text-xs text-base-content/60;
   }
 
   .app-shell {
     @apply flex min-h-screen;
   }
   .sidebar {
-    @apply fixed inset-y-0 z-40 flex w-64 flex-col bg-white text-slate-800 shadow-none transition-transform duration-200;
+    @apply fixed inset-y-0 z-40 flex w-64 flex-col bg-base-100 text-base-content shadow-none transition-transform duration-200;
     inset-inline-start: 0;
-    border-inline-end: 1px solid #dadce0;
+    border-inline-end: 1px solid var(--color-base-300);
   }
   .sidebar-brand {
     @apply flex flex-col px-5 pb-3 pt-5 leading-tight;
   }
   .sidebar-context {
-    @apply mx-3 mb-2 flex flex-col gap-2 rounded-xl bg-[#f0f4f9] p-3 text-xs;
+    @apply mx-3 mb-2 flex flex-col gap-2 rounded-xl bg-base-200 p-3 text-xs;
   }
   .sidebar-nav {
     @apply flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2 text-sm;
   }
   .side-link {
-    @apply flex items-center gap-2.5 rounded-full px-4 py-2 font-medium text-[#444746] transition hover:bg-[#f0f4f9] hover:text-slate-900;
+    @apply flex items-center gap-2.5 rounded-full px-4 py-2 font-medium text-base-content/70 transition hover:bg-base-200 hover:text-base-content;
   }
   .side-link.active {
-    @apply bg-brand-100 font-bold text-brand-800 shadow-none;
+    @apply bg-primary/10 font-bold text-primary shadow-none;
   }
   .side-link .dot {
     @apply h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-40;
   }
   .side-link.active .dot {
-    @apply bg-brand-800 opacity-100;
+    @apply bg-primary opacity-100;
   }
   .nav-group {
     @apply mt-1 flex flex-col gap-0.5;
   }
   .nav-group-head {
-    @apply flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-500 transition hover:bg-slate-100 hover:text-slate-800;
+    @apply flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-base-content/50 transition hover:bg-base-200 hover:text-base-content;
   }
   .nav-group-chevron {
     @apply shrink-0 opacity-60 transition-transform;
@@ -119,7 +119,7 @@ body {
     @apply rotate-180;
   }
   .nav-group-items {
-    @apply flex flex-col gap-0.5 border-s-2 border-slate-200 ps-2;
+    @apply flex flex-col gap-0.5 border-s-2 border-base-300 ps-2;
   }
   .sidebar-overlay {
     @apply fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[1px] lg:hidden;
@@ -128,7 +128,7 @@ body {
     @apply flex min-w-0 flex-1 flex-col;
   }
   .slimbar {
-    @apply sticky top-0 z-20 flex items-center gap-2 border-b border-slate-200/80 bg-white/85 px-4 py-2 backdrop-blur;
+    @apply sticky top-0 z-20 flex items-center gap-2 border-b border-base-300 bg-base-100/85 px-4 py-2 backdrop-blur;
   }
   @media (min-width: 1024px) {
     .sidebar {
@@ -144,10 +144,10 @@ body {
     @apply mb-4 flex flex-wrap items-center justify-between gap-3;
   }
   .page-title {
-    @apply text-xl font-extrabold tracking-tight text-slate-900;
+    @apply text-xl font-extrabold tracking-tight text-base-content;
   }
   .page-subtitle {
-    @apply mt-0.5 text-sm text-slate-500;
+    @apply mt-0.5 text-sm text-base-content/60;
   }
 
   /* Retry buttons inside DaisyUI alerts (old pages render plain <button>) */
@@ -178,7 +178,7 @@ body {
   }
 }
 
-/* ---------- dark mode for app chrome (components follow data-theme) ---------- */
+/* ---------- dark chrome tweaks (components follow data-theme) ---------- */
 .dark {
   color-scheme: dark;
 }
@@ -187,52 +187,8 @@ body {
   border: 2px solid transparent;
   background-clip: content-box;
 }
-.dark .slimbar {
-  background: rgba(30, 31, 32, 0.9);
-  border-color: #444746;
-  color: #e3e3e3;
-}
-.dark .sidebar {
-  background: #2e2f31;
-  border-color: #444746;
-  color: #e3e3e3;
-}
-.dark .sidebar-context {
-  background: #202124;
-}
-.dark .side-link {
-  color: #c7c7c7;
-}
-.dark .side-link:hover {
-  background: rgba(68, 71, 70, 0.5);
-  color: #fff;
-}
-.dark .side-link.active {
-  background: #004a77;
-  color: #c2e7ff;
-}
-.dark .side-link.active .dot {
-  background: #c2e7ff;
-}
-.dark .page-title {
-  color: #e3e3e3;
-}
-.dark .page-subtitle {
-  color: #9aa0a6;
-}
-.dark .nav-group-head {
-  color: #9aa0a6;
-}
-.dark .nav-group-head:hover {
-  background: rgba(68, 71, 70, 0.5);
-  color: #e3e3e3;
-}
-.dark .nav-group-items {
-  border-color: #444746;
-}
 
-/* ---------- per-page forced table/cards view (beats responsive utilities) ---------- */
-[data-view='cards'] .d-table {
+/* ---------- per-page forced table/cards view (beats responsive utilities) ---------- */[data-view='cards'] .d-table {
   display: none;
 }
 [data-view='cards'] .m-cards {
@@ -243,4 +199,36 @@ body {
 }
 [data-view='table'] .m-cards {
   display: none;
+}
+
+/* Unlayered: beats every cascade layer (including DaisyUI's).
+   DaisyUI badge-soft neutral is unreadable on the dark theme (dark-on-dark),
+   so drive it from base-content and keep it theme-adaptive. */
+[data-theme='dark'] .badge-soft.badge-neutral {
+  --badge-color: var(--color-base-content);
+}
+
+/* Unlayered table polish (theme-adaptive): tinted header + row hover. */.table thead th {
+  background: color-mix(in oklab, var(--color-base-content) 3%, var(--color-base-100));
+  color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+}
+.table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.table tbody tr:hover {
+  background: color-mix(in oklab, var(--color-primary) 7%, transparent);
+}
+
+/* Unlayered focus ring (theme-adaptive): the old branded glow on fields.
+   Note: Chrome drops :focus while a native <select> popup is open
+   (it matches :open instead), so both are covered. */
+.input:focus,
+.input:focus-within,
+.select:focus,
+.select:focus-within,
+.select:open,
+.textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 18%, transparent);
+  outline: none;
 }

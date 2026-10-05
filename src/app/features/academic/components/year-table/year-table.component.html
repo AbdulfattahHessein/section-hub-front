@@ -1,0 +1,63 @@
+<table class="table min-w-160">
+  <thead>
+    <tr>
+      <th>{{ 'academic.name' | translate }}</th>
+      <th>{{ 'academic.startDate' | translate }}</th>
+      <th>{{ 'academic.endDate' | translate }}</th>
+      <th>{{ 'academic.status' | translate }}</th>
+      <th>{{ 'academic.termsCount' | translate }}</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of years(); track row.id) {
+      <tr>
+        <td class="font-medium">{{ row.name }}</td>
+        <td>{{ row.startDate | localDate }}</td>
+        <td>{{ row.endDate | localDate }}</td>
+        <td>
+          <span class="flex flex-wrap gap-1">
+            @if (row.isActive) {
+              <span class="badge badge-soft badge-success">{{ 'academic.active' | translate }}</span>
+            }
+            @if (row.isArchived) {
+              <span class="badge badge-soft badge-neutral">{{
+                'academic.archived' | translate
+              }}</span>
+            }
+          </span>
+        </td>
+        <td>{{ row.termsCount }}</td>
+        <td>
+          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.yearsUpdate">
+            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            @if (!row.isActive && !row.isArchived) {
+              <button
+                type="button"
+                (click)="setActive.emit(row)"
+                class="btn btn-soft btn-success btn-sm"
+              >
+                {{ 'academic.setActive' | translate }}
+              </button>
+            }
+            @if (!row.isActive) {
+              <button
+                type="button"
+                (click)="toggleArchive.emit(row)"
+                class="btn btn-ghost btn-sm"
+              >
+                {{
+                  row.isArchived
+                    ? ('academic.unarchive' | translate)
+                    : ('academic.archive' | translate)
+                }}
+              </button>
+            }
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

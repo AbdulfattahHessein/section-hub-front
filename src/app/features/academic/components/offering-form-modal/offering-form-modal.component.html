@@ -1,0 +1,58 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">
+      {{ editing() ? ('academic.editOffering' | translate) : ('academic.newOffering' | translate) }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.course' | translate }}</label>
+        <select [formControl]="form.controls.courseId" class="select w-full">
+          <option value="">{{ 'common.empty' | translate }}</option>
+          @for (c of courses(); track c.id) {
+            <option [value]="c.id">{{ c.code }} — {{ c.title }}</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.term' | translate }}</label>
+        <select [formControl]="form.controls.termId" class="select w-full">
+          <option value="">{{ 'common.empty' | translate }}</option>
+          @for (t of terms(); track t.id) {
+            <option [value]="t.id">{{ termLabel(t) }}</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.instructor' | translate }}</label>
+        <select [formControl]="form.controls.leadInstructorId" class="select w-full">
+          <option value="">{{ 'common.empty' | translate }}</option>
+          @for (i of instructors(); track i.id) {
+            <option [value]="i.id">{{ i.name }} ({{ i.email }})</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.maxScore' | translate }}</label>
+        <input
+          type="number"
+          [formControl]="form.controls.yearWorkMaxScore"
+          min="0.01"
+          step="0.5"
+          dir="ltr"
+          class="input w-full text-left"
+        />
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

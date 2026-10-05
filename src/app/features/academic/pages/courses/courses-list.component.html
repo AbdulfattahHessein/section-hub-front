@@ -42,144 +42,23 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'academic.code' | translate }}</th>
-            <th>{{ 'academic.courseTitle' | translate }}</th>
-            <th>{{ 'academic.department' | translate }}</th>
-            <th>{{ 'academic.level' | translate }}</th>
-            <th>{{ 'academic.offeringsCount' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium" dir="ltr">{{ row.code }}</td>
-              <td>{{ row.title }}</td>
-              <td>{{ row.department }}</td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
-              </td>
-              <td>{{ row.offeringsCount }}</td>
-              <td>
-                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.coursesUpdate">
-                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="P.coursesDelete"
-                    type="button"
-                    (click)="delete(row)"
-                    class="btn btn-sm"
-                    [class.btn-soft]="pendingDeleteId() === row.id"
-                    [class.btn-error]="pendingDeleteId() === row.id"
-                    [class.btn-ghost]="pendingDeleteId() !== row.id"
-                  >
-                    {{
-                      pendingDeleteId() === row.id
-                        ? ('common.confirmYes' | translate)
-                        : ('common.delete' | translate)
-                    }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-course-table [courses]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span dir="ltr">{{ row.code }}</span>
-            <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
-          </div>
-          <div class="font-medium">{{ row.title }}</div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.department' | translate }}</span>
-            <span>{{ row.department }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
-            <span>{{ row.offeringsCount }}</span>
-          </div>
-          <div class="m-card-actions" *appHasPermission="P.coursesUpdate">
-            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.coursesDelete"
-              type="button"
-              (click)="delete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+    <app-course-cards
+      class="m-cards sm:hidden"
+      [courses]="items()"
+      (edit)="openEdit($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('academic.editCourse' | translate) : ('academic.newCourse' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.code' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.code"
-            dir="ltr"
-            class="input w-full text-left"
-            placeholder="CS211"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.courseTitle' | translate }}</label>
-          <input type="text" [formControl]="form.controls.title" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.department' | translate }}</label>
-          <input type="text" [formControl]="form.controls.department" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.level' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="form.controls.academicLevel"
-            min="1"
-            max="7"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-course-form-modal
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

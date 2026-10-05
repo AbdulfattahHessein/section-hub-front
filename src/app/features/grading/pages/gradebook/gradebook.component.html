@@ -6,29 +6,14 @@
     <app-view-switch [(mode)]="view" />
   </div>
 
-  <div class="mb-4 grid gap-2 sm:grid-cols-2">
-    <select
-      [value]="filterOfferingId()"
-      (change)="onFilterOffering($any($event.target).value)"
-      class="select w-full"
-    >
-      <option value="">{{ 'curriculum.selectOffering' | translate }}</option>
-      @for (o of offerings(); track o.id) {
-        <option [value]="o.id">{{ offeringLabel(o) }}</option>
-      }
-    </select>
-    <select
-      [value]="filterSectionId()"
-      (change)="onFilterSection($any($event.target).value)"
-      [disabled]="!filterOfferingId()"
-      class="select w-full"
-    >
-      <option value="">{{ 'grading.allSections' | translate }}</option>
-      @for (s of sections(); track s.id) {
-        <option [value]="s.id">{{ s.sectionNumber }}</option>
-      }
-    </select>
-  </div>
+  <app-gradebook-filters
+    [offerings]="offerings()"
+    [sections]="sections()"
+    [filterOfferingId]="filterOfferingId()"
+    [filterSectionId]="filterSectionId()"
+    (offeringChange)="onFilterOffering($event)"
+    (sectionChange)="onFilterSection($event)"
+  />
 
   @if (error()) {
     <div class="alert alert-error">
@@ -53,266 +38,41 @@
       </p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-        <table class="table min-w-200">
-          <thead>
-            <tr>
-              <th>{{ 'users.name' | translate }}</th>
-              @for (item of b.items; track item.id) {
-                <th>{{ item.title }} ({{ item.maxScore }})</th>
-              }
-              <th>{{ 'grading.bonus' | translate }}</th>
-              <th>{{ 'grading.raw' | translate }}</th>
-              <th>{{ 'grading.capped' | translate }} ({{ b.yearWorkMaxScore }})</th>
-              <th>{{ 'common.actions' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of b.rows; track row.studentId) {
-              <tr>
-                <td>
-                  <button
-                    type="button"
-                    (click)="openTranscript(row)"
-                    class="font-medium underline decoration-dotted underline-offset-2"
-                  >
-                    {{ row.name }}
-                  </button>
-                </td>
-                @for (item of b.items; track item.id) {
-                  <td>
-                    <input
-                      type="number"
-                      [value]="row.scores[item.id] ?? ''"
-                      (change)="saveCell(item.id, item.maxScore, row, $any($event.target).value)"
-                      [max]="item.maxScore"
-                      min="0"
-                      step="0.5"
-                      dir="ltr"
-                      [disabled]="!auth.has(P.gradesUpdate)"
-                      class="input w-full w-20 px-2 py-1 text-left"
-                      [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
-                    />
-                  </td>
-                }
-                <td>
-                  @if (row.bonusTotal > 0) {
-                    <span class="badge badge-soft badge-success">+{{ row.bonusTotal }}</span>
-                  } @else {
-                    <span class="text-xs opacity-60">—</span>
-                  }
-                </td>
-                <td>{{ row.rawTotal }}</td>
-                <td class="font-medium">{{ row.cappedTotal }}</td>
-                <td>
-                  <button
-                    *appHasPermission="P.bonusCreate"
-                    type="button"
-                    (click)="openBonus(row)"
-                    class="btn btn-ghost btn-sm"
-                  >
-                    {{ 'grading.addBonus' | translate }}
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-gradebook-table
+          [book]="b"
+          [savingCell]="savingCell()"
+          (openTranscript)="openTranscript($event)"
+          (cellSave)="saveCell($event)"
+          (openBonus)="openBonus($event)"
+        />
       </div>
-      <div class="m-cards sm:hidden">
-        @for (row of b.rows; track row.studentId) {
-          <article class="m-card">
-            <div class="m-card-head">
-              <button
-                type="button"
-                (click)="openTranscript(row)"
-                class="font-medium text-start underline decoration-dotted underline-offset-2"
-              >
-                {{ row.name }}
-              </button>
-              <span class="font-medium">{{ row.cappedTotal }}</span>
-            </div>
-            @for (item of b.items; track item.id) {
-              <div class="m-card-row">
-                <span class="m-card-label">{{ item.title }} ({{ item.maxScore }})</span>
-                <input
-                  type="number"
-                  [value]="row.scores[item.id] ?? ''"
-                  (change)="saveCell(item.id, item.maxScore, row, $any($event.target).value)"
-                  [max]="item.maxScore"
-                  min="0"
-                  step="0.5"
-                  dir="ltr"
-                  [disabled]="!auth.has(P.gradesUpdate)"
-                  class="input w-full w-20 px-2 py-1 text-left"
-                  [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
-                />
-              </div>
-            }
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'grading.bonus' | translate }}</span>
-              @if (row.bonusTotal > 0) {
-                <span class="badge badge-soft badge-success">+{{ row.bonusTotal }}</span>
-              } @else {
-                <span class="text-xs opacity-60">—</span>
-              }
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label"
-                >{{ 'grading.raw' | translate }} / {{ 'grading.capped' | translate }}</span
-              >
-              <span>{{ row.rawTotal }} / {{ row.cappedTotal }}</span>
-            </div>
-            <div class="m-card-actions">
-              <button
-                *appHasPermission="P.bonusCreate"
-                type="button"
-                (click)="openBonus(row)"
-                class="btn btn-ghost btn-sm"
-              >
-                {{ 'grading.addBonus' | translate }}
-              </button>
-            </div>
-          </article>
-        }
-      </div>
+      <app-gradebook-cards
+        class="m-cards sm:hidden"
+        [book]="b"
+        [savingCell]="savingCell()"
+        (openTranscript)="openTranscript($event)"
+        (cellSave)="saveCell($event)"
+        (openBonus)="openBonus($event)"
+      />
     }
   }
 </section>
 
 @if (showBonusModal() && bonusTarget()) {
-  <div class="modal modal-open" (click)="showBonusModal.set(false)">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'grading.addBonus' | translate }}</h3>
-      <p class="page-subtitle mb-4">{{ bonusTarget()!.name }}</p>
-      <form [formGroup]="bonusForm" (ngSubmit)="submitBonus()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'grading.points' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="bonusForm.controls.points"
-            min="0.01"
-            step="0.5"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.reason' | translate }}</label>
-          <input type="text" [formControl]="bonusForm.controls.reason" class="input w-full" />
-        </fieldset>
-        @if (bonusError()) {
-          <p class="text-error text-sm">{{ bonusError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="showBonusModal.set(false)" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="bonusSaving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-bonus-modal
+    [target]="bonusTarget()!"
+    [saving]="bonusSaving()"
+    [bonusError]="bonusError()"
+    (closed)="showBonusModal.set(false)"
+    (submitted)="submitBonus($event)"
+  />
 }
 
-@if (showTranscriptModal()) {
-  <div class="modal modal-open" (click)="showTranscriptModal.set(false)">
-    <div class="modal-box" (click)="$event.stopPropagation()" [attr.data-view]="view()">
-      <h3 class="text-lg font-bold">{{ 'grading.transcript' | translate }}</h3>
-      @if (transcriptLoading() || !transcript()) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
-          <span class="loading loading-spinner loading-sm"></span
-          ><span>{{ 'common.loading' | translate }}</span>
-        </p>
-      } @else if (transcript(); as t) {
-        <div
-          class="d-table overflow-x-auto rounded-box border border-base-200 mb-3 hidden sm:block"
-        >
-          <table class="table">
-            <thead>
-              <tr>
-                <th>{{ 'grading.itemTitle' | translate }}</th>
-                <th>{{ 'grading.maxScore' | translate }}</th>
-                <th>{{ 'grading.score' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (g of t.grades; track g.assessmentItemId) {
-                <tr>
-                  <td class="font-medium">{{ g.title }}</td>
-                  <td>{{ g.maxScore }}</td>
-                  <td>{{ g.score ?? '—' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        <div class="m-cards mb-3 sm:hidden">
-          @for (g of t.grades; track g.assessmentItemId) {
-            <article class="m-card">
-              <div class="m-card-head">
-                <span>{{ g.title }}</span>
-              </div>
-              <div class="m-card-row">
-                <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
-                <span>{{ g.maxScore }}</span>
-              </div>
-              <div class="m-card-row">
-                <span class="m-card-label">{{ 'grading.score' | translate }}</span>
-                <span>{{ g.score ?? '—' }}</span>
-              </div>
-            </article>
-          }
-        </div>
-        <h4
-          class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500"
-        >
-          {{ 'grading.bonus' | translate }} ({{ t.bonusTotal }})
-        </h4>
-        @if (t.bonuses.length === 0) {
-          <p class="text-xs opacity-60 mb-3">{{ 'common.empty' | translate }}</p>
-        } @else {
-          <div class="mb-3 flex flex-col gap-2">
-            @for (bonus of t.bonuses; track bonus.id) {
-              <div
-                class="flex items-center justify-between gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm"
-              >
-                <span
-                  ><span class="badge badge-soft badge-success">+{{ bonus.points }}</span>
-                  {{ bonus.reason }}</span
-                >
-                <button
-                  *appHasPermission="P.bonusDelete"
-                  type="button"
-                  (click)="revokeBonus(bonus.id)"
-                  class="btn btn-ghost btn-sm"
-                >
-                  {{ 'common.delete' | translate }}
-                </button>
-              </div>
-            }
-          </div>
-        }
-        <div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-white/5">
-          <div class="flex justify-between">
-            <span>{{ 'grading.raw' | translate }}</span
-            ><span class="font-bold">{{ t.rawTotal }}</span>
-          </div>
-          <div class="flex justify-between">
-            <span>{{ 'grading.capped' | translate }} ({{ t.yearWorkMaxScore }})</span
-            ><span class="font-bold">{{ t.cappedTotal }}</span>
-          </div>
-          @if (t.isCapped) {
-            <p class="text-xs opacity-60 mt-1">{{ 'grading.cappedNote' | translate }}</p>
-          }
-        </div>
-      }
-      <div class="modal-action">
-        <button type="button" (click)="showTranscriptModal.set(false)" class="btn btn-ghost">
-          {{ 'common.close' | translate }}
-        </button>
-      </div>
-    </div>
-  </div>
+@if (showTranscriptModal() && transcriptTarget()) {
+  <app-transcript-modal
+    [offeringId]="filterOfferingId()"
+    [studentId]="transcriptTarget()!.studentId"
+    (closed)="showTranscriptModal.set(false)"
+    (changed)="load()"
+  />
 }

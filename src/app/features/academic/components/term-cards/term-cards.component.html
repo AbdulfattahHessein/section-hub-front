@@ -1,0 +1,51 @@
+@for (row of terms(); track row.id) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
+      @if (row.isCurrent) {
+        <span class="badge badge-soft badge-success">{{ 'academic.current' | translate }}</span>
+      }
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
+      <span>{{ row.startDate | localDate }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
+      <span>{{ row.endDate | localDate }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
+      <span class="badge badge-soft badge-neutral">{{ row.offeringsCount }}</span>
+    </div>
+    <div class="m-card-actions" *appHasPermission="P.termsUpdate">
+      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+        {{ 'common.edit' | translate }}
+      </button>
+      @if (!row.isCurrent) {
+        <button
+          type="button"
+          (click)="setCurrent.emit(row)"
+          class="btn btn-soft btn-success btn-sm"
+        >
+          {{ 'academic.setCurrent' | translate }}
+        </button>
+        <button
+          *appHasPermission="P.termsDelete"
+          type="button"
+          (click)="confirmDelete(row)"
+          class="btn btn-sm"
+          [class.btn-soft]="pendingDeleteId() === row.id"
+          [class.btn-error]="pendingDeleteId() === row.id"
+          [class.btn-ghost]="pendingDeleteId() !== row.id"
+        >
+          {{
+            pendingDeleteId() === row.id
+              ? ('common.confirmYes' | translate)
+              : ('common.delete' | translate)
+          }}
+        </button>
+      }
+    </div>
+  </article>
+}

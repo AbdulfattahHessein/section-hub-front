@@ -1,0 +1,49 @@
+@for (row of offerings(); track row.id) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ row.courseCode }} — {{ row.courseTitle }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.term' | translate }}</span>
+      <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.instructor' | translate }}</span>
+      <span>{{ row.leadInstructorName }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.maxScore' | translate }}</span>
+      <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
+    </div>
+    <div class="m-card-actions">
+      <button
+        *appHasPermission="P.offeringsUpdateScore"
+        type="button"
+        (click)="editScore.emit(row)"
+        class="btn btn-ghost btn-sm"
+      >
+        {{ 'academic.editYearWork' | translate }}
+      </button>
+      <div class="m-card-actions" *appHasPermission="P.offeringsUpdate">
+        <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+          {{ 'common.edit' | translate }}
+        </button>
+        <button
+          *appHasPermission="P.offeringsDelete"
+          type="button"
+          (click)="confirmDelete(row)"
+          class="btn btn-sm"
+          [class.btn-soft]="pendingDeleteId() === row.id"
+          [class.btn-error]="pendingDeleteId() === row.id"
+          [class.btn-ghost]="pendingDeleteId() !== row.id"
+        >
+          {{
+            pendingDeleteId() === row.id
+              ? ('common.confirmYes' | translate)
+              : ('common.delete' | translate)
+          }}
+        </button>
+      </div>
+    </div>
+  </article>
+}

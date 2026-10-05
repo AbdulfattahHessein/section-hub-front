@@ -1,20 +1,30 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { Permission } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
+import { PermissionFiltersComponent } from '../../components/permission-filters/permission-filters.component';
+import { PermissionTableComponent } from '../../components/permission-table/permission-table.component';
+import { PermissionCardsComponent } from '../../components/permission-cards/permission-cards.component';
+import {
+  PermissionFormModalComponent,
+  PermissionFormValue,
+} from '../../components/permission-form-modal/permission-form-modal.component';
 
 @Component({
   selector: 'app-permissions-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
+  imports: [
+    TranslatePipe,
+    ViewSwitchComponent,
+    PermissionFiltersComponent,
+    PermissionTableComponent,
+    PermissionCardsComponent,
+    PermissionFormModalComponent,
+  ],
   templateUrl: './permissions-list.component.html',
-  styleUrl: './permissions-list.component.css',
 })
 export class PermissionsListComponent {
   private readonly api = inject(PermissionsService);
@@ -34,21 +44,6 @@ export class PermissionsListComponent {
   readonly editing = signal<Permission | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-
-  readonly form = new FormGroup({
-    displayName: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(128)],
-    }),
-    resource: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(64)],
-    }),
-    action: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(64)],
-    }),
-  });
 
   constructor() {
     this.load();
@@ -85,11 +80,6 @@ export class PermissionsListComponent {
 
   openEdit(row: Permission): void {
     this.editing.set(row);
-    this.form.reset({
-      displayName: row.displayName,
-      resource: row.resource,
-      action: row.action,
-    });
     this.formError.set(null);
     this.showModal.set(true);
   }
@@ -98,16 +88,12 @@ export class PermissionsListComponent {
     this.showModal.set(false);
   }
 
-  submit(): void {
+  submit(value: PermissionFormValue): void {
     const target = this.editing();
-    if (!target || this.form.invalid || this.saving()) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
+    if (!target || this.saving()) return;
     this.saving.set(true);
     this.formError.set(null);
-    this.api.update(target.id, v.displayName.trim(), v.resource.trim(), v.action.trim()).subscribe({
+    this.api.update(target.id, value.displayName, value.resource, value.action).subscribe({
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
@@ -125,6 +111,3 @@ export class PermissionsListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
-
-
-

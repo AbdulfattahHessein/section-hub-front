@@ -1,0 +1,20 @@
+<div class="stats stats-vertical mt-4 w-full bg-base-200 shadow-sm sm:stats-horizontal">
+  <div class="stat">
+    <div class="stat-title">{{ 'profile.attendanceRate' | translate }}</div>
+    <div class="stat-value">{{ stats().rate }}%</div>
+  </div>
+  <div class="stat">
+    <div class="stat-title">{{ 'attendance.present' | translate }}</div>
+    <div class="stat-value">{{ stats().present }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-title">{{ 'attendance.absent' | translate }}</div>
+    <div class="stat-value">{{ stats().absent }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-title">
+      {{ 'attendance.late' | translate }} / {{ 'attendance.excused' | translate }}
+    </div>
+    <div class="stat-value">{{ stats().late }} / {{ stats().excused }}</div>
+  </div>
+</div>

@@ -1,4 +1,3 @@
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { Component, inject, signal } from '@angular/core';
@@ -7,13 +6,14 @@ import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { NotificationItem } from '../../models/notification.models';
 import { NotificationsService } from '../../services/notifications.service';
+import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
+import { PagerComponent } from '../../../../shared/pager/pager.component';
 
 @Component({
   selector: 'app-notifications-list',
   standalone: true,
-  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, NotificationListComponent, PagerComponent],
   templateUrl: './notifications-list.component.html',
-  styleUrl: './notifications-list.component.css',
 })
 export class NotificationsListComponent {
   readonly api = inject(NotificationsService);
@@ -81,8 +81,7 @@ export class NotificationsListComponent {
 
   markAll(): void {
     this.api.markAllRead().subscribe({
-      next: () =>
-        this.items.update((rows) => rows.map((r) => ({ ...r, isRead: true }))),
+      next: () => this.items.update((rows) => rows.map((r) => ({ ...r, isRead: true }))),
     });
   }
 }

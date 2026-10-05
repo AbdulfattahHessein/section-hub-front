@@ -1,0 +1,32 @@
+@for (row of roster(); track row.studentId) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ row.name }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'users.email' | translate }}</span>
+      <span dir="ltr">{{ row.email }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'users.universityCode' | translate }}</span>
+      <span dir="ltr">{{ row.universityCode ?? '—' }}</span>
+    </div>
+    <div class="m-card-actions">
+      <button
+        *appHasPermission="P.enrollmentsDelete"
+        type="button"
+        (click)="confirmUnenroll(row)"
+        class="btn btn-sm"
+        [class.btn-soft]="pendingUnenrollId() === row.studentId"
+        [class.btn-error]="pendingUnenrollId() === row.studentId"
+        [class.btn-ghost]="pendingUnenrollId() !== row.studentId"
+      >
+        {{
+          pendingUnenrollId() === row.studentId
+            ? ('common.confirmYes' | translate)
+            : ('sections.unenroll' | translate)
+        }}
+      </button>
+    </div>
+  </article>
+}

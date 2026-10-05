@@ -1,0 +1,23 @@
+@for (row of rows(); track row.sessionId) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ row.date | localDate }}</span>
+      <span class="flex flex-wrap gap-1">
+        <span class="badge" [class]="attendanceBadge(row.status)">{{
+          attendanceKey(row.status) | translate
+        }}</span>
+        @if (row.isGuest) {
+          <span class="badge badge-soft badge-neutral">{{ 'attendance.guest' | translate }}</span>
+        }
+      </span>
+    </div>
+    <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'sections.number' | translate }}</span>
+      <span>{{ row.sectionNumber }}</span>
+    </div>
+    @if (row.excusedReason) {
+      <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
+    }
+  </article>
+}

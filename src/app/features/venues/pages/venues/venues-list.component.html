@@ -16,25 +16,13 @@
     </div>
   </div>
 
-  <div class="mb-4 grid gap-2 sm:grid-cols-2">
-    <input
-      type="search"
-      [value]="search()"
-      (input)="onSearch($any($event.target).value)"
-      [placeholder]="'common.search' | translate"
-      class="input w-full"
-    />
-    <select
-      [value]="filterType()"
-      (change)="onFilterType($any($event.target).value)"
-      class="select w-full"
-    >
-      <option value="">{{ 'venues.allTypes' | translate }}</option>
-      @for (t of venueTypes; track t) {
-        <option [value]="t">{{ venueTypeKey(t) | translate }}</option>
-      }
-    </select>
-  </div>
+  <app-venue-filters
+    [search]="search()"
+    [filterType]="filterType()"
+    [venueTypes]="venueTypes"
+    (searchChange)="onSearch($event)"
+    (filterTypeChange)="onFilterType($event)"
+  />
 
   @if (error()) {
     <div class="alert alert-error">
@@ -54,244 +42,23 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-180">
-        <thead>
-          <tr>
-            <th>{{ 'venues.name' | translate }}</th>
-            <th>{{ 'venues.type' | translate }}</th>
-            <th>{{ 'venues.building' | translate }}</th>
-            <th>{{ 'venues.capacity' | translate }}</th>
-            <th>{{ 'venues.equipment' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium">{{ row.name }}</td>
-              <td>{{ venueTypeKey(row.venueType) | translate }}</td>
-              <td>
-                <div>{{ row.building ?? '—' }}</div>
-                @if (row.floor) {
-                  <div class="text-xs opacity-60">{{ row.floor }}</div>
-                }
-              </td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
-              </td>
-              <td>
-                @if (hasLabInfo(row)) {
-                  <span class="flex flex-wrap gap-1">
-                    @if (row.labDetails!.computersCount != null) {
-                      <span class="badge badge-soft badge-neutral"
-                        >{{ 'venues.computers' | translate }}:
-                        {{ row.labDetails!.computersCount }}</span
-                      >
-                    }
-                    @if (row.labDetails!.hasProjector) {
-                      <span class="badge badge-soft badge-neutral">{{
-                        'venues.projector' | translate
-                      }}</span>
-                    }
-                    @if (row.labDetails!.hasInternet) {
-                      <span class="badge badge-soft badge-neutral">{{
-                        'venues.internet' | translate
-                      }}</span>
-                    }
-                  </span>
-                } @else {
-                  <span>—</span>
-                }
-              </td>
-              <td>
-                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.venuesUpdate">
-                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="P.venuesDelete"
-                    type="button"
-                    (click)="delete(row)"
-                    class="btn btn-sm"
-                    [class.btn-soft]="pendingDeleteId() === row.id"
-                    [class.btn-error]="pendingDeleteId() === row.id"
-                    [class.btn-ghost]="pendingDeleteId() !== row.id"
-                  >
-                    {{
-                      pendingDeleteId() === row.id
-                        ? ('common.confirmYes' | translate)
-                        : ('common.delete' | translate)
-                    }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-venue-table [venues]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.name }}</span>
-            <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'venues.type' | translate }}</span>
-            <span>{{ venueTypeKey(row.venueType) | translate }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'venues.building' | translate }}</span>
-            <span
-              >{{ row.building ?? '—' }}
-              @if (row.floor) {
-                • {{ row.floor }}
-              }
-            </span>
-          </div>
-          @if (hasLabInfo(row)) {
-            <div class="flex flex-wrap gap-1">
-              @if (row.labDetails!.computersCount != null) {
-                <span class="badge badge-soft badge-neutral"
-                  >{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span
-                >
-              }
-              @if (row.labDetails!.hasProjector) {
-                <span class="badge badge-soft badge-neutral">{{
-                  'venues.projector' | translate
-                }}</span>
-              }
-              @if (row.labDetails!.hasInternet) {
-                <span class="badge badge-soft badge-neutral">{{
-                  'venues.internet' | translate
-                }}</span>
-              }
-            </div>
-          }
-          <div class="m-card-actions" *appHasPermission="P.venuesUpdate">
-            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.venuesDelete"
-              type="button"
-              (click)="delete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+    <app-venue-cards
+      class="m-cards sm:hidden"
+      [venues]="items()"
+      (edit)="openEdit($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('venues.editVenue' | translate) : ('venues.newVenue' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'venues.name' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.name"
-            class="input w-full"
-            placeholder="معمل حاسب 3"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'venues.type' | translate }}</label>
-          <select [formControl]="form.controls.venueType" class="select w-full">
-            @for (t of venueTypes; track t) {
-              <option [ngValue]="t">{{ venueTypeKey(t) | translate }}</option>
-            }
-          </select>
-        </fieldset>
-        <div class="grid grid-cols-2 gap-3">
-          <fieldset class="fieldset">
-            <label class="label">{{ 'venues.building' | translate }}</label>
-            <input type="text" [formControl]="form.controls.building" class="input w-full" />
-          </fieldset>
-          <fieldset class="fieldset">
-            <label class="label">{{ 'venues.floor' | translate }}</label>
-            <input type="text" [formControl]="form.controls.floor" class="input w-full" />
-          </fieldset>
-        </div>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'venues.capacity' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="form.controls.capacity"
-            min="1"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-
-        @if (isLabSelected) {
-          <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
-            <legend class="fieldset-legend">{{ 'venues.labDetails' | translate }}</legend>
-            <fieldset class="fieldset">
-              <label class="label">{{ 'venues.computers' | translate }}</label>
-              <input
-                type="number"
-                [formControl]="form.controls.computersCount"
-                min="0"
-                dir="ltr"
-                class="input w-full text-left"
-              />
-            </fieldset>
-            <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-              <input
-                type="checkbox"
-                [formControl]="form.controls.hasProjector"
-                class="checkbox checkbox-primary"
-              />
-              {{ 'venues.projector' | translate }}
-            </label>
-            <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-              <input
-                type="checkbox"
-                [formControl]="form.controls.hasInternet"
-                class="checkbox checkbox-primary"
-              />
-              {{ 'venues.internet' | translate }}
-            </label>
-            <fieldset class="fieldset">
-              <label class="label">{{ 'venues.notes' | translate }}</label>
-              <textarea
-                [formControl]="form.controls.notes"
-                rows="2"
-                class="textarea w-full"
-              ></textarea>
-            </fieldset>
-          </fieldset>
-        }
-
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-venue-form-modal
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

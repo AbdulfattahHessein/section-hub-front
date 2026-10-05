@@ -18,7 +18,6 @@ interface QuickLink {
   standalone: true,
   imports: [RouterLink, TranslatePipe, HasPermissionDirective],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
   readonly store = inject(AuthStore);

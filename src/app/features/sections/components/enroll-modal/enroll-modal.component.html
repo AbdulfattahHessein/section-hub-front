@@ -1,0 +1,27 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'sections.enroll' | translate }}</h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'users.name' | translate }}</label>
+        <select [formControl]="form.controls.studentId" class="select w-full">
+          <option value="">{{ 'common.empty' | translate }}</option>
+          @for (s of students(); track s.id) {
+            <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>
+          }
+        </select>
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

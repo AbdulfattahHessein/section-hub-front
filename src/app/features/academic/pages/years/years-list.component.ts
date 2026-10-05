@@ -1,39 +1,30 @@
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { Component, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { AcademicYear } from '../../models/academic.models';
 import { AcademicYearsService } from '../../services/academic-years.service';
-
-const dateRangeValidator: ValidatorFn = (
-  group: AbstractControl,
-): ValidationErrors | null => {
-  const { startDate, endDate } = group.value as { startDate?: string; endDate?: string };
-  if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
-    return { dateRange: true };
-  }
-  return null;
-};
+import { YearTableComponent } from '../../components/year-table/year-table.component';
+import { YearCardsComponent } from '../../components/year-cards/year-cards.component';
+import {
+  YearFormModalComponent,
+  YearFormValue,
+} from '../../components/year-form-modal/year-form-modal.component';
 
 @Component({
   selector: 'app-years-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    ViewSwitchComponent,
+    YearTableComponent,
+    YearCardsComponent,
+    YearFormModalComponent,
+  ],
   templateUrl: './years-list.component.html',
-  styleUrl: './years-list.component.css',
 })
 export class YearsListComponent {
   private readonly api = inject(AcademicYearsService);
@@ -49,24 +40,6 @@ export class YearsListComponent {
   readonly editing = signal<AcademicYear | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-
-  readonly form = new FormGroup(
-    {
-      name: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required, Validators.maxLength(32)],
-      }),
-      startDate: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-      endDate: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-    },
-    { validators: dateRangeValidator },
-  );
 
   constructor() {
     this.load();
@@ -94,18 +67,12 @@ export class YearsListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.form.reset();
     this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: AcademicYear): void {
     this.editing.set(row);
-    this.form.reset({
-      name: row.name,
-      startDate: row.startDate.slice(0, 10),
-      endDate: row.endDate.slice(0, 10),
-    });
     this.formError.set(null);
     this.showModal.set(true);
   }
@@ -114,16 +81,12 @@ export class YearsListComponent {
     this.showModal.set(false);
   }
 
-  submit(): void {
-    if (this.form.invalid || this.saving()) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
+  submit(value: YearFormValue): void {
+    if (this.saving()) return;
     const payload = {
-      name: v.name.trim(),
-      startDate: new Date(v.startDate).toISOString(),
-      endDate: new Date(v.endDate).toISOString(),
+      name: value.name.trim(),
+      startDate: new Date(value.startDate).toISOString(),
+      endDate: new Date(value.endDate).toISOString(),
     };
     this.saving.set(true);
     this.formError.set(null);
@@ -163,6 +126,3 @@ export class YearsListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
-
-
-

@@ -10,7 +10,7 @@ import { UsersService } from '../../services/users.service';
 import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
 import { UsersTableComponent } from '../../components/users-table/users-table.component';
 import { UsersCardsComponent } from '../../components/users-cards/users-cards.component';
-import { UsersPagerComponent } from '../../components/users-pager/users-pager.component';
+import { PagerComponent } from '../../../../shared/pager/pager.component';
 import {
   UserFormModalComponent,
   UserFormValue,
@@ -28,7 +28,7 @@ import { UserPasswordModalComponent } from '../../components/user-password-modal
     UsersFiltersComponent,
     UsersTableComponent,
     UsersCardsComponent,
-    UsersPagerComponent,
+    PagerComponent,
     UserFormModalComponent,
     UserRolesModalComponent,
     UserPasswordModalComponent,

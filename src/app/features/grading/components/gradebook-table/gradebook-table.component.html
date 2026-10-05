@@ -1,0 +1,71 @@
+<table class="table min-w-200">
+  <thead>
+    <tr>
+      <th>{{ 'users.name' | translate }}</th>
+      @for (item of book().items; track item.id) {
+        <th>{{ item.title }} ({{ item.maxScore }})</th>
+      }
+      <th>{{ 'grading.bonus' | translate }}</th>
+      <th>{{ 'grading.raw' | translate }}</th>
+      <th>{{ 'grading.capped' | translate }} ({{ book().yearWorkMaxScore }})</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of book().rows; track row.studentId) {
+      <tr>
+        <td>
+          <button
+            type="button"
+            (click)="openTranscript.emit(row)"
+            class="font-medium underline decoration-dotted underline-offset-2"
+          >
+            {{ row.name }}
+          </button>
+        </td>
+        @for (item of book().items; track item.id) {
+          <td>
+            <input
+              type="number"
+              [value]="row.scores[item.id] ?? ''"
+              (change)="
+                cellSave.emit({
+                  itemId: item.id,
+                  max: item.maxScore,
+                  row: row,
+                  rawValue: $any($event.target).value
+                })
+              "
+              [max]="item.maxScore"
+              min="0"
+              step="0.5"
+              dir="ltr"
+              [disabled]="!auth.has(P.gradesUpdate)"
+              class="input w-full w-20 px-2 py-1 text-left"
+              [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
+            />
+          </td>
+        }
+        <td>
+          @if (row.bonusTotal > 0) {
+            <span class="badge badge-soft badge-success">+{{ row.bonusTotal }}</span>
+          } @else {
+            <span class="text-xs opacity-60">—</span>
+          }
+        </td>
+        <td>{{ row.rawTotal }}</td>
+        <td class="font-medium">{{ row.cappedTotal }}</td>
+        <td>
+          <button
+            *appHasPermission="P.bonusCreate"
+            type="button"
+            (click)="openBonus.emit(row)"
+            class="btn btn-ghost btn-sm"
+          >
+            {{ 'grading.addBonus' | translate }}
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

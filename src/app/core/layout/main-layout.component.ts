@@ -29,7 +29,6 @@ interface NavGroup {
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, HasPermissionDirective],
   templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.css',
 })
 export class MainLayoutComponent {
   readonly store = inject(AuthStore);

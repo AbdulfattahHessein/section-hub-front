@@ -1,0 +1,39 @@
+import { Component, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
+import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
+import { AppPermissions } from '../../../../core/auth/permissions';
+import { Term, TermType } from '../../models/academic.models';
+
+@Component({
+  selector: 'app-term-table',
+  standalone: true,
+  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  templateUrl: './term-table.component.html',
+})
+export class TermTableComponent {
+  readonly terms = input.required<Term[]>();
+  protected readonly P = AppPermissions;
+  protected readonly pendingDeleteId = signal<string | null>(null);
+
+  readonly edit = output<Term>();
+  readonly setCurrent = output<Term>();
+  readonly delete = output<Term>();
+
+  termTypeKey(t: TermType): string {
+    return t === TermType.Fall
+      ? 'academic.fall'
+      : t === TermType.Spring
+        ? 'academic.spring'
+        : 'academic.summer';
+  }
+
+  confirmDelete(row: Term): void {
+    if (this.pendingDeleteId() !== row.id) {
+      this.pendingDeleteId.set(row.id);
+      return;
+    }
+    this.pendingDeleteId.set(null);
+    this.delete.emit(row);
+  }
+}

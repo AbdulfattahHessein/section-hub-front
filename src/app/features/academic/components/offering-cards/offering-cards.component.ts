@@ -1,0 +1,38 @@
+import { Component, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
+import { AppPermissions } from '../../../../core/auth/permissions';
+import { Offering, TermType } from '../../models/academic.models';
+
+@Component({
+  selector: 'app-offering-cards',
+  standalone: true,
+  imports: [TranslatePipe, HasPermissionDirective],
+  templateUrl: './offering-cards.component.html',
+})
+export class OfferingCardsComponent {
+  readonly offerings = input.required<Offering[]>();
+  protected readonly P = AppPermissions;
+  protected readonly pendingDeleteId = signal<string | null>(null);
+
+  readonly editScore = output<Offering>();
+  readonly edit = output<Offering>();
+  readonly delete = output<Offering>();
+
+  termTypeKey(t: TermType): string {
+    return t === TermType.Fall
+      ? 'academic.fall'
+      : t === TermType.Spring
+        ? 'academic.spring'
+        : 'academic.summer';
+  }
+
+  confirmDelete(row: Offering): void {
+    if (this.pendingDeleteId() !== row.id) {
+      this.pendingDeleteId.set(row.id);
+      return;
+    }
+    this.pendingDeleteId.set(null);
+    this.delete.emit(row);
+  }
+}

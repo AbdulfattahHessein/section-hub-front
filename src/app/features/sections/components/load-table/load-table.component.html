@@ -1,0 +1,35 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th>{{ 'sections.ta' | translate }}</th>
+      <th>{{ 'academic.course' | translate }}</th>
+      <th>{{ 'sections.teachingSessions' | translate }}</th>
+      <th>{{ 'sections.teachingWeeks' | translate }}</th>
+      <th>{{ 'sections.teachingEmpty' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.taId + row.courseOfferingId) {
+      <tr>
+        <td class="font-medium">
+          {{ row.taName }}
+          <span class="text-xs opacity-60" dir="ltr">{{ row.taEmail }}</span>
+        </td>
+        <td>{{ row.courseCode }} — {{ row.courseTitle }}</td>
+        <td>
+          <span class="badge badge-soft badge-primary">{{ row.sessionsCount }}</span>
+        </td>
+        <td>
+          <span class="badge badge-soft badge-primary">{{ row.weeksCount }}</span>
+        </td>
+        <td>
+          @if (row.emptySessionsCount > 0) {
+            <span class="badge badge-soft badge-warning">{{ row.emptySessionsCount }}</span>
+          } @else {
+            <span class="text-xs opacity-60">—</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

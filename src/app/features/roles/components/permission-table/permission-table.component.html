@@ -1,0 +1,37 @@
+<table class="table min-w-160">
+  <thead>
+    <tr>
+      <th>{{ 'roles.displayName' | translate }}</th>
+      <th>{{ 'roles.codeName' | translate }}</th>
+      <th>{{ 'roles.resource' | translate }}</th>
+      <th>{{ 'roles.action' | translate }}</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of permissions(); track row.id) {
+      <tr>
+        <td class="font-medium">{{ row.displayName }}</td>
+        <td dir="ltr">
+          <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs dark:bg-base-100/10">{{
+            row.name
+          }}</code>
+        </td>
+        <td>
+          <span class="badge badge-soft badge-primary">{{ row.resource }}</span>
+        </td>
+        <td>{{ row.action }}</td>
+        <td>
+          <button
+            *appHasPermission="P.permissionsUpdate"
+            type="button"
+            (click)="edit.emit(row)"
+            class="btn btn-ghost btn-sm"
+          >
+            {{ 'common.edit' | translate }}
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

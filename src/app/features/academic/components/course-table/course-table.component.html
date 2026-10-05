@@ -1,0 +1,47 @@
+<table class="table min-w-160">
+  <thead>
+    <tr>
+      <th>{{ 'academic.code' | translate }}</th>
+      <th>{{ 'academic.courseTitle' | translate }}</th>
+      <th>{{ 'academic.department' | translate }}</th>
+      <th>{{ 'academic.level' | translate }}</th>
+      <th>{{ 'academic.offeringsCount' | translate }}</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of courses(); track row.id) {
+      <tr>
+        <td class="font-medium" dir="ltr">{{ row.code }}</td>
+        <td>{{ row.title }}</td>
+        <td>{{ row.department }}</td>
+        <td>
+          <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
+        </td>
+        <td>{{ row.offeringsCount }}</td>
+        <td>
+          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.coursesUpdate">
+            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.coursesDelete"
+              type="button"
+              (click)="confirmDelete(row)"
+              class="btn btn-sm"
+              [class.btn-soft]="pendingDeleteId() === row.id"
+              [class.btn-error]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

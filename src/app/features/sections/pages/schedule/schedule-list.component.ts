@@ -5,23 +5,13 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { Slot } from '../../models/section.models';
 import { SlotsService } from '../../services/slots.service';
-
-const weekdayKeys = [
-  'days.sunday',
-  'days.monday',
-  'days.tuesday',
-  'days.wednesday',
-  'days.thursday',
-  'days.friday',
-  'days.saturday',
-];
+import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
 
 @Component({
   selector: 'app-schedule-list',
   standalone: true,
-  imports: [TranslatePipe, ViewSwitchComponent],
+  imports: [TranslatePipe, ViewSwitchComponent, ScheduleDayComponent],
   templateUrl: './schedule-list.component.html',
-  styleUrl: './schedule-list.component.css',
 })
 export class ScheduleListComponent {
   private readonly api = inject(SlotsService);
@@ -63,14 +53,6 @@ export class ScheduleListComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  dayKey(d: number): string {
-    return weekdayKeys[d] ?? '';
-  }
-
-  shortTime(t: string): string {
-    return t.slice(0, 5);
   }
 
   private msg(err: unknown): string {

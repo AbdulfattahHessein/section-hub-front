@@ -1,0 +1,12 @@
+<div class="mt-4 flex items-center justify-between gap-2">
+  <span class="text-sm opacity-70">{{ 'common.total' | translate }}: {{ totalCount() }}</span>
+  <div class="join">
+    <button type="button" (click)="prev.emit()" [disabled]="page() <= 1" class="btn join-item btn-sm">
+      <span aria-hidden="true">‹</span>
+    </button>
+    <span class="btn join-item btn-sm btn-disabled">{{ page() }} / {{ totalPages() }}</span>
+    <button type="button" (click)="next.emit()" [disabled]="page() >= totalPages()" class="btn join-item btn-sm">
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+</div>

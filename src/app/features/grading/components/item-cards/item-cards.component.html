@@ -1,0 +1,38 @@
+@for (row of items(); track row.id) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ row.title }}</span>
+      <span class="badge badge-soft badge-primary">{{
+        categoryKey(row.category) | translate
+      }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'sections.week' | translate }}</span>
+      <span>{{ row.weekNumber ?? '—' }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
+      <span>{{ row.maxScore }}</span>
+    </div>
+    <div class="m-card-actions" *appHasPermission="P.itemsUpdate">
+      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+        {{ 'common.edit' | translate }}
+      </button>
+      <button
+        *appHasPermission="P.itemsDelete"
+        type="button"
+        (click)="confirmDelete(row)"
+        class="btn btn-sm"
+        [class.btn-soft]="pendingDeleteId() === row.id"
+        [class.btn-error]="pendingDeleteId() === row.id"
+        [class.btn-ghost]="pendingDeleteId() !== row.id"
+      >
+        {{
+          pendingDeleteId() === row.id
+            ? ('common.confirmYes' | translate)
+            : ('common.delete' | translate)
+        }}
+      </button>
+    </div>
+  </article>
+}

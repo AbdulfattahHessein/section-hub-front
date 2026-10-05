@@ -1,0 +1,61 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">
+      {{ editing() ? ('sections.editSection' | translate) : ('sections.newSection' | translate) }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      @if (editing()) {
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.offerings' | translate }}</label>
+          <div
+            class="w-full rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-sm"
+            dir="ltr"
+          >
+            {{ editing()!.courseCode }} — {{ editing()!.courseTitle }}
+          </div>
+        </fieldset>
+      } @else {
+        <fieldset class="fieldset">
+          <label class="label">{{ 'academic.offerings' | translate }}</label>
+          <select [formControl]="form.controls.courseOfferingId" class="select w-full">
+            <option value="">{{ 'common.empty' | translate }}</option>
+            @for (o of offerings(); track o.id) {
+              <option [value]="o.id">{{ offeringLabel(o) }}</option>
+            }
+          </select>
+        </fieldset>
+      }
+      <fieldset class="fieldset">
+        <label class="label">{{ 'sections.number' | translate }}</label>
+        <input
+          type="text"
+          [formControl]="form.controls.sectionNumber"
+          dir="ltr"
+          class="input w-full text-left"
+          placeholder="S1"
+        />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'sections.capacity' | translate }}</label>
+        <input
+          type="number"
+          [formControl]="form.controls.maxCapacity"
+          min="1"
+          dir="ltr"
+          class="input w-full text-left"
+        />
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

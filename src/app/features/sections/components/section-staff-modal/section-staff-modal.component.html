@@ -1,0 +1,73 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'sections.staff' | translate }}</h3>
+    <p class="page-subtitle mb-4">{{ sectionNumber() }}</p>
+    <div class="mb-4 flex flex-col gap-2">
+      @for (s of staff(); track s.tA_UserId) {
+        <div
+          class="flex items-center justify-between rounded-xl border border-base-300 px-3 py-2 text-sm"
+        >
+          <span class="font-bold">
+            {{ s.tA_Name }}
+            @if (s.isPrimary) {
+              <span class="badge badge-soft badge-success">{{
+                'sections.primary' | translate
+              }}</span>
+            }
+          </span>
+          <span class="flex flex-wrap gap-1.5">
+            @if (!s.isPrimary) {
+              <button
+                type="button"
+                (click)="setPrimary(s.tA_UserId)"
+                class="btn btn-soft btn-success btn-sm"
+              >
+                {{ 'sections.setPrimary' | translate }}
+              </button>
+            }
+            <button
+              type="button"
+              (click)="removeStaff(s.tA_UserId)"
+              class="btn btn-ghost btn-sm"
+            >
+              {{ 'common.delete' | translate }}
+            </button>
+          </span>
+        </div>
+      }
+      @if (staff().length === 0) {
+        <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
+      }
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'sections.assignTA' | translate }}</label>
+        <select [formControl]="form.controls.taUserId" class="select w-full">
+          <option value="">{{ 'common.empty' | translate }}</option>
+          @for (t of tas(); track t.id) {
+            <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
+          }
+        </select>
+      </fieldset>
+      <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
+        <input
+          type="checkbox"
+          [formControl]="form.controls.isPrimary"
+          class="checkbox checkbox-primary"
+        />
+        {{ 'sections.primary' | translate }}
+      </label>
+      @if (staffError()) {
+        <p class="text-error text-sm">{{ staffError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.close' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

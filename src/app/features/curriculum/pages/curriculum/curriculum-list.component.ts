@@ -1,12 +1,8 @@
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { Component, effect, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
-import { TermType } from '../../../academic/models/academic.models';
 import {
   LookupService,
   OfferingOption,
@@ -14,28 +10,41 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import {
   CurriculumWeek,
-  ResourceType,
   SectionNotice,
-  TargetAudience,
   WeekResource,
 } from '../../models/curriculum.models';
 import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
 import { CurriculumWeeksService } from '../../services/curriculum-weeks.service';
 import { SectionNoticesService } from '../../services/section-notices.service';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { WeekListComponent } from '../../components/week-list/week-list.component';
+import {
+  WeekFormModalComponent,
+  WeekFormValue,
+} from '../../components/week-form-modal/week-form-modal.component';
+import {
+  ResourceFormModalComponent,
+  ResourceFormValue,
+} from '../../components/resource-form-modal/resource-form-modal.component';
+import {
+  NoticeFormModalComponent,
+  NoticeFormValue,
+} from '../../components/notice-form-modal/notice-form-modal.component';
 
-type ModalKind =
-  | null
-  | 'week'
-  | 'resource'
-  | 'notice';
+type ModalKind = null | 'week' | 'resource' | 'notice';
 
 @Component({
   selector: 'app-curriculum-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, LocalizedDatePipe, DynamicValidatorMessage, HasPermissionDirective],
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    WeekListComponent,
+    WeekFormModalComponent,
+    ResourceFormModalComponent,
+    NoticeFormModalComponent,
+  ],
   templateUrl: './curriculum-list.component.html',
-  styleUrl: './curriculum-list.component.css',
 })
 export class CurriculumListComponent {
   private readonly weeksApi = inject(CurriculumWeeksService);
@@ -45,8 +54,6 @@ export class CurriculumListComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
-
-  readonly resourceTypes = [ResourceType.Pdf, ResourceType.Slides, ResourceType.Video, ResourceType.Link, ResourceType.Other];
 
   readonly weeks = signal<CurriculumWeek[]>([]);
   readonly offerings = signal<OfferingOption[]>([]);
@@ -64,44 +71,6 @@ export class CurriculumListComponent {
   readonly editingNotice = signal<SectionNotice | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-  readonly pendingDeleteId = signal<string | null>(null);
-
-  readonly weekForm = new FormGroup({
-    courseOfferingId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    weekNumber: new FormControl<number>(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1)],
-    }),
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    objectives: new FormControl<string>('', { nonNullable: true }),
-  });
-
-  readonly resourceForm = new FormGroup({
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    resourceType: new FormControl<ResourceType>(ResourceType.Pdf, { nonNullable: true }),
-    url: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
-    }),
-    targetAudience: new FormControl<TargetAudience>(TargetAudience.All, { nonNullable: true }),
-  });
-
-  readonly noticeForm = new FormGroup({
-    sectionIds: new FormControl<string[]>([], {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    content: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
-    }),
-  });
 
   constructor() {
     effect(() => {
@@ -120,32 +89,8 @@ export class CurriculumListComponent {
     this.load();
   }
 
-  resourceTypeKey(t: ResourceType): string {
-    switch (t) {
-      case ResourceType.Pdf: return 'curriculum.pdf';
-      case ResourceType.Slides: return 'curriculum.slides';
-      case ResourceType.Video: return 'curriculum.video';
-      case ResourceType.Link: return 'curriculum.link';
-      case ResourceType.Other: return 'curriculum.other';
-    }
-  }
-
-  audienceKey(a: TargetAudience): string {
-    return a === TargetAudience.All ? 'curriculum.forAll' : 'curriculum.instructorsOnly';
-  }
-
   offeringLabel(o: OfferingOption): string {
-    const term =
-      o.termType === TermType.Fall
-        ? this.translate.instant('academic.fall')
-        : o.termType === TermType.Spring
-          ? this.translate.instant('academic.spring')
-          : this.translate.instant('academic.summer');
-    return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
-  }
-
-  weekNotices(weekId: string): SectionNotice[] {
-    return this.notices().filter((n) => n.curriculumWeekId === weekId);
+    return `${o.courseCode} ${o.courseTitle}`;
   }
 
   load(): void {
@@ -194,51 +139,45 @@ export class CurriculumListComponent {
     this.expandedWeekId.update((cur) => (cur === id ? null : id));
   }
 
+  nextWeekNumber(): number {
+    return Math.max(0, ...this.weeks().map((w) => w.weekNumber)) + 1;
+  }
+
   // ---------- weeks ----------
   openWeekCreate(): void {
     if (!this.filterOfferingId()) return;
     this.editingWeek.set(null);
-    const next = Math.max(0, ...this.weeks().map((w) => w.weekNumber)) + 1;
-    this.weekForm.reset({ courseOfferingId: this.filterOfferingId(), weekNumber: next, title: '', objectives: '' });
-    this.weekForm.controls.courseOfferingId.disable();
     this.formError.set(null);
     this.modal.set('week');
   }
 
   openWeekEdit(row: CurriculumWeek): void {
     this.editingWeek.set(row);
-    this.weekForm.reset({
-      courseOfferingId: row.courseOfferingId,
-      weekNumber: row.weekNumber,
-      title: row.title,
-      objectives: row.objectives ?? '',
-    });
-    this.weekForm.controls.courseOfferingId.disable();
     this.formError.set(null);
     this.modal.set('week');
   }
 
-  submitWeek(): void {
-    if (this.weekForm.invalid || this.saving()) {
-      this.weekForm.markAllAsTouched();
-      return;
-    }
-    const v = this.weekForm.getRawValue();
+  submitWeek(value: WeekFormValue): void {
+    if (this.saving()) return;
     this.saving.set(true);
     this.formError.set(null);
     const req = this.editingWeek()
-      ? this.weeksApi.update(this.editingWeek()!.id, Number(v.weekNumber), v.title.trim(), v.objectives.trim() || null)
+      ? this.weeksApi.update(
+          this.editingWeek()!.id,
+          Number(value.weekNumber),
+          value.title.trim(),
+          value.objectives.trim() || null,
+        )
       : this.weeksApi.create({
-          courseOfferingId: v.courseOfferingId,
-          weekNumber: Number(v.weekNumber),
-          title: v.title.trim(),
-          objectives: v.objectives.trim() || null,
+          courseOfferingId: value.courseOfferingId,
+          weekNumber: Number(value.weekNumber),
+          title: value.title.trim(),
+          objectives: value.objectives.trim() || null,
         });
     req.subscribe({
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.weekForm.controls.courseOfferingId.enable();
         this.load();
       },
       error: (err) => {
@@ -257,11 +196,6 @@ export class CurriculumListComponent {
   }
 
   deleteWeek(row: CurriculumWeek): void {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
     this.weeksApi.delete(row.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
@@ -272,42 +206,25 @@ export class CurriculumListComponent {
   openResourceCreate(week: CurriculumWeek): void {
     this.targetWeek.set(week);
     this.editingResource.set(null);
-    this.resourceForm.reset({ title: '', resourceType: ResourceType.Pdf, url: '', targetAudience: TargetAudience.All });
     this.formError.set(null);
     this.modal.set('resource');
   }
 
-  openResourceEdit(week: CurriculumWeek, res: WeekResource): void {
+  openResourceEdit(week: CurriculumWeek, resource: WeekResource): void {
     this.targetWeek.set(week);
-    this.editingResource.set(res);
-    this.resourceForm.reset({
-      title: res.title,
-      resourceType: res.resourceType,
-      url: res.url,
-      targetAudience: res.targetAudience,
-    });
+    this.editingResource.set(resource);
     this.formError.set(null);
     this.modal.set('resource');
   }
 
-  submitResource(): void {
+  submitResource(value: ResourceFormValue): void {
     const week = this.targetWeek();
-    if (!week || this.resourceForm.invalid || this.saving()) {
-      this.resourceForm.markAllAsTouched();
-      return;
-    }
-    const v = this.resourceForm.getRawValue();
-    const payload = {
-      title: v.title.trim(),
-      resourceType: v.resourceType,
-      url: v.url.trim(),
-      targetAudience: v.targetAudience,
-    };
+    if (!week || this.saving()) return;
     this.saving.set(true);
     this.formError.set(null);
     const req = this.editingResource()
-      ? this.resourcesApi.update(this.editingResource()!.id, payload)
-      : this.resourcesApi.create({ ...payload, curriculumWeekId: week.id });
+      ? this.resourcesApi.update(this.editingResource()!.id, value)
+      : this.resourcesApi.create({ ...value, curriculumWeekId: week.id });
     req.subscribe({
       next: () => {
         this.saving.set(false);
@@ -322,11 +239,6 @@ export class CurriculumListComponent {
   }
 
   deleteResource(res: WeekResource): void {
-    if (this.pendingDeleteId() !== res.id) {
-      this.pendingDeleteId.set(res.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
     this.resourcesApi.delete(res.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
@@ -337,37 +249,28 @@ export class CurriculumListComponent {
   openNoticeCreate(week: CurriculumWeek): void {
     this.targetWeek.set(week);
     this.editingNotice.set(null);
-    this.noticeForm.reset({ sectionIds: [], content: '' });
-    this.noticeForm.controls.sectionIds.enable();
     this.formError.set(null);
     this.modal.set('notice');
   }
 
   openNoticeEdit(notice: SectionNotice): void {
     this.editingNotice.set(notice);
-    this.noticeForm.reset({ sectionIds: [notice.sectionId], content: notice.content });
-    this.noticeForm.controls.sectionIds.disable();
     this.formError.set(null);
     this.modal.set('notice');
   }
 
-  submitNotice(): void {
+  submitNotice(value: NoticeFormValue): void {
     const week = this.targetWeek();
-    if (this.noticeForm.invalid || this.saving()) {
-      this.noticeForm.markAllAsTouched();
-      return;
-    }
-    const v = this.noticeForm.getRawValue();
+    if (this.saving()) return;
     this.saving.set(true);
     this.formError.set(null);
     const req = this.editingNotice()
-      ? this.noticesApi.update(this.editingNotice()!.id, v.content.trim())
-      : this.noticesApi.create(v.sectionIds, week!.id, v.content.trim());
+      ? this.noticesApi.update(this.editingNotice()!.id, value.content)
+      : this.noticesApi.create(value.sectionIds, week!.id, value.content);
     req.subscribe({
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.noticeForm.controls.sectionIds.enable();
         this.loadSectionsAndNotices();
       },
       error: (err) => {
@@ -378,11 +281,6 @@ export class CurriculumListComponent {
   }
 
   deleteNotice(n: SectionNotice): void {
-    if (this.pendingDeleteId() !== n.id) {
-      this.pendingDeleteId.set(n.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
     this.noticesApi.delete(n.id).subscribe({
       next: () => this.loadSectionsAndNotices(),
       error: (err) => this.error.set(this.msg(err)),
@@ -391,8 +289,6 @@ export class CurriculumListComponent {
 
   closeModal(): void {
     this.modal.set(null);
-    this.weekForm.controls.courseOfferingId.enable();
-    this.noticeForm.controls.sectionIds.enable();
   }
 
   private msg(err: unknown): string {
@@ -400,4 +296,3 @@ export class CurriculumListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
-

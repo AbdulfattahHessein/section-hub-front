@@ -50,150 +50,25 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'grading.itemTitle' | translate }}</th>
-            <th>{{ 'grading.category' | translate }}</th>
-            <th>{{ 'sections.week' | translate }}</th>
-            <th>{{ 'grading.maxScore' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium">{{ row.title }}</td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{
-                  categoryKey(row.category) | translate
-                }}</span>
-              </td>
-              <td>{{ row.weekNumber ?? '—' }}</td>
-              <td>{{ row.maxScore }}</td>
-              <td>
-                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.itemsUpdate">
-                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="P.itemsDelete"
-                    type="button"
-                    (click)="delete(row)"
-                    class="btn btn-sm"
-                    [class.btn-soft]="pendingDeleteId() === row.id"
-                    [class.btn-error]="pendingDeleteId() === row.id"
-                    [class.btn-ghost]="pendingDeleteId() !== row.id"
-                  >
-                    {{
-                      pendingDeleteId() === row.id
-                        ? ('common.confirmYes' | translate)
-                        : ('common.delete' | translate)
-                    }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-item-table [items]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.title }}</span>
-            <span class="badge badge-soft badge-primary">{{
-              categoryKey(row.category) | translate
-            }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'sections.week' | translate }}</span>
-            <span>{{ row.weekNumber ?? '—' }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
-            <span>{{ row.maxScore }}</span>
-          </div>
-          <div class="m-card-actions" *appHasPermission="P.itemsUpdate">
-            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.itemsDelete"
-              type="button"
-              (click)="delete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+    <app-item-cards
+      class="m-cards sm:hidden"
+      [items]="items()"
+      (edit)="openEdit($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('grading.editItem' | translate) : ('grading.newItem' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'grading.itemTitle' | translate }}</label>
-          <input type="text" [formControl]="form.controls.title" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'grading.category' | translate }}</label>
-          <select [formControl]="form.controls.category" class="select w-full">
-            @for (c of categories; track c) {
-              <option [ngValue]="c">{{ categoryKey(c) | translate }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label"
-            >{{ 'sections.week' | translate }} ({{ 'sections.optional' | translate }})</label
-          >
-          <select [formControl]="form.controls.curriculumWeekId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (w of weeks(); track w.id) {
-              <option [value]="w.id">{{ w.weekNumber }} — {{ w.title }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'grading.maxScore' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="form.controls.maxScore"
-            min="0.01"
-            step="0.5"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-item-form-modal
+    [weeks]="weeks()"
+    [defaultOfferingId]="filterOfferingId()"
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

@@ -1,0 +1,41 @@
+<table class="table min-w-140">
+  <thead>
+    <tr>
+      <th>{{ 'sections.day' | translate }}</th>
+      <th>{{ 'sections.time' | translate }}</th>
+      <th>{{ 'venues.title' | translate }}</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of slots(); track row.id) {
+      <tr>
+        <td class="font-medium">{{ dayKey(row.dayOfWeek) | translate }}</td>
+        <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
+        <td>{{ row.venueName }}</td>
+        <td>
+          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.slotsUpdate">
+            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.slotsDelete"
+              type="button"
+              (click)="confirmDelete(row)"
+              class="btn btn-sm"
+              [class.btn-soft]="pendingDeleteId() === row.id"
+              [class.btn-error]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

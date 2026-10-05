@@ -1,0 +1,49 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">
+      {{ editing() ? ('academic.editCourse' | translate) : ('academic.newCourse' | translate) }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.code' | translate }}</label>
+        <input
+          type="text"
+          [formControl]="form.controls.code"
+          dir="ltr"
+          class="input w-full text-left"
+          placeholder="CS211"
+        />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.courseTitle' | translate }}</label>
+        <input type="text" [formControl]="form.controls.title" class="input w-full" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.department' | translate }}</label>
+        <input type="text" [formControl]="form.controls.department" class="input w-full" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.level' | translate }}</label>
+        <input
+          type="number"
+          [formControl]="form.controls.academicLevel"
+          min="1"
+          max="7"
+          dir="ltr"
+          class="input w-full text-left"
+        />
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

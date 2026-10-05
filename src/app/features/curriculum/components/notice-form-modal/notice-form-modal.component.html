@@ -1,0 +1,39 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'curriculum.addNotice' | translate }}</h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'sections.title' | translate }}</label>
+        <select
+          [formControl]="form.controls.sectionIds"
+          multiple
+          size="4"
+          class="select w-full min-h-24"
+        >
+          @for (s of sections(); track s.id) {
+            <option [value]="s.id">{{ s.sectionNumber }}</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.noticeContent' | translate }}</label>
+        <textarea
+          [formControl]="form.controls.content"
+          rows="3"
+          class="textarea w-full"
+        ></textarea>
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

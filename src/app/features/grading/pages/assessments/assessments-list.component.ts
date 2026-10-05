@@ -1,11 +1,9 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { TermType } from '../../../academic/models/academic.models';
 import {
   LookupService,
@@ -13,15 +11,27 @@ import {
   WeekOption,
 } from '../../../../core/lookup/lookup.service';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
+import { AssessmentItem } from '../../models/grading.models';
 import { AssessmentsService } from '../../services/assessments.service';
+import { ItemTableComponent } from '../../components/item-table/item-table.component';
+import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
+import {
+  ItemFormModalComponent,
+  ItemFormValue,
+} from '../../components/item-form-modal/item-form-modal.component';
 
 @Component({
   selector: 'app-assessments-list',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    ViewSwitchComponent,
+    ItemTableComponent,
+    ItemCardsComponent,
+    ItemFormModalComponent,
+  ],
   templateUrl: './assessments-list.component.html',
-  styleUrl: './assessments-list.component.css',
 })
 export class AssessmentsListComponent {
   private readonly api = inject(AssessmentsService);
@@ -30,13 +40,6 @@ export class AssessmentsListComponent {
   private readonly translate = inject(TranslateService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
-
-  readonly categories = [
-    AssessmentCategory.Quiz,
-    AssessmentCategory.LabTask,
-    AssessmentCategory.Project,
-    AssessmentCategory.Oral,
-  ];
 
   readonly items = signal<AssessmentItem[]>([]);
   readonly offerings = signal<OfferingOption[]>([]);
@@ -48,21 +51,6 @@ export class AssessmentsListComponent {
   readonly editing = signal<AssessmentItem | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
-  readonly pendingDeleteId = signal<string | null>(null);
-
-  readonly form = new FormGroup({
-    courseOfferingId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    curriculumWeekId: new FormControl<string>('', { nonNullable: true }),
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    category: new FormControl<AssessmentCategory>(AssessmentCategory.Quiz, { nonNullable: true }),
-    maxScore: new FormControl<number>(10, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0.01)],
-    }),
-  });
 
   constructor() {
     effect(() => {
@@ -79,15 +67,6 @@ export class AssessmentsListComponent {
       });
     });
     this.load();
-  }
-
-  categoryKey(c: AssessmentCategory): string {
-    switch (c) {
-      case AssessmentCategory.Quiz: return 'grading.quiz';
-      case AssessmentCategory.LabTask: return 'grading.labTask';
-      case AssessmentCategory.Project: return 'grading.project';
-      case AssessmentCategory.Oral: return 'grading.oral';
-    }
   }
 
   offeringLabel(o: OfferingOption): string {
@@ -129,64 +108,37 @@ export class AssessmentsListComponent {
   openCreate(): void {
     if (!this.filterOfferingId()) return;
     this.editing.set(null);
-    this.form.reset({
-      courseOfferingId: this.filterOfferingId(),
-      curriculumWeekId: '',
-      title: '',
-      category: AssessmentCategory.Quiz,
-      maxScore: 10,
-    });
-    this.form.controls.courseOfferingId.disable();
-    this.form.controls.category.enable();
     this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: AssessmentItem): void {
     this.editing.set(row);
-    this.form.reset({
-      courseOfferingId: row.courseOfferingId,
-      curriculumWeekId: row.curriculumWeekId ?? '',
-      title: row.title,
-      category: row.category,
-      maxScore: row.maxScore,
-    });
-    // Backend update supports title + maxScore only.
-    this.form.controls.courseOfferingId.disable();
-    this.form.controls.category.disable();
     this.formError.set(null);
     this.showModal.set(true);
   }
 
   closeModal(): void {
     this.showModal.set(false);
-    this.form.controls.courseOfferingId.enable();
-    this.form.controls.category.enable();
   }
 
-  submit(): void {
-    if (this.form.invalid || this.saving()) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
+  submit(value: ItemFormValue): void {
+    if (this.saving()) return;
     this.saving.set(true);
     this.formError.set(null);
     const req = this.editing()
-      ? this.api.update(this.editing()!.id, v.title.trim(), Number(v.maxScore))
+      ? this.api.update(this.editing()!.id, value.title, Number(value.maxScore))
       : this.api.create({
-          courseOfferingId: v.courseOfferingId,
-          curriculumWeekId: v.curriculumWeekId || null,
-          title: v.title.trim(),
-          category: v.category,
-          maxScore: Number(v.maxScore),
+          courseOfferingId: value.courseOfferingId,
+          curriculumWeekId: value.curriculumWeekId,
+          title: value.title,
+          category: value.category,
+          maxScore: Number(value.maxScore),
         });
     req.subscribe({
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.form.controls.courseOfferingId.enable();
-        this.form.controls.category.enable();
         this.load();
       },
       error: (err) => {
@@ -197,11 +149,6 @@ export class AssessmentsListComponent {
   }
 
   delete(row: AssessmentItem): void {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error.set(this.msg(err)),
@@ -213,5 +160,3 @@ export class AssessmentsListComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
-
-

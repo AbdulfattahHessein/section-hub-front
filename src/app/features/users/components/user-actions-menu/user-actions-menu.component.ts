@@ -10,7 +10,6 @@ import { User } from '../../models/user.models';
   standalone: true,
   imports: [RouterLink, TranslatePipe, HasPermissionDirective],
   templateUrl: './user-actions-menu.component.html',
-  styleUrl: './user-actions-menu.component.css',
 })
 export class UserActionsMenuComponent {
   readonly user = input.required<User>();

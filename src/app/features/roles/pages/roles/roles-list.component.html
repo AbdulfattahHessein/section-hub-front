@@ -42,267 +42,38 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'roles.name' | translate }}</th>
-            <th>{{ 'roles.description' | translate }}</th>
-            <th>{{ 'roles.capabilities' | translate }}</th>
-            <th>{{ 'roles.users' | translate }}</th>
-            <th>{{ 'roles.permissions' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium" dir="ltr">{{ row.name }}</td>
-              <td>{{ row.description ?? '—' }}</td>
-              <td>
-                <span class="flex flex-wrap gap-1">
-                  @if (row.canEnroll) {
-                    <span class="badge badge-soft badge-success">{{
-                      'roles.canEnroll' | translate
-                    }}</span>
-                  }
-                  @if (row.canTeach) {
-                    <span class="badge badge-soft badge-primary">{{
-                      'roles.canTeach' | translate
-                    }}</span>
-                  }
-                  @if (row.canLead) {
-                    <span class="badge badge-soft badge-warning">{{
-                      'roles.canLead' | translate
-                    }}</span>
-                  }
-                  @if (!row.canEnroll && !row.canTeach && !row.canLead) {
-                    <span class="text-xs opacity-60">—</span>
-                  }
-                </span>
-              </td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
-              </td>
-              <td>
-                <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
-              </td>
-              <td>
-                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.rolesUpdate">
-                  <button
-                    type="button"
-                    (click)="openPermissions(row)"
-                    class="btn btn-primary btn-sm"
-                  >
-                    {{ 'roles.permissions' | translate }}
-                  </button>
-                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="P.rolesDelete"
-                    type="button"
-                    (click)="delete(row)"
-                    class="btn btn-sm"
-                    [class.btn-soft]="pendingDeleteId() === row.id"
-                    [class.btn-error]="pendingDeleteId() === row.id"
-                    [class.btn-ghost]="pendingDeleteId() !== row.id"
-                  >
-                    {{
-                      pendingDeleteId() === row.id
-                        ? ('common.confirmYes' | translate)
-                        : ('common.delete' | translate)
-                    }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-role-table
+        [roles]="items()"
+        (permissions)="openPermissions($event)"
+        (edit)="openEdit($event)"
+        (delete)="delete($event)"
+      />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span dir="ltr">{{ row.name }}</span>
-          </div>
-          @if (row.description) {
-            <div class="text-sm text-slate-600 dark:text-slate-300">{{ row.description }}</div>
-          }
-          <div class="flex flex-wrap gap-1">
-            @if (row.canEnroll) {
-              <span class="badge badge-soft badge-success">{{
-                'roles.canEnroll' | translate
-              }}</span>
-            }
-            @if (row.canTeach) {
-              <span class="badge badge-soft badge-primary">{{ 'roles.canTeach' | translate }}</span>
-            }
-            @if (row.canLead) {
-              <span class="badge badge-soft badge-warning">{{ 'roles.canLead' | translate }}</span>
-            }
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label"
-              >{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span
-            >
-            <span>
-              <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
-              <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
-            </span>
-          </div>
-          <div class="m-card-actions" *appHasPermission="P.rolesUpdate">
-            <button type="button" (click)="openPermissions(row)" class="btn btn-primary btn-sm">
-              {{ 'roles.permissions' | translate }}
-            </button>
-            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.rolesDelete"
-              type="button"
-              (click)="delete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+    <app-role-cards
+      class="m-cards sm:hidden"
+      [roles]="items()"
+      (permissions)="openPermissions($event)"
+      (edit)="openEdit($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('roles.editRole' | translate) : ('roles.newRole' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'roles.name' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.name"
-            dir="ltr"
-            class="input w-full text-left"
-            placeholder="Supervisor"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'roles.description' | translate }}</label>
-          <textarea
-            [formControl]="form.controls.description"
-            rows="2"
-            class="textarea w-full"
-          ></textarea>
-        </fieldset>
-        <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
-          <legend class="fieldset-legend">{{ 'roles.capabilities' | translate }}</legend>
-          <label class="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              class="checkbox checkbox-primary"
-              [formControl]="form.controls.canEnroll"
-            />
-            {{ 'roles.canEnroll' | translate }}
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              class="checkbox checkbox-primary"
-              [formControl]="form.controls.canTeach"
-            />
-            {{ 'roles.canTeach' | translate }}
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              class="checkbox checkbox-primary"
-              [formControl]="form.controls.canLead"
-            />
-            {{ 'roles.canLead' | translate }}
-          </label>
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-role-form-modal
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }
 
 @if (showPermsModal() && permsTarget()) {
-  <div class="modal modal-open" (click)="showPermsModal.set(false)">
-    <div class="modal-box max-w-2xl!" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ 'roles.permissions' | translate }} — {{ permsTarget()!.name }}
-      </h3>
-      <p class="page-subtitle mb-4">{{ 'roles.matrixHint' | translate }}</p>
-      <div class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
-        @for (group of grouped(); track group[0]) {
-          <fieldset class="rounded-xl border border-slate-200 p-3 dark:border-[#444746]">
-            <label class="mb-2 flex cursor-pointer items-center gap-2 text-sm font-extrabold">
-              <input
-                type="checkbox"
-                class="checkbox checkbox-primary"
-                [checked]="resourceChecked(group[0])"
-                (change)="toggleResource(group[0], $any($event.target).checked)"
-              />
-              {{ group[0] }}
-              <span class="badge badge-soft badge-neutral">{{ group[1].length }}</span>
-            </label>
-            <div class="grid gap-1.5 sm:grid-cols-2">
-              @for (p of group[1]; track p.id) {
-                <label
-                  class="flex cursor-pointer items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs transition hover:bg-brand-50 dark:bg-white/5 dark:hover:bg-white/10"
-                  [title]="p.name"
-                >
-                  <input
-                    type="checkbox"
-                    class="checkbox checkbox-primary"
-                    [checked]="selectedPerms().includes(p.id)"
-                    (change)="togglePerm(p.id, $any($event.target).checked)"
-                  />
-                  <span class="font-semibold">{{ p.displayName }}</span>
-                </label>
-              }
-            </div>
-          </fieldset>
-        }
-      </div>
-      @if (permsError()) {
-        <p class="text-error text-sm mt-3">{{ permsError() }}</p>
-      }
-      <div class="modal-action">
-        <button type="button" (click)="showPermsModal.set(false)" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button
-          type="button"
-          (click)="savePermissions()"
-          [disabled]="permsSaving()"
-          class="btn btn-primary"
-        >
-          {{ 'common.save' | translate }} ({{ selectedPerms().length }})
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-role-permissions-modal
+    [roleId]="permsTarget()!.id"
+    [roleName]="permsTarget()!.name"
+    (closed)="showPermsModal.set(false)"
+    (changed)="load()"
+  />
 }

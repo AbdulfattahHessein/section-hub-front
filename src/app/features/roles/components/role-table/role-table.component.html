@@ -1,0 +1,75 @@
+<table class="table min-w-160">
+  <thead>
+    <tr>
+      <th>{{ 'roles.name' | translate }}</th>
+      <th>{{ 'roles.description' | translate }}</th>
+      <th>{{ 'roles.capabilities' | translate }}</th>
+      <th>{{ 'roles.users' | translate }}</th>
+      <th>{{ 'roles.permissions' | translate }}</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of roles(); track row.id) {
+      <tr>
+        <td class="font-medium" dir="ltr">{{ row.name }}</td>
+        <td>{{ row.description ?? '—' }}</td>
+        <td>
+          <span class="flex flex-wrap gap-1">
+            @if (row.canEnroll) {
+              <span class="badge badge-soft badge-success">{{
+                'roles.canEnroll' | translate
+              }}</span>
+            }
+            @if (row.canTeach) {
+              <span class="badge badge-soft badge-primary">{{
+                'roles.canTeach' | translate
+              }}</span>
+            }
+            @if (row.canLead) {
+              <span class="badge badge-soft badge-warning">{{ 'roles.canLead' | translate }}</span>
+            }
+            @if (!row.canEnroll && !row.canTeach && !row.canLead) {
+              <span class="text-xs opacity-60">—</span>
+            }
+          </span>
+        </td>
+        <td>
+          <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
+        </td>
+        <td>
+          <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
+        </td>
+        <td>
+          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.rolesUpdate">
+            <button
+              type="button"
+              (click)="permissions.emit(row)"
+              class="btn btn-primary btn-sm"
+            >
+              {{ 'roles.permissions' | translate }}
+            </button>
+            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            <button
+              *appHasPermission="P.rolesDelete"
+              type="button"
+              (click)="confirmDelete(row)"
+              class="btn btn-sm"
+              [class.btn-soft]="pendingDeleteId() === row.id"
+              [class.btn-error]="pendingDeleteId() === row.id"
+              [class.btn-ghost]="pendingDeleteId() !== row.id"
+            >
+              {{
+                pendingDeleteId() === row.id
+                  ? ('common.confirmYes' | translate)
+                  : ('common.delete' | translate)
+              }}
+            </button>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

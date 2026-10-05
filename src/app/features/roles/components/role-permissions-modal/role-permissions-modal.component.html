@@ -1,0 +1,49 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box max-w-2xl!" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'roles.permissions' | translate }} — {{ roleName() }}</h3>
+    <p class="page-subtitle mb-4">{{ 'roles.matrixHint' | translate }}</p>
+    <div class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
+      @for (group of grouped(); track group[0]) {
+        <fieldset class="rounded-xl border border-base-300 p-3">
+          <label class="mb-2 flex cursor-pointer items-center gap-2 text-sm font-extrabold">
+            <input
+              type="checkbox"
+              class="checkbox checkbox-primary"
+              [checked]="resourceChecked(group[0])"
+              (change)="toggleResource(group[0], $any($event.target).checked)"
+            />
+            {{ group[0] }}
+            <span class="badge badge-soft badge-neutral">{{ group[1].length }}</span>
+          </label>
+          <div class="grid gap-1.5 sm:grid-cols-2">
+            @for (p of group[1]; track p.id) {
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-lg bg-base-200 px-2.5 py-1.5 text-xs transition hover:bg-primary/5 dark:bg-base-100/5 dark:hover:bg-base-100/10"
+                [title]="p.name"
+              >
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-primary"
+                  [checked]="selected().includes(p.id)"
+                  (change)="togglePerm(p.id, $any($event.target).checked)"
+                />
+                <span class="font-semibold">{{ p.displayName }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+    </div>
+    @if (permsError()) {
+      <p class="text-error text-sm mt-3">{{ permsError() }}</p>
+    }
+    <div class="modal-action">
+      <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button" (click)="save()" [disabled]="saving()" class="btn btn-primary">
+        {{ 'common.save' }} ({{ selected().length }})
+      </button>
+    </div>
+  </div>
+</div>

@@ -57,85 +57,18 @@
       <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-        <table class="table min-w-140">
-          <thead>
-            <tr>
-              <th>{{ 'sections.day' | translate }}</th>
-              <th>{{ 'sections.time' | translate }}</th>
-              <th>{{ 'venues.title' | translate }}</th>
-              <th>{{ 'common.actions' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of slots(); track row.id) {
-              <tr>
-                <td class="font-medium">{{ dayKey(row.dayOfWeek) | translate }}</td>
-                <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
-                <td>{{ row.venueName }}</td>
-                <td>
-                  <div class="flex flex-wrap gap-1.5" *appHasPermission="P.slotsUpdate">
-                    <button type="button" (click)="openSlotEdit(row)" class="btn btn-ghost btn-sm">
-                      {{ 'common.edit' | translate }}
-                    </button>
-                    <button
-                      *appHasPermission="P.slotsDelete"
-                      type="button"
-                      (click)="deleteSlot(row)"
-                      class="btn btn-sm"
-                      [class.btn-soft]="pendingDeleteSlotId() === row.id"
-                      [class.btn-error]="pendingDeleteSlotId() === row.id"
-                      [class.btn-ghost]="pendingDeleteSlotId() !== row.id"
-                    >
-                      {{
-                        pendingDeleteSlotId() === row.id
-                          ? ('common.confirmYes' | translate)
-                          : ('common.delete' | translate)
-                      }}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-slot-table
+          [slots]="slots()"
+          (edit)="openSlotEdit($event)"
+          (delete)="deleteSlot($event)"
+        />
       </div>
-      <div class="m-cards sm:hidden">
-        @for (row of slots(); track row.id) {
-          <article class="m-card">
-            <div class="m-card-head">
-              <span>{{ dayKey(row.dayOfWeek) | translate }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'sections.time' | translate }}</span>
-              <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-              <span>{{ row.venueName }}</span>
-            </div>
-            <div class="m-card-actions" *appHasPermission="P.slotsUpdate">
-              <button type="button" (click)="openSlotEdit(row)" class="btn btn-ghost btn-sm">
-                {{ 'common.edit' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.slotsDelete"
-                type="button"
-                (click)="deleteSlot(row)"
-                class="btn btn-sm"
-                [class.btn-soft]="pendingDeleteSlotId() === row.id"
-                [class.btn-error]="pendingDeleteSlotId() === row.id"
-                [class.btn-ghost]="pendingDeleteSlotId() !== row.id"
-              >
-                {{
-                  pendingDeleteSlotId() === row.id
-                    ? ('common.confirmYes' | translate)
-                    : ('common.delete' | translate)
-                }}
-              </button>
-            </div>
-          </article>
-        }
-      </div>
+      <app-slot-cards
+        class="m-cards sm:hidden"
+        [slots]="slots()"
+        (edit)="openSlotEdit($event)"
+        (delete)="deleteSlot($event)"
+      />
     }
   </section>
 
@@ -160,77 +93,13 @@
       <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-        <table class="table min-w-140">
-          <thead>
-            <tr>
-              <th>{{ 'users.name' | translate }}</th>
-              <th>{{ 'users.email' | translate }}</th>
-              <th>{{ 'users.universityCode' | translate }}</th>
-              <th>{{ 'common.actions' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of roster(); track row.studentId) {
-              <tr>
-                <td class="font-medium">{{ row.name }}</td>
-                <td dir="ltr">{{ row.email }}</td>
-                <td dir="ltr">{{ row.universityCode ?? '—' }}</td>
-                <td>
-                  <button
-                    *appHasPermission="P.enrollmentsDelete"
-                    type="button"
-                    (click)="unenroll(row)"
-                    class="btn btn-sm"
-                    [class.btn-soft]="pendingUnenrollId() === row.studentId"
-                    [class.btn-error]="pendingUnenrollId() === row.studentId"
-                    [class.btn-ghost]="pendingUnenrollId() !== row.studentId"
-                  >
-                    {{
-                      pendingUnenrollId() === row.studentId
-                        ? ('common.confirmYes' | translate)
-                        : ('sections.unenroll' | translate)
-                    }}
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-roster-table [roster]="roster()" (unenroll)="unenroll($event)" />
       </div>
-      <div class="m-cards sm:hidden">
-        @for (row of roster(); track row.studentId) {
-          <article class="m-card">
-            <div class="m-card-head">
-              <span>{{ row.name }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'users.email' | translate }}</span>
-              <span dir="ltr">{{ row.email }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'users.universityCode' | translate }}</span>
-              <span dir="ltr">{{ row.universityCode ?? '—' }}</span>
-            </div>
-            <div class="m-card-actions">
-              <button
-                *appHasPermission="P.enrollmentsDelete"
-                type="button"
-                (click)="unenroll(row)"
-                class="btn btn-sm"
-                [class.btn-soft]="pendingUnenrollId() === row.studentId"
-                [class.btn-error]="pendingUnenrollId() === row.studentId"
-                [class.btn-ghost]="pendingUnenrollId() !== row.studentId"
-              >
-                {{
-                  pendingUnenrollId() === row.studentId
-                    ? ('common.confirmYes' | translate)
-                    : ('sections.unenroll' | translate)
-                }}
-              </button>
-            </div>
-          </article>
-        }
-      </div>
+      <app-roster-cards
+        class="m-cards sm:hidden"
+        [roster]="roster()"
+        (unenroll)="unenroll($event)"
+      />
     }
   </section>
 
@@ -259,494 +128,83 @@
       <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-        <table class="table min-w-180">
-          <thead>
-            <tr>
-              <th>{{ 'sections.week' | translate }}</th>
-              <th>{{ 'academic.startDate' | translate }}</th>
-              <th>{{ 'sections.time' | translate }}</th>
-              <th>{{ 'venues.title' | translate }}</th>
-              <th>{{ 'sections.effectiveTA' | translate }}</th>
-              <th>{{ 'academic.status' | translate }}</th>
-              <th>{{ 'common.actions' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of sessions(); track row.id) {
-              <tr>
-                <td>
-                  <span class="badge badge-soft badge-primary">{{ row.weekNumber }}</span>
-                </td>
-                <td>{{ row.date | localDate }}</td>
-                <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
-                <td>{{ row.venueName }}</td>
-                <td>{{ row.effectiveTA_Name }}</td>
-                <td>
-                  <span class="badge" [class]="statusBadge(row.status)">{{
-                    statusKey(row.status) | translate
-                  }}</span>
-                  @if (row.changeReason) {
-                    <div class="text-xs opacity-60 mt-1">{{ row.changeReason }}</div>
-                  }
-                </td>
-                <td>
-                  <div class="flex flex-wrap gap-1.5">
-                    <a
-                      *appHasPermission="P.attendanceView"
-                      [routerLink]="['/attendance', row.id]"
-                      class="btn btn-primary btn-sm"
-                    >
-                      {{ 'attendance.title' | translate }}
-                    </a>
-                    <button
-                      *appHasPermission="P.sessionsUpdate"
-                      type="button"
-                      (click)="openUpdate(row)"
-                      class="btn btn-ghost btn-sm"
-                    >
-                      {{ 'sections.reschedule' | translate }}
-                    </button>
-                    <button
-                      *appHasPermission="P.sessionsUpdate"
-                      type="button"
-                      (click)="openSubstitute(row)"
-                      class="btn btn-ghost btn-sm"
-                    >
-                      {{ 'sections.substitute' | translate }}
-                    </button>
-                    <button
-                      *appHasPermission="P.sessionsDelete"
-                      type="button"
-                      (click)="deleteSession(row)"
-                      class="btn btn-sm"
-                      [class.btn-soft]="pendingDeleteSessionId() === row.id"
-                      [class.btn-error]="pendingDeleteSessionId() === row.id"
-                      [class.btn-ghost]="pendingDeleteSessionId() !== row.id"
-                    >
-                      {{
-                        pendingDeleteSessionId() === row.id
-                          ? ('common.confirmYes' | translate)
-                          : ('common.delete' | translate)
-                      }}
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-session-table
+          [sessions]="sessions()"
+          (reschedule)="openUpdate($event)"
+          (substitute)="openSubstitute($event)"
+          (delete)="deleteSession($event)"
+        />
       </div>
-      <div class="m-cards sm:hidden">
-        @for (row of sessions(); track row.id) {
-          <article class="m-card">
-            <div class="m-card-head">
-              <span class="badge badge-soft badge-primary"
-                >{{ 'sections.week' | translate }} {{ row.weekNumber }}</span
-              >
-              <span class="badge" [class]="statusBadge(row.status)">{{
-                statusKey(row.status) | translate
-              }}</span>
-            </div>
-            @if (row.changeReason) {
-              <div class="text-xs opacity-60">{{ row.changeReason }}</div>
-            }
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
-              <span>{{ row.date | localDate }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'sections.time' | translate }}</span>
-              <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-              <span>{{ row.venueName }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'sections.effectiveTA' | translate }}</span>
-              <span>{{ row.effectiveTA_Name }}</span>
-            </div>
-            <div class="m-card-actions">
-              <a
-                *appHasPermission="P.attendanceView"
-                [routerLink]="['/attendance', row.id]"
-                class="btn btn-primary btn-sm"
-              >
-                {{ 'attendance.title' | translate }}
-              </a>
-              <button
-                *appHasPermission="P.sessionsUpdate"
-                type="button"
-                (click)="openUpdate(row)"
-                class="btn btn-ghost btn-sm"
-              >
-                {{ 'sections.reschedule' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.sessionsUpdate"
-                type="button"
-                (click)="openSubstitute(row)"
-                class="btn btn-ghost btn-sm"
-              >
-                {{ 'sections.substitute' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.sessionsDelete"
-                type="button"
-                (click)="deleteSession(row)"
-                class="btn btn-sm"
-                [class.btn-soft]="pendingDeleteSessionId() === row.id"
-                [class.btn-error]="pendingDeleteSessionId() === row.id"
-                [class.btn-ghost]="pendingDeleteSessionId() !== row.id"
-              >
-                {{
-                  pendingDeleteSessionId() === row.id
-                    ? ('common.confirmYes' | translate)
-                    : ('common.delete' | translate)
-                }}
-              </button>
-            </div>
-          </article>
-        }
-      </div>
+      <app-session-cards
+        class="m-cards sm:hidden"
+        [sessions]="sessions()"
+        (reschedule)="openUpdate($event)"
+        (substitute)="openSubstitute($event)"
+        (delete)="deleteSession($event)"
+      />
     }
   </section>
 }
 
 @if (modal() === 'slot') {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.newSlot' | translate }}</h3>
-      <form [formGroup]="slotForm" (ngSubmit)="submitSlot()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'venues.title' | translate }}</label>
-          <select [formControl]="slotForm.controls.venueId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (v of venues(); track v.id) {
-              <option [value]="v.id">{{ v.name }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.day' | translate }}</label>
-          <select [formControl]="slotForm.controls.dayOfWeek" class="select w-full">
-            @for (d of weekDays; track d) {
-              <option [ngValue]="d">{{ dayKey(d) | translate }}</option>
-            }
-          </select>
-        </fieldset>
-        <div class="grid grid-cols-2 gap-3">
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.from' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="slotForm.controls.startTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.to' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="slotForm.controls.endTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-        </div>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-slot-form-modal
+    [venues]="venues()"
+    [editing]="editingSlot()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submitSlot($event)"
+  />
 }
 
 @if (modal() === 'enroll') {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.enroll' | translate }}</h3>
-      <form [formGroup]="enrollForm" (ngSubmit)="submitEnroll()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'users.name' | translate }}</label>
-          <select [formControl]="enrollForm.controls.studentId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (s of students(); track s.id) {
-              <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>
-            }
-          </select>
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-enroll-modal
+    [students]="students()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submitEnroll($event)"
+  />
 }
 
 @if (modal() === 'session') {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.newSession' | translate }}</h3>
-      <form [formGroup]="sessionForm" (ngSubmit)="submitSession()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.week' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="sessionForm.controls.weekNumber"
-            min="1"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.startDate' | translate }}</label>
-          <input type="date" [formControl]="sessionForm.controls.date" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label"
-            >{{ 'venues.title' | translate }} ({{ 'sections.optional' | translate }})</label
-          >
-          <select [formControl]="sessionForm.controls.venueId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (v of venues(); track v.id) {
-              <option [value]="v.id">{{ v.name }}</option>
-            }
-          </select>
-        </fieldset>
-        <div class="grid grid-cols-2 gap-3">
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.from' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="sessionForm.controls.startTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.to' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="sessionForm.controls.endTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-        </div>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-session-form-modal
+    [venues]="venues()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submitSession($event)"
+  />
 }
 
 @if (modal() === 'makeup') {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.makeup' | translate }}</h3>
-      <form [formGroup]="makeupForm" (ngSubmit)="submitMakeup()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.week' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="makeupForm.controls.weekNumber"
-            min="1"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'venues.title' | translate }}</label>
-          <select [formControl]="makeupForm.controls.venueId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (v of venues(); track v.id) {
-              <option [value]="v.id">{{ v.name }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.startDate' | translate }}</label>
-          <input type="date" [formControl]="makeupForm.controls.date" class="input w-full" />
-        </fieldset>
-        <div class="grid grid-cols-2 gap-3">
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.from' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="makeupForm.controls.startTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.to' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="makeupForm.controls.endTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-        </div>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.reason' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="makeupForm.controls.changeReason"
-            class="input w-full"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-makeup-modal
+    [venues]="venues()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submitMakeup($event)"
+  />
 }
 
 @if (modal() === 'update' && targetSession()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.reschedule' | translate }}</h3>
-      <form [formGroup]="updateForm" (ngSubmit)="submitUpdate()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'venues.title' | translate }}</label>
-          <select [formControl]="updateForm.controls.venueId" class="select w-full">
-            @for (v of venues(); track v.id) {
-              <option [value]="v.id">{{ v.name }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.startDate' | translate }}</label>
-          <input type="date" [formControl]="updateForm.controls.date" class="input w-full" />
-        </fieldset>
-        <div class="grid grid-cols-2 gap-3">
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.from' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="updateForm.controls.startTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-          <fieldset class="fieldset">
-            <label class="label">{{ 'sections.to' | translate }}</label>
-            <input
-              type="time"
-              [formControl]="updateForm.controls.endTime"
-              dir="ltr"
-              class="input w-full text-left"
-            />
-          </fieldset>
-        </div>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.status' | translate }}</label>
-          <select [formControl]="updateForm.controls.status" class="select w-full">
-            @for (s of statuses; track s) {
-              <option [ngValue]="s">{{ statusKey(s) | translate }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.reason' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="updateForm.controls.changeReason"
-            class="input w-full"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-update-session-modal
+    [target]="targetSession()!"
+    [venues]="venues()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submitUpdate($event)"
+  />
 }
 
 @if (modal() === 'substitute' && targetSession()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.substitute' | translate }}</h3>
-      <p class="page-subtitle mb-4">{{ targetSession()!.effectiveTA_Name }}</p>
-      <form
-        [formGroup]="substituteForm"
-        (ngSubmit)="submitSubstitute()"
-        class="flex flex-col gap-4"
-      >
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.substituteTA' | translate }}</label>
-          <select [formControl]="substituteForm.controls.taId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (t of tas(); track t.id) {
-              <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.reason' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="substituteForm.controls.changeReason"
-            class="input w-full"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-substitute-modal
+    [target]="targetSession()!"
+    [tas]="tas()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submitSubstitute($event)"
+  />
 }

@@ -45,332 +45,41 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-180">
-        <thead>
-          <tr>
-            <th>{{ 'academic.course' | translate }}</th>
-            <th>{{ 'academic.term' | translate }}</th>
-            <th>{{ 'sections.number' | translate }}</th>
-            <th>{{ 'sections.slots' | translate }}</th>
-            <th>{{ 'sections.capacity' | translate }}</th>
-            <th>{{ 'sections.staff' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td>
-                <div class="font-medium" dir="ltr">{{ row.courseCode }}</div>
-                <div class="text-xs opacity-60">{{ row.courseTitle }}</div>
-              </td>
-              <td>
-                <span class="badge badge-soft badge-neutral whitespace-nowrap">{{
-                  sectionTerm(row)
-                }}</span>
-              </td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-              </td>
-              <td>
-                @if (row.slots.length === 0) {
-                  <span class="text-xs opacity-60">—</span>
-                } @else {
-                  <span class="flex flex-col gap-1.5">
-                    @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
-                      <span class="flex items-center gap-1.5 whitespace-nowrap text-xs">
-                        <span class="badge badge-soft badge-neutral">{{
-                          dayKey(sl.dayOfWeek) | translate
-                        }}</span>
-                        <span dir="ltr" class="font-semibold"
-                          >{{ shortTime(sl.startTime) }} - {{ shortTime(sl.endTime) }}</span
-                        >
-                        <span class="text-xs opacity-60">• {{ sl.venueName }}</span>
-                      </span>
-                    }
-                  </span>
-                }
-              </td>
-              <td>{{ row.maxCapacity }}</td>
-              <td>
-                <span class="flex flex-wrap gap-1">
-                  @for (s of row.staff; track s.tA_UserId) {
-                    <span
-                      class="badge badge-soft"
-                      [class.badge-success]="s.isPrimary"
-                      [class.badge-neutral]="!s.isPrimary"
-                    >
-                      {{ s.tA_Name }}
-                    </span>
-                  }
-                  @if (row.staff.length === 0) {
-                    <span class="text-xs opacity-60">—</span>
-                  }
-                </span>
-              </td>
-              <td>
-                <div class="flex flex-wrap gap-1.5">
-                  <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
-                    {{ 'sections.manage' | translate }}
-                  </a>
-                  <button
-                    *appHasPermission="P.sectionsUpdate"
-                    type="button"
-                    (click)="openEdit(row)"
-                    class="btn btn-ghost btn-sm"
-                  >
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="P.sectionsUpdate"
-                    type="button"
-                    (click)="openStaff(row)"
-                    class="btn btn-ghost btn-sm"
-                  >
-                    {{ 'sections.staff' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="P.sectionsDelete"
-                    type="button"
-                    (click)="delete(row)"
-                    class="btn btn-sm"
-                    [class.btn-soft]="pendingDeleteId() === row.id"
-                    [class.btn-error]="pendingDeleteId() === row.id"
-                    [class.btn-ghost]="pendingDeleteId() !== row.id"
-                  >
-                    {{
-                      pendingDeleteId() === row.id
-                        ? ('common.confirmYes' | translate)
-                        : ('common.delete' | translate)
-                    }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-section-table
+        [sections]="items()"
+        (edit)="openEdit($event)"
+        (staff)="openStaff($event)"
+        (delete)="delete($event)"
+      />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span dir="ltr">{{ row.courseCode }}</span>
-            <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-          </div>
-          <div class="text-sm text-slate-600 dark:text-slate-300">{{ row.courseTitle }}</div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-            <span class="badge badge-soft badge-neutral whitespace-nowrap">{{
-              sectionTerm(row)
-            }}</span>
-          </div>
-          @if (row.slots.length > 0) {
-            <div class="flex flex-col gap-1.5">
-              @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
-                <span class="flex items-center gap-1.5 text-xs">
-                  <span class="badge badge-soft badge-neutral">{{
-                    dayKey(sl.dayOfWeek) | translate
-                  }}</span>
-                  <span dir="ltr" class="font-semibold"
-                    >{{ shortTime(sl.startTime) }} - {{ shortTime(sl.endTime) }}</span
-                  >
-                  <span class="text-xs opacity-60">• {{ sl.venueName }}</span>
-                </span>
-              }
-            </div>
-          }
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'sections.capacity' | translate }}</span>
-            <span>{{ row.maxCapacity }}</span>
-          </div>
-          @if (row.staff.length > 0) {
-            <div class="flex flex-wrap gap-1">
-              @for (s of row.staff; track s.tA_UserId) {
-                <span
-                  class="badge badge-soft"
-                  [class.badge-success]="s.isPrimary"
-                  [class.badge-neutral]="!s.isPrimary"
-                >
-                  {{ s.tA_Name }}
-                </span>
-              }
-            </div>
-          }
-          <div class="m-card-actions">
-            <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
-              {{ 'sections.manage' | translate }}
-            </a>
-            <button
-              *appHasPermission="P.sectionsUpdate"
-              type="button"
-              (click)="openEdit(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.sectionsUpdate"
-              type="button"
-              (click)="openStaff(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'sections.staff' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.sectionsDelete"
-              type="button"
-              (click)="delete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+    <app-section-cards
+      class="m-cards sm:hidden"
+      [sections]="items()"
+      (edit)="openEdit($event)"
+      (staff)="openStaff($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('sections.editSection' | translate) : ('sections.newSection' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        @if (editing()) {
-          <fieldset class="fieldset">
-            <label class="label">{{ 'academic.offerings' | translate }}</label>
-            <div
-              class="w-full rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-sm"
-              dir="ltr"
-            >
-              {{ editing()!.courseCode }} — {{ editing()!.courseTitle }}
-            </div>
-          </fieldset>
-        } @else {
-          <fieldset class="fieldset">
-            <label class="label">{{ 'academic.offerings' | translate }}</label>
-            <select [formControl]="form.controls.courseOfferingId" class="select w-full">
-              <option value="">{{ 'common.empty' | translate }}</option>
-              @for (o of offerings(); track o.id) {
-                <option [value]="o.id">{{ offeringLabel(o) }}</option>
-              }
-            </select>
-          </fieldset>
-        }
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.number' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.sectionNumber"
-            dir="ltr"
-            class="input w-full text-left"
-            placeholder="S1"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.capacity' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="form.controls.maxCapacity"
-            min="1"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-section-form-modal
+    [offerings]="offerings()"
+    [defaultOfferingId]="filterOfferingId()"
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }
 
 @if (showStaffModal() && staffTarget()) {
-  <div class="modal modal-open" (click)="showStaffModal.set(false)">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'sections.staff' | translate }}</h3>
-      <p class="page-subtitle mb-4">{{ staffTarget()!.sectionNumber }}</p>
-      <div class="mb-4 flex flex-col gap-2">
-        @for (s of staffTarget()!.staff; track s.tA_UserId) {
-          <div
-            class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-[#444746]"
-          >
-            <span class="font-bold">
-              {{ s.tA_Name }}
-              @if (s.isPrimary) {
-                <span class="badge badge-soft badge-success">{{
-                  'sections.primary' | translate
-                }}</span>
-              }
-            </span>
-            <span class="flex flex-wrap gap-1.5">
-              @if (!s.isPrimary) {
-                <button
-                  type="button"
-                  (click)="setPrimary(s.tA_UserId)"
-                  class="btn btn-soft btn-success btn-sm"
-                >
-                  {{ 'sections.setPrimary' | translate }}
-                </button>
-              }
-              <button type="button" (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
-                {{ 'common.delete' | translate }}
-              </button>
-            </span>
-          </div>
-        }
-        @if (staffTarget()!.staff.length === 0) {
-          <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
-        }
-      </div>
-      <form [formGroup]="staffForm" (ngSubmit)="assignStaff()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'sections.assignTA' | translate }}</label>
-          <select [formControl]="staffForm.controls.taUserId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (t of tas(); track t.id) {
-              <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
-            }
-          </select>
-        </fieldset>
-        <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            [formControl]="staffForm.controls.isPrimary"
-            class="checkbox checkbox-primary"
-          />
-          {{ 'sections.primary' | translate }}
-        </label>
-        @if (staffError()) {
-          <p class="text-error text-sm">{{ staffError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="showStaffModal.set(false)" class="btn btn-ghost">
-            {{ 'common.close' | translate }}
-          </button>
-          <button type="submit" [disabled]="staffSaving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-section-staff-modal
+    [sectionId]="staffTarget()!.id"
+    [sectionNumber]="staffTarget()!.sectionNumber"
+    [tas]="tas()"
+    (closed)="showStaffModal.set(false)"
+    (changed)="load()"
+  />
 }

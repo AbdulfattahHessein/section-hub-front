@@ -1,0 +1,43 @@
+@for (row of rows(); track row.studentId) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ row.name }}</span>
+      @if (row.isGuest) {
+        <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
+      }
+    </div>
+    @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
+      <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
+    }
+    <div class="flex flex-wrap items-center gap-1.5">
+      @for (st of statuses(); track st) {
+        <button
+          type="button"
+          (click)="setStatus(row, st)"
+          [disabled]="savingId() === row.studentId || !canMark()"
+          class="btn btn-sm"
+          [class.btn-primary]="row.status === st"
+          [class.btn-ghost]="row.status !== st"
+        >
+          {{ statusKey(st) | translate }}
+        </button>
+      }
+      @if (savingId() === row.studentId) {
+        <span class="text-xs opacity-60">…</span>
+      }
+    </div>
+    @if (excuseTargetId() === row.studentId) {
+      <form [formGroup]="excuseForm" (ngSubmit)="submitExcuse(row)" class="flex gap-2">
+        <input
+          type="text"
+          [formControl]="excuseForm.controls.reason"
+          [placeholder]="'attendance.excuseReason' | translate"
+          class="input w-full"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">
+          {{ 'common.save' | translate }}
+        </button>
+      </form>
+    }
+  </article>
+}

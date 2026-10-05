@@ -1,0 +1,64 @@
+<table class="table min-w-160">
+  <thead>
+    <tr>
+      <th>{{ 'academic.academicYear' | translate }}</th>
+      <th>{{ 'academic.termType' | translate }}</th>
+      <th>{{ 'academic.startDate' | translate }}</th>
+      <th>{{ 'academic.endDate' | translate }}</th>
+      <th>{{ 'academic.status' | translate }}</th>
+      <th>{{ 'academic.offeringsCount' | translate }}</th>
+      <th>{{ 'common.actions' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of terms(); track row.id) {
+      <tr>
+        <td>{{ row.academicYearName }}</td>
+        <td class="font-medium">{{ termTypeKey(row.termType) | translate }}</td>
+        <td>{{ row.startDate | localDate }}</td>
+        <td>{{ row.endDate | localDate }}</td>
+        <td>
+          @if (row.isCurrent) {
+            <span class="badge badge-soft badge-success">{{
+              'academic.current' | translate
+            }}</span>
+          }
+        </td>
+        <td>
+          <span class="badge badge-soft badge-neutral">{{ row.offeringsCount }}</span>
+        </td>
+        <td>
+          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.termsUpdate">
+            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+              {{ 'common.edit' | translate }}
+            </button>
+            @if (!row.isCurrent) {
+              <button
+                type="button"
+                (click)="setCurrent.emit(row)"
+                class="btn btn-soft btn-success btn-sm"
+              >
+                {{ 'academic.setCurrent' | translate }}
+              </button>
+              <button
+                *appHasPermission="P.termsDelete"
+                type="button"
+                (click)="confirmDelete(row)"
+                class="btn btn-sm"
+                [class.btn-soft]="pendingDeleteId() === row.id"
+                [class.btn-error]="pendingDeleteId() === row.id"
+                [class.btn-ghost]="pendingDeleteId() !== row.id"
+              >
+                {{
+                  pendingDeleteId() === row.id
+                    ? ('common.confirmYes' | translate)
+                    : ('common.delete' | translate)
+                }}
+              </button>
+            }
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

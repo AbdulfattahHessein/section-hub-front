@@ -7,11 +7,13 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { LookupService, OfferingOption } from '../../../../core/lookup/lookup.service';
 import { TeachingLoadRow } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
+import { LoadTableComponent } from '../../components/load-table/load-table.component';
+import { LoadCardsComponent } from '../../components/load-cards/load-cards.component';
 
 @Component({
   selector: 'app-teaching-load',
   standalone: true,
-  imports: [TranslatePipe, ViewSwitchComponent],
+  imports: [TranslatePipe, ViewSwitchComponent, LoadTableComponent, LoadCardsComponent],
   templateUrl: './teaching-load.component.html',
 })
 export class TeachingLoadComponent {

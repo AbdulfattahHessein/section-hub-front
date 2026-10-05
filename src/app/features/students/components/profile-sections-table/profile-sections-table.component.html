@@ -1,0 +1,25 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th>{{ 'academic.courses' | translate }}</th>
+      <th>{{ 'sections.number' | translate }}</th>
+      <th>{{ 'profile.attendanceRate' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (s of sections(); track s.sectionId) {
+      <tr>
+        <td>
+          <span class="font-medium">{{ s.courseCode }} — {{ s.courseTitle }}</span>
+        </td>
+        <td>{{ s.sectionNumber }}</td>
+        <td>
+          <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
+          <span class="text-xs opacity-60"
+            >({{ s.present }} / {{ s.present + s.absent + s.late + s.excused }})</span
+          >
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

@@ -1,4 +1,4 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
       <h2 class="page-title">{{ 'profile.title' | translate }}</h2>
@@ -33,26 +33,7 @@
       {{ p.student.email }}{{ p.student.universityCode ? ' • ' + p.student.universityCode : '' }}
     </p>
 
-    <div class="stats stats-vertical mt-4 w-full bg-base-200 shadow-sm sm:stats-horizontal">
-      <div class="stat">
-        <div class="stat-title">{{ 'profile.attendanceRate' | translate }}</div>
-        <div class="stat-value">{{ p.stats.rate }}%</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{{ 'attendance.present' | translate }}</div>
-        <div class="stat-value">{{ p.stats.present }}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">{{ 'attendance.absent' | translate }}</div>
-        <div class="stat-value">{{ p.stats.absent }}</div>
-      </div>
-      <div class="stat">
-        <div class="stat-title">
-          {{ 'attendance.late' | translate }} / {{ 'attendance.excused' | translate }}
-        </div>
-        <div class="stat-value">{{ p.stats.late }} / {{ p.stats.excused }}</div>
-      </div>
-    </div>
+    <app-profile-stats [stats]="p.stats" />
   </section>
 
   <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
@@ -63,50 +44,9 @@
       </p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{{ 'academic.courses' | translate }}</th>
-              <th>{{ 'sections.number' | translate }}</th>
-              <th>{{ 'profile.attendanceRate' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (s of p.bySection; track s.sectionId) {
-              <tr>
-                <td>
-                  <span class="font-medium">{{ s.courseCode }} — {{ s.courseTitle }}</span>
-                </td>
-                <td>{{ s.sectionNumber }}</td>
-                <td>
-                  <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
-                  <span class="text-xs opacity-60"
-                    >({{ s.present }} / {{ s.present + s.absent + s.late + s.excused }})</span
-                  >
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-profile-sections-table [sections]="p.bySection" />
       </div>
-      <div class="m-cards sm:hidden">
-        @for (s of p.bySection; track s.sectionId) {
-          <article class="m-card">
-            <div class="m-card-head">
-              <span>{{ s.courseCode }} — {{ s.courseTitle }}</span>
-              <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-              <span>{{ s.sectionNumber }}</span>
-            </div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'attendance.present' | translate }}</span>
-              <span>{{ s.present }} / {{ s.present + s.absent + s.late + s.excused }}</span>
-            </div>
-          </article>
-        }
-      </div>
+      <app-profile-sections-cards class="m-cards sm:hidden" [sections]="p.bySection" />
     }
   </section>
 
@@ -118,67 +58,7 @@
       </p>
     } @else {
       @for (day of scheduleDays(); track day[0]) {
-        <article class="mb-4 last:mb-0">
-          <h4 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-            <span class="badge badge-soft badge-primary">{{ dayKey(day[0]) | translate }}</span>
-            <span class="font-medium">{{ day[0] | localDate }}</span>
-          </h4>
-          <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-            <table class="table min-w-160">
-              <thead>
-                <tr>
-                  <th>{{ 'sections.time' | translate }}</th>
-                  <th>{{ 'academic.courses' | translate }}</th>
-                  <th>{{ 'sections.number' | translate }}</th>
-                  <th>{{ 'venues.title' | translate }}</th>
-                  <th>{{ 'academic.status' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of day[1]; track row.sessionId) {
-                  <tr>
-                    <td dir="ltr" class="whitespace-nowrap">
-                      {{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}
-                    </td>
-                    <td>
-                      <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
-                    </td>
-                    <td>{{ row.sectionNumber }}</td>
-                    <td>{{ row.venueName }}</td>
-                    <td>
-                      <span class="badge" [class]="sessionBadge(row.status)">{{
-                        sessionKey(row.status) | translate
-                      }}</span>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <div class="m-cards sm:hidden">
-            @for (row of day[1]; track row.sessionId) {
-              <article class="m-card">
-                <div class="m-card-head">
-                  <span dir="ltr"
-                    >{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span
-                  >
-                  <span class="badge" [class]="sessionBadge(row.status)">{{
-                    sessionKey(row.status) | translate
-                  }}</span>
-                </div>
-                <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-                <div class="m-card-row">
-                  <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-                  <span>{{ row.sectionNumber }}</span>
-                </div>
-                <div class="m-card-row">
-                  <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-                  <span>{{ row.venueName }}</span>
-                </div>
-              </article>
-            }
-          </div>
-        </article>
+        <app-profile-schedule-day [date]="day[0]" [entries]="day[1]" />
       }
     }
   </section>
@@ -191,68 +71,9 @@
       </p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-        <table class="table min-w-160">
-          <thead>
-            <tr>
-              <th>{{ 'academic.startDate' | translate }}</th>
-              <th>{{ 'academic.courses' | translate }}</th>
-              <th>{{ 'sections.number' | translate }}</th>
-              <th>{{ 'attendance.status' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of p.attendance; track row.sessionId) {
-              <tr>
-                <td>{{ row.date | localDate }}</td>
-                <td>
-                  <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
-                </td>
-                <td>{{ row.sectionNumber }}</td>
-                <td>
-                  <span class="badge" [class]="attendanceBadge(row.status)">{{
-                    attendanceKey(row.status) | translate
-                  }}</span>
-                  @if (row.isGuest) {
-                    <span class="badge badge-soft badge-neutral">{{
-                      'attendance.guest' | translate
-                    }}</span>
-                  }
-                  @if (row.excusedReason) {
-                    <div class="text-xs opacity-60 mt-1">{{ row.excusedReason }}</div>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <app-profile-history-table [rows]="p.attendance" />
       </div>
-      <div class="m-cards sm:hidden">
-        @for (row of p.attendance; track row.sessionId) {
-          <article class="m-card">
-            <div class="m-card-head">
-              <span>{{ row.date | localDate }}</span>
-              <span class="flex flex-wrap gap-1">
-                <span class="badge" [class]="attendanceBadge(row.status)">{{
-                  attendanceKey(row.status) | translate
-                }}</span>
-                @if (row.isGuest) {
-                  <span class="badge badge-soft badge-neutral">{{
-                    'attendance.guest' | translate
-                  }}</span>
-                }
-              </span>
-            </div>
-            <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-            <div class="m-card-row">
-              <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-              <span>{{ row.sectionNumber }}</span>
-            </div>
-            @if (row.excusedReason) {
-              <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
-            }
-          </article>
-        }
-      </div>
+      <app-profile-history-cards class="m-cards sm:hidden" [rows]="p.attendance" />
     }
   </section>
 }

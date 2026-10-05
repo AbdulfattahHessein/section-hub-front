@@ -1,0 +1,37 @@
+@for (row of courses(); track row.id) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span dir="ltr">{{ row.code }}</span>
+      <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
+    </div>
+    <div class="font-medium">{{ row.title }}</div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.department' | translate }}</span>
+      <span>{{ row.department }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
+      <span>{{ row.offeringsCount }}</span>
+    </div>
+    <div class="m-card-actions" *appHasPermission="P.coursesUpdate">
+      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+        {{ 'common.edit' | translate }}
+      </button>
+      <button
+        *appHasPermission="P.coursesDelete"
+        type="button"
+        (click)="confirmDelete(row)"
+        class="btn btn-sm"
+        [class.btn-soft]="pendingDeleteId() === row.id"
+        [class.btn-error]="pendingDeleteId() === row.id"
+        [class.btn-ghost]="pendingDeleteId() !== row.id"
+      >
+        {{
+          pendingDeleteId() === row.id
+            ? ('common.confirmYes' | translate)
+            : ('common.delete' | translate)
+        }}
+      </button>
+    </div>
+  </article>
+}

@@ -42,166 +42,29 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'academic.name' | translate }}</th>
-            <th>{{ 'academic.startDate' | translate }}</th>
-            <th>{{ 'academic.endDate' | translate }}</th>
-            <th>{{ 'academic.status' | translate }}</th>
-            <th>{{ 'academic.termsCount' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium">{{ row.name }}</td>
-              <td>{{ row.startDate | localDate }}</td>
-              <td>{{ row.endDate | localDate }}</td>
-              <td>
-                <span class="flex flex-wrap gap-1">
-                  @if (row.isActive) {
-                    <span class="badge badge-soft badge-success">{{
-                      'academic.active' | translate
-                    }}</span>
-                  }
-                  @if (row.isArchived) {
-                    <span class="badge badge-soft badge-neutral">{{
-                      'academic.archived' | translate
-                    }}</span>
-                  }
-                </span>
-              </td>
-              <td>{{ row.termsCount }}</td>
-              <td>
-                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.yearsUpdate">
-                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  @if (!row.isActive && !row.isArchived) {
-                    <button
-                      type="button"
-                      (click)="setActive(row)"
-                      class="btn btn-soft btn-success btn-sm"
-                    >
-                      {{ 'academic.setActive' | translate }}
-                    </button>
-                  }
-                  @if (!row.isActive) {
-                    <button type="button" (click)="toggleArchive(row)" class="btn btn-ghost btn-sm">
-                      {{
-                        row.isArchived
-                          ? ('academic.unarchive' | translate)
-                          : ('academic.archive' | translate)
-                      }}
-                    </button>
-                  }
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-year-table
+        [years]="items()"
+        (edit)="openEdit($event)"
+        (setActive)="setActive($event)"
+        (toggleArchive)="toggleArchive($event)"
+      />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.name }}</span>
-            <span class="flex flex-wrap gap-1">
-              @if (row.isActive) {
-                <span class="badge badge-soft badge-success">{{
-                  'academic.active' | translate
-                }}</span>
-              }
-              @if (row.isArchived) {
-                <span class="badge badge-soft badge-neutral">{{
-                  'academic.archived' | translate
-                }}</span>
-              }
-            </span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
-            <span>{{ row.startDate | localDate }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
-            <span>{{ row.endDate | localDate }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.termsCount' | translate }}</span>
-            <span>{{ row.termsCount }}</span>
-          </div>
-          <div class="m-card-actions" *appHasPermission="P.yearsUpdate">
-            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            @if (!row.isActive && !row.isArchived) {
-              <button
-                type="button"
-                (click)="setActive(row)"
-                class="btn btn-soft btn-success btn-sm"
-              >
-                {{ 'academic.setActive' | translate }}
-              </button>
-            }
-            @if (!row.isActive) {
-              <button type="button" (click)="toggleArchive(row)" class="btn btn-ghost btn-sm">
-                {{
-                  row.isArchived
-                    ? ('academic.unarchive' | translate)
-                    : ('academic.archive' | translate)
-                }}
-              </button>
-            }
-          </div>
-        </article>
-      }
-    </div>
+    <app-year-cards
+      class="m-cards sm:hidden"
+      [years]="items()"
+      (edit)="openEdit($event)"
+      (setActive)="setActive($event)"
+      (toggleArchive)="toggleArchive($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('academic.editYear' | translate) : ('academic.newYear' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.name' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.name"
-            class="input w-full"
-            placeholder="2026/2027"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.startDate' | translate }}</label>
-          <input type="date" [formControl]="form.controls.startDate" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.endDate' | translate }}</label>
-          <input type="date" [formControl]="form.controls.endDate" class="input w-full" />
-        </fieldset>
-        @if (form.hasError('dateRange') && (form.touched || form.dirty)) {
-          <p class="text-error text-xs">{{ 'academic.dateRangeError' | translate }}</p>
-        }
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-year-form-modal
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

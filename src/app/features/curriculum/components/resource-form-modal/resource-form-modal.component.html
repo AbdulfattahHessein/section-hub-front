@@ -1,0 +1,47 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'curriculum.addResource' | translate }}</h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.resourceTitle' | translate }}</label>
+        <input type="text" [formControl]="form.controls.title" class="input w-full" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.resourceType' | translate }}</label>
+        <select [formControl]="form.controls.resourceType" class="select w-full">
+          @for (t of resourceTypes; track t) {
+            <option [ngValue]="t">{{ resourceTypeKey(t) | translate }}</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.url' | translate }}</label>
+        <input
+          type="url"
+          [formControl]="form.controls.url"
+          dir="ltr"
+          class="input w-full text-left"
+          placeholder="https://..."
+        />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.audience' | translate }}</label>
+        <select [formControl]="form.controls.targetAudience" class="select w-full">
+          <option [ngValue]="1">{{ 'curriculum.forAll' | translate }}</option>
+          <option [ngValue]="2">{{ 'curriculum.instructorsOnly' | translate }}</option>
+        </select>
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

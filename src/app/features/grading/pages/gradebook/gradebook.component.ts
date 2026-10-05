@@ -1,37 +1,48 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
-import { AuthStore } from '../../../../core/auth/auth.store';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { TermType } from '../../../academic/models/academic.models';
 import {
   LookupService,
   OfferingOption,
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
-import { Gradebook, GradebookRow, Transcript } from '../../models/grading.models';
+import { Gradebook, GradebookRow } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
+import { GradebookFiltersComponent } from '../../components/gradebook-filters/gradebook-filters.component';
+import {
+  GradeCellSave,
+  GradebookTableComponent,
+} from '../../components/gradebook-table/gradebook-table.component';
+import { GradebookCardsComponent } from '../../components/gradebook-cards/gradebook-cards.component';
+import {
+  BonusFormValue,
+  BonusModalComponent,
+} from '../../components/bonus-modal/bonus-modal.component';
+import { TranscriptModalComponent } from '../../components/transcript-modal/transcript-modal.component';
 
 @Component({
   selector: 'app-gradebook',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, HasPermissionDirective, ViewSwitchComponent],
+  imports: [
+    TranslatePipe,
+    ViewSwitchComponent,
+    GradebookFiltersComponent,
+    GradebookTableComponent,
+    GradebookCardsComponent,
+    BonusModalComponent,
+    TranscriptModalComponent,
+  ],
   templateUrl: './gradebook.component.html',
-  styleUrl: './gradebook.component.css',
 })
 export class GradebookComponent {
   private readonly api = inject(GradebookService);
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
-  readonly auth = inject(AuthStore);
   private readonly academic = inject(AcademicContextService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
-  readonly P = AppPermissions;
 
   readonly offerings = signal<OfferingOption[]>([]);
   readonly sections = signal<SectionOption[]>([]);
@@ -48,19 +59,7 @@ export class GradebookComponent {
   readonly bonusError = signal<string | null>(null);
 
   readonly showTranscriptModal = signal(false);
-  readonly transcript = signal<Transcript | null>(null);
-  readonly transcriptLoading = signal(false);
-
-  readonly bonusForm = new FormGroup({
-    points: new FormControl<number>(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0.01)],
-    }),
-    reason: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
-    }),
-  });
+  readonly transcriptTarget = signal<GradebookRow | null>(null);
 
   constructor() {
     // Offerings dropdown follows the global term; stale selection resets.
@@ -81,13 +80,7 @@ export class GradebookComponent {
   }
 
   offeringLabel(o: OfferingOption): string {
-    const term =
-      o.termType === TermType.Fall
-        ? this.translate.instant('academic.fall')
-        : o.termType === TermType.Spring
-          ? this.translate.instant('academic.spring')
-          : this.translate.instant('academic.summer');
-    return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
+    return `${o.courseCode} ${o.courseTitle}`;
   }
 
   load(): void {
@@ -127,7 +120,8 @@ export class GradebookComponent {
     return `${itemId}:${studentId}`;
   }
 
-  saveCell(itemId: string, max: number, row: GradebookRow, rawValue: string): void {
+  saveCell(save: GradeCellSave): void {
+    const { itemId, max, row, rawValue } = save;
     if (rawValue === '' || rawValue === null || rawValue === undefined) return;
     const score = Number(rawValue);
     if (Number.isNaN(score) || score < 0 || score > max) {
@@ -152,7 +146,8 @@ export class GradebookComponent {
           const rows = b.rows.map((r) => {
             if (r.studentId !== row.studentId) return r;
             const scores = { ...r.scores, [itemId]: score };
-            const raw = Object.values(scores).reduce<number>((a, v) => a + (v ?? 0), 0) + r.bonusTotal;
+            const raw =
+              Object.values(scores).reduce<number>((a, v) => a + (v ?? 0), 0) + r.bonusTotal;
             return { ...r, scores, rawTotal: raw, cappedTotal: Math.min(raw, b.yearWorkMaxScore) };
           });
           return { ...b, rows };
@@ -169,73 +164,33 @@ export class GradebookComponent {
 
   openBonus(row: GradebookRow): void {
     this.bonusTarget.set(row);
-    this.bonusForm.reset({ points: 1, reason: '' });
     this.bonusError.set(null);
     this.showBonusModal.set(true);
   }
 
-  submitBonus(): void {
+  submitBonus(value: BonusFormValue): void {
     const target = this.bonusTarget();
-    if (!target || this.bonusForm.invalid || this.bonusSaving()) {
-      this.bonusForm.markAllAsTouched();
-      return;
-    }
-    const v = this.bonusForm.getRawValue();
+    if (!target || this.bonusSaving()) return;
     this.bonusSaving.set(true);
     this.bonusError.set(null);
-    this.api.grantBonus(this.filterOfferingId(), target.studentId, Number(v.points), v.reason.trim()).subscribe({
-      next: () => {
-        this.bonusSaving.set(false);
-        this.showBonusModal.set(false);
-        this.load();
-      },
-      error: (err) => {
-        this.bonusError.set(this.msg(err));
-        this.bonusSaving.set(false);
-      },
-    });
+    this.api
+      .grantBonus(this.filterOfferingId(), target.studentId, Number(value.points), value.reason)
+      .subscribe({
+        next: () => {
+          this.bonusSaving.set(false);
+          this.showBonusModal.set(false);
+          this.load();
+        },
+        error: (err) => {
+          this.bonusError.set(this.msg(err));
+          this.bonusSaving.set(false);
+        },
+      });
   }
 
   openTranscript(row: GradebookRow): void {
+    this.transcriptTarget.set(row);
     this.showTranscriptModal.set(true);
-    this.transcript.set(null);
-    this.transcriptLoading.set(true);
-    this.api.transcript(this.filterOfferingId(), row.studentId).subscribe({
-      next: (t) => {
-        this.transcript.set(t);
-        this.transcriptLoading.set(false);
-      },
-      error: (err) => {
-        this.error.set(this.msg(err));
-        this.transcriptLoading.set(false);
-        this.showTranscriptModal.set(false);
-      },
-    });
-  }
-
-  revokeBonus(id: string): void {
-    this.api.revokeBonus(id).subscribe({
-      next: () => {
-        const t = this.transcript();
-        if (t) this.openTranscriptRefresh(t.studentId);
-        this.load();
-      },
-      error: (err) => this.error.set(this.msg(err)),
-    });
-  }
-
-  private openTranscriptRefresh(studentId: string): void {
-    this.transcriptLoading.set(true);
-    this.api.transcript(this.filterOfferingId(), studentId).subscribe({
-      next: (t) => {
-        this.transcript.set(t);
-        this.transcriptLoading.set(false);
-      },
-      error: (err) => {
-        this.error.set(this.msg(err));
-        this.transcriptLoading.set(false);
-      },
-    });
   }
 
   private msg(err: unknown): string {
@@ -243,5 +198,3 @@ export class GradebookComponent {
     return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }
-
-

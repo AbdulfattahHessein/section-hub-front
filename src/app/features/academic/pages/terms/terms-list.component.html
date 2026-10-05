@@ -45,176 +45,31 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'academic.academicYear' | translate }}</th>
-            <th>{{ 'academic.termType' | translate }}</th>
-            <th>{{ 'academic.startDate' | translate }}</th>
-            <th>{{ 'academic.endDate' | translate }}</th>
-            <th>{{ 'academic.status' | translate }}</th>
-            <th>{{ 'academic.offeringsCount' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td>{{ row.academicYearName }}</td>
-              <td class="font-medium">{{ termTypeKey(row.termType) | translate }}</td>
-              <td>{{ row.startDate | localDate }}</td>
-              <td>{{ row.endDate | localDate }}</td>
-              <td>
-                @if (row.isCurrent) {
-                  <span class="badge badge-soft badge-success">{{
-                    'academic.current' | translate
-                  }}</span>
-                }
-              </td>
-              <td>
-                <span class="badge badge-soft badge-neutral">{{ row.offeringsCount }}</span>
-              </td>
-              <td>
-                <div class="flex flex-wrap gap-1.5" *appHasPermission="P.termsUpdate">
-                  <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                    {{ 'common.edit' | translate }}
-                  </button>
-                  @if (!row.isCurrent) {
-                    <button
-                      type="button"
-                      (click)="setCurrent(row)"
-                      class="btn btn-soft btn-success btn-sm"
-                    >
-                      {{ 'academic.setCurrent' | translate }}
-                    </button>
-                    <button
-                      *appHasPermission="P.termsDelete"
-                      type="button"
-                      (click)="delete(row)"
-                      class="btn btn-sm"
-                      [class.btn-soft]="pendingDeleteId() === row.id"
-                      [class.btn-error]="pendingDeleteId() === row.id"
-                      [class.btn-ghost]="pendingDeleteId() !== row.id"
-                    >
-                      {{
-                        pendingDeleteId() === row.id
-                          ? ('common.confirmYes' | translate)
-                          : ('common.delete' | translate)
-                      }}
-                    </button>
-                  }
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-term-table
+        [terms]="items()"
+        (edit)="openEdit($event)"
+        (setCurrent)="setCurrent($event)"
+        (delete)="delete($event)"
+      />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
-            @if (row.isCurrent) {
-              <span class="badge badge-soft badge-success">{{
-                'academic.current' | translate
-              }}</span>
-            }
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
-            <span>{{ row.startDate | localDate }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
-            <span>{{ row.endDate | localDate }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
-            <span class="badge badge-soft badge-neutral">{{ row.offeringsCount }}</span>
-          </div>
-          <div class="m-card-actions" *appHasPermission="P.termsUpdate">
-            <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            @if (!row.isCurrent) {
-              <button
-                type="button"
-                (click)="setCurrent(row)"
-                class="btn btn-soft btn-success btn-sm"
-              >
-                {{ 'academic.setCurrent' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.termsDelete"
-                type="button"
-                (click)="delete(row)"
-                class="btn btn-sm"
-                [class.btn-soft]="pendingDeleteId() === row.id"
-                [class.btn-error]="pendingDeleteId() === row.id"
-                [class.btn-ghost]="pendingDeleteId() !== row.id"
-              >
-                {{
-                  pendingDeleteId() === row.id
-                    ? ('common.confirmYes' | translate)
-                    : ('common.delete' | translate)
-                }}
-              </button>
-            }
-          </div>
-        </article>
-      }
-    </div>
+    <app-term-cards
+      class="m-cards sm:hidden"
+      [terms]="items()"
+      (edit)="openEdit($event)"
+      (setCurrent)="setCurrent($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{ editing() ? ('academic.editTerm' | translate) : ('academic.newTerm' | translate) }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.academicYear' | translate }}</label>
-          <select [formControl]="form.controls.academicYearId" class="select w-full">
-            <option value="">{{ 'academic.allYears' | translate }}</option>
-            @for (y of academic.years(); track y.id) {
-              <option [value]="y.id">{{ y.name }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.termType' | translate }}</label>
-          <select [formControl]="form.controls.termType" class="select w-full">
-            @for (t of termTypes; track t) {
-              <option [ngValue]="t">{{ termTypeKey(t) | translate }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.startDate' | translate }}</label>
-          <input type="date" [formControl]="form.controls.startDate" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.endDate' | translate }}</label>
-          <input type="date" [formControl]="form.controls.endDate" class="input w-full" />
-        </fieldset>
-        @if (form.hasError('dateRange') && (form.touched || form.dirty)) {
-          <p class="text-error text-xs">{{ 'academic.dateRangeError' | translate }}</p>
-        }
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-term-form-modal
+    [years]="academic.years()"
+    [defaultYearId]="filterYearId()"
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

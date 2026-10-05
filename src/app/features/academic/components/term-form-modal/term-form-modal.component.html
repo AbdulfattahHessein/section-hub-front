@@ -1,0 +1,48 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">
+      {{ editing() ? ('academic.editTerm' | translate) : ('academic.newTerm' | translate) }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.academicYear' | translate }}</label>
+        <select [formControl]="form.controls.academicYearId" class="select w-full">
+          <option value="">{{ 'academic.allYears' | translate }}</option>
+          @for (y of years(); track y.id) {
+            <option [value]="y.id">{{ y.name }}</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.termType' | translate }}</label>
+        <select [formControl]="form.controls.termType" class="select w-full">
+          @for (t of termTypes; track t) {
+            <option [ngValue]="t">{{ termTypeKey(t) | translate }}</option>
+          }
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.startDate' | translate }}</label>
+        <input type="date" [formControl]="form.controls.startDate" class="input w-full" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'academic.endDate' | translate }}</label>
+        <input type="date" [formControl]="form.controls.endDate" class="input w-full" />
+      </fieldset>
+      @if (form.hasError('dateRange') && (form.touched || form.dirty)) {
+        <p class="text-error text-xs">{{ 'academic.dateRangeError' | translate }}</p>
+      }
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

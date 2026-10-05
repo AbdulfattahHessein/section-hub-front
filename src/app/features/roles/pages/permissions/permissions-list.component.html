@@ -7,25 +7,13 @@
     <app-view-switch [(mode)]="view" />
   </div>
 
-  <div class="mb-4 grid gap-2 sm:grid-cols-2">
-    <input
-      type="search"
-      [value]="search()"
-      (input)="onSearch($any($event.target).value)"
-      [placeholder]="'common.search' | translate"
-      class="input w-full"
-    />
-    <select
-      [value]="filterResource()"
-      (change)="onFilterResource($any($event.target).value)"
-      class="select w-full"
-    >
-      <option value="">{{ 'roles.allResources' | translate }}</option>
-      @for (r of resources(); track r) {
-        <option [value]="r">{{ r }}</option>
-      }
-    </select>
-  </div>
+  <app-permission-filters
+    [search]="search()"
+    [filterResource]="filterResource()"
+    [resources]="resources()"
+    (searchChange)="onSearch($event)"
+    (filterResourceChange)="onFilterResource($event)"
+  />
 
   @if (error()) {
     <div class="alert alert-error">
@@ -45,121 +33,22 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'roles.displayName' | translate }}</th>
-            <th>{{ 'roles.codeName' | translate }}</th>
-            <th>{{ 'roles.resource' | translate }}</th>
-            <th>{{ 'roles.action' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium">{{ row.displayName }}</td>
-              <td dir="ltr">
-                <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-white/10">{{
-                  row.name
-                }}</code>
-              </td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.resource }}</span>
-              </td>
-              <td>{{ row.action }}</td>
-              <td>
-                <button
-                  *appHasPermission="P.permissionsUpdate"
-                  type="button"
-                  (click)="openEdit(row)"
-                  class="btn btn-ghost btn-sm"
-                >
-                  {{ 'common.edit' | translate }}
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-permission-table [permissions]="items()" (edit)="openEdit($event)" />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.displayName }}</span>
-            <span class="badge badge-soft badge-primary">{{ row.resource }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'roles.codeName' | translate }}</span>
-            <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-white/10" dir="ltr">{{
-              row.name
-            }}</code>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'roles.action' | translate }}</span>
-            <span dir="ltr">{{ row.action }}</span>
-          </div>
-          <div class="m-card-actions">
-            <button
-              *appHasPermission="P.permissionsUpdate"
-              type="button"
-              (click)="openEdit(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'common.edit' | translate }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+    <app-permission-cards
+      class="m-cards sm:hidden"
+      [permissions]="items()"
+      (edit)="openEdit($event)"
+    />
   }
 </section>
 
 @if (showModal() && editing()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'roles.editPermission' | translate }}</h3>
-      <p class="page-subtitle mb-4">
-        <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs" dir="ltr">{{
-          editing()!.name
-        }}</code>
-      </p>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'roles.displayName' | translate }}</label>
-          <input type="text" [formControl]="form.controls.displayName" class="input w-full" />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'roles.resource' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.resource"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'roles.action' | translate }}</label>
-          <input
-            type="text"
-            [formControl]="form.controls.action"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-permission-form-modal
+    [editing]="editing()!"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

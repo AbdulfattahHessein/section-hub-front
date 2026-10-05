@@ -1,0 +1,100 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">{{ 'grading.transcript' | translate }}</h3>
+    @if (error()) {
+      <div class="alert alert-error mt-4">
+        <span>{{ error() }}</span>
+        <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+      </div>
+    }
+    @if (loading() || !transcript()) {
+      <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+        <span class="loading loading-spinner loading-sm"></span
+        ><span>{{ 'common.loading' | translate }}</span>
+      </p>
+    } @else if (transcript(); as t) {
+      <div class="d-table overflow-x-auto rounded-box border border-base-200 mb-3 hidden sm:block">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{{ 'grading.itemTitle' | translate }}</th>
+              <th>{{ 'grading.maxScore' | translate }}</th>
+              <th>{{ 'grading.score' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (g of t.grades; track g.assessmentItemId) {
+              <tr>
+                <td class="font-medium">{{ g.title }}</td>
+                <td>{{ g.maxScore }}</td>
+                <td>{{ g.score ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="m-cards mb-3 sm:hidden">
+        @for (g of t.grades; track g.assessmentItemId) {
+          <article class="m-card">
+            <div class="m-card-head">
+              <span>{{ g.title }}</span>
+            </div>
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
+              <span>{{ g.maxScore }}</span>
+            </div>
+            <div class="m-card-row">
+              <span class="m-card-label">{{ 'grading.score' | translate }}</span>
+              <span>{{ g.score ?? '—' }}</span>
+            </div>
+          </article>
+        }
+      </div>
+      <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/50">
+        {{ 'grading.bonus' | translate }} ({{ t.bonusTotal }})
+      </h4>
+      @if (t.bonuses.length === 0) {
+        <p class="text-xs opacity-60 mb-3">{{ 'common.empty' | translate }}</p>
+      } @else {
+        <div class="mb-3 flex flex-col gap-2">
+          @for (bonus of t.bonuses; track bonus.id) {
+            <div
+              class="flex items-center justify-between gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm"
+            >
+              <span
+                ><span class="badge badge-soft badge-success">+{{ bonus.points }}</span>
+                {{ bonus.reason }}</span
+              >
+              <button
+                *appHasPermission="P.bonusDelete"
+                type="button"
+                (click)="revokeBonus(bonus.id)"
+                class="btn btn-ghost btn-sm"
+              >
+                {{ 'common.delete' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+      <div class="rounded-xl bg-base-200 p-3 text-sm dark:bg-base-100/5">
+        <div class="flex justify-between">
+          <span>{{ 'grading.raw' | translate }}</span
+          ><span class="font-bold">{{ t.rawTotal }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>{{ 'grading.capped' | translate }} ({{ t.yearWorkMaxScore }})</span
+          ><span class="font-bold">{{ t.cappedTotal }}</span>
+        </div>
+        @if (t.isCapped) {
+          <p class="text-xs opacity-60 mt-1">{{ 'grading.cappedNote' | translate }}</p>
+        }
+      </div>
+    }
+    <div class="modal-action">
+      <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+        {{ 'common.close' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

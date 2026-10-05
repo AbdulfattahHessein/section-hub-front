@@ -48,144 +48,31 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-180">
-        <thead>
-          <tr>
-            <th>{{ 'users.name' | translate }}</th>
-            <th>{{ 'attendance.status' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.studentId) {
-            <tr>
-              <td>
-                <span class="font-medium">{{ row.name }}</span>
-                @if (row.isGuest) {
-                  <span class="badge badge-soft badge-warning">{{
-                    'attendance.guest' | translate
-                  }}</span>
-                }
-                @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
-                  <div class="text-xs opacity-60 mt-0.5">{{ row.excusedReason }}</div>
-                }
-              </td>
-              <td>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  @for (st of statuses; track st) {
-                    <button
-                      type="button"
-                      (click)="setStatus(row, st)"
-                      [disabled]="savingId() === row.studentId || !auth.has(P.attendanceCreate)"
-                      class="btn btn-sm"
-                      [class.btn-primary]="row.status === st"
-                      [class.btn-ghost]="row.status !== st"
-                    >
-                      {{ statusKey(st) | translate }}
-                    </button>
-                  }
-                  @if (savingId() === row.studentId) {
-                    <span class="text-xs opacity-60">…</span>
-                  }
-                </div>
-                @if (excuseTargetId() === row.studentId) {
-                  <form
-                    [formGroup]="excuseForm"
-                    (ngSubmit)="submitExcuse(row)"
-                    class="mt-2 flex gap-2"
-                  >
-                    <input
-                      type="text"
-                      [formControl]="excuseForm.controls.reason"
-                      [placeholder]="'attendance.excuseReason' | translate"
-                      class="input w-full max-w-xs"
-                    />
-                    <button type="submit" class="btn btn-primary btn-sm">
-                      {{ 'common.save' | translate }}
-                    </button>
-                  </form>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-attendance-table
+        [rows]="rows()"
+        [statuses]="statuses"
+        [savingId]="savingId()"
+        [canMark]="auth.has(P.attendanceCreate)"
+        (mark)="onMark($event)"
+      />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of rows(); track row.studentId) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.name }}</span>
-            @if (row.isGuest) {
-              <span class="badge badge-soft badge-warning">{{
-                'attendance.guest' | translate
-              }}</span>
-            }
-          </div>
-          @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
-            <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
-          }
-          <div class="flex flex-wrap items-center gap-1.5">
-            @for (st of statuses; track st) {
-              <button
-                type="button"
-                (click)="setStatus(row, st)"
-                [disabled]="savingId() === row.studentId || !auth.has(P.attendanceCreate)"
-                class="btn btn-sm"
-                [class.btn-primary]="row.status === st"
-                [class.btn-ghost]="row.status !== st"
-              >
-                {{ statusKey(st) | translate }}
-              </button>
-            }
-            @if (savingId() === row.studentId) {
-              <span class="text-xs opacity-60">…</span>
-            }
-          </div>
-          @if (excuseTargetId() === row.studentId) {
-            <form [formGroup]="excuseForm" (ngSubmit)="submitExcuse(row)" class="flex gap-2">
-              <input
-                type="text"
-                [formControl]="excuseForm.controls.reason"
-                [placeholder]="'attendance.excuseReason' | translate"
-                class="input w-full"
-              />
-              <button type="submit" class="btn btn-primary btn-sm">
-                {{ 'common.save' | translate }}
-              </button>
-            </form>
-          }
-        </article>
-      }
-    </div>
+    <app-attendance-cards
+      class="m-cards sm:hidden"
+      [rows]="rows()"
+      [statuses]="statuses"
+      [savingId]="savingId()"
+      [canMark]="auth.has(P.attendanceCreate)"
+      (mark)="onMark($event)"
+    />
   }
 </section>
 
 @if (showGuestModal()) {
-  <div class="modal modal-open" (click)="showGuestModal.set(false)">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'attendance.addGuest' | translate }}</h3>
-      <form [formGroup]="guestForm" (ngSubmit)="submitGuest()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'users.name' | translate }}</label>
-          <select [formControl]="guestForm.controls.studentId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (s of students(); track s.id) {
-              <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>
-            }
-          </select>
-        </fieldset>
-        @if (guestError()) {
-          <p class="text-error text-sm">{{ guestError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="showGuestModal.set(false)" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="guestSaving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-guest-modal
+    [students]="students()"
+    [saving]="guestSaving()"
+    [guestError]="guestError()"
+    (closed)="showGuestModal.set(false)"
+    (submitted)="submitGuest($event)"
+  />
 }

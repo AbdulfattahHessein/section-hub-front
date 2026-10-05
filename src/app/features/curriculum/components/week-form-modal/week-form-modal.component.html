@@ -1,0 +1,42 @@
+<div class="modal modal-open" (click)="closed.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="text-lg font-bold">
+      {{ editing() ? ('curriculum.editWeek' | translate) : ('curriculum.newWeek' | translate) }}
+    </h3>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <fieldset class="fieldset">
+        <label class="label">{{ 'sections.week' | translate }}</label>
+        <input
+          type="number"
+          [formControl]="form.controls.weekNumber"
+          min="1"
+          dir="ltr"
+          class="input w-full text-left"
+        />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.weekTitle' | translate }}</label>
+        <input type="text" [formControl]="form.controls.title" class="input w-full" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label class="label">{{ 'curriculum.objectives' | translate }}</label>
+        <textarea
+          [formControl]="form.controls.objectives"
+          rows="3"
+          class="textarea w-full"
+        ></textarea>
+      </fieldset>
+      @if (formError()) {
+        <p class="text-error text-sm">{{ formError() }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+          {{ 'common.save' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

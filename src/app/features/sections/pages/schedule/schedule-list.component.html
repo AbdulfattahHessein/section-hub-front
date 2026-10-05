@@ -25,52 +25,7 @@
     </p>
   } @else {
     @for (day of days(); track day[0]) {
-      <article class="mb-5 last:mb-0">
-        <h3 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-          <span class="badge badge-soft badge-primary">{{ dayKey(day[0]) | translate }}</span>
-        </h3>
-        <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-          <table class="table min-w-160">
-            <thead>
-              <tr>
-                <th>{{ 'sections.time' | translate }}</th>
-                <th>{{ 'academic.courses' | translate }}</th>
-                <th>{{ 'sections.number' | translate }}</th>
-                <th>{{ 'venues.title' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of day[1]; track row.id) {
-                <tr>
-                  <td dir="ltr" class="whitespace-nowrap">
-                    {{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}
-                  </td>
-                  <td>
-                    <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
-                  </td>
-                  <td>{{ row.sectionNumber }}</td>
-                  <td>{{ row.venueName }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        <div class="m-cards sm:hidden">
-          @for (row of day[1]; track row.id) {
-            <article class="m-card">
-              <div class="m-card-head">
-                <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
-                <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-              </div>
-              <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-              <div class="m-card-row">
-                <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-                <span>{{ row.venueName }}</span>
-              </div>
-            </article>
-          }
-        </div>
-      </article>
+      <app-schedule-day [dayNumber]="day[0]" [entries]="day[1]" />
     }
   }
 </section>

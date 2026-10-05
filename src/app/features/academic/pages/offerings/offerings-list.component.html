@@ -34,210 +34,43 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table min-w-160">
-        <thead>
-          <tr>
-            <th>{{ 'academic.course' | translate }}</th>
-            <th>{{ 'academic.term' | translate }}</th>
-            <th>{{ 'academic.instructor' | translate }}</th>
-            <th>{{ 'academic.maxScore' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of items(); track row.id) {
-            <tr>
-              <td class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</td>
-              <td>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</td>
-              <td>{{ row.leadInstructorName }}</td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
-              </td>
-              <td>
-                <div class="flex flex-wrap gap-1.5">
-                  <button
-                    *appHasPermission="P.offeringsUpdateScore"
-                    type="button"
-                    (click)="openScore(row)"
-                    class="btn btn-ghost btn-sm"
-                  >
-                    {{ 'academic.editYearWork' | translate }}
-                  </button>
-                  <div class="flex flex-wrap gap-1.5" *appHasPermission="P.offeringsUpdate">
-                    <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                      {{ 'common.edit' | translate }}
-                    </button>
-                    <button
-                      *appHasPermission="P.offeringsDelete"
-                      type="button"
-                      (click)="delete(row)"
-                      class="btn btn-sm"
-                      [class.btn-soft]="pendingDeleteId() === row.id"
-                      [class.btn-error]="pendingDeleteId() === row.id"
-                      [class.btn-ghost]="pendingDeleteId() !== row.id"
-                    >
-                      {{
-                        pendingDeleteId() === row.id
-                          ? ('common.confirmYes' | translate)
-                          : ('common.delete' | translate)
-                      }}
-                    </button>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-offering-table
+        [offerings]="items()"
+        (editScore)="openScore($event)"
+        (edit)="openEdit($event)"
+        (delete)="delete($event)"
+      />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of items(); track row.id) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.courseCode }} — {{ row.courseTitle }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-            <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.instructor' | translate }}</span>
-            <span>{{ row.leadInstructorName }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.maxScore' | translate }}</span>
-            <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
-          </div>
-          <div class="m-card-actions">
-            <button
-              *appHasPermission="P.offeringsUpdateScore"
-              type="button"
-              (click)="openScore(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'academic.editYearWork' | translate }}
-            </button>
-            <div class="m-card-actions" *appHasPermission="P.offeringsUpdate">
-              <button type="button" (click)="openEdit(row)" class="btn btn-ghost btn-sm">
-                {{ 'common.edit' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.offeringsDelete"
-                type="button"
-                (click)="delete(row)"
-                class="btn btn-sm"
-                [class.btn-soft]="pendingDeleteId() === row.id"
-                [class.btn-error]="pendingDeleteId() === row.id"
-                [class.btn-ghost]="pendingDeleteId() !== row.id"
-              >
-                {{
-                  pendingDeleteId() === row.id
-                    ? ('common.confirmYes' | translate)
-                    : ('common.delete' | translate)
-                }}
-              </button>
-            </div>
-          </div>
-        </article>
-      }
-    </div>
+    <app-offering-cards
+      class="m-cards sm:hidden"
+      [offerings]="items()"
+      (editScore)="openScore($event)"
+      (edit)="openEdit($event)"
+      (delete)="delete($event)"
+    />
   }
 </section>
 
 @if (showScoreModal() && scoreTarget()) {
-  <div class="modal modal-open" (click)="showScoreModal.set(false)">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">{{ 'academic.editYearWork' | translate }}</h3>
-      <p class="page-subtitle mb-4">
-        {{ scoreTarget()!.courseCode }} — {{ scoreTarget()!.courseTitle }}
-      </p>
-      <form [formGroup]="scoreForm" (ngSubmit)="saveScore()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.maxScore' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="scoreForm.controls.yearWorkMaxScore"
-            min="0.01"
-            step="0.5"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        @if (scoreError()) {
-          <p class="text-error text-sm">{{ scoreError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="showScoreModal.set(false)" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="scoreSaving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-offering-score-modal
+    [target]="scoreTarget()!"
+    [saving]="scoreSaving()"
+    [scoreError]="scoreError()"
+    (closed)="showScoreModal.set(false)"
+    (saved)="saveScore($event)"
+  />
 }
 
 @if (showModal()) {
-  <div class="modal modal-open" (click)="closeModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-bold">
-        {{
-          editing() ? ('academic.editOffering' | translate) : ('academic.newOffering' | translate)
-        }}
-      </h3>
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.course' | translate }}</label>
-          <select [formControl]="form.controls.courseId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (c of courses(); track c.id) {
-              <option [value]="c.id">{{ c.code }} — {{ c.title }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.term' | translate }}</label>
-          <select [formControl]="form.controls.termId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (t of academic.yearTerms(); track t.id) {
-              <option [value]="t.id">{{ termLabel(t) }}</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.instructor' | translate }}</label>
-          <select [formControl]="form.controls.leadInstructorId" class="select w-full">
-            <option value="">{{ 'common.empty' | translate }}</option>
-            @for (i of instructors(); track i.id) {
-              <option [value]="i.id">{{ i.name }} ({{ i.email }})</option>
-            }
-          </select>
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'academic.maxScore' | translate }}</label>
-          <input
-            type="number"
-            [formControl]="form.controls.yearWorkMaxScore"
-            min="0.01"
-            step="0.5"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        @if (formError()) {
-          <p class="text-error text-sm">{{ formError() }}</p>
-        }
-        <div class="modal-action">
-          <button type="button" (click)="closeModal()" class="btn btn-ghost">
-            {{ 'common.cancel' | translate }}
-          </button>
-          <button type="submit" [disabled]="saving()" class="btn btn-primary">
-            {{ 'common.save' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <app-offering-form-modal
+    [courses]="courses()"
+    [terms]="terms()"
+    [instructors]="instructors()"
+    [defaultTermId]="academic.termId()"
+    [editing]="editing()"
+    [saving]="saving()"
+    [formError]="formError()"
+    (closed)="closeModal()"
+    (submitted)="submit($event)"
+  />
 }

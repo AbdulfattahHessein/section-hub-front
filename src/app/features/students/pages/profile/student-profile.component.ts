@@ -4,34 +4,29 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { SessionStatus } from '../../../sections/models/section.models';
 import { StudentProfile } from '../../models/student-profile.models';
 import { StudentProfileService } from '../../services/student-profile.service';
-
-export enum AttendanceStatus {
-  Present = 1,
-  Absent = 2,
-  Late = 3,
-  Excused = 4,
-}
-
-const weekdayKeys = [
-  'days.sunday',
-  'days.monday',
-  'days.tuesday',
-  'days.wednesday',
-  'days.thursday',
-  'days.friday',
-  'days.saturday',
-];
+import { ProfileStatsComponent } from '../../components/profile-stats/profile-stats.component';
+import { ProfileSectionsTableComponent } from '../../components/profile-sections-table/profile-sections-table.component';
+import { ProfileSectionsCardsComponent } from '../../components/profile-sections-cards/profile-sections-cards.component';
+import { ProfileScheduleDayComponent } from '../../components/profile-schedule-day/profile-schedule-day.component';
+import { ProfileHistoryTableComponent } from '../../components/profile-history-table/profile-history-table.component';
+import { ProfileHistoryCardsComponent } from '../../components/profile-history-cards/profile-history-cards.component';
 
 @Component({
   selector: 'app-student-profile',
   standalone: true,
-  imports: [TranslatePipe, LocalizedDatePipe, ViewSwitchComponent],
+  imports: [
+    TranslatePipe,
+    ViewSwitchComponent,
+    ProfileStatsComponent,
+    ProfileSectionsTableComponent,
+    ProfileSectionsCardsComponent,
+    ProfileScheduleDayComponent,
+    ProfileHistoryTableComponent,
+    ProfileHistoryCardsComponent,
+  ],
   templateUrl: './student-profile.component.html',
-  styleUrl: './student-profile.component.css',
 })
 export class StudentProfileComponent {
   private readonly route = inject(ActivatedRoute);
@@ -88,56 +83,6 @@ export class StudentProfileComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  dayKey(date: string): string {
-    return weekdayKeys[new Date(date + 'T00:00').getDay()];
-  }
-
-  attendanceKey(s: number): string {
-    switch (s) {
-      case AttendanceStatus.Present: return 'attendance.present';
-      case AttendanceStatus.Absent: return 'attendance.absent';
-      case AttendanceStatus.Late: return 'attendance.late';
-      case AttendanceStatus.Excused: return 'attendance.excused';
-      default: return 'attendance.absent';
-    }
-  }
-
-  attendanceBadge(s: number): string {
-    switch (s) {
-      case AttendanceStatus.Present: return 'badge-green';
-      case AttendanceStatus.Absent: return 'badge-red';
-      case AttendanceStatus.Late: return 'badge-amber';
-      case AttendanceStatus.Excused: return 'badge-indigo';
-      default: return 'badge-slate';
-    }
-  }
-
-  sessionKey(s: number): string {
-    switch (s) {
-      case SessionStatus.Scheduled: return 'sections.scheduled';
-      case SessionStatus.Rescheduled: return 'sections.rescheduled';
-      case SessionStatus.Cancelled: return 'sections.cancelled';
-      case SessionStatus.Makeup: return 'sections.makeup';
-      case SessionStatus.Completed: return 'sections.completed';
-      default: return 'sections.scheduled';
-    }
-  }
-
-  sessionBadge(s: number): string {
-    switch (s) {
-      case SessionStatus.Scheduled: return 'badge-indigo';
-      case SessionStatus.Rescheduled: return 'badge-amber';
-      case SessionStatus.Cancelled: return 'badge-red';
-      case SessionStatus.Makeup: return 'badge-amber';
-      case SessionStatus.Completed: return 'badge-green';
-      default: return 'badge-slate';
-    }
-  }
-
-  shortTime(t: string): string {
-    return t.slice(0, 5);
   }
 
   private msg(err: unknown): string {

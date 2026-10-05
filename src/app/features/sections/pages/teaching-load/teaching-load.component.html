@@ -40,69 +40,8 @@
     </p>
   } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>{{ 'sections.ta' | translate }}</th>
-            <th>{{ 'academic.course' | translate }}</th>
-            <th>{{ 'sections.teachingSessions' | translate }}</th>
-            <th>{{ 'sections.teachingWeeks' | translate }}</th>
-            <th>{{ 'sections.teachingEmpty' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.taId + row.courseOfferingId) {
-            <tr>
-              <td class="font-medium">
-                {{ row.taName }}
-                <span class="text-xs opacity-60" dir="ltr">{{ row.taEmail }}</span>
-              </td>
-              <td>{{ row.courseCode }} — {{ row.courseTitle }}</td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.sessionsCount }}</span>
-              </td>
-              <td>
-                <span class="badge badge-soft badge-primary">{{ row.weeksCount }}</span>
-              </td>
-              <td>
-                @if (row.emptySessionsCount > 0) {
-                  <span class="badge badge-soft badge-warning">{{ row.emptySessionsCount }}</span>
-                } @else {
-                  <span class="text-xs opacity-60">—</span>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <app-load-table [rows]="rows()" />
     </div>
-    <div class="m-cards sm:hidden">
-      @for (row of rows(); track row.taId + row.courseOfferingId) {
-        <article class="m-card">
-          <div class="m-card-head">
-            <span>{{ row.taName }}</span>
-            <span class="badge badge-soft badge-primary"
-              >{{ 'sections.teachingSessions' | translate }}: {{ row.sessionsCount }}</span
-            >
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'academic.course' | translate }}</span>
-            <span>{{ row.courseCode }} — {{ row.courseTitle }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'sections.teachingWeeks' | translate }}</span>
-            <span>{{ row.weeksCount }}</span>
-          </div>
-          <div class="m-card-row">
-            <span class="m-card-label">{{ 'sections.teachingEmpty' | translate }}</span>
-            @if (row.emptySessionsCount > 0) {
-              <span class="badge badge-soft badge-warning">{{ row.emptySessionsCount }}</span>
-            } @else {
-              <span class="text-xs opacity-60">—</span>
-            }
-          </div>
-        </article>
-      }
-    </div>
+    <app-load-cards class="m-cards sm:hidden" [rows]="rows()" />
   }
 </section>

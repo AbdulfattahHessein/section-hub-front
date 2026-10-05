@@ -1,0 +1,35 @@
+@for (row of slots(); track row.id) {
+  <article class="m-card">
+    <div class="m-card-head">
+      <span>{{ dayKey(row.dayOfWeek) | translate }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'sections.time' | translate }}</span>
+      <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
+    </div>
+    <div class="m-card-row">
+      <span class="m-card-label">{{ 'venues.title' | translate }}</span>
+      <span>{{ row.venueName }}</span>
+    </div>
+    <div class="m-card-actions" *appHasPermission="P.slotsUpdate">
+      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+        {{ 'common.edit' | translate }}
+      </button>
+      <button
+        *appHasPermission="P.slotsDelete"
+        type="button"
+        (click)="confirmDelete(row)"
+        class="btn btn-sm"
+        [class.btn-soft]="pendingDeleteId() === row.id"
+        [class.btn-error]="pendingDeleteId() === row.id"
+        [class.btn-ghost]="pendingDeleteId() !== row.id"
+      >
+        {{
+          pendingDeleteId() === row.id
+            ? ('common.confirmYes' | translate)
+            : ('common.delete' | translate)
+        }}
+      </button>
+    </div>
+  </article>
+}
