@@ -4,10 +4,10 @@
 
 @plugin "daisyui" {
   themes:
-    emerald --default,
-    forest --prefersdark,
-    sectionhub,
-    sectionhub-dark;
+    sectionhub --default,
+    sectionhub-dark --prefersdark,
+    light,
+    dark --prefersdark;
 }
 
 @theme {
