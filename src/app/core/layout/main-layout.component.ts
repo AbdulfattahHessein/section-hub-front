@@ -11,6 +11,19 @@ import { TermType } from '../../features/academic/models/academic.models';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
 import { AppPermissions } from '../auth/permissions';
 
+interface NavItem {
+  labelKey: string;
+  route: string;
+  perm: string;
+  exact?: boolean;
+}
+
+interface NavGroup {
+  key: string;
+  titleKey: string;
+  items: NavItem[];
+}
+
 @Component({
   selector: 'app-main-layout',
   standalone: true,
@@ -30,21 +43,36 @@ export class MainLayoutComponent {
   readonly sidebarOpen = signal(false);
   readonly confirmLogout = signal(false);
 
-  readonly navGroups = [
+  readonly navGroups: NavGroup[] = [
     {
       key: 'academic',
       titleKey: 'nav.groups.academic',
-      perms: [AppPermissions.yearsView, AppPermissions.termsView, AppPermissions.coursesView, AppPermissions.offeringsView],
+      items: [
+        { labelKey: 'academic.years', route: '/academic/years', perm: AppPermissions.yearsView },
+        { labelKey: 'academic.terms', route: '/academic/terms', perm: AppPermissions.termsView },
+        { labelKey: 'academic.courses', route: '/academic/courses', perm: AppPermissions.coursesView },
+        { labelKey: 'academic.offerings', route: '/academic/offerings', perm: AppPermissions.offeringsView },
+      ],
     },
     {
       key: 'teaching',
       titleKey: 'nav.groups.teaching',
-      perms: [AppPermissions.sectionsView, AppPermissions.sessionsView, AppPermissions.teachingLoadView, AppPermissions.weeksView, AppPermissions.gradesView, AppPermissions.itemsView],
+      items: [
+        { labelKey: 'sections.title', route: '/sections', perm: AppPermissions.sectionsView, exact: true },
+        { labelKey: 'sections.schedule', route: '/sections/schedule', perm: AppPermissions.sessionsView },
+        { labelKey: 'sections.teachingLoad', route: '/sections/teaching-load', perm: AppPermissions.teachingLoadView },
+        { labelKey: 'curriculum.title', route: '/curriculum', perm: AppPermissions.weeksView },
+        { labelKey: 'grading.gradebook', route: '/grading', perm: AppPermissions.gradesView, exact: true },
+        { labelKey: 'grading.items', route: '/grading/items', perm: AppPermissions.itemsView },
+      ],
     },
     {
       key: 'people',
       titleKey: 'nav.groups.people',
-      perms: [AppPermissions.usersView, AppPermissions.studentProfilesView, AppPermissions.rolesView],
+      items: [
+        { labelKey: 'users.title', route: '/users', perm: AppPermissions.usersView },
+        { labelKey: 'roles.title', route: '/roles', perm: AppPermissions.rolesView, exact: true },
+      ],
     },
   ];
 
@@ -69,8 +97,8 @@ export class MainLayoutComponent {
     this.sidebarOpen.update((v) => !v);
   }
 
-  groupVisible(perms: string[]): boolean {
-    return perms.some((p) => this.store.has(p));
+  groupVisible(group: NavGroup): boolean {
+    return group.items.some((i) => this.store.has(i.perm));
   }
 
   isGroupOpen(key: string): boolean {
