@@ -32,9 +32,6 @@
       @if (form.hasError('dateRange') && (form.touched || form.dirty)) {
         <p class="text-error text-xs">{{ 'academic.dateRangeError' | translate }}</p>
       }
-      @if (formError()) {
-        <p class="text-error text-sm">{{ formError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

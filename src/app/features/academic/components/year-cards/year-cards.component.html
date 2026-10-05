@@ -28,20 +28,12 @@
         {{ 'common.edit' | translate }}
       </button>
       @if (!row.isActive && !row.isArchived) {
-        <button
-          type="button"
-          (click)="setActive.emit(row)"
-          class="btn btn-soft btn-success btn-sm"
-        >
+        <button type="button" (click)="setActive.emit(row)" class="btn btn-soft btn-success btn-sm">
           {{ 'academic.setActive' | translate }}
         </button>
       }
       @if (!row.isActive) {
-        <button
-          type="button"
-          (click)="toggleArchive.emit(row)"
-          class="btn btn-ghost btn-sm"
-        >
+        <button type="button" (click)="toggleArchive.emit(row)" class="btn btn-ghost btn-sm">
           {{
             row.isArchived ? ('academic.unarchive' | translate) : ('academic.archive' | translate)
           }}

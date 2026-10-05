@@ -18,7 +18,9 @@
         <td>
           <span class="flex flex-wrap gap-1">
             @if (row.isActive) {
-              <span class="badge badge-soft badge-success">{{ 'academic.active' | translate }}</span>
+              <span class="badge badge-soft badge-success">{{
+                'academic.active' | translate
+              }}</span>
             }
             @if (row.isArchived) {
               <span class="badge badge-soft badge-neutral">{{
@@ -43,11 +45,7 @@
               </button>
             }
             @if (!row.isActive) {
-              <button
-                type="button"
-                (click)="toggleArchive.emit(row)"
-                class="btn btn-ghost btn-sm"
-              >
+              <button type="button" (click)="toggleArchive.emit(row)" class="btn btn-ghost btn-sm">
                 {{
                   row.isArchived
                     ? ('academic.unarchive' | translate)

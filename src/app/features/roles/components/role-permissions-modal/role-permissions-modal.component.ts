@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { Permission, RoleDetails } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
 import { RolesManageService } from '../../services/roles-manage.service';
@@ -27,7 +26,6 @@ export class RolePermissionsModalComponent implements OnInit {
   protected readonly allPermissions = signal<Permission[]>([]);
   protected readonly selected = signal<string[]>([]);
   protected readonly saving = signal(false);
-  protected readonly permsError = signal<string | null>(null);
 
   protected readonly grouped = computed(() => {
     const map = new Map<string, Permission[]>();
@@ -42,14 +40,12 @@ export class RolePermissionsModalComponent implements OnInit {
   ngOnInit(): void {
     this.permissionsApi.list().subscribe({
       next: (p) => this.allPermissions.set(p),
-      error: (err) => this.permsError.set(this.msg(err)),
     });
     this.api.get(this.roleId()).subscribe({
       next: (details) => {
         this.target.set(details);
         this.selected.set(details.permissions.map((p) => p.id));
       },
-      error: (err) => this.permsError.set(this.msg(err)),
     });
   }
 
@@ -75,7 +71,6 @@ export class RolePermissionsModalComponent implements OnInit {
     const target = this.target();
     if (!target || this.saving()) return;
     this.saving.set(true);
-    this.permsError.set(null);
     this.api.setPermissions(target.id, this.selected()).subscribe({
       next: () => {
         this.saving.set(false);
@@ -83,14 +78,8 @@ export class RolePermissionsModalComponent implements OnInit {
         this.closed.emit();
       },
       error: (err) => {
-        this.permsError.set(this.msg(err));
         this.saving.set(false);
       },
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

@@ -1,16 +1,14 @@
 <div class="modal modal-open" (click)="closed.emit()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'grading.transcript' | translate }}</h3>
-    @if (error()) {
-      <div class="alert alert-error mt-4">
-        <span>{{ error() }}</span>
-        <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
-      </div>
-    }
-    @if (loading() || !transcript()) {
+    @if (loading()) {
       <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
         <span class="loading loading-spinner loading-sm"></span
         ><span>{{ 'common.loading' | translate }}</span>
+      </p>
+    } @else if (!transcript()) {
+      <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+        {{ 'common.empty' | translate }}
       </p>
     } @else if (transcript(); as t) {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 mb-3 hidden sm:block">

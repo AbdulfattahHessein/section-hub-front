@@ -25,7 +25,6 @@ export interface VenueFormValue {
 export class VenueFormModalComponent implements OnInit {
   readonly editing = input<Venue | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<VenueFormValue>();

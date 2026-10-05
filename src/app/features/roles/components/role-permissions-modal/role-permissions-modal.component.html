@@ -34,9 +34,6 @@
         </fieldset>
       }
     </div>
-    @if (permsError()) {
-      <p class="text-error text-sm mt-3">{{ permsError() }}</p>
-    }
     <div class="modal-action">
       <button type="button" (click)="closed.emit()" class="btn btn-ghost">
         {{ 'common.cancel' | translate }}

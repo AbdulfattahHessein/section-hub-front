@@ -34,7 +34,6 @@ export class PermissionsListComponent {
 
   readonly items = signal<Permission[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly search = signal('');
   readonly filterResource = signal('');
 
@@ -43,7 +42,6 @@ export class PermissionsListComponent {
   readonly showModal = signal(false);
   readonly editing = signal<Permission | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   constructor() {
     this.load();
@@ -51,7 +49,6 @@ export class PermissionsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api.list(this.search() || undefined, this.filterResource() || undefined).subscribe({
       next: (rows) => {
         this.items.set(rows);
@@ -62,7 +59,6 @@ export class PermissionsListComponent {
         }
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -80,7 +76,6 @@ export class PermissionsListComponent {
 
   openEdit(row: Permission): void {
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -92,7 +87,6 @@ export class PermissionsListComponent {
     const target = this.editing();
     if (!target || this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     this.api.update(target.id, value.displayName, value.resource, value.action).subscribe({
       next: () => {
         this.saving.set(false);
@@ -100,14 +94,9 @@ export class PermissionsListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
   }
 
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
-  }
 }

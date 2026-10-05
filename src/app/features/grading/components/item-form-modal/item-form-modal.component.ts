@@ -24,7 +24,6 @@ export class ItemFormModalComponent implements OnInit {
   readonly defaultOfferingId = input<string>('');
   readonly editing = input<AssessmentItem | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<ItemFormValue>();

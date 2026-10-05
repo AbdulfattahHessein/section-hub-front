@@ -31,7 +31,6 @@ export class OfferingFormModalComponent implements OnInit {
   readonly defaultTermId = input<string>('');
   readonly editing = input<Offering | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<OfferingFormValue>();

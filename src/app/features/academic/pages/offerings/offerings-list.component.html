@@ -16,13 +16,6 @@
     </div>
   </div>
 
-  @if (error()) {
-    <div class="alert alert-error">
-      <span>{{ error() }}</span>
-      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
-    </div>
-  }
-
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span
@@ -55,7 +48,6 @@
   <app-offering-score-modal
     [target]="scoreTarget()!"
     [saving]="scoreSaving()"
-    [scoreError]="scoreError()"
     (closed)="showScoreModal.set(false)"
     (saved)="saveScore($event)"
   />
@@ -69,7 +61,6 @@
     [defaultTermId]="academic.termId()"
     [editing]="editing()"
     [saving]="saving()"
-    [formError]="formError()"
     (closed)="closeModal()"
     (submitted)="submit($event)"
   />

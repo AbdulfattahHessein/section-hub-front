@@ -13,7 +13,6 @@ import { Offering } from '../../models/academic.models';
 export class OfferingScoreModalComponent implements OnInit {
   readonly target = input.required<Offering>();
   readonly saving = input<boolean>(false);
-  readonly scoreError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly saved = output<number>();

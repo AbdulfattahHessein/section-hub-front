@@ -22,7 +22,6 @@ export class UserFormModalComponent implements OnInit {
   readonly roles = input.required<Role[]>();
   readonly editing = input<User | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<UserFormValue>();

@@ -22,7 +22,6 @@ export class SlotFormModalComponent implements OnInit {
   readonly venues = input.required<VenueOption[]>();
   readonly editing = input<Slot | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<SlotFormValue>();

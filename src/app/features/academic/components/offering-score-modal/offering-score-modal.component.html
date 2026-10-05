@@ -14,9 +14,6 @@
           class="input w-full text-left"
         />
       </fieldset>
-      @if (scoreError()) {
-        <p class="text-error text-sm">{{ scoreError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

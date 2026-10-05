@@ -23,7 +23,6 @@ export class NotificationsListComponent {
 
   readonly items = signal<NotificationItem[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly search = signal('');
   readonly page = signal(1);
   readonly totalPages = signal(1);
@@ -35,7 +34,6 @@ export class NotificationsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api.list(this.search() || undefined, this.page()).subscribe({
       next: (paged) => {
         this.items.set(paged.items);
@@ -45,7 +43,6 @@ export class NotificationsListComponent {
       },
       error: (err) => {
         const m = extractApiErrorMessage(err);
-        this.error.set(m.startsWith('common.') ? this.translate.instant(m) : m);
         this.loading.set(false);
       },
     });

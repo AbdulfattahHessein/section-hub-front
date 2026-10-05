@@ -11,9 +11,6 @@
           }
         </select>
       </fieldset>
-      @if (guestError()) {
-        <p class="text-error text-sm">{{ guestError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

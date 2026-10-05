@@ -1,24 +1,23 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import {
+  PersonOption as LookupPerson,
   LookupService,
   OfferingOption,
-  PersonOption as LookupPerson,
 } from '../../../../core/lookup/lookup.service';
-import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { Section } from '../../models/section.models';
-import { SectionsService } from '../../services/sections.service';
-import { SectionTableComponent } from '../../components/section-table/section-table.component';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
   SectionFormModalComponent,
   SectionFormValue,
 } from '../../components/section-form-modal/section-form-modal.component';
 import { SectionStaffModalComponent } from '../../components/section-staff-modal/section-staff-modal.component';
+import { SectionTableComponent } from '../../components/section-table/section-table.component';
+import { Section } from '../../models/section.models';
+import { SectionsService } from '../../services/sections.service';
 
 @Component({
   selector: 'app-sections-list',
@@ -46,12 +45,10 @@ export class SectionsListComponent {
   readonly offerings = signal<OfferingOption[]>([]);
   readonly tas = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly filterOfferingId = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<Section | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   readonly showStaffModal = signal(false);
   readonly staffTarget = signal<Section | null>(null);
@@ -79,7 +76,6 @@ export class SectionsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     const termId = this.academic.termId() || undefined;
     this.api.list(this.filterOfferingId() || undefined, termId).subscribe({
       next: (rows) => {
@@ -87,7 +83,6 @@ export class SectionsListComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -100,13 +95,11 @@ export class SectionsListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: Section): void {
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -117,7 +110,6 @@ export class SectionsListComponent {
   submit(value: SectionFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editing()
       ? this.api.update(this.editing()!.id, value.sectionNumber.trim(), Number(value.maxCapacity))
       : this.api.create({
@@ -132,7 +124,6 @@ export class SectionsListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -141,17 +132,11 @@ export class SectionsListComponent {
   delete(row: Section): void {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
   openStaff(row: Section): void {
     this.staffTarget.set(row);
     this.showStaffModal.set(true);
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

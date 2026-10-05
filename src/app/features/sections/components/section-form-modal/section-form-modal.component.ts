@@ -25,7 +25,6 @@ export class SectionFormModalComponent implements OnInit {
   readonly defaultOfferingId = input<string>('');
   readonly editing = input<Section | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<SectionFormValue>();

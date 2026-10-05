@@ -14,9 +14,7 @@
               'curriculum.published' | translate
             }}</span>
           } @else {
-            <span class="badge badge-soft badge-neutral">{{
-              'curriculum.draft' | translate
-            }}</span>
+            <span class="badge badge-soft badge-neutral">{{ 'curriculum.draft' | translate }}</span>
           }
         </span>
         <span class="text-base-content/50">{{ expandedWeekId() === w.id ? '▾' : '▸' }}</span>

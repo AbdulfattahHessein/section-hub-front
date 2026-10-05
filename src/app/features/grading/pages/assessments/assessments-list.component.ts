@@ -1,24 +1,19 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
+import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { TermType } from '../../../academic/models/academic.models';
-import {
-  LookupService,
-  OfferingOption,
-  WeekOption,
-} from '../../../../core/lookup/lookup.service';
-import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { AssessmentItem } from '../../models/grading.models';
-import { AssessmentsService } from '../../services/assessments.service';
-import { ItemTableComponent } from '../../components/item-table/item-table.component';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
 import {
   ItemFormModalComponent,
   ItemFormValue,
 } from '../../components/item-form-modal/item-form-modal.component';
+import { ItemTableComponent } from '../../components/item-table/item-table.component';
+import { AssessmentItem } from '../../models/grading.models';
+import { AssessmentsService } from '../../services/assessments.service';
 
 @Component({
   selector: 'app-assessments-list',
@@ -45,12 +40,10 @@ export class AssessmentsListComponent {
   readonly offerings = signal<OfferingOption[]>([]);
   readonly weeks = signal<WeekOption[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly filterOfferingId = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<AssessmentItem | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -81,7 +74,6 @@ export class AssessmentsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     const oid = this.filterOfferingId() || undefined;
     this.api.list(oid).subscribe({
       next: (rows) => {
@@ -89,7 +81,6 @@ export class AssessmentsListComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -108,13 +99,11 @@ export class AssessmentsListComponent {
   openCreate(): void {
     if (!this.filterOfferingId()) return;
     this.editing.set(null);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: AssessmentItem): void {
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -125,7 +114,6 @@ export class AssessmentsListComponent {
   submit(value: ItemFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editing()
       ? this.api.update(this.editing()!.id, value.title, Number(value.maxScore))
       : this.api.create({
@@ -142,7 +130,6 @@ export class AssessmentsListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -151,12 +138,6 @@ export class AssessmentsListComponent {
   delete(row: AssessmentItem): void {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

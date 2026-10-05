@@ -1,9 +1,8 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
@@ -30,7 +29,6 @@ export class SectionStaffModalComponent implements OnInit {
 
   protected readonly staff = signal<Section['staff']>([]);
   protected readonly saving = signal(false);
-  protected readonly staffError = signal<string | null>(null);
 
   readonly form = new FormGroup({
     taUserId: new FormControl<string>('', {
@@ -51,7 +49,6 @@ export class SectionStaffModalComponent implements OnInit {
     }
     const v = this.form.getRawValue();
     this.saving.set(true);
-    this.staffError.set(null);
     this.api.assignTA(this.sectionId(), v.taUserId, v.isPrimary).subscribe({
       next: () => {
         this.saving.set(false);
@@ -59,7 +56,6 @@ export class SectionStaffModalComponent implements OnInit {
         this.refresh();
       },
       error: (err) => {
-        this.staffError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -68,14 +64,12 @@ export class SectionStaffModalComponent implements OnInit {
   removeStaff(taUserId: string): void {
     this.api.removeTA(this.sectionId(), taUserId).subscribe({
       next: () => this.refresh(),
-      error: (err) => this.staffError.set(this.msg(err)),
     });
   }
 
   setPrimary(taUserId: string): void {
     this.api.setPrimary(this.sectionId(), taUserId).subscribe({
       next: () => this.refresh(),
-      error: (err) => this.staffError.set(this.msg(err)),
     });
   }
 
@@ -86,10 +80,5 @@ export class SectionStaffModalComponent implements OnInit {
         if (notify) this.changed.emit();
       },
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

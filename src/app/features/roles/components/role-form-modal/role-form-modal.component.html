@@ -49,9 +49,6 @@
           {{ 'roles.canLead' | translate }}
         </label>
       </fieldset>
-      @if (formError()) {
-        <p class="text-error text-sm">{{ formError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

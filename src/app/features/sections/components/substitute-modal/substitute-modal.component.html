@@ -14,15 +14,8 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input
-          type="text"
-          [formControl]="form.controls.changeReason"
-          class="input w-full"
-        />
+        <input type="text" [formControl]="form.controls.changeReason" class="input w-full" />
       </fieldset>
-      @if (formError()) {
-        <p class="text-error text-sm">{{ formError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

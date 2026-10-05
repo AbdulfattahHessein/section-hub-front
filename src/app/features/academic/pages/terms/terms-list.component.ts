@@ -1,18 +1,17 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { Term } from '../../models/academic.models';
-import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { TermsService } from '../../services/terms.service';
-import { TermTableComponent } from '../../components/term-table/term-table.component';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { TermCardsComponent } from '../../components/term-cards/term-cards.component';
 import {
   TermFormModalComponent,
   TermFormValue,
 } from '../../components/term-form-modal/term-form-modal.component';
+import { TermTableComponent } from '../../components/term-table/term-table.component';
+import { Term } from '../../models/academic.models';
+import { TermsService } from '../../services/terms.service';
 
 @Component({
   selector: 'app-terms-list',
@@ -36,12 +35,10 @@ export class TermsListComponent {
 
   readonly items = signal<Term[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly filterYearId = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<Term | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   constructor() {
     // Global academic year is the default filter; local override sticks
@@ -57,14 +54,12 @@ export class TermsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api.list(this.filterYearId() || undefined).subscribe({
       next: (rows) => {
         this.items.set(rows);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -77,13 +72,11 @@ export class TermsListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: Term): void {
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -99,7 +92,6 @@ export class TermsListComponent {
       endDate: new Date(value.endDate).toISOString(),
     };
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editing()
       ? this.api.update(this.editing()!.id, dates)
       : this.api.create({ ...dates, academicYearId: value.academicYearId });
@@ -110,7 +102,6 @@ export class TermsListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -119,19 +110,12 @@ export class TermsListComponent {
   setCurrent(row: Term): void {
     this.api.setCurrent(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
   delete(row: Term): void {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

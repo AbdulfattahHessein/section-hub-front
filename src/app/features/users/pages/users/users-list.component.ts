@@ -1,22 +1,21 @@
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { User, Role } from '../../models/user.models';
-import { RolesService } from '../../services/roles.service';
-import { UsersService } from '../../services/users.service';
-import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
-import { UsersTableComponent } from '../../components/users-table/users-table.component';
-import { UsersCardsComponent } from '../../components/users-cards/users-cards.component';
 import { PagerComponent } from '../../../../shared/pager/pager.component';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import {
   UserFormModalComponent,
   UserFormValue,
 } from '../../components/user-form-modal/user-form-modal.component';
-import { UserRolesModalComponent } from '../../components/user-roles-modal/user-roles-modal.component';
 import { UserPasswordModalComponent } from '../../components/user-password-modal/user-password-modal.component';
+import { UserRolesModalComponent } from '../../components/user-roles-modal/user-roles-modal.component';
+import { UsersCardsComponent } from '../../components/users-cards/users-cards.component';
+import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
+import { UsersTableComponent } from '../../components/users-table/users-table.component';
+import { Role, User } from '../../models/user.models';
+import { RolesService } from '../../services/roles.service';
+import { UsersService } from '../../services/users.service';
 
 @Component({
   selector: 'app-users-list',
@@ -51,7 +50,6 @@ export class UsersListComponent {
       .map((r) => r.name),
   );
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly search = signal('');
   readonly filterRole = signal('');
   readonly filterActive = signal('');
@@ -63,18 +61,15 @@ export class UsersListComponent {
   readonly showModal = signal(false);
   readonly editing = signal<User | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   readonly showRolesModal = signal(false);
   readonly rolesTarget = signal<User | null>(null);
   readonly selectedRoles = signal<string[]>([]);
   readonly rolesSaving = signal(false);
-  readonly rolesError = signal<string | null>(null);
 
   readonly showPasswordModal = signal(false);
   readonly passwordTarget = signal<User | null>(null);
   readonly passwordSaving = signal(false);
-  readonly passwordError = signal<string | null>(null);
 
   readonly openMenuId = signal<string | null>(null);
 
@@ -99,7 +94,6 @@ export class UsersListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api
       .list({
         searchTerm: this.search() || undefined,
@@ -116,7 +110,6 @@ export class UsersListComponent {
           this.loading.set(false);
         },
         error: (err) => {
-          this.error.set(this.msg(err));
           this.loading.set(false);
         },
       });
@@ -156,14 +149,12 @@ export class UsersListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: User): void {
     this.openMenuId.set(null);
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -175,7 +166,6 @@ export class UsersListComponent {
     if (this.saving()) return;
     const editing = this.editing();
     this.saving.set(true);
-    this.formError.set(null);
     const req = editing
       ? this.api.update(editing.id, {
           name: value.name.trim(),
@@ -195,7 +185,6 @@ export class UsersListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -205,7 +194,6 @@ export class UsersListComponent {
     this.openMenuId.set(null);
     this.rolesTarget.set(row);
     this.selectedRoles.set([...row.roles]);
-    this.rolesError.set(null);
     this.showRolesModal.set(true);
   }
 
@@ -213,7 +201,6 @@ export class UsersListComponent {
     const target = this.rolesTarget();
     if (!target || this.rolesSaving() || selected.length === 0) return;
     this.rolesSaving.set(true);
-    this.rolesError.set(null);
     this.api.setRoles(target.id, selected).subscribe({
       next: () => {
         this.rolesSaving.set(false);
@@ -221,7 +208,6 @@ export class UsersListComponent {
         this.load();
       },
       error: (err) => {
-        this.rolesError.set(this.msg(err));
         this.rolesSaving.set(false);
       },
     });
@@ -230,7 +216,6 @@ export class UsersListComponent {
   openPassword(row: User): void {
     this.openMenuId.set(null);
     this.passwordTarget.set(row);
-    this.passwordError.set(null);
     this.showPasswordModal.set(true);
   }
 
@@ -238,14 +223,12 @@ export class UsersListComponent {
     const target = this.passwordTarget();
     if (!target || this.passwordSaving()) return;
     this.passwordSaving.set(true);
-    this.passwordError.set(null);
     this.api.resetPassword(target.id, newPassword).subscribe({
       next: () => {
         this.passwordSaving.set(false);
         this.showPasswordModal.set(false);
       },
       error: (err) => {
-        this.passwordError.set(this.msg(err));
         this.passwordSaving.set(false);
       },
     });
@@ -256,12 +239,6 @@ export class UsersListComponent {
     const call = row.isActive ? this.api.deactivate(row.id) : this.api.activate(row.id);
     call.subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

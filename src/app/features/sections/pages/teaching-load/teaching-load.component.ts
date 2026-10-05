@@ -27,7 +27,6 @@ export class TeachingLoadComponent {
   readonly rows = signal<TeachingLoadRow[]>([]);
   readonly offerings = signal<OfferingOption[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly filterOfferingId = signal('');
 
   constructor() {
@@ -53,7 +52,6 @@ export class TeachingLoadComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api
       .teachingLoad(
         this.academic.termId() || undefined,
@@ -65,14 +63,9 @@ export class TeachingLoadComponent {
           this.loading.set(false);
         },
         error: (err) => {
-          this.error.set(this.msg(err));
           this.loading.set(false);
         },
       });
   }
 
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
-  }
 }

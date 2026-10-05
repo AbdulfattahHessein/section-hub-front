@@ -41,7 +41,6 @@ export class TermFormModalComponent implements OnInit {
   readonly defaultYearId = input<string>('');
   readonly editing = input<Term | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<TermFormValue>();

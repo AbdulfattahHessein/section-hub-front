@@ -37,7 +37,6 @@ const dateRangeValidator: ValidatorFn = (
 export class YearFormModalComponent implements OnInit {
   readonly editing = input<AcademicYear | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<YearFormValue>();

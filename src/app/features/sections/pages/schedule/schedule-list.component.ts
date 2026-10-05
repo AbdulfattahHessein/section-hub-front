@@ -21,7 +21,6 @@ export class ScheduleListComponent {
 
   readonly slots = signal<Slot[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
 
   readonly days = computed(() => {
     const groups = new Map<number, Slot[]>();
@@ -42,23 +41,17 @@ export class ScheduleListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api.list(undefined, this.academic.termId() || undefined).subscribe({
       next: (r) => {
         this.slots.set(r);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
   }
 
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
-  }
 }
 
 

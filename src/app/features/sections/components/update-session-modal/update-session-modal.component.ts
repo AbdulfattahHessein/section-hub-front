@@ -24,7 +24,6 @@ export class UpdateSessionModalComponent implements OnInit {
   readonly target = input.required<Session>();
   readonly venues = input.required<VenueOption[]>();
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<UpdateSessionFormValue>();

@@ -37,7 +37,6 @@ export class StudentProfileComponent {
 
   readonly profile = signal<StudentProfile | null>(null);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   private lastKey = '';
 
   readonly scheduleDays = computed(() => {
@@ -56,7 +55,6 @@ export class StudentProfileComponent {
       if (id) this.load(id);
       else {
         this.profile.set(null);
-        this.error.set(null);
       }
     });
     effect(() => {
@@ -72,23 +70,17 @@ export class StudentProfileComponent {
     if (key === this.lastKey) return;
     this.lastKey = key;
     this.loading.set(true);
-    this.error.set(null);
     this.api.get(id, this.academic.termId() || undefined).subscribe({
       next: (p) => {
         this.profile.set(p);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
   }
 
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
-  }
 }
 
 

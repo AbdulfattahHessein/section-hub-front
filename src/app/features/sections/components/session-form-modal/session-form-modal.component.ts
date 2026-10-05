@@ -22,7 +22,6 @@ export interface SessionFormValue {
 export class SessionFormModalComponent implements OnInit {
   readonly venues = input.required<VenueOption[]>();
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<SessionFormValue>();

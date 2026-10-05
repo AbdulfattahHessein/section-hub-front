@@ -18,7 +18,6 @@ export interface BonusFormValue {
 export class BonusModalComponent implements OnInit {
   readonly target = input.required<GradebookRow>();
   readonly saving = input<boolean>(false);
-  readonly bonusError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<BonusFormValue>();

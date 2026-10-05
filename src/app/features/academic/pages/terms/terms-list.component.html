@@ -27,13 +27,6 @@
     }
   </select>
 
-  @if (error()) {
-    <div class="alert alert-error">
-      <span>{{ error() }}</span>
-      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
-    </div>
-  }
-
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span
@@ -68,7 +61,6 @@
     [defaultYearId]="filterYearId()"
     [editing]="editing()"
     [saving]="saving()"
-    [formError]="formError()"
     (closed)="closeModal()"
     (submitted)="submit($event)"
   />

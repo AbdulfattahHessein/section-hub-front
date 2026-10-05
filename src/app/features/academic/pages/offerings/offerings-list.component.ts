@@ -1,25 +1,23 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { Offering } from '../../models/academic.models';
-import { OfferingsService } from '../../services/offerings.service';
 import {
   CourseOption,
-  LookupService,
   PersonOption as LookupPerson,
-  TermOption,
+  LookupService,
 } from '../../../../core/lookup/lookup.service';
-import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { OfferingTableComponent } from '../../components/offering-table/offering-table.component';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { OfferingCardsComponent } from '../../components/offering-cards/offering-cards.component';
 import {
   OfferingFormModalComponent,
   OfferingFormValue,
 } from '../../components/offering-form-modal/offering-form-modal.component';
 import { OfferingScoreModalComponent } from '../../components/offering-score-modal/offering-score-modal.component';
+import { OfferingTableComponent } from '../../components/offering-table/offering-table.component';
+import { Offering } from '../../models/academic.models';
+import { OfferingsService } from '../../services/offerings.service';
 
 @Component({
   selector: 'app-offerings-list',
@@ -48,16 +46,13 @@ export class OfferingsListComponent {
   readonly terms = this.academic.yearTerms;
   readonly instructors = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly showModal = signal(false);
   readonly editing = signal<Offering | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   readonly showScoreModal = signal(false);
   readonly scoreTarget = signal<Offering | null>(null);
   readonly scoreSaving = signal(false);
-  readonly scoreError = signal<string | null>(null);
 
   constructor() {
     this.lookup.courses().subscribe({ next: (c) => this.courses.set(c) });
@@ -72,7 +67,6 @@ export class OfferingsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api
       .list({
         academicYearId: this.academic.yearId() || undefined,
@@ -84,7 +78,6 @@ export class OfferingsListComponent {
           this.loading.set(false);
         },
         error: (err) => {
-          this.error.set(this.msg(err));
           this.loading.set(false);
         },
       });
@@ -92,13 +85,11 @@ export class OfferingsListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: Offering): void {
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -109,13 +100,8 @@ export class OfferingsListComponent {
   submit(value: OfferingFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editing()
-      ? this.api.update(
-          this.editing()!.id,
-          value.leadInstructorId,
-          Number(value.yearWorkMaxScore),
-        )
+      ? this.api.update(this.editing()!.id, value.leadInstructorId, Number(value.yearWorkMaxScore))
       : this.api.create({
           courseId: value.courseId,
           termId: value.termId,
@@ -129,7 +115,6 @@ export class OfferingsListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -138,13 +123,11 @@ export class OfferingsListComponent {
   delete(row: Offering): void {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
   openScore(row: Offering): void {
     this.scoreTarget.set(row);
-    this.scoreError.set(null);
     this.showScoreModal.set(true);
   }
 
@@ -152,7 +135,6 @@ export class OfferingsListComponent {
     const target = this.scoreTarget();
     if (!target || this.scoreSaving()) return;
     this.scoreSaving.set(true);
-    this.scoreError.set(null);
     this.api.updateScore(target.id, score).subscribe({
       next: () => {
         this.scoreSaving.set(false);
@@ -160,14 +142,8 @@ export class OfferingsListComponent {
         this.load();
       },
       error: (err) => {
-        this.scoreError.set(this.msg(err));
         this.scoreSaving.set(false);
       },
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

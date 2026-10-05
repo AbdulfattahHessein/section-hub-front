@@ -13,7 +13,6 @@ export class UserRolesModalComponent implements OnInit {
   readonly roles = input.required<Role[]>();
   readonly selected = input<string[]>([]);
   readonly saving = input<boolean>(false);
-  readonly rolesError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly saved = output<string[]>();

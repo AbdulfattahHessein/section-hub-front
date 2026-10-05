@@ -21,7 +21,6 @@ export interface RoleFormValue {
 export class RoleFormModalComponent implements OnInit {
   readonly editing = input<Role | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<RoleFormValue>();

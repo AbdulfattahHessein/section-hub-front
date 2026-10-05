@@ -18,9 +18,6 @@
         <label class="label">{{ 'sections.reason' | translate }}</label>
         <input type="text" [formControl]="form.controls.reason" class="input w-full" />
       </fieldset>
-      @if (bonusError()) {
-        <p class="text-error text-sm">{{ bonusError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

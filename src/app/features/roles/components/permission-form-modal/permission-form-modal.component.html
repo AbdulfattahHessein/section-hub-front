@@ -2,9 +2,7 @@
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'roles.editPermission' | translate }}</h3>
     <p class="page-subtitle mb-4">
-      <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs" dir="ltr">{{
-        editing().name
-      }}</code>
+      <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs" dir="ltr">{{ editing().name }}</code>
     </p>
     <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
       <fieldset class="fieldset">
@@ -29,9 +27,6 @@
           class="input w-full text-left"
         />
       </fieldset>
-      @if (formError()) {
-        <p class="text-error text-sm">{{ formError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

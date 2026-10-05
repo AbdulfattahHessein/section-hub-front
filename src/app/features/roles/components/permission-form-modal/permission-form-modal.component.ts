@@ -19,7 +19,6 @@ export interface PermissionFormValue {
 export class PermissionFormModalComponent implements OnInit {
   readonly editing = input.required<Permission>();
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<PermissionFormValue>();

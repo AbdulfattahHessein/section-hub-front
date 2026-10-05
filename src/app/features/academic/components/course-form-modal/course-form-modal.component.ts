@@ -20,7 +20,6 @@ export interface CourseFormValue {
 export class CourseFormModalComponent implements OnInit {
   readonly editing = input<Course | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<CourseFormValue>();

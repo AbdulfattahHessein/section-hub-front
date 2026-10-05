@@ -22,9 +22,7 @@
               }}</span>
             }
             @if (row.canTeach) {
-              <span class="badge badge-soft badge-primary">{{
-                'roles.canTeach' | translate
-              }}</span>
+              <span class="badge badge-soft badge-primary">{{ 'roles.canTeach' | translate }}</span>
             }
             @if (row.canLead) {
               <span class="badge badge-soft badge-warning">{{ 'roles.canLead' | translate }}</span>
@@ -42,11 +40,7 @@
         </td>
         <td>
           <div class="flex flex-wrap gap-1.5" *appHasPermission="P.rolesUpdate">
-            <button
-              type="button"
-              (click)="permissions.emit(row)"
-              class="btn btn-primary btn-sm"
-            >
+            <button type="button" (click)="permissions.emit(row)" class="btn btn-primary btn-sm">
               {{ 'roles.permissions' | translate }}
             </button>
             <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">

@@ -15,13 +15,6 @@
     (sectionChange)="onFilterSection($event)"
   />
 
-  @if (error()) {
-    <div class="alert alert-error">
-      <span>{{ error() }}</span>
-      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
-    </div>
-  }
-
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span
@@ -55,6 +48,10 @@
         (openBonus)="openBonus($event)"
       />
     }
+  } @else {
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      {{ 'common.empty' | translate }}
+    </p>
   }
 </section>
 
@@ -62,7 +59,6 @@
   <app-bonus-modal
     [target]="bonusTarget()!"
     [saving]="bonusSaving()"
-    [bonusError]="bonusError()"
     (closed)="showBonusModal.set(false)"
     (submitted)="submitBonus($event)"
   />

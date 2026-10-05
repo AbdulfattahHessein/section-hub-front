@@ -2,7 +2,6 @@ import { Component, OnInit, inject, input, output, signal } from '@angular/core'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { Transcript } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
 
@@ -26,7 +25,6 @@ export class TranscriptModalComponent implements OnInit {
 
   protected readonly transcript = signal<Transcript | null>(null);
   protected readonly loading = signal(false);
-  protected readonly error = signal<string | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -40,7 +38,6 @@ export class TranscriptModalComponent implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -52,12 +49,6 @@ export class TranscriptModalComponent implements OnInit {
         this.load();
         this.changed.emit();
       },
-      error: (err) => this.error.set(this.msg(err)),
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

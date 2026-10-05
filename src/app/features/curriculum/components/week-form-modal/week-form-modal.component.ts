@@ -22,7 +22,6 @@ export class WeekFormModalComponent implements OnInit {
   readonly defaultWeekNumber = input<number>(1);
   readonly editing = input<CurriculumWeek | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<WeekFormValue>();

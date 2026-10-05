@@ -25,13 +25,6 @@
     }
   </select>
 
-  @if (error()) {
-    <div class="alert alert-error">
-      <span>{{ error() }}</span>
-      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
-    </div>
-  }
-
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span
@@ -70,7 +63,6 @@
     [defaultWeekNumber]="nextWeekNumber()"
     [editing]="editingWeek()"
     [saving]="saving()"
-    [formError]="formError()"
     (closed)="closeModal()"
     (submitted)="submitWeek($event)"
   />
@@ -80,7 +72,6 @@
   <app-resource-form-modal
     [editing]="editingResource()"
     [saving]="saving()"
-    [formError]="formError()"
     (closed)="closeModal()"
     (submitted)="submitResource($event)"
   />
@@ -91,7 +82,6 @@
     [sections]="sections()"
     [editing]="editingNotice()"
     [saving]="saving()"
-    [formError]="formError()"
     (closed)="closeModal()"
     (submitted)="submitNotice($event)"
   />

@@ -20,7 +20,6 @@ export interface ResourceFormValue {
 export class ResourceFormModalComponent implements OnInit {
   readonly editing = input<WeekResource | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<ResourceFormValue>();

@@ -22,7 +22,8 @@ export const toastInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       if (err instanceof HttpErrorResponse && err.status !== 401) {
         const key = extractApiErrorMessage(err);
-        toast.error(key.startsWith('common.') ? translate.instant(key) : key);
+        // Same id collapses simultaneous duplicates into one toast.
+        toast.error(key.startsWith('common.') ? translate.instant(key) : key, { id: key });
       }
       return throwError(() => err);
     }),

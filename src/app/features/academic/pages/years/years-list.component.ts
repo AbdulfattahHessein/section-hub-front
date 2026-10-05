@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { AcademicYear } from '../../models/academic.models';
 import { AcademicYearsService } from '../../services/academic-years.service';
 import { YearTableComponent } from '../../components/year-table/year-table.component';
@@ -28,18 +27,15 @@ import {
 })
 export class YearsListComponent {
   private readonly api = inject(AcademicYearsService);
-  private readonly translate = inject(TranslateService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
   readonly items = signal<AcademicYear[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly search = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<AcademicYear | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   constructor() {
     this.load();
@@ -47,14 +43,12 @@ export class YearsListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.api.list(this.search() || undefined).subscribe({
       next: (rows) => {
         this.items.set(rows);
         this.loading.set(false);
       },
-      error: (err) => {
-        this.error.set(this.msg(err));
+      error: () => {
         this.loading.set(false);
       },
     });
@@ -67,13 +61,11 @@ export class YearsListComponent {
 
   openCreate(): void {
     this.editing.set(null);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
   openEdit(row: AcademicYear): void {
     this.editing.set(row);
-    this.formError.set(null);
     this.showModal.set(true);
   }
 
@@ -89,7 +81,6 @@ export class YearsListComponent {
       endDate: new Date(value.endDate).toISOString(),
     };
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editing()
       ? this.api.update(this.editing()!.id, payload)
       : this.api.create(payload);
@@ -99,8 +90,7 @@ export class YearsListComponent {
         this.showModal.set(false);
         this.load();
       },
-      error: (err) => {
-        this.formError.set(this.msg(err));
+      error: () => {
         this.saving.set(false);
       },
     });
@@ -109,7 +99,6 @@ export class YearsListComponent {
   setActive(row: AcademicYear): void {
     this.api.setActive(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
@@ -117,12 +106,6 @@ export class YearsListComponent {
     const call = row.isArchived ? this.api.unarchive(row.id) : this.api.archive(row.id);
     call.subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

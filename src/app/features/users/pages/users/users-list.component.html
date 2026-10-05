@@ -26,13 +26,6 @@
     (filterActiveChange)="onFilterActive($event)"
   />
 
-  @if (error()) {
-    <div class="alert alert-error">
-      <span>{{ error() }}</span>
-      <button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
-    </div>
-  }
-
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span
@@ -81,7 +74,6 @@
     [roles]="roles()"
     [editing]="editing()"
     [saving]="saving()"
-    [formError]="formError()"
     (closed)="closeModal()"
     (submitted)="submit($event)"
   />
@@ -93,7 +85,6 @@
     [roles]="roles()"
     [selected]="selectedRoles()"
     [saving]="rolesSaving()"
-    [rolesError]="rolesError()"
     (closed)="showRolesModal.set(false)"
     (saved)="saveRoles($event)"
   />
@@ -103,7 +94,6 @@
   <app-user-password-modal
     [userName]="passwordTarget()!.name"
     [saving]="passwordSaving()"
-    [passwordError]="passwordError()"
     (closed)="showPasswordModal.set(false)"
     (saved)="savePassword($event)"
   />

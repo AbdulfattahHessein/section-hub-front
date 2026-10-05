@@ -1,35 +1,30 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import {
   LookupService,
   OfferingOption,
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
 import {
-  CurriculumWeek,
-  SectionNotice,
-  WeekResource,
-} from '../../models/curriculum.models';
-import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
-import { CurriculumWeeksService } from '../../services/curriculum-weeks.service';
-import { SectionNoticesService } from '../../services/section-notices.service';
-import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { WeekListComponent } from '../../components/week-list/week-list.component';
-import {
-  WeekFormModalComponent,
-  WeekFormValue,
-} from '../../components/week-form-modal/week-form-modal.component';
+  NoticeFormModalComponent,
+  NoticeFormValue,
+} from '../../components/notice-form-modal/notice-form-modal.component';
 import {
   ResourceFormModalComponent,
   ResourceFormValue,
 } from '../../components/resource-form-modal/resource-form-modal.component';
 import {
-  NoticeFormModalComponent,
-  NoticeFormValue,
-} from '../../components/notice-form-modal/notice-form-modal.component';
+  WeekFormModalComponent,
+  WeekFormValue,
+} from '../../components/week-form-modal/week-form-modal.component';
+import { WeekListComponent } from '../../components/week-list/week-list.component';
+import { CurriculumWeek, SectionNotice, WeekResource } from '../../models/curriculum.models';
+import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
+import { CurriculumWeeksService } from '../../services/curriculum-weeks.service';
+import { SectionNoticesService } from '../../services/section-notices.service';
 
 type ModalKind = null | 'week' | 'resource' | 'notice';
 
@@ -60,7 +55,6 @@ export class CurriculumListComponent {
   readonly sections = signal<SectionOption[]>([]);
   readonly notices = signal<SectionNotice[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly filterOfferingId = signal('');
   readonly expandedWeekId = signal<string | null>(null);
 
@@ -70,7 +64,6 @@ export class CurriculumListComponent {
   readonly editingResource = signal<WeekResource | null>(null);
   readonly editingNotice = signal<SectionNotice | null>(null);
   readonly saving = signal(false);
-  readonly formError = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -95,7 +88,6 @@ export class CurriculumListComponent {
 
   load(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.weeksApi.list(this.filterOfferingId() || undefined).subscribe({
       next: (rows) => {
         this.weeks.set(rows);
@@ -103,7 +95,6 @@ export class CurriculumListComponent {
         this.loadSectionsAndNotices();
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -147,20 +138,17 @@ export class CurriculumListComponent {
   openWeekCreate(): void {
     if (!this.filterOfferingId()) return;
     this.editingWeek.set(null);
-    this.formError.set(null);
     this.modal.set('week');
   }
 
   openWeekEdit(row: CurriculumWeek): void {
     this.editingWeek.set(row);
-    this.formError.set(null);
     this.modal.set('week');
   }
 
   submitWeek(value: WeekFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editingWeek()
       ? this.weeksApi.update(
           this.editingWeek()!.id,
@@ -181,7 +169,6 @@ export class CurriculumListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -191,14 +178,12 @@ export class CurriculumListComponent {
     const call = row.isPublished ? this.weeksApi.unpublish(row.id) : this.weeksApi.publish(row.id);
     call.subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
   deleteWeek(row: CurriculumWeek): void {
     this.weeksApi.delete(row.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
@@ -206,14 +191,12 @@ export class CurriculumListComponent {
   openResourceCreate(week: CurriculumWeek): void {
     this.targetWeek.set(week);
     this.editingResource.set(null);
-    this.formError.set(null);
     this.modal.set('resource');
   }
 
   openResourceEdit(week: CurriculumWeek, resource: WeekResource): void {
     this.targetWeek.set(week);
     this.editingResource.set(resource);
-    this.formError.set(null);
     this.modal.set('resource');
   }
 
@@ -221,7 +204,6 @@ export class CurriculumListComponent {
     const week = this.targetWeek();
     if (!week || this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editingResource()
       ? this.resourcesApi.update(this.editingResource()!.id, value)
       : this.resourcesApi.create({ ...value, curriculumWeekId: week.id });
@@ -232,7 +214,6 @@ export class CurriculumListComponent {
         this.load();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -241,7 +222,6 @@ export class CurriculumListComponent {
   deleteResource(res: WeekResource): void {
     this.resourcesApi.delete(res.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
@@ -249,13 +229,11 @@ export class CurriculumListComponent {
   openNoticeCreate(week: CurriculumWeek): void {
     this.targetWeek.set(week);
     this.editingNotice.set(null);
-    this.formError.set(null);
     this.modal.set('notice');
   }
 
   openNoticeEdit(notice: SectionNotice): void {
     this.editingNotice.set(notice);
-    this.formError.set(null);
     this.modal.set('notice');
   }
 
@@ -263,7 +241,6 @@ export class CurriculumListComponent {
     const week = this.targetWeek();
     if (this.saving()) return;
     this.saving.set(true);
-    this.formError.set(null);
     const req = this.editingNotice()
       ? this.noticesApi.update(this.editingNotice()!.id, value.content)
       : this.noticesApi.create(value.sectionIds, week!.id, value.content);
@@ -274,7 +251,6 @@ export class CurriculumListComponent {
         this.loadSectionsAndNotices();
       },
       error: (err) => {
-        this.formError.set(this.msg(err));
         this.saving.set(false);
       },
     });
@@ -283,16 +259,10 @@ export class CurriculumListComponent {
   deleteNotice(n: SectionNotice): void {
     this.noticesApi.delete(n.id).subscribe({
       next: () => this.loadSectionsAndNotices(),
-      error: (err) => this.error.set(this.msg(err)),
     });
   }
 
   closeModal(): void {
     this.modal.set(null);
-  }
-
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
   }
 }

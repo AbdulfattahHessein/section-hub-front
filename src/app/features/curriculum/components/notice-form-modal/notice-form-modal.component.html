@@ -17,15 +17,8 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.noticeContent' | translate }}</label>
-        <textarea
-          [formControl]="form.controls.content"
-          rows="3"
-          class="textarea w-full"
-        ></textarea>
+        <textarea [formControl]="form.controls.content" rows="3" class="textarea w-full"></textarea>
       </fieldset>
-      @if (formError()) {
-        <p class="text-error text-sm">{{ formError() }}</p>
-      }
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

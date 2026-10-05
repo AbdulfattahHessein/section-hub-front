@@ -48,7 +48,6 @@ export class GradebookComponent {
   readonly sections = signal<SectionOption[]>([]);
   readonly book = signal<Gradebook | null>(null);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly filterOfferingId = signal('');
   readonly filterSectionId = signal('');
   readonly savingCell = signal<string | null>(null);
@@ -56,7 +55,6 @@ export class GradebookComponent {
   readonly showBonusModal = signal(false);
   readonly bonusTarget = signal<GradebookRow | null>(null);
   readonly bonusSaving = signal(false);
-  readonly bonusError = signal<string | null>(null);
 
   readonly showTranscriptModal = signal(false);
   readonly transcriptTarget = signal<GradebookRow | null>(null);
@@ -91,7 +89,6 @@ export class GradebookComponent {
       return;
     }
     this.loading.set(true);
-    this.error.set(null);
     this.lookup.sections(oid).subscribe({ next: (s) => this.sections.set(s) });
     this.api.get(oid, this.filterSectionId() || undefined).subscribe({
       next: (b) => {
@@ -99,7 +96,6 @@ export class GradebookComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -125,13 +121,11 @@ export class GradebookComponent {
     if (rawValue === '' || rawValue === null || rawValue === undefined) return;
     const score = Number(rawValue);
     if (Number.isNaN(score) || score < 0 || score > max) {
-      this.error.set(this.translate.instant('grading.scoreRange', { max }));
       this.load();
       return;
     }
     // Half-step grades only (1, 1.5, 2, ...).
     if (Math.round(score * 2) !== score * 2) {
-      this.error.set(this.translate.instant('grading.halfStep'));
       this.load();
       return;
     }
@@ -155,7 +149,6 @@ export class GradebookComponent {
         this.savingCell.set(null);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.savingCell.set(null);
         this.load();
       },
@@ -164,7 +157,6 @@ export class GradebookComponent {
 
   openBonus(row: GradebookRow): void {
     this.bonusTarget.set(row);
-    this.bonusError.set(null);
     this.showBonusModal.set(true);
   }
 
@@ -172,7 +164,6 @@ export class GradebookComponent {
     const target = this.bonusTarget();
     if (!target || this.bonusSaving()) return;
     this.bonusSaving.set(true);
-    this.bonusError.set(null);
     this.api
       .grantBonus(this.filterOfferingId(), target.studentId, Number(value.points), value.reason)
       .subscribe({
@@ -182,7 +173,6 @@ export class GradebookComponent {
           this.load();
         },
         error: (err) => {
-          this.bonusError.set(this.msg(err));
           this.bonusSaving.set(false);
         },
       });
@@ -193,8 +183,4 @@ export class GradebookComponent {
     this.showTranscriptModal.set(true);
   }
 
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
-  }
 }

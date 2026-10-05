@@ -20,7 +20,6 @@ export class NoticeFormModalComponent implements OnInit {
   readonly sections = input.required<SectionOption[]>();
   readonly editing = input<SectionNotice | null>(null);
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<NoticeFormValue>();

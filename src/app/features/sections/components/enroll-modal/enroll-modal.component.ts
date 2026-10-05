@@ -13,7 +13,6 @@ import { PersonOption } from '../../../../core/lookup/lookup.service';
 export class EnrollModalComponent implements OnInit {
   readonly students = input.required<PersonOption[]>();
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<string>();

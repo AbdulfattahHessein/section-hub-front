@@ -57,12 +57,10 @@ export class AttendanceTakeComponent {
   readonly rows = signal<AttendanceRow[]>([]);
   readonly students = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
   readonly savingId = signal<string | null>(null);
   readonly markingAll = signal(false);
   readonly showGuestModal = signal(false);
   readonly guestSaving = signal(false);
-  readonly guestError = signal<string | null>(null);
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('sessionId') ?? '';
@@ -80,14 +78,12 @@ export class AttendanceTakeComponent {
     const id = this.sessionId();
     if (!id) return;
     this.loading.set(true);
-    this.error.set(null);
     this.api.getSession(id).subscribe({
       next: (rows) => {
         this.rows.set(rows);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -109,7 +105,6 @@ export class AttendanceTakeComponent {
         this.savingId.set(null);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.savingId.set(null);
       },
     });
@@ -123,21 +118,18 @@ export class AttendanceTakeComponent {
         this.load();
       },
       error: (err) => {
-        this.error.set(this.msg(err));
         this.markingAll.set(false);
       },
     });
   }
 
   openGuest(): void {
-    this.guestError.set(null);
     this.showGuestModal.set(true);
   }
 
   submitGuest(studentId: string): void {
     if (this.guestSaving()) return;
     this.guestSaving.set(true);
-    this.guestError.set(null);
     this.api.mark(this.sessionId(), studentId, AttendanceStatus.Present, null).subscribe({
       next: () => {
         this.guestSaving.set(false);
@@ -145,14 +137,9 @@ export class AttendanceTakeComponent {
         this.load();
       },
       error: (err) => {
-        this.guestError.set(this.msg(err));
         this.guestSaving.set(false);
       },
     });
   }
 
-  private msg(err: unknown): string {
-    const m = extractApiErrorMessage(err);
-    return m.startsWith('common.') ? this.translate.instant(m) : m;
-  }
 }

@@ -20,7 +20,6 @@ export class SubstituteModalComponent implements OnInit {
   readonly target = input.required<Session>();
   readonly tas = input.required<PersonOption[]>();
   readonly saving = input<boolean>(false);
-  readonly formError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly submitted = output<SubstituteFormValue>();

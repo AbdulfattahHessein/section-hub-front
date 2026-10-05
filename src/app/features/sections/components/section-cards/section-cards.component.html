@@ -7,9 +7,7 @@
     <div class="text-sm text-base-content/70">{{ row.courseTitle }}</div>
     <div class="m-card-row">
       <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-      <span class="badge badge-soft badge-neutral whitespace-nowrap">{{
-        sectionTerm(row)
-      }}</span>
+      <span class="badge badge-soft badge-neutral whitespace-nowrap">{{ sectionTerm(row) }}</span>
     </div>
     @if (row.slots.length > 0) {
       <div class="flex flex-col gap-1.5">

@@ -12,7 +12,6 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/d
 export class UserPasswordModalComponent {
   readonly userName = input.required<string>();
   readonly saving = input<boolean>(false);
-  readonly passwordError = input<string | null>(null);
 
   readonly closed = output<void>();
   readonly saved = output<string>();

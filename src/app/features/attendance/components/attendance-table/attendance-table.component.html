@@ -11,9 +11,7 @@
         <td>
           <span class="font-medium">{{ row.name }}</span>
           @if (row.isGuest) {
-            <span class="badge badge-soft badge-warning">{{
-              'attendance.guest' | translate
-            }}</span>
+            <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
           }
           @if (row.status === AttendanceStatus.Excused && row.excusedReason) {
             <div class="text-xs opacity-60 mt-0.5">{{ row.excusedReason }}</div>
@@ -38,11 +36,7 @@
             }
           </div>
           @if (excuseTargetId() === row.studentId) {
-            <form
-              [formGroup]="excuseForm"
-              (ngSubmit)="submitExcuse(row)"
-              class="mt-2 flex gap-2"
-            >
+            <form [formGroup]="excuseForm" (ngSubmit)="submitExcuse(row)" class="mt-2 flex gap-2">
               <input
                 type="text"
                 [formControl]="excuseForm.controls.reason"
