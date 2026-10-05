@@ -84,4 +84,8 @@ export class SessionsService {
       changeReason,
     });
   }
+
+  delete(id: string): Observable<unknown> {
+    return this.http.delete(`${this.base}/${id}`);
+  }
 }

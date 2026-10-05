@@ -2,7 +2,7 @@
   <a routerLink="/sections" class="btn btn-ghost btn-sm">‹ {{ 'sections.title' | translate }}</a>
 </div>
 
-@if (error() && !section()) {
+@if (error()) {
   <div class="alert-error">
     <span>{{ error() }}</span>
     <button type="button" (click)="loadAll()">{{ 'common.retry' | translate }}</button>
@@ -224,6 +224,12 @@
         </div>
       </div>
     </div>
+    @if (sessionsError()) {
+      <div class="alert-error mb-4">
+        <span>{{ sessionsError() }}</span>
+        <button type="button" (click)="loadSessions()">{{ 'common.retry' | translate }}</button>
+      </div>
+    }
     @if (sessions().length === 0) {
       <p class="cell-dim">{{ 'common.empty' | translate }}</p>
     } @else {
@@ -264,6 +270,20 @@
                     </button>
                     <button *appHasPermission="P.sessionsUpdate" type="button" (click)="openSubstitute(row)" class="btn btn-ghost btn-sm">
                       {{ 'sections.substitute' | translate }}
+                    </button>
+                    <button
+                      *appHasPermission="P.sessionsDelete"
+                      type="button"
+                      (click)="deleteSession(row)"
+                      class="btn btn-sm"
+                      [class.btn-danger-soft]="pendingDeleteSessionId() === row.id"
+                      [class.btn-ghost]="pendingDeleteSessionId() !== row.id"
+                    >
+                      {{
+                        pendingDeleteSessionId() === row.id
+                          ? ('common.confirmYes' | translate)
+                          : ('common.delete' | translate)
+                      }}
                     </button>
                   </div>
                 </td>
@@ -307,6 +327,20 @@
               </button>
               <button *appHasPermission="P.sessionsUpdate" type="button" (click)="openSubstitute(row)" class="btn btn-ghost btn-sm">
                 {{ 'sections.substitute' | translate }}
+              </button>
+              <button
+                *appHasPermission="P.sessionsDelete"
+                type="button"
+                (click)="deleteSession(row)"
+                class="btn btn-sm"
+                [class.btn-danger-soft]="pendingDeleteSessionId() === row.id"
+                [class.btn-ghost]="pendingDeleteSessionId() !== row.id"
+              >
+                {{
+                  pendingDeleteSessionId() === row.id
+                    ? ('common.confirmYes' | translate)
+                    : ('common.delete' | translate)
+                }}
               </button>
             </div>
           </article>

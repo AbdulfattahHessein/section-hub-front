@@ -119,7 +119,6 @@ export class StudentProfileComponent {
       case SessionStatus.Scheduled: return 'sections.scheduled';
       case SessionStatus.Rescheduled: return 'sections.rescheduled';
       case SessionStatus.Cancelled: return 'sections.cancelled';
-      case SessionStatus.CancelledDueToHoliday: return 'sections.holiday';
       case SessionStatus.Makeup: return 'sections.makeup';
       case SessionStatus.Completed: return 'sections.completed';
       default: return 'sections.scheduled';
@@ -130,8 +129,7 @@ export class StudentProfileComponent {
     switch (s) {
       case SessionStatus.Scheduled: return 'badge-indigo';
       case SessionStatus.Rescheduled: return 'badge-amber';
-      case SessionStatus.Cancelled:
-      case SessionStatus.CancelledDueToHoliday: return 'badge-red';
+      case SessionStatus.Cancelled: return 'badge-red';
       case SessionStatus.Makeup: return 'badge-amber';
       case SessionStatus.Completed: return 'badge-green';
       default: return 'badge-slate';

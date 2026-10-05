@@ -2,14 +2,8 @@ export enum SessionStatus {
   Scheduled = 1,
   Rescheduled = 2,
   Cancelled = 3,
-  CancelledDueToHoliday = 4,
   Makeup = 5,
   Completed = 6,
-}
-
-export enum CalendarExceptionScope {
-  FullDay = 1,
-  PartialDay = 2,
 }
 
 /** System.DayOfWeek: Sunday=0 .. Saturday=6 */
@@ -72,6 +66,18 @@ export interface SlotPayload {
   endTime: string;
 }
 
+export interface TeachingLoadRow {
+  taId: string;
+  taName: string;
+  taEmail: string;
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitle: string;
+  sessionsCount: number;
+  weeksCount: number;
+  emptySessionsCount: number;
+}
+
 export interface Session {
   id: string;
   sectionId: string;
@@ -88,14 +94,6 @@ export interface Session {
   effectiveTA_Name: string;
   status: SessionStatus;
   changeReason?: string | null;
-}
-
-export interface CalendarException {
-  id: string;
-  termId: string;
-  date: string;
-  reason: string;
-  scope: CalendarExceptionScope;
 }
 
 export interface RosterEntry {

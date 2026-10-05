@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { Section, SectionPayload } from '../models/section.models';
+import { Section, SectionPayload, TeachingLoadRow } from '../models/section.models';
 
 @Injectable({ providedIn: 'root' })
 export class SectionsService {
@@ -56,5 +56,14 @@ export class SectionsService {
       sectionId,
       ta_UserId: taUserId,
     });
+  }
+
+  teachingLoad(termId?: string, courseOfferingId?: string): Observable<TeachingLoadRow[]> {
+    let params = new HttpParams();
+    if (termId) params = params.set('termId', termId);
+    if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
+    return this.http
+      .get<ApiResponse<TeachingLoadRow[]>>(`${this.base}/teaching-load`, { params })
+      .pipe(map((res) => res.data ?? []));
   }
 }

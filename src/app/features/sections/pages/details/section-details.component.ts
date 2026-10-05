@@ -52,7 +52,6 @@ export class SectionDetailsComponent {
     SessionStatus.Scheduled,
     SessionStatus.Rescheduled,
     SessionStatus.Cancelled,
-    SessionStatus.CancelledDueToHoliday,
     SessionStatus.Makeup,
     SessionStatus.Completed,
   ];
@@ -75,6 +74,8 @@ export class SectionDetailsComponent {
   readonly formError = signal<string | null>(null);
   readonly pendingUnenrollId = signal<string | null>(null);
   readonly pendingDeleteSlotId = signal<string | null>(null);
+  readonly pendingDeleteSessionId = signal<string | null>(null);
+  readonly sessionsError = signal<string | null>(null);
 
   readonly slotForm = new FormGroup({
     venueId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
@@ -163,7 +164,6 @@ export class SectionDetailsComponent {
       case SessionStatus.Scheduled: return 'sections.scheduled';
       case SessionStatus.Rescheduled: return 'sections.rescheduled';
       case SessionStatus.Cancelled: return 'sections.cancelled';
-      case SessionStatus.CancelledDueToHoliday: return 'sections.holiday';
       case SessionStatus.Makeup: return 'sections.makeup';
       case SessionStatus.Completed: return 'sections.completed';
     }
@@ -173,8 +173,7 @@ export class SectionDetailsComponent {
     switch (s) {
       case SessionStatus.Scheduled: return 'badge-indigo';
       case SessionStatus.Rescheduled: return 'badge-amber';
-      case SessionStatus.Cancelled:
-      case SessionStatus.CancelledDueToHoliday: return 'badge-red';
+      case SessionStatus.Cancelled: return 'badge-red';
       case SessionStatus.Makeup: return 'badge-amber';
       case SessionStatus.Completed: return 'badge-green';
     }
@@ -215,10 +214,11 @@ export class SectionDetailsComponent {
     this.sessionsApi.list(this.sectionId()).subscribe({
       next: (r) => {
         this.sessions.set(r);
+        this.sessionsError.set(null);
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.msg(err));
+        this.sessionsError.set(this.msg(err));
         this.loading.set(false);
       },
     });
@@ -280,9 +280,23 @@ export class SectionDetailsComponent {
       return;
     }
     this.pendingDeleteSlotId.set(null);
+    this.error.set(null);
     this.slotsApi.delete(row.id).subscribe({
       next: () => this.loadSlots(),
       error: (err) => this.error.set(this.msg(err)),
+    });
+  }
+
+  deleteSession(row: Session): void {
+    if (this.pendingDeleteSessionId() !== row.id) {
+      this.pendingDeleteSessionId.set(row.id);
+      return;
+    }
+    this.pendingDeleteSessionId.set(null);
+    this.sessionsError.set(null);
+    this.sessionsApi.delete(row.id).subscribe({
+      next: () => this.loadSessions(),
+      error: (err) => this.sessionsError.set(this.msg(err)),
     });
   }
 

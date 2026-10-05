@@ -82,8 +82,8 @@
               <a *appHasPermission="P.sessionsView" routerLink="/sections/schedule" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
                 <span class="dot"></span>{{ 'sections.schedule' | translate }}
               </a>
-              <a *appHasPermission="P.calendarView" routerLink="/sections/calendar" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
-                <span class="dot"></span>{{ 'sections.calendar' | translate }}
+              <a *appHasPermission="P.teachingLoadView" routerLink="/sections/teaching-load" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
+                <span class="dot"></span>{{ 'sections.teachingLoad' | translate }}
               </a>
               <a *appHasPermission="P.weeksView" routerLink="/curriculum" routerLinkActive="active" class="side-link" (click)="closeSidebar()">
                 <span class="dot"></span>{{ 'curriculum.title' | translate }}

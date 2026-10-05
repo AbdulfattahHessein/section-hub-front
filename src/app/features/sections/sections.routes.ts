@@ -11,18 +11,18 @@ export const sectionsRoutes: Routes = [
       import('./pages/sections/sections-list.component').then((m) => m.SectionsListComponent),
   },
   {
-    path: 'calendar',
-    canActivate: [permissionGuard],
-    data: { permission: AppPermissions.calendarView },
-    loadComponent: () =>
-      import('./pages/calendar/calendar-list.component').then((m) => m.CalendarListComponent),
-  },
-  {
     path: 'schedule',
     canActivate: [permissionGuard],
     data: { permission: AppPermissions.sessionsView },
     loadComponent: () =>
       import('./pages/schedule/schedule-list.component').then((m) => m.ScheduleListComponent),
+  },
+  {
+    path: 'teaching-load',
+    canActivate: [permissionGuard],
+    data: { permission: AppPermissions.teachingLoadView },
+    loadComponent: () =>
+      import('./pages/teaching-load/teaching-load.component').then((m) => m.TeachingLoadComponent),
   },
   {
     path: ':id',

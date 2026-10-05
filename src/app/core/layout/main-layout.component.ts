@@ -39,7 +39,7 @@ export class MainLayoutComponent {
     {
       key: 'teaching',
       titleKey: 'nav.groups.teaching',
-      perms: [AppPermissions.sectionsView, AppPermissions.sessionsView, AppPermissions.calendarView, AppPermissions.weeksView, AppPermissions.gradesView, AppPermissions.itemsView],
+      perms: [AppPermissions.sectionsView, AppPermissions.sessionsView, AppPermissions.teachingLoadView, AppPermissions.weeksView, AppPermissions.gradesView, AppPermissions.itemsView],
     },
     {
       key: 'people',
