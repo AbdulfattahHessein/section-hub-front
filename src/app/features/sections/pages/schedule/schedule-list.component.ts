@@ -6,11 +6,12 @@ import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { Slot } from '../../models/section.models';
 import { SlotsService } from '../../services/slots.service';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
+import { ScheduleGridComponent } from '../../components/schedule-grid/schedule-grid.component';
 
 @Component({
   selector: 'app-schedule-list',
   standalone: true,
-  imports: [TranslatePipe, ViewSwitchComponent, ScheduleDayComponent],
+  imports: [TranslatePipe, ViewSwitchComponent, ScheduleDayComponent, ScheduleGridComponent],
   templateUrl: './schedule-list.component.html',
 })
 export class ScheduleListComponent {
@@ -21,6 +22,7 @@ export class ScheduleListComponent {
 
   readonly slots = signal<Slot[]>([]);
   readonly loading = signal(false);
+  readonly display = signal<'list' | 'grid'>('grid');
 
   readonly days = computed(() => {
     const groups = new Map<number, Slot[]>();

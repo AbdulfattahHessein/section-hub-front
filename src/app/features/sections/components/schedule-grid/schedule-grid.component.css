@@ -1,0 +1,24 @@
+.slot-block {
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  color: var(--color-base-content);
+  min-width: 0;
+}
+
+.slot-c0 {
+  background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+}
+.slot-c1 {
+  background: color-mix(in oklab, var(--color-secondary) 18%, transparent);
+}
+.slot-c2 {
+  background: color-mix(in oklab, var(--color-accent) 20%, transparent);
+}
+.slot-c3 {
+  background: color-mix(in oklab, var(--color-info) 18%, transparent);
+}
+.slot-c4 {
+  background: color-mix(in oklab, var(--color-success) 16%, transparent);
+}
+.slot-c5 {
+  background: color-mix(in oklab, var(--color-warning) 20%, transparent);
+}

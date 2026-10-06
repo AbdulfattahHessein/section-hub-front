@@ -186,7 +186,9 @@
     "teachingWeeks": "Weeks",
     "teachingEmpty": "No attendance",
     "schedule": "My schedule",
-    "scheduleHint": "Your fixed weekly slots in enrolled sections"
+    "scheduleHint": "Your fixed weekly slots in enrolled sections",
+    "listView": "List view",
+    "gridView": "Timetable grid"
   },
   "days": {
     "sunday": "Sunday",

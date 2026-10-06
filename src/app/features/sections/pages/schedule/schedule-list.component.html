@@ -4,7 +4,31 @@
       <h2 class="page-title">{{ 'sections.schedule' | translate }}</h2>
       <p class="page-subtitle">{{ 'sections.scheduleHint' | translate }}</p>
     </div>
-    <app-view-switch [(mode)]="view" />
+    <div class="flex items-center gap-2">
+      <div class="tabs tabs-box tabs-xs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.tab-active]="display() === 'grid'"
+          (click)="display.set('grid')"
+        >
+          {{ 'sections.gridView' | translate }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.tab-active]="display() === 'list'"
+          (click)="display.set('list')"
+        >
+          {{ 'sections.listView' | translate }}
+        </button>
+      </div>
+      @if (display() === 'list') {
+        <app-view-switch [(mode)]="view" />
+      }
+    </div>
   </div>
 
   @if (loading()) {
@@ -12,13 +36,17 @@
       <span class="loading loading-spinner loading-sm"></span
       ><span>{{ 'common.loading' | translate }}</span>
     </p>
-  } @else if (days().length === 0) {
+  } @else if (slots().length === 0) {
     <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
       {{ 'common.empty' | translate }}
     </p>
+  } @else if (display() === 'grid') {
+    <app-schedule-grid [slots]="slots()" />
   } @else {
-    @for (day of days(); track day[0]) {
-      <app-schedule-day [dayNumber]="day[0]" [entries]="day[1]" />
-    }
+    <div class="mt-2 flex flex-col gap-8">
+      @for (day of days(); track day[0]) {
+        <app-schedule-day [dayNumber]="day[0]" [entries]="day[1]" />
+      }
+    </div>
   }
 </section>
