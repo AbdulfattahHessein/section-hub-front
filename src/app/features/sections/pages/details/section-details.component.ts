@@ -77,6 +77,7 @@ export class SectionDetailsComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  readonly tab = signal<'slots' | 'roster' | 'sessions'>('slots');
   readonly P = AppPermissions;
 
   readonly sectionId = signal('');

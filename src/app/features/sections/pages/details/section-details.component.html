@@ -31,9 +31,40 @@
     </div>
   </section>
 
-  <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
-    <div class="page-head">
-      <h3 class="page-title text-base">{{ 'sections.slots' | translate }}</h3>
+  <div class="tabs tabs-box mb-4 w-fit" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [class.tab-active]="tab() === 'slots'"
+      (click)="tab.set('slots')"
+    >
+      {{ 'sections.slots' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [class.tab-active]="tab() === 'roster'"
+      (click)="tab.set('roster')"
+    >
+      {{ 'sections.roster' | translate }} ({{ roster().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [class.tab-active]="tab() === 'sessions'"
+      (click)="tab.set('sessions')"
+    >
+      {{ 'sections.sessions' | translate }}
+    </button>
+  </div>
+
+  @if (tab() === 'slots') {
+    <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
+      <div class="page-head">
+        <h3 class="page-title text-base">{{ 'sections.slots' | translate }}</h3>
       <div class="flex items-center gap-2">
         <app-view-switch [(mode)]="view" />
         <button
@@ -63,12 +94,14 @@
         (delete)="deleteSlot($event)"
       />
     }
-  </section>
+    </section>
+  }
 
-  <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
-    <div class="page-head">
-      <h3 class="page-title text-base">
-        {{ 'sections.roster' | translate }} ({{ roster().length }})
+  @if (tab() === 'roster') {
+    <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
+      <div class="page-head">
+        <h3 class="page-title text-base">
+          {{ 'sections.roster' | translate }} ({{ roster().length }})
       </h3>
       <div class="flex items-center gap-2">
         <app-view-switch [(mode)]="view" />
@@ -94,9 +127,11 @@
         (unenroll)="unenroll($event)"
       />
     }
-  </section>
+    </section>
+  }
 
-  <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
+  @if (tab() === 'sessions') {
+    <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
     <div class="page-head">
       <h3 class="page-title text-base">{{ 'sections.sessions' | translate }}</h3>
       <div class="flex items-center gap-2">
@@ -130,7 +165,8 @@
         (delete)="deleteSession($event)"
       />
     }
-  </section>
+    </section>
+  }
 }
 
 @if (modal() === 'slot') {
