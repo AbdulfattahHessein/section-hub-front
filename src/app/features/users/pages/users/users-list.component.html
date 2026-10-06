@@ -20,9 +20,11 @@
     [search]="search()"
     [roles]="roles()"
     [filterRole]="filterRole()"
+    [filterUserType]="filterUserType()"
     [filterActive]="filterActive()"
     (searchChange)="onSearch($event)"
     (filterRoleChange)="onFilterRole($event)"
+    (filterUserTypeChange)="onFilterUserType($event)"
     (filterActiveChange)="onFilterActive($event)"
   />
 
@@ -39,7 +41,6 @@
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
       <app-users-table
         [users]="items()"
-        [enrollableRoles]="enrollableRoles()"
         [openMenuId]="openMenuId()"
         (menuToggled)="toggleMenu($event)"
         (edit)="openEdit($event)"
@@ -51,7 +52,6 @@
     <app-users-cards
       class="m-cards users-cards sm:hidden"
       [users]="items()"
-      [enrollableRoles]="enrollableRoles()"
       [openMenuId]="openMenuId()"
       (menuToggled)="toggleMenu($event)"
       (edit)="openEdit($event)"

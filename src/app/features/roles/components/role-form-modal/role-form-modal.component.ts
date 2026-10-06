@@ -7,9 +7,6 @@ import { Role } from '../../models/role.models';
 export interface RoleFormValue {
   name: string;
   description: string;
-  canEnroll: boolean;
-  canTeach: boolean;
-  canLead: boolean;
 }
 
 @Component({
@@ -34,9 +31,6 @@ export class RoleFormModalComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.maxLength(500)],
     }),
-    canEnroll: new FormControl<boolean>(false, { nonNullable: true }),
-    canTeach: new FormControl<boolean>(false, { nonNullable: true }),
-    canLead: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
   ngOnInit(): void {
@@ -45,9 +39,6 @@ export class RoleFormModalComponent implements OnInit {
       this.form.reset({
         name: editing.name,
         description: editing.description ?? '',
-        canEnroll: editing.canEnroll,
-        canTeach: editing.canTeach,
-        canLead: editing.canLead,
       });
     }
   }

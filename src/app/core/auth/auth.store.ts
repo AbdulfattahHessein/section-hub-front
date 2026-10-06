@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { catchError, finalize, forkJoin, of, tap } from 'rxjs';
 import { AuthService, MeUser } from './auth.service';
 import { AppPermission } from './permissions';
+import { UserType } from './user-type';
 
 @Service()
 export class AuthStore {
@@ -62,6 +63,7 @@ export class AuthStore {
             name: res.name,
             email: res.email,
             isActive: true,
+            userType: res.userType ?? UserType.None,
             roles: res.roles,
           });
           this.api.myPermissions().subscribe({

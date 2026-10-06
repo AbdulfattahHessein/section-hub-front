@@ -8,6 +8,7 @@ import {
   LookupService,
   OfferingOption,
 } from '../../../../core/lookup/lookup.service';
+import { UserType } from '../../../../core/auth/user-type';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
@@ -54,7 +55,9 @@ export class SectionsListComponent {
   readonly staffTarget = signal<Section | null>(null);
 
   constructor() {
-    this.lookup.people({ canTeach: true }).subscribe({ next: (t) => this.tas.set(t) });
+    this.lookup
+      .people({ userType: UserType.TeachingAssistant })
+      .subscribe({ next: (t) => this.tas.set(t) });
     // Offerings dropdown follows the global term; stale selection resets.
     effect(() => {
       const t = this.academic.termId();

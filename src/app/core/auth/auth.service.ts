@@ -3,11 +3,13 @@ import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../api/api-models';
+import { UserType } from './user-type';
 
 export interface LoginResponse {
   id: string;
   name: string;
   email: string;
+  userType?: UserType;
   roles: string[];
 }
 
@@ -17,6 +19,7 @@ export interface MeUser {
   email: string;
   universityCode?: string | null;
   isActive: boolean;
+  userType?: UserType;
   roles: string[];
 }
 

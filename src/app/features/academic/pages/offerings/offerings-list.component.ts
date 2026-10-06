@@ -8,6 +8,7 @@ import {
   PersonOption as LookupPerson,
   LookupService,
 } from '../../../../core/lookup/lookup.service';
+import { UserType } from '../../../../core/auth/user-type';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { OfferingCardsComponent } from '../../components/offering-cards/offering-cards.component';
 import {
@@ -56,7 +57,9 @@ export class OfferingsListComponent {
 
   constructor() {
     this.lookup.courses().subscribe({ next: (c) => this.courses.set(c) });
-    this.lookup.people({ canLead: true }).subscribe({ next: (i) => this.instructors.set(i) });
+    this.lookup
+      .people({ userType: UserType.Professor })
+      .subscribe({ next: (i) => this.instructors.set(i) });
     // The list strictly follows the global year + term.
     effect(() => {
       this.academic.yearId();

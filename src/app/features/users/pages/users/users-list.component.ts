@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -14,6 +14,7 @@ import { UsersCardsComponent } from '../../components/users-cards/users-cards.co
 import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
 import { UsersTableComponent } from '../../components/users-table/users-table.component';
 import { Role, User } from '../../models/user.models';
+import { UserType } from '../../../../core/auth/user-type';
 import { RolesService } from '../../services/roles.service';
 import { UsersService } from '../../services/users.service';
 
@@ -44,14 +45,10 @@ export class UsersListComponent {
 
   readonly items = signal<User[]>([]);
   readonly roles = signal<Role[]>([]);
-  readonly enrollableRoles = computed(() =>
-    this.roles()
-      .filter((r) => r.canEnroll)
-      .map((r) => r.name),
-  );
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterRole = signal('');
+  readonly filterUserType = signal('');
   readonly filterActive = signal('');
   readonly page = signal(1);
   readonly pageSize = signal(10);
@@ -98,6 +95,8 @@ export class UsersListComponent {
       .list({
         searchTerm: this.search() || undefined,
         roleName: this.filterRole() || undefined,
+        userType:
+          this.filterUserType() === '' ? undefined : (Number(this.filterUserType()) as UserType),
         isActive: this.filterActive() === '' ? undefined : this.filterActive() === 'true',
         page: this.page(),
         pageSize: this.pageSize(),
@@ -123,6 +122,12 @@ export class UsersListComponent {
 
   onFilterRole(value: string): void {
     this.filterRole.set(value);
+    this.page.set(1);
+    this.load();
+  }
+
+  onFilterUserType(value: string): void {
+    this.filterUserType.set(value);
     this.page.set(1);
     this.load();
   }
@@ -170,12 +175,14 @@ export class UsersListComponent {
       ? this.api.update(editing.id, {
           name: value.name.trim(),
           universityCode: value.universityCode.trim() || null,
+          userType: value.userType,
         })
       : this.api.create({
           name: value.name.trim(),
           email: value.email.trim(),
           password: value.password,
           roleName: value.roleName,
+          userType: value.userType,
           universityCode: value.universityCode.trim() || null,
         });
     req.subscribe({

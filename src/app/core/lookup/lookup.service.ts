@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../api/api-models';
+import { UserType } from '../auth/user-type';
 
 export interface OfferingOption {
   id: string;
@@ -54,10 +55,8 @@ export interface WeekOption {
   title: string;
 }
 
-export interface PeopleCapabilityFilter {
-  canEnroll?: boolean;
-  canTeach?: boolean;
-  canLead?: boolean;
+export interface PeopleFilter {
+  userType?: UserType;
 }
 
 export interface PersonOption {
@@ -118,14 +117,10 @@ export class LookupService {
     return this.get<WeekOption>('weeks', params);
   }
 
-  people(
-    filter: PeopleCapabilityFilter,
-    searchTerm?: string,
-  ): Observable<PersonOption[]> {
+  people(filter: PeopleFilter, searchTerm?: string): Observable<PersonOption[]> {
     let params = new HttpParams();
-    if (filter.canEnroll) params = params.set('canEnroll', 'true');
-    if (filter.canTeach) params = params.set('canTeach', 'true');
-    if (filter.canLead) params = params.set('canLead', 'true');
+    if (filter.userType !== undefined && filter.userType !== null)
+      params = params.set('userType', String(filter.userType));
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     return this.get<PersonOption>('people', params);
   }

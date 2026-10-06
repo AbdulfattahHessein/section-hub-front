@@ -2,9 +2,6 @@ export interface Role {
   id: string;
   name: string;
   description?: string | null;
-  canEnroll: boolean;
-  canTeach: boolean;
-  canLead: boolean;
   usersCount: number;
   permissionsCount: number;
 }
@@ -19,18 +16,12 @@ export interface RoleDetails {
   id: string;
   name: string;
   description?: string | null;
-  canEnroll: boolean;
-  canTeach: boolean;
-  canLead: boolean;
   permissions: RolePermissionRef[];
 }
 
 export interface RolePayload {
   name: string;
   description?: string | null;
-  canEnroll: boolean;
-  canTeach: boolean;
-  canLead: boolean;
 }
 
 export interface Permission {

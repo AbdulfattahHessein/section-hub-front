@@ -22,33 +22,6 @@
           class="textarea w-full"
         ></textarea>
       </fieldset>
-      <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
-        <legend class="fieldset-legend">{{ 'roles.capabilities' | translate }}</legend>
-        <label class="flex cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            class="checkbox checkbox-primary"
-            [formControl]="form.controls.canEnroll"
-          />
-          {{ 'roles.canEnroll' | translate }}
-        </label>
-        <label class="flex cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            class="checkbox checkbox-primary"
-            [formControl]="form.controls.canTeach"
-          />
-          {{ 'roles.canTeach' | translate }}
-        </label>
-        <label class="flex cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            class="checkbox checkbox-primary"
-            [formControl]="form.controls.canLead"
-          />
-          {{ 'roles.canLead' | translate }}
-        </label>
-      </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}

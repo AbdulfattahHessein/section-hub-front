@@ -6,17 +6,6 @@
     @if (row.description) {
       <div class="text-sm text-base-content/70">{{ row.description }}</div>
     }
-    <div class="flex flex-wrap gap-1">
-      @if (row.canEnroll) {
-        <span class="badge badge-soft badge-success">{{ 'roles.canEnroll' | translate }}</span>
-      }
-      @if (row.canTeach) {
-        <span class="badge badge-soft badge-primary">{{ 'roles.canTeach' | translate }}</span>
-      }
-      @if (row.canLead) {
-        <span class="badge badge-soft badge-warning">{{ 'roles.canLead' | translate }}</span>
-      }
-    </div>
     <div class="m-card-row">
       <span class="m-card-label"
         >{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span

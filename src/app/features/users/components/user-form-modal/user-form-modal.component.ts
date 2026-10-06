@@ -1,6 +1,7 @@
 import { Component, OnInit, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { UserType } from '../../../../core/auth/user-type';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
 import { Role, User } from '../../models/user.models';
 
@@ -9,6 +10,7 @@ export interface UserFormValue {
   email: string;
   password: string;
   roleName: string;
+  userType: UserType;
   universityCode: string;
 }
 
@@ -25,6 +27,8 @@ export class UserFormModalComponent implements OnInit {
 
   readonly closed = output<void>();
   readonly submitted = output<UserFormValue>();
+
+  protected readonly UserType = UserType;
 
   readonly form = new FormGroup({
     name: new FormControl<string>('', {
@@ -43,6 +47,10 @@ export class UserFormModalComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required],
     }),
+    userType: new FormControl<UserType>(UserType.Student, {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
     universityCode: new FormControl<string>('', { nonNullable: true }),
   });
 
@@ -56,17 +64,18 @@ export class UserFormModalComponent implements OnInit {
         email: editing.email,
         password: '',
         roleName: editing.roles[0] ?? fallbackRole,
+        userType: editing.userType ?? UserType.None,
         universityCode: editing.universityCode ?? '',
       });
-      // Backend update supports name + code only; identity fields are fixed.
+      // Backend update supports name + code + type; email/role are fixed.
       this.form.controls.email.disable();
       this.form.controls.password.disable();
       this.form.controls.roleName.disable();
     }
-    // University code is mandatory for enrollable roles (backend rule).
-    this.form.controls.roleName.valueChanges.subscribe((role) => {
+    // University code is mandatory for students (backend rule).
+    this.form.controls.userType.valueChanges.subscribe((userType) => {
       const code = this.form.controls.universityCode;
-      if (this.roleCanEnroll(role)) {
+      if (userType === UserType.Student) {
         code.setValidators([Validators.required, Validators.maxLength(50)]);
       } else {
         code.setValidators([Validators.maxLength(50)]);
@@ -75,11 +84,8 @@ export class UserFormModalComponent implements OnInit {
     });
     if (!editing) {
       this.form.controls.roleName.setValue(fallbackRole);
+      this.form.controls.userType.setValue(UserType.Student);
     }
-  }
-
-  roleCanEnroll(name: string | null): boolean {
-    return this.roles().some((r) => r.name === name && r.canEnroll);
   }
 
   submit(): void {

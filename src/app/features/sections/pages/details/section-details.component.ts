@@ -8,6 +8,7 @@ import {
   LookupService,
   VenueOption,
 } from '../../../../core/lookup/lookup.service';
+import { UserType } from '../../../../core/auth/user-type';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { EnrollModalComponent } from '../../components/enroll-modal/enroll-modal.component';
 import {
@@ -97,8 +98,12 @@ export class SectionDetailsComponent {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.sectionId.set(id);
     this.lookup.venues().subscribe({ next: (v) => this.venues.set(v) });
-    this.lookup.people({ canTeach: true }).subscribe({ next: (t) => this.tas.set(t) });
-    this.lookup.people({ canEnroll: true }).subscribe({ next: (s) => this.students.set(s) });
+    this.lookup
+      .people({ userType: UserType.TeachingAssistant })
+      .subscribe({ next: (t) => this.tas.set(t) });
+    this.lookup
+      .people({ userType: UserType.Student })
+      .subscribe({ next: (s) => this.students.set(s) });
     this.loadAll();
   }
 

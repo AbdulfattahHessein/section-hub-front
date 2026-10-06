@@ -37,6 +37,15 @@
         </fieldset>
       }
       <fieldset class="fieldset">
+        <label class="label">{{ 'users.userType' | translate }}</label>
+        <select [formControl]="form.controls.userType" class="select w-full">
+          <option [ngValue]="UserType.None">{{ 'users.userTypes.none' | translate }}</option>
+          <option [ngValue]="UserType.Student">{{ 'users.userTypes.student' | translate }}</option>
+          <option [ngValue]="UserType.Professor">{{ 'users.userTypes.professor' | translate }}</option>
+          <option [ngValue]="UserType.TeachingAssistant">{{ 'users.userTypes.teachingAssistant' | translate }}</option>
+        </select>
+      </fieldset>
+      <fieldset class="fieldset">
         <label class="label">{{ 'users.universityCode' | translate }}</label>
         <input
           type="text"

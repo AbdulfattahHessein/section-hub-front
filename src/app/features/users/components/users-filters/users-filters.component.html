@@ -1,4 +1,4 @@
-<div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+<div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
   <input
     type="search"
     [value]="search()"
@@ -15,6 +15,17 @@
     @for (r of roles(); track r.id) {
       <option [value]="r.name">{{ r.name }}</option>
     }
+  </select>
+  <select
+    [value]="filterUserType()"
+    (change)="filterUserTypeChange.emit($any($event.target).value)"
+    class="select w-full"
+  >
+    <option value="">{{ 'users.allUserTypes' | translate }}</option>
+    <option value="0">{{ 'users.userTypes.none' | translate }}</option>
+    <option value="1">{{ 'users.userTypes.student' | translate }}</option>
+    <option value="2">{{ 'users.userTypes.professor' | translate }}</option>
+    <option value="3">{{ 'users.userTypes.teachingAssistant' | translate }}</option>
   </select>
   <select
     [value]="filterActive()"

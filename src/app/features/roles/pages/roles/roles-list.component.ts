@@ -84,9 +84,6 @@ export class RolesListComponent {
     const payload = {
       name: value.name.trim(),
       description: value.description.trim() || null,
-      canEnroll: value.canEnroll,
-      canTeach: value.canTeach,
-      canLead: value.canLead,
     };
     this.saving.set(true);
     const req = this.editing()

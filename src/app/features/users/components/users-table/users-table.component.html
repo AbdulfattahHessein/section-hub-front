@@ -42,7 +42,6 @@
         <td class="cell-actions">
           <app-user-actions-menu
             [user]="row"
-            [enrollableRoles]="enrollableRoles()"
             [opened]="openMenuId() === row.id"
             (toggled)="menuToggled.emit(row.id)"
             (edit)="edit.emit(row)"

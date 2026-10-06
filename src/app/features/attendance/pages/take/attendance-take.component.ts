@@ -9,6 +9,7 @@ import {
   LookupService,
   PersonOption as LookupPerson,
 } from '../../../../core/lookup/lookup.service';
+import { UserType } from '../../../../core/auth/user-type';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { Session } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
@@ -66,7 +67,9 @@ export class AttendanceTakeComponent {
     const id = this.route.snapshot.paramMap.get('sessionId') ?? '';
     this.sessionId.set(id);
     this.sessionsApi.get(id).subscribe({ next: (s) => this.session.set(s) });
-    this.lookup.people({ canEnroll: true }).subscribe({ next: (s) => this.students.set(s) });
+    this.lookup
+      .people({ userType: UserType.Student })
+      .subscribe({ next: (s) => this.students.set(s) });
     this.load();
   }
 

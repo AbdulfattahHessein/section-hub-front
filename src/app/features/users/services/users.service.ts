@@ -16,6 +16,7 @@ export class UsersService {
       .set('pageSize', filter.pageSize);
     if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
     if (filter.roleName) params = params.set('roleName', filter.roleName);
+    if (filter.userType !== undefined) params = params.set('userType', String(filter.userType));
     if (filter.isActive !== undefined) params = params.set('isActive', filter.isActive);
     return this.http
       .get<ApiResponse<PagedList<User>>>(this.base, { params })
