@@ -6,7 +6,7 @@
   <button
     type="button"
     (click)="$event.stopPropagation(); toggled.emit()"
-    class="btn btn-square btn-outline btn-sm"
+    class="btn btn-square btn-ghost btn-sm"
     aria-haspopup="menu"
     [attr.aria-expanded]="opened()"
     [attr.aria-label]="'common.actions' | translate"
