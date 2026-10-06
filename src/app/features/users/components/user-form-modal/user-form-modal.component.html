@@ -3,16 +3,16 @@
     <h3 class="text-lg font-bold">
       {{ editing() ? ('users.editUser' | translate) : ('users.newUser' | translate) }}
     </h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="userForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'users.name' | translate }}</label>
-        <input type="text" [formControl]="form.controls.name" class="input w-full" />
+        <input type="text" [formField]="userForm.name" class="input w-full" />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'users.email' | translate }}</label>
         <input
           type="email"
-          [formControl]="form.controls.email"
+          [formField]="userForm.email"
           dir="ltr"
           class="input w-full text-left"
         />
@@ -22,14 +22,14 @@
           <label class="label">{{ 'users.password' | translate }}</label>
           <input
             type="password"
-            [formControl]="form.controls.password"
+            [formField]="userForm.password"
             dir="ltr"
             class="input w-full text-left"
           />
         </fieldset>
         <fieldset class="fieldset">
           <label class="label">{{ 'users.role' | translate }}</label>
-          <select [formControl]="form.controls.roleName" class="select w-full">
+          <select [formField]="userForm.roleName" class="select w-full">
             @for (r of roles(); track r.id) {
               <option [value]="r.name">{{ r.name }}</option>
             }
@@ -38,18 +38,18 @@
       }
       <fieldset class="fieldset">
         <label class="label">{{ 'users.userType' | translate }}</label>
-        <select [formControl]="form.controls.userType" class="select w-full">
-          <option [ngValue]="UserType.None">{{ 'users.userTypes.none' | translate }}</option>
-          <option [ngValue]="UserType.Student">{{ 'users.userTypes.student' | translate }}</option>
-          <option [ngValue]="UserType.Professor">{{ 'users.userTypes.professor' | translate }}</option>
-          <option [ngValue]="UserType.TeachingAssistant">{{ 'users.userTypes.teachingAssistant' | translate }}</option>
+        <select [formField]="userForm.userType" class="select w-full">
+          <option [value]="UserType.None">{{ 'users.userTypes.none' | translate }}</option>
+          <option [value]="UserType.Student">{{ 'users.userTypes.student' | translate }}</option>
+          <option [value]="UserType.Professor">{{ 'users.userTypes.professor' | translate }}</option>
+          <option [value]="UserType.TeachingAssistant">{{ 'users.userTypes.teachingAssistant' | translate }}</option>
         </select>
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'users.universityCode' | translate }}</label>
         <input
           type="text"
-          [formControl]="form.controls.universityCode"
+          [formField]="userForm.universityCode"
           dir="ltr"
           class="input w-full text-left"
         />

@@ -2,10 +2,10 @@
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'sections.substitute' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ target().effectiveTA_Name }}</p>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="substituteForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.substituteTA' | translate }}</label>
-        <select [formControl]="form.controls.taId" class="select w-full">
+        <select [formField]="substituteForm.taId" class="select w-full">
           <option value="">{{ 'common.empty' | translate }}</option>
           @for (t of tas(); track t.id) {
             <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
@@ -14,7 +14,7 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formControl]="form.controls.changeReason" class="input w-full" />
+        <input type="text" [formField]="substituteForm.changeReason" class="input w-full" />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

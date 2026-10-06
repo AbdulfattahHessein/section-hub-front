@@ -1,7 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Session, SessionStatus } from '../../models/section.models';
 
@@ -14,10 +15,20 @@ export interface UpdateSessionFormValue {
   changeReason: string;
 }
 
+// Native <select> values are strings; status is numeric and converted on submit.
+interface UpdateSessionFormModel {
+  venueId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+  changeReason: string;
+}
+
 @Component({
   selector: 'app-update-session-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './update-session-modal.component.html',
 })
 export class UpdateSessionModalComponent implements OnInit {
@@ -28,56 +39,69 @@ export class UpdateSessionModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<UpdateSessionFormValue>();
 
+  // Completed is system-set only; manual choices exclude it.
   protected readonly statuses = [
     SessionStatus.Scheduled,
     SessionStatus.Rescheduled,
     SessionStatus.Cancelled,
     SessionStatus.Makeup,
-    SessionStatus.Completed,
   ];
 
-  readonly form = new FormGroup({
-    venueId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    date: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    startTime: new FormControl<string>('10:00', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    endTime: new FormControl<string>('12:00', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    status: new FormControl<SessionStatus>(SessionStatus.Rescheduled, {
-      nonNullable: true,
-    }),
-    changeReason: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
-    }),
+  private readonly model = signal<UpdateSessionFormModel>({
+    venueId: '',
+    date: '',
+    startTime: '10:00',
+    endTime: '12:00',
+    status: String(SessionStatus.Rescheduled),
+    changeReason: '',
   });
 
-  constructor() {
-    // Backend requires a reason for any status except Scheduled.
-    this.form.controls.status.valueChanges.subscribe((s) => {
-      const reason = this.form.controls.changeReason;
-      if (s === SessionStatus.Scheduled) {
-        reason.setValidators([Validators.maxLength(500)]);
-      } else {
-        reason.setValidators([Validators.required, Validators.maxLength(500)]);
-      }
-      reason.updateValueAndValidity();
-    });
-  }
+  readonly updateForm = form(
+    this.model,
+    (p) => {
+      required(p.venueId);
+      required(p.date);
+      required(p.startTime);
+      required(p.endTime);
+      timeRange(p.startTime, p.endTime);
+      maxLength(p.changeReason, 500);
+      // Backend requires a reason for any status except Scheduled.
+      applyWhen(
+        p.changeReason,
+        ({ valueOf }) => valueOf(p.status) !== String(SessionStatus.Scheduled),
+        (r) => {
+          required(r);
+        },
+      );
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({
+            venueId: v.venueId,
+            date: v.date,
+            startTime: v.startTime,
+            endTime: v.endTime,
+            status: Number(v.status) as SessionStatus,
+            changeReason: v.changeReason.trim(),
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const target = this.target();
-    this.form.reset({
+    this.model.set({
       venueId: target.venueId,
       date: target.date,
       startTime: target.startTime.slice(0, 5),
       endTime: target.endTime.slice(0, 5),
-      status:
+      status: String(
         target.status === SessionStatus.Scheduled ? SessionStatus.Rescheduled : target.status,
+      ),
       changeReason: target.changeReason ?? '',
     });
   }
@@ -95,14 +119,5 @@ export class UpdateSessionModalComponent implements OnInit {
       case SessionStatus.Completed:
         return 'sections.completed';
     }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ ...v, changeReason: v.changeReason.trim() });
   }
 }

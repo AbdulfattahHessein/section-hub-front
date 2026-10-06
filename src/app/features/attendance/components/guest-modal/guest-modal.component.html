@@ -1,10 +1,10 @@
 <div class="modal modal-open" (click)="closed.emit()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'attendance.addGuest' | translate }}</h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="guestForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'users.name' | translate }}</label>
-        <select [formControl]="form.controls.studentId" class="select w-full">
+        <select [formField]="guestForm.studentId" class="select w-full">
           <option value="">{{ 'common.empty' | translate }}</option>
           @for (s of students(); track s.id) {
             <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>

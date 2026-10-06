@@ -1,7 +1,7 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, disabled, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { CurriculumWeek } from '../../models/curriculum.models';
 
 export interface WeekFormValue {
@@ -14,7 +14,7 @@ export interface WeekFormValue {
 @Component({
   selector: 'app-week-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './week-form-modal.component.html',
 })
 export class WeekFormModalComponent implements OnInit {
@@ -26,48 +26,51 @@ export class WeekFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<WeekFormValue>();
 
-  readonly form = new FormGroup({
-    courseOfferingId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    weekNumber: new FormControl<number>(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1)],
-    }),
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    objectives: new FormControl<string>('', { nonNullable: true }),
+  private readonly model = signal<WeekFormValue>({
+    courseOfferingId: '',
+    weekNumber: 1,
+    title: '',
+    objectives: '',
   });
+
+  readonly weekForm = form(
+    this.model,
+    (p) => {
+      required(p.courseOfferingId);
+      required(p.weekNumber);
+      min(p.weekNumber, 1);
+      required(p.title);
+      maxLength(p.title, 256);
+      // Offering is fixed context (no input); always submitted from the model.
+      disabled(p.courseOfferingId);
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({ ...v, weekNumber: Number(v.weekNumber) });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.model.set({
         courseOfferingId: editing.courseOfferingId,
         weekNumber: editing.weekNumber,
         title: editing.title,
         objectives: editing.objectives ?? '',
       });
     } else {
-      this.form.reset({
+      this.model.set({
         courseOfferingId: this.defaultOfferingId(),
         weekNumber: this.defaultWeekNumber(),
         title: '',
         objectives: '',
       });
     }
-    this.form.controls.courseOfferingId.disable();
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ ...v, weekNumber: Number(v.weekNumber) });
   }
 }

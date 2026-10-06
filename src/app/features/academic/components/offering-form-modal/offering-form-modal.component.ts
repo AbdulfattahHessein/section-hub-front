@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, disabled, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import {
   CourseOption,
   PersonOption,
@@ -19,7 +20,7 @@ export interface OfferingFormValue {
 @Component({
   selector: 'app-offering-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './offering-form-modal.component.html',
 })
 export class OfferingFormModalComponent implements OnInit {
@@ -35,46 +36,53 @@ export class OfferingFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<OfferingFormValue>();
 
-  readonly form = new FormGroup({
-    courseId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    termId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    leadInstructorId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    yearWorkMaxScore: new FormControl<number>(20, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0.01)],
-    }),
+  private readonly isEditing = signal(false);
+
+  private readonly model = signal<OfferingFormValue>({
+    courseId: '',
+    termId: '',
+    leadInstructorId: '',
+    yearWorkMaxScore: 20,
   });
+
+  readonly offeringForm = form(
+    this.model,
+    (p) => {
+      required(p.courseId);
+      required(p.termId);
+      required(p.leadInstructorId);
+      required(p.yearWorkMaxScore);
+      min(p.yearWorkMaxScore, 0.5);
+      multipleOf(p.yearWorkMaxScore, 0.5);
+      // The term is fixed to the global selection; course/term are fixed on edit.
+      disabled(p.termId);
+      disabled(p.courseId, { when: () => this.isEditing() });
+    },
+    {
+      submission: {
+        action: async () => {
+          // Read from the model: disabled fields are fixed values the parent needs.
+          this.submitted.emit({ ...this.model() });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
       // Backend update supports instructor + score only; course/term are fixed.
-      this.form.reset({
+      this.isEditing.set(true);
+      this.model.set({
         courseId: editing.courseId,
         termId: editing.termId,
         leadInstructorId: editing.leadInstructorId,
         yearWorkMaxScore: editing.yearWorkMaxScore,
       });
-      this.form.controls.courseId.disable();
-      this.form.controls.termId.disable();
     } else {
       // The term is fixed to the global selection.
-      this.form.reset({
-        courseId: '',
-        termId: this.defaultTermId(),
-        leadInstructorId: '',
-        yearWorkMaxScore: 20,
-      });
-      this.form.controls.termId.disable();
+      this.model.update((m) => ({ ...m, termId: this.defaultTermId() }));
     }
   }
 
@@ -88,13 +96,5 @@ export class OfferingFormModalComponent implements OnInit {
 
   termLabel(t: TermOption): string {
     return `${t.academicYearName} — ${this.translate.instant(this.termTypeKey(t.termType))}`;
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }

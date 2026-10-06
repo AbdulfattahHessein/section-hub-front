@@ -1,23 +1,30 @@
 <div class="modal modal-open" (click)="closed.emit()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'curriculum.addNotice' | translate }}</h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="noticeForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.title' | translate }}</label>
-        <select
-          [formControl]="form.controls.sectionIds"
-          multiple
-          size="4"
-          class="select w-full min-h-24"
-        >
+        <span class="label">{{ 'sections.title' | translate }}</span>
+        <div class="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border border-base-300 p-2">
           @for (s of sections(); track s.id) {
-            <option [value]="s.id">{{ s.sectionNumber }}</option>
+            <label class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-base-200">
+              <input
+                type="checkbox"
+                class="checkbox checkbox-primary checkbox-sm"
+                [checked]="isSelected(s.id)"
+                [disabled]="isEditing()"
+                (change)="toggle(s.id)"
+              />
+              {{ s.sectionNumber }}
+            </label>
           }
-        </select>
+        </div>
+        @if (noticeForm.sectionIds().invalid() && noticeForm.sectionIds().touched()) {
+          <app-input-error [errors]="noticeForm.sectionIds().errors()" />
+        }
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.noticeContent' | translate }}</label>
-        <textarea [formControl]="form.controls.content" rows="3" class="textarea w-full"></textarea>
+        <textarea [formField]="noticeForm.content" rows="3" class="textarea w-full"></textarea>
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

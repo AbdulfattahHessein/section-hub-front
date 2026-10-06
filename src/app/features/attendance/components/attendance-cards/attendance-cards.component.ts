@@ -1,7 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
 import { AttendanceMark } from '../attendance-table/attendance-table.component';
@@ -9,7 +9,7 @@ import { AttendanceMark } from '../attendance-table/attendance-table.component';
 @Component({
   selector: 'app-attendance-cards',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe],
   templateUrl: './attendance-cards.component.html',
 })
 export class AttendanceCardsComponent {
@@ -21,12 +21,28 @@ export class AttendanceCardsComponent {
   readonly mark = output<AttendanceMark>();
 
   protected readonly excuseTargetId = signal<string | null>(null);
-  protected readonly excuseForm = new FormGroup({
-    reason: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
-    }),
-  });
+
+  private readonly model = signal({ reason: '' });
+
+  protected readonly excuseForm = form(
+    this.model,
+    (p) => {
+      required(p.reason);
+      maxLength(p.reason, 500);
+    },
+    {
+      submission: {
+        action: async () => {
+          const targetId = this.excuseTargetId();
+          if (!targetId) return undefined;
+          const reason = this.model().reason.trim();
+          this.excuseTargetId.set(null);
+          this.mark.emit({ studentId: targetId, status: AttendanceStatus.Excused, reason });
+          return undefined;
+        },
+      },
+    },
+  );
 
   protected isExcusedWithReason = (row: AttendanceRow) =>
     row.status === AttendanceStatus.Excused && !!row.excusedReason;
@@ -34,20 +50,10 @@ export class AttendanceCardsComponent {
   setStatus(row: AttendanceRow, status: AttendanceStatus): void {
     if (status === AttendanceStatus.Excused) {
       this.excuseTargetId.set(row.studentId);
-      this.excuseForm.reset({ reason: row.excusedReason ?? '' });
+      this.excuseForm().reset({ reason: row.excusedReason ?? '' });
       return;
     }
     this.excuseTargetId.set(null);
     this.mark.emit({ studentId: row.studentId, status, reason: null });
-  }
-
-  submitExcuse(row: AttendanceRow): void {
-    if (this.excuseForm.invalid) {
-      this.excuseForm.markAllAsTouched();
-      return;
-    }
-    const reason = this.excuseForm.getRawValue().reason.trim();
-    this.excuseTargetId.set(null);
-    this.mark.emit({ studentId: row.studentId, status: AttendanceStatus.Excused, reason });
   }
 }

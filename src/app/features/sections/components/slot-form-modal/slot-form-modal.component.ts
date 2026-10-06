@@ -1,7 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Slot, WeekDays } from '../../models/section.models';
 
@@ -12,10 +13,18 @@ export interface SlotFormValue {
   endTime: string;
 }
 
+// Native <select> values are strings; dayOfWeek is numeric and converted on submit.
+interface SlotFormModel {
+  venueId: string;
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+}
+
 @Component({
   selector: 'app-slot-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './slot-form-modal.component.html',
 })
 export class SlotFormModalComponent implements OnInit {
@@ -28,25 +37,44 @@ export class SlotFormModalComponent implements OnInit {
 
   protected readonly weekDays = WeekDays;
 
-  readonly form = new FormGroup({
-    venueId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    dayOfWeek: new FormControl<number>(6, { nonNullable: true, validators: [Validators.required] }),
-    startTime: new FormControl<string>('10:00', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    endTime: new FormControl<string>('12:00', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
+  private readonly model = signal<SlotFormModel>({
+    venueId: '',
+    dayOfWeek: '6',
+    startTime: '10:00',
+    endTime: '12:00',
   });
+
+  readonly slotForm = form(
+    this.model,
+    (p) => {
+      required(p.venueId);
+      required(p.dayOfWeek);
+      required(p.startTime);
+      required(p.endTime);
+      timeRange(p.startTime, p.endTime);
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({
+            venueId: v.venueId,
+            dayOfWeek: Number(v.dayOfWeek),
+            startTime: v.startTime,
+            endTime: v.endTime,
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.model.set({
         venueId: editing.venueId,
-        dayOfWeek: editing.dayOfWeek,
+        dayOfWeek: String(editing.dayOfWeek),
         startTime: editing.startTime.slice(0, 5),
         endTime: editing.endTime.slice(0, 5),
       });
@@ -65,14 +93,5 @@ export class SlotFormModalComponent implements OnInit {
         'days.saturday',
       ][d] ?? ''
     );
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ ...v, dayOfWeek: Number(v.dayOfWeek) });
   }
 }

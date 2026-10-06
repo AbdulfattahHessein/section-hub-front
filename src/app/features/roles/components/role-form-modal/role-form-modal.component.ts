@@ -1,7 +1,7 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Role } from '../../models/role.models';
 
 export interface RoleFormValue {
@@ -12,7 +12,7 @@ export interface RoleFormValue {
 @Component({
   selector: 'app-role-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './role-form-modal.component.html',
 })
 export class RoleFormModalComponent implements OnInit {
@@ -22,32 +22,32 @@ export class RoleFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<RoleFormValue>();
 
-  readonly form = new FormGroup({
-    name: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(64)],
-    }),
-    description: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.maxLength(500)],
-    }),
-  });
+  private readonly model = signal<RoleFormValue>({ name: '', description: '' });
+
+  readonly roleForm = form(
+    this.model,
+    (p) => {
+      required(p.name);
+      maxLength(p.name, 64);
+      maxLength(p.description, 500);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          this.submitted.emit({ ...f().value() });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.model.set({
         name: editing.name,
         description: editing.description ?? '',
       });
     }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }

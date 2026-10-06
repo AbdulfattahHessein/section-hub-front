@@ -1,8 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, applyWhen, disabled, form, maxLength, minLength, required, email } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserType } from '../../../../core/auth/user-type';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Role, User } from '../../models/user.models';
 
 export interface UserFormValue {
@@ -14,10 +14,20 @@ export interface UserFormValue {
   universityCode: string;
 }
 
+// Native <select> values are strings; userType is numeric and converted on submit.
+interface UserFormModel {
+  name: string;
+  email: string;
+  password: string;
+  roleName: string;
+  userType: string;
+  universityCode: string;
+}
+
 @Component({
   selector: 'app-user-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './user-form-modal.component.html',
 })
 export class UserFormModalComponent implements OnInit {
@@ -30,69 +40,84 @@ export class UserFormModalComponent implements OnInit {
 
   protected readonly UserType = UserType;
 
-  readonly form = new FormGroup({
-    name: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    email: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email, Validators.maxLength(320)],
-    }),
-    password: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128)],
-    }),
-    roleName: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    userType: new FormControl<UserType>(UserType.Student, {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    universityCode: new FormControl<string>('', { nonNullable: true }),
+  private readonly isEditing = signal(false);
+
+  private readonly model = signal<UserFormModel>({
+    name: '',
+    email: '',
+    password: '',
+    roleName: '',
+    userType: String(UserType.Student),
+    universityCode: '',
   });
+
+  readonly userForm = form(
+    this.model,
+    (p) => {
+      required(p.name);
+      maxLength(p.name, 256);
+      required(p.email);
+      email(p.email);
+      maxLength(p.email, 320);
+      required(p.password);
+      minLength(p.password, 8);
+      maxLength(p.password, 128);
+      required(p.roleName);
+      required(p.userType);
+      maxLength(p.universityCode, 50);
+      // University code is mandatory for students (backend rule).
+      applyWhen(
+        p.universityCode,
+        ({ valueOf }) => valueOf(p.userType) === String(UserType.Student),
+        (c) => {
+          required(c);
+        },
+      );
+      // Backend update supports name + code + type; email/role/password are fixed.
+      // Hidden inputs in edit mode must be disabled or their `required` blocks submit.
+      disabled(p.email, { when: () => this.isEditing() });
+      disabled(p.password, { when: () => this.isEditing() });
+      disabled(p.roleName, { when: () => this.isEditing() });
+    },
+    {
+      submission: {
+        action: async () => {
+          // Read from the model: edit-disabled fields are still part of the payload shape.
+          const v = this.model();
+          this.submitted.emit({
+            name: v.name,
+            email: v.email,
+            password: v.password,
+            roleName: v.roleName,
+            userType: Number(v.userType) as UserType,
+            universityCode: v.universityCode,
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     // Default role comes from the live roles list, never a hardcoded name.
     const fallbackRole = this.roles()[0]?.name ?? '';
     if (editing) {
-      this.form.reset({
+      this.isEditing.set(true);
+      this.model.set({
         name: editing.name,
         email: editing.email,
         password: '',
         roleName: editing.roles[0] ?? fallbackRole,
-        userType: editing.userType ?? UserType.None,
+        userType: String(editing.userType ?? UserType.None),
         universityCode: editing.universityCode ?? '',
       });
-      // Backend update supports name + code + type; email/role are fixed.
-      this.form.controls.email.disable();
-      this.form.controls.password.disable();
-      this.form.controls.roleName.disable();
+    } else {
+      this.model.update((m) => ({
+        ...m,
+        roleName: fallbackRole,
+        userType: String(UserType.Student),
+      }));
     }
-    // University code is mandatory for students (backend rule).
-    this.form.controls.userType.valueChanges.subscribe((userType) => {
-      const code = this.form.controls.universityCode;
-      if (userType === UserType.Student) {
-        code.setValidators([Validators.required, Validators.maxLength(50)]);
-      } else {
-        code.setValidators([Validators.maxLength(50)]);
-      }
-      code.updateValueAndValidity();
-    });
-    if (!editing) {
-      this.form.controls.roleName.setValue(fallbackRole);
-      this.form.controls.userType.setValue(UserType.Student);
-    }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }

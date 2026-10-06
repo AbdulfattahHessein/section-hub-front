@@ -1,35 +1,36 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 
 @Component({
   selector: 'app-enroll-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './enroll-modal.component.html',
 })
-export class EnrollModalComponent implements OnInit {
+export class EnrollModalComponent {
   readonly students = input.required<PersonOption[]>();
   readonly saving = input<boolean>(false);
 
   readonly closed = output<void>();
   readonly submitted = output<string>();
 
-  readonly form = new FormGroup({
-    studentId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-  });
+  private readonly model = signal({ studentId: '' });
 
-  ngOnInit(): void {
-    this.form.reset({ studentId: '' });
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue().studentId);
-  }
+  readonly enrollForm = form(
+    this.model,
+    (p) => {
+      required(p.studentId);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          this.submitted.emit(f().value().studentId);
+          return undefined;
+        },
+      },
+    },
+  );
 }

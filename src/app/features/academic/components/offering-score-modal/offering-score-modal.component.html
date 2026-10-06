@@ -2,13 +2,12 @@
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'academic.editYearWork' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ target().courseCode }} — {{ target().courseTitle }}</p>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="scoreForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.maxScore' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.yearWorkMaxScore"
-          min="0.01"
+          [formField]="scoreForm.yearWorkMaxScore"
           step="0.5"
           dir="ltr"
           class="input w-full text-left"

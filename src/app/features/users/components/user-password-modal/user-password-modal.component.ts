@@ -1,12 +1,12 @@
-import { Component, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 
 @Component({
   selector: 'app-user-password-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './user-password-modal.component.html',
 })
 export class UserPasswordModalComponent {
@@ -16,18 +16,22 @@ export class UserPasswordModalComponent {
   readonly closed = output<void>();
   readonly saved = output<string>();
 
-  protected readonly passwordForm = new FormGroup({
-    newPassword: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(128)],
-    }),
-  });
+  private readonly model = signal({ newPassword: '' });
 
-  save(): void {
-    if (this.passwordForm.invalid) {
-      this.passwordForm.markAllAsTouched();
-      return;
-    }
-    this.saved.emit(this.passwordForm.getRawValue().newPassword);
-  }
+  protected readonly passwordForm = form(
+    this.model,
+    (p) => {
+      required(p.newPassword);
+      minLength(p.newPassword, 8);
+      maxLength(p.newPassword, 128);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          this.saved.emit(f().value().newPassword);
+          return undefined;
+        },
+      },
+    },
+  );
 }

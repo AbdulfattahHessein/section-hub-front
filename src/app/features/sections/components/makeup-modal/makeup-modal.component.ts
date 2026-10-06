@@ -1,7 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 
 export interface MakeupFormValue {
@@ -10,68 +11,59 @@ export interface MakeupFormValue {
   date: string;
   startTime: string;
   endTime: string;
-  effectiveTA_Id: string | null;
   changeReason: string;
 }
 
 @Component({
   selector: 'app-makeup-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './makeup-modal.component.html',
 })
-export class MakeupModalComponent implements OnInit {
+export class MakeupModalComponent {
   readonly venues = input.required<VenueOption[]>();
   readonly saving = input<boolean>(false);
 
   readonly closed = output<void>();
   readonly submitted = output<MakeupFormValue>();
 
-  readonly form = new FormGroup({
-    weekNumber: new FormControl<number>(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1)],
-    }),
-    venueId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    date: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    startTime: new FormControl<string>('10:00', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    endTime: new FormControl<string>('12:00', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    effectiveTA_Id: new FormControl<string>('', { nonNullable: true }),
-    changeReason: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
-    }),
+  private readonly model = signal({
+    weekNumber: 1,
+    venueId: '',
+    date: '',
+    startTime: '10:00',
+    endTime: '12:00',
+    changeReason: '',
   });
 
-  ngOnInit(): void {
-    this.form.reset({
-      weekNumber: 1,
-      venueId: '',
-      date: '',
-      startTime: '10:00',
-      endTime: '12:00',
-      effectiveTA_Id: '',
-      changeReason: '',
-    });
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({
-      ...v,
-      weekNumber: Number(v.weekNumber),
-      effectiveTA_Id: v.effectiveTA_Id || null,
-      changeReason: v.changeReason.trim(),
-    });
-  }
+  readonly makeupForm = form(
+    this.model,
+    (p) => {
+      required(p.weekNumber);
+      min(p.weekNumber, 1);
+      required(p.venueId);
+      required(p.date);
+      required(p.startTime);
+      required(p.endTime);
+      timeRange(p.startTime, p.endTime);
+      required(p.changeReason);
+      maxLength(p.changeReason, 500);
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({
+            weekNumber: Number(v.weekNumber),
+            venueId: v.venueId,
+            date: v.date,
+            startTime: v.startTime,
+            endTime: v.endTime,
+            changeReason: v.changeReason.trim(),
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 }

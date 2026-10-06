@@ -60,6 +60,22 @@
     "max": "Value must be less than or equal to {{max}}",
     "pattern": "Invalid format"
   },
+  "formErrors": {
+    "required": "This field is required",
+    "email": "Invalid email format",
+    "min": "Value must be greater than or equal to {{min}}",
+    "max": "Value must be less than or equal to {{max}}",
+    "minLength": "Minimum {{minLength}} characters",
+    "maxLength": "Maximum {{maxLength}} characters",
+    "minDate": "Date must be on or after {{minDate}}",
+    "maxDate": "Date must be on or before {{maxDate}}",
+    "pattern": "Invalid format",
+    "parse": "Invalid value",
+    "standardSchema": "Invalid value",
+    "dateRange": "End date must be after start date",
+    "timeRange": "End time must be after start time",
+    "multipleOf": "Value must be a multiple of {{step}}"
+  },
   "common": {
     "error": "An unexpected error occurred",
     "networkError": "Cannot reach the server",

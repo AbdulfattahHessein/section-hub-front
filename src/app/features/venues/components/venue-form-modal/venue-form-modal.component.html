@@ -3,54 +3,52 @@
     <h3 class="text-lg font-bold">
       {{ editing() ? ('venues.editVenue' | translate) : ('venues.newVenue' | translate) }}
     </h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="venueForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.name' | translate }}</label>
         <input
           type="text"
-          [formControl]="form.controls.name"
+          [formField]="venueForm.name"
           class="input w-full"
           placeholder="معمل حاسب 3"
         />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.type' | translate }}</label>
-        <select [formControl]="form.controls.venueType" class="select w-full">
+        <select [formField]="venueForm.venueType" class="select w-full">
           @for (t of venueTypes; track t) {
-            <option [ngValue]="t">{{ venueTypeKey(t) | translate }}</option>
+            <option [value]="t">{{ venueTypeKey(t) | translate }}</option>
           }
         </select>
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
           <label class="label">{{ 'venues.building' | translate }}</label>
-          <input type="text" [formControl]="form.controls.building" class="input w-full" />
+          <input type="text" [formField]="venueForm.building" class="input w-full" />
         </fieldset>
         <fieldset class="fieldset">
           <label class="label">{{ 'venues.floor' | translate }}</label>
-          <input type="text" [formControl]="form.controls.floor" class="input w-full" />
+          <input type="text" [formField]="venueForm.floor" class="input w-full" />
         </fieldset>
       </div>
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.capacity' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.capacity"
-          min="1"
+          [formField]="venueForm.capacity"
           dir="ltr"
           class="input w-full text-left"
         />
       </fieldset>
 
-      @if (isLabSelected) {
+      @if (isLabSelected()) {
         <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
           <legend class="fieldset-legend">{{ 'venues.labDetails' | translate }}</legend>
           <fieldset class="fieldset">
             <label class="label">{{ 'venues.computers' | translate }}</label>
             <input
               type="number"
-              [formControl]="form.controls.computersCount"
-              min="0"
+              [formField]="venueForm.computersCount"
               dir="ltr"
               class="input w-full text-left"
             />
@@ -58,7 +56,7 @@
           <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
-              [formControl]="form.controls.hasProjector"
+              [formField]="venueForm.hasProjector"
               class="checkbox checkbox-primary"
             />
             {{ 'venues.projector' | translate }}
@@ -66,7 +64,7 @@
           <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
-              [formControl]="form.controls.hasInternet"
+              [formField]="venueForm.hasInternet"
               class="checkbox checkbox-primary"
             />
             {{ 'venues.internet' | translate }}
@@ -74,7 +72,7 @@
           <fieldset class="fieldset">
             <label class="label">{{ 'venues.notes' | translate }}</label>
             <textarea
-              [formControl]="form.controls.notes"
+              [formField]="venueForm.notes"
               rows="2"
               class="textarea w-full"
             ></textarea>

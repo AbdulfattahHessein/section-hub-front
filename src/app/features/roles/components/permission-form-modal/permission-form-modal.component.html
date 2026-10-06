@@ -4,16 +4,16 @@
     <p class="page-subtitle mb-4">
       <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs" dir="ltr">{{ editing().name }}</code>
     </p>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="permissionForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'roles.displayName' | translate }}</label>
-        <input type="text" [formControl]="form.controls.displayName" class="input w-full" />
+        <input type="text" [formField]="permissionForm.displayName" class="input w-full" />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'roles.resource' | translate }}</label>
         <input
           type="text"
-          [formControl]="form.controls.resource"
+          [formField]="permissionForm.resource"
           dir="ltr"
           class="input w-full text-left"
         />
@@ -22,7 +22,7 @@
         <label class="label">{{ 'roles.action' | translate }}</label>
         <input
           type="text"
-          [formControl]="form.controls.action"
+          [formField]="permissionForm.action"
           dir="ltr"
           class="input w-full text-left"
         />

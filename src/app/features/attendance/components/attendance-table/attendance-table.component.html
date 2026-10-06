@@ -36,10 +36,10 @@
             }
           </div>
           @if (excuseTargetId() === row.studentId) {
-            <form [formGroup]="excuseForm" (ngSubmit)="submitExcuse(row)" class="mt-2 flex gap-2">
+            <form [formRoot]="excuseForm" class="mt-2 flex gap-2">
               <input
                 type="text"
-                [formControl]="excuseForm.controls.reason"
+                [formField]="excuseForm.reason"
                 [placeholder]="'attendance.excuseReason' | translate"
                 class="input w-full max-w-xs"
               />

@@ -35,10 +35,10 @@
         <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
       }
     </div>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="assignForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.assignTA' | translate }}</label>
-        <select [formControl]="form.controls.taUserId" class="select w-full">
+        <select [formField]="assignForm.taUserId" class="select w-full">
           <option value="">{{ 'common.empty' | translate }}</option>
           @for (t of tas(); track t.id) {
             <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
@@ -48,7 +48,7 @@
       <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"
-          [formControl]="form.controls.isPrimary"
+          [formField]="assignForm.isPrimary"
           class="checkbox checkbox-primary"
         />
         {{ 'sections.primary' | translate }}

@@ -1,10 +1,10 @@
 <div class="modal modal-open" (click)="closed.emit()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'sections.newSlot' | translate }}</h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="slotForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.title' | translate }}</label>
-        <select [formControl]="form.controls.venueId" class="select w-full">
+        <select [formField]="slotForm.venueId" class="select w-full">
           <option value="">{{ 'common.empty' | translate }}</option>
           @for (v of venues(); track v.id) {
             <option [value]="v.id">{{ v.name }}</option>
@@ -13,9 +13,9 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.day' | translate }}</label>
-        <select [formControl]="form.controls.dayOfWeek" class="select w-full">
+        <select [formField]="slotForm.dayOfWeek" class="select w-full">
           @for (d of weekDays; track d) {
-            <option [ngValue]="d">{{ dayKey(d) | translate }}</option>
+            <option [value]="d">{{ dayKey(d) | translate }}</option>
           }
         </select>
       </fieldset>
@@ -24,7 +24,7 @@
           <label class="label">{{ 'sections.from' | translate }}</label>
           <input
             type="time"
-            [formControl]="form.controls.startTime"
+            [formField]="slotForm.startTime"
             dir="ltr"
             class="input w-full text-left"
           />
@@ -33,7 +33,7 @@
           <label class="label">{{ 'sections.to' | translate }}</label>
           <input
             type="time"
-            [formControl]="form.controls.endTime"
+            [formField]="slotForm.endTime"
             dir="ltr"
             class="input w-full text-left"
           />

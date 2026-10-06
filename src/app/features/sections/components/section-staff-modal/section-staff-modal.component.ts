@@ -1,8 +1,9 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { TranslatePipe } from '@ngx-translate/core';
+import { lastValueFrom } from 'rxjs';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
@@ -13,12 +14,11 @@ import { SectionsService } from '../../services/sections.service';
 @Component({
   selector: 'app-section-staff-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './section-staff-modal.component.html',
 })
 export class SectionStaffModalComponent implements OnInit {
   private readonly api = inject(SectionsService);
-  private readonly translate = inject(TranslateService);
 
   readonly sectionId = input.required<string>();
   readonly sectionNumber = input.required<string>();
@@ -30,35 +30,34 @@ export class SectionStaffModalComponent implements OnInit {
   protected readonly staff = signal<Section['staff']>([]);
   protected readonly saving = signal(false);
 
-  readonly form = new FormGroup({
-    taUserId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    isPrimary: new FormControl<boolean>(false, { nonNullable: true }),
-  });
+  private readonly model = signal({ taUserId: '', isPrimary: false });
+
+  readonly assignForm = form(
+    this.model,
+    (p) => {
+      required(p.taUserId);
+    },
+    {
+      submission: {
+        action: async () => {
+          if (this.saving()) return undefined;
+          this.saving.set(true);
+          try {
+            const v = this.model();
+            await lastValueFrom(this.api.assignTA(this.sectionId(), v.taUserId, v.isPrimary));
+            this.assignForm().reset({ taUserId: '', isPrimary: false });
+            this.refresh();
+          } finally {
+            this.saving.set(false);
+          }
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     this.refresh(false);
-  }
-
-  submit(): void {
-    if (this.form.invalid || this.saving()) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.saving.set(true);
-    this.api.assignTA(this.sectionId(), v.taUserId, v.isPrimary).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.form.reset({ taUserId: '', isPrimary: false });
-        this.refresh();
-      },
-      error: (err) => {
-        this.saving.set(false);
-      },
-    });
   }
 
   removeStaff(taUserId: string): void {

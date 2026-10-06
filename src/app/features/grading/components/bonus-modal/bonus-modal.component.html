@@ -2,13 +2,12 @@
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'grading.addBonus' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ target().name }}</p>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="bonusForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'grading.points' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.points"
-          min="0.01"
+          [formField]="bonusForm.points"
           step="0.5"
           dir="ltr"
           class="input w-full text-left"
@@ -16,7 +15,7 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formControl]="form.controls.reason" class="input w-full" />
+        <input type="text" [formField]="bonusForm.reason" class="input w-full" />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

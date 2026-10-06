@@ -3,25 +3,24 @@
     <h3 class="text-lg font-bold">
       {{ editing() ? ('curriculum.editWeek' | translate) : ('curriculum.newWeek' | translate) }}
     </h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="weekForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.week' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.weekNumber"
-          min="1"
+          [formField]="weekForm.weekNumber"
           dir="ltr"
           class="input w-full text-left"
         />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.weekTitle' | translate }}</label>
-        <input type="text" [formControl]="form.controls.title" class="input w-full" />
+        <input type="text" [formField]="weekForm.title" class="input w-full" />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.objectives' | translate }}</label>
         <textarea
-          [formControl]="form.controls.objectives"
+          [formField]="weekForm.objectives"
           rows="3"
           class="textarea w-full"
         ></textarea>

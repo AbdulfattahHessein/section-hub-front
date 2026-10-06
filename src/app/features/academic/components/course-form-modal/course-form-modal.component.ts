@@ -1,7 +1,7 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Course } from '../../models/academic.models';
 
 export interface CourseFormValue {
@@ -14,7 +14,7 @@ export interface CourseFormValue {
 @Component({
   selector: 'app-course-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './course-form-modal.component.html',
 })
 export class CourseFormModalComponent implements OnInit {
@@ -24,42 +24,45 @@ export class CourseFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<CourseFormValue>();
 
-  readonly form = new FormGroup({
-    code: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(32)],
-    }),
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    department: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(128)],
-    }),
-    academicLevel: new FormControl<number>(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(7)],
-    }),
+  private readonly model = signal<CourseFormValue>({
+    code: '',
+    title: '',
+    department: '',
+    academicLevel: 1,
   });
+
+  readonly courseForm = form(
+    this.model,
+    (p) => {
+      required(p.code);
+      maxLength(p.code, 32);
+      required(p.title);
+      maxLength(p.title, 256);
+      required(p.department);
+      maxLength(p.department, 128);
+      required(p.academicLevel);
+      min(p.academicLevel, 1);
+      max(p.academicLevel, 7);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          this.submitted.emit({ ...f().value() });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.model.set({
         code: editing.code,
         title: editing.title,
         department: editing.department,
         academicLevel: editing.academicLevel,
       });
     }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }

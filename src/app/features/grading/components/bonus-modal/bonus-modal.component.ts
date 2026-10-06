@@ -1,7 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { GradebookRow } from '../../models/grading.models';
 
 export interface BonusFormValue {
@@ -12,37 +13,35 @@ export interface BonusFormValue {
 @Component({
   selector: 'app-bonus-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './bonus-modal.component.html',
 })
-export class BonusModalComponent implements OnInit {
+export class BonusModalComponent {
   readonly target = input.required<GradebookRow>();
   readonly saving = input<boolean>(false);
 
   readonly closed = output<void>();
   readonly submitted = output<BonusFormValue>();
 
-  readonly form = new FormGroup({
-    points: new FormControl<number>(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0.01)],
-    }),
-    reason: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
-    }),
-  });
+  private readonly model = signal({ points: 1, reason: '' });
 
-  ngOnInit(): void {
-    this.form.reset({ points: 1, reason: '' });
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ points: Number(v.points), reason: v.reason.trim() });
-  }
+  readonly bonusForm = form(
+    this.model,
+    (p) => {
+      required(p.points);
+      min(p.points, 0.5);
+      multipleOf(p.points, 0.5);
+      required(p.reason);
+      maxLength(p.reason, 500);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          const v = f().value();
+          this.submitted.emit({ points: Number(v.points), reason: v.reason.trim() });
+          return undefined;
+        },
+      },
+    },
+  );
 }

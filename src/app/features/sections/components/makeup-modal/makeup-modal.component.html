@@ -1,20 +1,19 @@
 <div class="modal modal-open" (click)="closed.emit()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'sections.makeup' | translate }}</h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="makeupForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.week' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.weekNumber"
-          min="1"
+          [formField]="makeupForm.weekNumber"
           dir="ltr"
           class="input w-full text-left"
         />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.title' | translate }}</label>
-        <select [formControl]="form.controls.venueId" class="select w-full">
+        <select [formField]="makeupForm.venueId" class="select w-full">
           <option value="">{{ 'common.empty' | translate }}</option>
           @for (v of venues(); track v.id) {
             <option [value]="v.id">{{ v.name }}</option>
@@ -23,14 +22,14 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.startDate' | translate }}</label>
-        <input type="date" [formControl]="form.controls.date" class="input w-full" />
+        <input type="date" [formField]="makeupForm.date" class="input w-full" />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
           <label class="label">{{ 'sections.from' | translate }}</label>
           <input
             type="time"
-            [formControl]="form.controls.startTime"
+            [formField]="makeupForm.startTime"
             dir="ltr"
             class="input w-full text-left"
           />
@@ -39,7 +38,7 @@
           <label class="label">{{ 'sections.to' | translate }}</label>
           <input
             type="time"
-            [formControl]="form.controls.endTime"
+            [formField]="makeupForm.endTime"
             dir="ltr"
             class="input w-full text-left"
           />
@@ -47,7 +46,7 @@
       </div>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formControl]="form.controls.changeReason" class="input w-full" />
+        <input type="text" [formField]="makeupForm.changeReason" class="input w-full" />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

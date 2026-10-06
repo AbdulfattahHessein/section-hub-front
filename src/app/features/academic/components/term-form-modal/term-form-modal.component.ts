@@ -1,15 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, disabled, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { dateRange } from '../../../../shared/signal-forms/date-range';
 import { YearOption } from '../../../../core/lookup/lookup.service';
 import { Term, TermType } from '../../models/academic.models';
 
@@ -20,20 +13,18 @@ export interface TermFormValue {
   endDate: string;
 }
 
-const dateRangeValidator: ValidatorFn = (
-  group: AbstractControl,
-): ValidationErrors | null => {
-  const { startDate, endDate } = group.value as { startDate?: string; endDate?: string };
-  if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
-    return { dateRange: true };
-  }
-  return null;
-};
+// Native <select> values are strings; TermType is numeric and converted on submit.
+interface TermFormModel {
+  academicYearId: string;
+  termType: string;
+  startDate: string;
+  endDate: string;
+}
 
 @Component({
   selector: 'app-term-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './term-form-modal.component.html',
 })
 export class TermFormModalComponent implements OnInit {
@@ -47,40 +38,53 @@ export class TermFormModalComponent implements OnInit {
 
   protected readonly termTypes = [TermType.Fall, TermType.Spring, TermType.Summer];
 
-  readonly form = new FormGroup(
-    {
-      academicYearId: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-      termType: new FormControl<TermType>(TermType.Fall, {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-      startDate: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-      endDate: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
+  private readonly isEditing = signal(false);
+
+  private readonly model = signal<TermFormModel>({
+    academicYearId: '',
+    termType: String(TermType.Fall),
+    startDate: '',
+    endDate: '',
+  });
+
+  readonly termForm = form(
+    this.model,
+    (p) => {
+      required(p.academicYearId);
+      required(p.termType);
+      required(p.startDate);
+      required(p.endDate);
+      dateRange(p.startDate, p.endDate);
+      disabled(p.academicYearId, { when: () => this.isEditing() });
     },
-    { validators: dateRangeValidator },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({
+            academicYearId: v.academicYearId,
+            termType: Number(v.termType) as TermType,
+            startDate: v.startDate,
+            endDate: v.endDate,
+          });
+          return undefined;
+        },
+      },
+    },
   );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.isEditing.set(true);
+      this.model.set({
         academicYearId: editing.academicYearId,
-        termType: editing.termType,
+        termType: String(editing.termType),
         startDate: editing.startDate.slice(0, 10),
         endDate: editing.endDate.slice(0, 10),
       });
-      this.form.controls.academicYearId.disable();
-    } else {
-      this.form.reset({ academicYearId: this.defaultYearId(), termType: TermType.Fall });
+    } else if (this.defaultYearId()) {
+      this.model.update((m) => ({ ...m, academicYearId: this.defaultYearId() }));
     }
   }
 
@@ -90,13 +94,5 @@ export class TermFormModalComponent implements OnInit {
       : t === TermType.Spring
         ? 'academic.spring'
         : 'academic.summer';
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }

@@ -3,7 +3,7 @@
     <h3 class="text-lg font-bold">
       {{ editing() ? ('sections.editSection' | translate) : ('sections.newSection' | translate) }}
     </h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="sectionForm" class="flex flex-col gap-4">
       @if (editing()) {
         <fieldset class="fieldset">
           <label class="label">{{ 'academic.offerings' | translate }}</label>
@@ -17,7 +17,7 @@
       } @else {
         <fieldset class="fieldset">
           <label class="label">{{ 'academic.offerings' | translate }}</label>
-          <select [formControl]="form.controls.courseOfferingId" class="select w-full">
+          <select [formField]="sectionForm.courseOfferingId" class="select w-full">
             <option value="">{{ 'common.empty' | translate }}</option>
             @for (o of offerings(); track o.id) {
               <option [value]="o.id">{{ offeringLabel(o) }}</option>
@@ -29,7 +29,7 @@
         <label class="label">{{ 'sections.number' | translate }}</label>
         <input
           type="text"
-          [formControl]="form.controls.sectionNumber"
+          [formField]="sectionForm.sectionNumber"
           dir="ltr"
           class="input w-full text-left"
           placeholder="S1"
@@ -39,8 +39,7 @@
         <label class="label">{{ 'sections.capacity' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.maxCapacity"
-          min="1"
+          [formField]="sectionForm.maxCapacity"
           dir="ltr"
           class="input w-full text-left"
         />

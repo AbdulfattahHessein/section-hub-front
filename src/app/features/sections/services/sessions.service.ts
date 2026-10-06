@@ -12,7 +12,6 @@ export interface CreateSessionPayload {
   date: string;
   startTime?: string | null;
   endTime?: string | null;
-  effectiveTA_Id?: string | null;
 }
 
 export interface MakeupPayload {
@@ -22,7 +21,6 @@ export interface MakeupPayload {
   date: string;
   startTime: string;
   endTime: string;
-  effectiveTA_Id?: string | null;
   changeReason: string;
 }
 

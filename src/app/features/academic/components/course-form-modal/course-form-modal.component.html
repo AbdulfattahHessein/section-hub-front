@@ -3,12 +3,12 @@
     <h3 class="text-lg font-bold">
       {{ editing() ? ('academic.editCourse' | translate) : ('academic.newCourse' | translate) }}
     </h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="courseForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.code' | translate }}</label>
         <input
           type="text"
-          [formControl]="form.controls.code"
+          [formField]="courseForm.code"
           dir="ltr"
           class="input w-full text-left"
           placeholder="CS211"
@@ -16,19 +16,17 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.courseTitle' | translate }}</label>
-        <input type="text" [formControl]="form.controls.title" class="input w-full" />
+        <input type="text" [formField]="courseForm.title" class="input w-full" />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.department' | translate }}</label>
-        <input type="text" [formControl]="form.controls.department" class="input w-full" />
+        <input type="text" [formField]="courseForm.department" class="input w-full" />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.level' | translate }}</label>
         <input
           type="number"
-          [formControl]="form.controls.academicLevel"
-          min="1"
-          max="7"
+          [formField]="courseForm.academicLevel"
           dir="ltr"
           class="input w-full text-left"
         />

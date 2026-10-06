@@ -1,7 +1,7 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Permission } from '../../models/role.models';
 
 export interface PermissionFormValue {
@@ -13,7 +13,7 @@ export interface PermissionFormValue {
 @Component({
   selector: 'app-permission-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './permission-form-modal.component.html',
 })
 export class PermissionFormModalComponent implements OnInit {
@@ -23,40 +23,43 @@ export class PermissionFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<PermissionFormValue>();
 
-  readonly form = new FormGroup({
-    displayName: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(128)],
-    }),
-    resource: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(64)],
-    }),
-    action: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(64)],
-    }),
+  private readonly model = signal<PermissionFormValue>({
+    displayName: '',
+    resource: '',
+    action: '',
   });
+
+  readonly permissionForm = form(
+    this.model,
+    (p) => {
+      required(p.displayName);
+      maxLength(p.displayName, 128);
+      required(p.resource);
+      maxLength(p.resource, 64);
+      required(p.action);
+      maxLength(p.action, 64);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          const v = f().value();
+          this.submitted.emit({
+            displayName: v.displayName.trim(),
+            resource: v.resource.trim(),
+            action: v.action.trim(),
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
-    this.form.reset({
+    this.model.set({
       displayName: editing.displayName,
       resource: editing.resource,
       action: editing.action,
-    });
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({
-      displayName: v.displayName.trim(),
-      resource: v.resource.trim(),
-      action: v.action.trim(),
     });
   }
 }

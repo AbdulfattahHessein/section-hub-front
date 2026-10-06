@@ -1,0 +1,5 @@
+@for (error of errors(); track error.kind) {
+  <div class="error-message">
+    {{ 'formErrors' + '.' + error.kind | translate: error }}
+  </div>
+}

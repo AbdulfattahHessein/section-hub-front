@@ -1,7 +1,7 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { ResourceType, TargetAudience, WeekResource } from '../../models/curriculum.models';
 
 export interface ResourceFormValue {
@@ -11,10 +11,18 @@ export interface ResourceFormValue {
   targetAudience: TargetAudience;
 }
 
+// Native <select> values are strings; enums are numeric and converted on submit.
+interface ResourceFormModel {
+  title: string;
+  resourceType: string;
+  url: string;
+  targetAudience: string;
+}
+
 @Component({
   selector: 'app-resource-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './resource-form-modal.component.html',
 })
 export class ResourceFormModalComponent implements OnInit {
@@ -32,27 +40,45 @@ export class ResourceFormModalComponent implements OnInit {
     ResourceType.Other,
   ];
 
-  readonly form = new FormGroup({
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    resourceType: new FormControl<ResourceType>(ResourceType.Pdf, { nonNullable: true }),
-    url: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
-    }),
-    targetAudience: new FormControl<TargetAudience>(TargetAudience.All, { nonNullable: true }),
+  private readonly model = signal<ResourceFormModel>({
+    title: '',
+    resourceType: String(ResourceType.Pdf),
+    url: '',
+    targetAudience: String(TargetAudience.All),
   });
+
+  readonly resourceForm = form(
+    this.model,
+    (p) => {
+      required(p.title);
+      maxLength(p.title, 256);
+      required(p.url);
+      maxLength(p.url, 2000);
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({
+            title: v.title.trim(),
+            resourceType: Number(v.resourceType) as ResourceType,
+            url: v.url.trim(),
+            targetAudience: Number(v.targetAudience) as TargetAudience,
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.model.set({
         title: editing.title,
-        resourceType: editing.resourceType,
+        resourceType: String(editing.resourceType),
         url: editing.url,
-        targetAudience: editing.targetAudience,
+        targetAudience: String(editing.targetAudience),
       });
     }
   }
@@ -70,14 +96,5 @@ export class ResourceFormModalComponent implements OnInit {
       case ResourceType.Other:
         return 'curriculum.other';
     }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ ...v, title: v.title.trim(), url: v.url.trim() });
   }
 }

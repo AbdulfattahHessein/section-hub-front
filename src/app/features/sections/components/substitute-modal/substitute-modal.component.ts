@@ -1,7 +1,7 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 import { Session } from '../../models/section.models';
 
@@ -13,10 +13,10 @@ export interface SubstituteFormValue {
 @Component({
   selector: 'app-substitute-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './substitute-modal.component.html',
 })
-export class SubstituteModalComponent implements OnInit {
+export class SubstituteModalComponent {
   readonly target = input.required<Session>();
   readonly tas = input.required<PersonOption[]>();
   readonly saving = input<boolean>(false);
@@ -24,24 +24,23 @@ export class SubstituteModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<SubstituteFormValue>();
 
-  readonly form = new FormGroup({
-    taId: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    changeReason: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(500)],
-    }),
-  });
+  private readonly model = signal({ taId: '', changeReason: '' });
 
-  ngOnInit(): void {
-    this.form.reset({ taId: '', changeReason: '' });
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ taId: v.taId, changeReason: v.changeReason.trim() });
-  }
+  readonly substituteForm = form(
+    this.model,
+    (p) => {
+      required(p.taId);
+      required(p.changeReason);
+      maxLength(p.changeReason, 500);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          const v = f().value();
+          this.submitted.emit({ taId: v.taId, changeReason: v.changeReason.trim() });
+          return undefined;
+        },
+      },
+    },
+  );
 }

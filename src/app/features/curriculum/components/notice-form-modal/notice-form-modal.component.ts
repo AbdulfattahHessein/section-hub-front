@@ -1,7 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, disabled, form, maxLength, required, validate } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { InputErrorComponent } from '../../../../shared/dynamic-signal-error/input-error/input-error.component';
 import { SectionOption } from '../../../../core/lookup/lookup.service';
 import { SectionNotice } from '../../models/curriculum.models';
 
@@ -13,7 +14,7 @@ export interface NoticeFormValue {
 @Component({
   selector: 'app-notice-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, InputErrorComponent],
   templateUrl: './notice-form-modal.component.html',
 })
 export class NoticeFormModalComponent implements OnInit {
@@ -24,31 +25,51 @@ export class NoticeFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<NoticeFormValue>();
 
-  readonly form = new FormGroup({
-    sectionIds: new FormControl<string[]>([], {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    content: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
-    }),
-  });
+  protected readonly isEditing = signal(false);
+
+  private readonly model = signal<NoticeFormValue>({ sectionIds: [], content: '' });
+
+  readonly noticeForm = form(
+    this.model,
+    (p) => {
+      // `required` ignores empty arrays; check length explicitly.
+      validate(p.sectionIds, ({ value }) =>
+        value().length === 0 ? { kind: 'required' } : undefined,
+      );
+      required(p.content);
+      maxLength(p.content, 2000);
+      disabled(p.sectionIds, { when: () => this.isEditing() });
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({ sectionIds: [...v.sectionIds], content: v.content.trim() });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({ sectionIds: [editing.sectionId], content: editing.content });
-      this.form.controls.sectionIds.disable();
+      this.isEditing.set(true);
+      this.model.set({ sectionIds: [editing.sectionId], content: editing.content });
     }
   }
 
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({ sectionIds: v.sectionIds, content: v.content.trim() });
+  isSelected(id: string): boolean {
+    return this.model().sectionIds.includes(id);
+  }
+
+  toggle(id: string): void {
+    if (this.isEditing()) return;
+    this.model.update((m) => ({
+      ...m,
+      sectionIds: m.sectionIds.includes(id)
+        ? m.sectionIds.filter((x) => x !== id)
+        : [...m.sectionIds, id],
+    }));
   }
 }

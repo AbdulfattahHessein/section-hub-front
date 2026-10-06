@@ -1,10 +1,10 @@
 <div class="modal modal-open" (click)="closed.emit()">
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'sections.reschedule' | translate }}</h3>
-    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    <form [formRoot]="updateForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.title' | translate }}</label>
-        <select [formControl]="form.controls.venueId" class="select w-full">
+        <select [formField]="updateForm.venueId" class="select w-full">
           @for (v of venues(); track v.id) {
             <option [value]="v.id">{{ v.name }}</option>
           }
@@ -12,14 +12,14 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.startDate' | translate }}</label>
-        <input type="date" [formControl]="form.controls.date" class="input w-full" />
+        <input type="date" [formField]="updateForm.date" class="input w-full" />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
           <label class="label">{{ 'sections.from' | translate }}</label>
           <input
             type="time"
-            [formControl]="form.controls.startTime"
+            [formField]="updateForm.startTime"
             dir="ltr"
             class="input w-full text-left"
           />
@@ -28,7 +28,7 @@
           <label class="label">{{ 'sections.to' | translate }}</label>
           <input
             type="time"
-            [formControl]="form.controls.endTime"
+            [formField]="updateForm.endTime"
             dir="ltr"
             class="input w-full text-left"
           />
@@ -36,15 +36,15 @@
       </div>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.status' | translate }}</label>
-        <select [formControl]="form.controls.status" class="select w-full">
+        <select [formField]="updateForm.status" class="select w-full">
           @for (s of statuses; track s) {
-            <option [ngValue]="s">{{ statusKey(s) | translate }}</option>
+            <option [value]="s">{{ statusKey(s) | translate }}</option>
           }
         </select>
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formControl]="form.controls.changeReason" class="input w-full" />
+        <input type="text" [formField]="updateForm.changeReason" class="input w-full" />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

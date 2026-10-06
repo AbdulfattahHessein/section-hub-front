@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.error-message {
+  color: var(--color-error);
+  font-size: 12px;
+  font-weight: 500;
+  animation: slideDown 0.5s ease forwards;
+  padding-inline-start: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+@keyframes slideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}

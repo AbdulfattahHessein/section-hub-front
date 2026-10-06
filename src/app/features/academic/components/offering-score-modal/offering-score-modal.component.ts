@@ -1,13 +1,14 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering } from '../../models/academic.models';
 
 @Component({
   selector: 'app-offering-score-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './offering-score-modal.component.html',
 })
 export class OfferingScoreModalComponent implements OnInit {
@@ -17,22 +18,26 @@ export class OfferingScoreModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly saved = output<number>();
 
-  readonly form = new FormGroup({
-    yearWorkMaxScore: new FormControl<number>(20, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0.01)],
-    }),
-  });
+  private readonly model = signal({ yearWorkMaxScore: 20 });
+
+  readonly scoreForm = form(
+    this.model,
+    (p) => {
+      required(p.yearWorkMaxScore);
+      min(p.yearWorkMaxScore, 0.5);
+      multipleOf(p.yearWorkMaxScore, 0.5);
+    },
+    {
+      submission: {
+        action: async (f) => {
+          this.saved.emit(Number(f().value().yearWorkMaxScore));
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
-    this.form.reset({ yearWorkMaxScore: this.target().yearWorkMaxScore });
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.saved.emit(Number(this.form.getRawValue().yearWorkMaxScore));
+    this.model.set({ yearWorkMaxScore: this.target().yearWorkMaxScore });
   }
 }

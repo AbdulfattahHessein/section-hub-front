@@ -1,15 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { dateRange } from '../../../../shared/signal-forms/date-range';
 import { AcademicYear } from '../../models/academic.models';
 
 export interface YearFormValue {
@@ -18,20 +11,10 @@ export interface YearFormValue {
   endDate: string;
 }
 
-const dateRangeValidator: ValidatorFn = (
-  group: AbstractControl,
-): ValidationErrors | null => {
-  const { startDate, endDate } = group.value as { startDate?: string; endDate?: string };
-  if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
-    return { dateRange: true };
-  }
-  return null;
-};
-
 @Component({
   selector: 'app-year-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './year-form-modal.component.html',
 })
 export class YearFormModalComponent implements OnInit {
@@ -41,40 +24,35 @@ export class YearFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<YearFormValue>();
 
-  readonly form = new FormGroup(
-    {
-      name: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required, Validators.maxLength(32)],
-      }),
-      startDate: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-      endDate: new FormControl<string>('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
+  private readonly model = signal<YearFormValue>({ name: '', startDate: '', endDate: '' });
+
+  readonly yearForm = form(
+    this.model,
+    (p) => {
+      required(p.name);
+      maxLength(p.name, 32);
+      required(p.startDate);
+      required(p.endDate);
+      dateRange(p.startDate, p.endDate);
     },
-    { validators: dateRangeValidator },
+    {
+      submission: {
+        action: async (f) => {
+          this.submitted.emit({ ...f().value() });
+          return undefined;
+        },
+      },
+    },
   );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      this.model.set({
         name: editing.name,
         startDate: editing.startDate.slice(0, 10),
         endDate: editing.endDate.slice(0, 10),
       });
     }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }

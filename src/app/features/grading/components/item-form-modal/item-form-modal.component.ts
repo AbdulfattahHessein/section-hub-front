@@ -1,7 +1,8 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, disabled, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { WeekOption } from '../../../../core/lookup/lookup.service';
 import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
 
@@ -13,10 +14,19 @@ export interface ItemFormValue {
   maxScore: number;
 }
 
+// Native <select> values are strings; category is numeric and converted on submit.
+interface ItemFormModel {
+  courseOfferingId: string;
+  curriculumWeekId: string;
+  title: string;
+  category: string;
+  maxScore: number;
+}
+
 @Component({
   selector: 'app-item-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './item-form-modal.component.html',
 })
 export class ItemFormModalComponent implements OnInit {
@@ -35,42 +45,64 @@ export class ItemFormModalComponent implements OnInit {
     AssessmentCategory.Oral,
   ];
 
-  readonly form = new FormGroup({
-    courseOfferingId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    curriculumWeekId: new FormControl<string>('', { nonNullable: true }),
-    title: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(256)],
-    }),
-    category: new FormControl<AssessmentCategory>(AssessmentCategory.Quiz, { nonNullable: true }),
-    maxScore: new FormControl<number>(10, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(0.01)],
-    }),
+  private readonly isEditing = signal(false);
+
+  private readonly model = signal<ItemFormModel>({
+    courseOfferingId: '',
+    curriculumWeekId: '',
+    title: '',
+    category: String(AssessmentCategory.Quiz),
+    maxScore: 10,
   });
+
+  readonly itemForm = form(
+    this.model,
+    (p) => {
+      required(p.courseOfferingId);
+      required(p.title);
+      maxLength(p.title, 256);
+      required(p.maxScore);
+      min(p.maxScore, 0.5);
+      multipleOf(p.maxScore, 0.5);
+      // Offering has no input (fixed context); category is fixed on edit.
+      disabled(p.courseOfferingId);
+      disabled(p.category, { when: () => this.isEditing() });
+    },
+    {
+      submission: {
+        action: async () => {
+          const v = this.model();
+          this.submitted.emit({
+            courseOfferingId: v.courseOfferingId,
+            curriculumWeekId: v.curriculumWeekId || null,
+            title: v.title.trim(),
+            category: Number(v.category) as AssessmentCategory,
+            maxScore: Number(v.maxScore),
+          });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      // Backend update supports title + maxScore only.
+      this.isEditing.set(true);
+      this.model.set({
         courseOfferingId: editing.courseOfferingId,
         curriculumWeekId: editing.curriculumWeekId ?? '',
         title: editing.title,
-        category: editing.category,
+        category: String(editing.category),
         maxScore: editing.maxScore,
       });
-      // Backend update supports title + maxScore only.
-      this.form.controls.courseOfferingId.disable();
-      this.form.controls.category.disable();
     } else {
-      this.form.reset({
+      this.model.set({
         courseOfferingId: this.defaultOfferingId(),
         curriculumWeekId: '',
         title: '',
-        category: AssessmentCategory.Quiz,
+        category: String(AssessmentCategory.Quiz),
         maxScore: 10,
       });
     }
@@ -87,20 +119,5 @@ export class ItemFormModalComponent implements OnInit {
       case AssessmentCategory.Oral:
         return 'grading.oral';
     }
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const v = this.form.getRawValue();
-    this.submitted.emit({
-      courseOfferingId: v.courseOfferingId,
-      curriculumWeekId: v.curriculumWeekId || null,
-      title: v.title.trim(),
-      category: v.category,
-      maxScore: Number(v.maxScore),
-    });
   }
 }

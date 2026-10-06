@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, input, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-error/core/dynamic-validator-message.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { OfferingOption } from '../../../../core/lookup/lookup.service';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
@@ -15,7 +15,7 @@ export interface SectionFormValue {
 @Component({
   selector: 'app-section-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './section-form-modal.component.html',
 })
 export class SectionFormModalComponent implements OnInit {
@@ -29,37 +29,43 @@ export class SectionFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<SectionFormValue>();
 
-  readonly form = new FormGroup({
-    courseOfferingId: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    sectionNumber: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(16)],
-    }),
-    maxCapacity: new FormControl<number>(30, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1)],
-    }),
+  private readonly model = signal<SectionFormValue>({
+    courseOfferingId: '',
+    sectionNumber: '',
+    maxCapacity: 30,
   });
+
+  readonly sectionForm = form(
+    this.model,
+    (p) => {
+      required(p.courseOfferingId);
+      required(p.sectionNumber);
+      maxLength(p.sectionNumber, 16);
+      required(p.maxCapacity);
+      min(p.maxCapacity, 1);
+    },
+    {
+      submission: {
+        action: async () => {
+          // Offering has no select in edit mode; read from the model to include it.
+          this.submitted.emit({ ...this.model() });
+          return undefined;
+        },
+      },
+    },
+  );
 
   ngOnInit(): void {
     const editing = this.editing();
     if (editing) {
-      this.form.reset({
+      // Offering is fixed after creation (rendered read-only, no select).
+      this.model.set({
         courseOfferingId: editing.courseOfferingId,
         sectionNumber: editing.sectionNumber,
         maxCapacity: editing.maxCapacity,
       });
-      // Offering is fixed after creation.
-      this.form.controls.courseOfferingId.disable();
     } else {
-      this.form.reset({
-        courseOfferingId: this.defaultOfferingId(),
-        sectionNumber: '',
-        maxCapacity: 30,
-      });
+      this.model.update((m) => ({ ...m, courseOfferingId: this.defaultOfferingId() }));
     }
   }
 
@@ -71,13 +77,5 @@ export class SectionFormModalComponent implements OnInit {
           ? this.translate.instant('academic.spring')
           : this.translate.instant('academic.summer');
     return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
-  }
-
-  submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.submitted.emit(this.form.getRawValue());
   }
 }
