@@ -7,7 +7,9 @@
       <th>{{ 'sections.slots' | translate }}</th>
       <th>{{ 'sections.capacity' | translate }}</th>
       <th>{{ 'sections.staff' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th>
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
   </thead>
   <tbody>
@@ -62,41 +64,39 @@
           </span>
         </td>
         <td>
-          <div class="flex flex-wrap gap-1.5">
+          <div class="flex items-center gap-1">
             <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
               {{ 'sections.manage' | translate }}
             </a>
-            <button
-              *appHasPermission="P.sectionsUpdate"
-              type="button"
-              (click)="edit.emit(row)"
-              class="btn btn-ghost btn-sm"
+            <app-row-actions
+              [opened]="openMenuId() === row.id"
+              (toggled)="menuToggled.emit(row.id)"
             >
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.sectionsUpdate"
-              type="button"
-              (click)="staff.emit(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'sections.staff' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.sectionsDelete"
-              type="button"
-              (click)="confirmDelete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
+              <li *appHasPermission="P.sectionsUpdate">
+                <button type="button" (click)="edit.emit(row)" role="menuitem">
+                  {{ 'common.edit' | translate }}
+                </button>
+              </li>
+              <li *appHasPermission="P.sectionsUpdate">
+                <button type="button" (click)="staff.emit(row)" role="menuitem">
+                  {{ 'sections.staff' | translate }}
+                </button>
+              </li>
+              <li *appHasPermission="P.sectionsDelete">
+                <button
+                  type="button"
+                  (click)="confirmDelete(row)"
+                  role="menuitem"
+                  class="text-error"
+                >
+                  {{
+                    pendingDeleteId() === row.id
+                      ? ('common.confirmYes' | translate)
+                      : ('common.delete' | translate)
+                  }}
+                </button>
+              </li>
+            </app-row-actions>
           </div>
         </td>
       </tr>

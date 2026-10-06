@@ -7,7 +7,9 @@
       <th>{{ 'venues.title' | translate }}</th>
       <th>{{ 'sections.effectiveTA' | translate }}</th>
       <th>{{ 'academic.status' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th>
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
   </thead>
   <tbody>
@@ -29,7 +31,7 @@
           }
         </td>
         <td>
-          <div class="flex flex-wrap gap-1.5">
+          <div class="flex items-center gap-1">
             <a
               *appHasPermission="P.attendanceView"
               [routerLink]="['/attendance', row.id]"
@@ -37,37 +39,35 @@
             >
               {{ 'attendance.title' | translate }}
             </a>
-            <button
-              *appHasPermission="P.sessionsUpdate"
-              type="button"
-              (click)="reschedule.emit(row)"
-              class="btn btn-ghost btn-sm"
+            <app-row-actions
+              [opened]="openMenuId() === row.id"
+              (toggled)="menuToggled.emit(row.id)"
             >
-              {{ 'sections.reschedule' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.sessionsUpdate"
-              type="button"
-              (click)="substitute.emit(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'sections.substitute' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.sessionsDelete"
-              type="button"
-              (click)="confirmDelete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
+              <li *appHasPermission="P.sessionsUpdate">
+                <button type="button" (click)="reschedule.emit(row)" role="menuitem">
+                  {{ 'sections.reschedule' | translate }}
+                </button>
+              </li>
+              <li *appHasPermission="P.sessionsUpdate">
+                <button type="button" (click)="substitute.emit(row)" role="menuitem">
+                  {{ 'sections.substitute' | translate }}
+                </button>
+              </li>
+              <li *appHasPermission="P.sessionsDelete">
+                <button
+                  type="button"
+                  (click)="confirmDelete(row)"
+                  role="menuitem"
+                  class="text-error"
+                >
+                  {{
+                    pendingDeleteId() === row.id
+                      ? ('common.confirmYes' | translate)
+                      : ('common.delete' | translate)
+                  }}
+                </button>
+              </li>
+            </app-row-actions>
           </div>
         </td>
       </tr>

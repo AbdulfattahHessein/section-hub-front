@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -54,6 +54,22 @@ export class SectionsListComponent {
   readonly showStaffModal = signal(false);
   readonly staffTarget = signal<Section | null>(null);
 
+  readonly openMenuId = signal<string | null>(null);
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.openMenuId.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenuOnEscape(): void {
+    this.openMenuId.set(null);
+  }
+
+  toggleMenu(id: string): void {
+    this.openMenuId.update((v) => (v === id ? null : id));
+  }
+
   constructor() {
     this.lookup
       .people({ userType: UserType.TeachingAssistant })
@@ -102,6 +118,7 @@ export class SectionsListComponent {
   }
 
   openEdit(row: Section): void {
+    this.openMenuId.set(null);
     this.editing.set(row);
     this.showModal.set(true);
   }
@@ -133,12 +150,14 @@ export class SectionsListComponent {
   }
 
   delete(row: Section): void {
+    this.openMenuId.set(null);
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });
   }
 
   openStaff(row: Section): void {
+    this.openMenuId.set(null);
     this.staffTarget.set(row);
     this.showStaffModal.set(true);
   }

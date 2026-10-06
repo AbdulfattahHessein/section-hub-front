@@ -2,19 +2,22 @@ import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-slot-table',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, RowActionsComponent],
   templateUrl: './slot-table.component.html',
 })
 export class SlotTableComponent {
   readonly slots = input.required<Slot[]>();
+  readonly openMenuId = input<string | null>(null);
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
 
+  readonly menuToggled = output<string>();
   readonly edit = output<Slot>();
   readonly delete = output<Slot>();
 

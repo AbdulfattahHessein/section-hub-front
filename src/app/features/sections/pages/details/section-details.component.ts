@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -95,6 +95,22 @@ export class SectionDetailsComponent {
   readonly targetSession = signal<Session | null>(null);
   readonly saving = signal(false);
 
+  readonly openMenuId = signal<string | null>(null);
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.openMenuId.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenuOnEscape(): void {
+    this.openMenuId.set(null);
+  }
+
+  toggleMenu(id: string): void {
+    this.openMenuId.update((v) => (v === id ? null : id));
+  }
+
   constructor() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.sectionId.set(id);
@@ -152,6 +168,7 @@ export class SectionDetailsComponent {
   }
 
   openSlotEdit(row: Slot): void {
+    this.openMenuId.set(null);
     this.editingSlot.set(row);
     this.modal.set('slot');
   }
@@ -175,12 +192,14 @@ export class SectionDetailsComponent {
   }
 
   deleteSlot(row: Slot): void {
+    this.openMenuId.set(null);
     this.slotsApi.delete(row.id).subscribe({
       next: () => this.loadSlots(),
     });
   }
 
   deleteSession(row: Session): void {
+    this.openMenuId.set(null);
     this.sessionsApi.delete(row.id).subscribe({
       next: () => this.loadSessions(),
     });
@@ -252,6 +271,7 @@ export class SectionDetailsComponent {
   }
 
   openUpdate(row: Session): void {
+    this.openMenuId.set(null);
     this.targetSession.set(row);
     this.modal.set('update');
   }
@@ -275,6 +295,7 @@ export class SectionDetailsComponent {
   }
 
   openSubstitute(row: Session): void {
+    this.openMenuId.set(null);
     this.targetSession.set(row);
     this.modal.set('substitute');
   }

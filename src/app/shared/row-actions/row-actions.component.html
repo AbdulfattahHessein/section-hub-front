@@ -1,0 +1,22 @@
+<div
+  class="dropdown dropdown-end"
+  [class.dropdown-open]="opened()"
+  (click)="$event.stopPropagation()"
+>
+  <button
+    type="button"
+    (click)="$event.stopPropagation(); toggled.emit()"
+    class="btn btn-square btn-ghost btn-sm"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="opened()"
+    [attr.aria-label]="'common.actions' | translate"
+    [attr.title]="'common.actions' | translate"
+  >
+    <span aria-hidden="true" class="text-base leading-none font-black">⋮</span>
+  </button>
+  @if (opened()) {
+    <ul class="menu dropdown-content bg-base-100 rounded-box z-40 w-52 p-2 shadow-sm" role="menu">
+      <ng-content />
+    </ul>
+  }
+</div>

@@ -3,21 +3,24 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
 
 @Component({
   selector: 'app-section-table',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective],
+  imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent],
   templateUrl: './section-table.component.html',
 })
 export class SectionTableComponent {
   private readonly translate = inject(TranslateService);
   readonly sections = input.required<Section[]>();
+  readonly openMenuId = input<string | null>(null);
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
 
+  readonly menuToggled = output<string>();
   readonly edit = output<Section>();
   readonly staff = output<Section>();
   readonly delete = output<Section>();

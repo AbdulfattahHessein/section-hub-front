@@ -2,6 +2,7 @@ import { Component, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
+import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { Session, SessionStatus } from '../../models/section.models';
@@ -9,14 +10,16 @@ import { Session, SessionStatus } from '../../models/section.models';
 @Component({
   selector: 'app-session-table',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  imports: [RouterLink, TranslatePipe, LocalizedDatePipe, HasPermissionDirective, RowActionsComponent],
   templateUrl: './session-table.component.html',
 })
 export class SessionTableComponent {
   readonly sessions = input.required<Session[]>();
+  readonly openMenuId = input<string | null>(null);
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
 
+  readonly menuToggled = output<string>();
   readonly reschedule = output<Session>();
   readonly substitute = output<Session>();
   readonly delete = output<Session>();

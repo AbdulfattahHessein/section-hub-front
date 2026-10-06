@@ -1,56 +1,37 @@
-<div
-  class="dropdown dropdown-end"
-  [class.dropdown-open]="opened()"
-  (click)="$event.stopPropagation()"
->
-  <button
-    type="button"
-    (click)="$event.stopPropagation(); toggled.emit()"
-    class="btn btn-square btn-ghost btn-sm"
-    aria-haspopup="menu"
-    [attr.aria-expanded]="opened()"
-    [attr.aria-label]="'common.actions' | translate"
-    [attr.title]="'common.actions' | translate"
-  >
-    <span aria-hidden="true" class="text-base leading-none font-black">⋮</span>
-  </button>
-  @if (opened()) {
-    <ul class="menu dropdown-content bg-base-100 rounded-box z-40 w-52 p-2 shadow-sm" role="menu">
-      @if (isEnrollable()) {
-        <li>
-          <a
-            *appHasPermission="P.studentProfilesView"
-            [routerLink]="['/students', user().id, 'profile']"
-            role="menuitem"
-          >
-            {{ 'profile.title' | translate }}
-          </a>
-        </li>
-      }
-      <ng-container *appHasPermission="P.usersUpdate">
-        <li>
-          <button type="button" (click)="edit.emit()" role="menuitem">
-            {{ 'common.edit' | translate }}
-          </button>
-        </li>
-        <li>
-          <button type="button" (click)="roles.emit()" role="menuitem">
-            {{ 'users.manageRoles' | translate }}
-          </button>
-        </li>
-        <li>
-          <button type="button" (click)="password.emit()" role="menuitem">
-            {{ 'users.resetPassword' | translate }}
-          </button>
-        </li>
-        <li>
-          <button type="button" (click)="toggleActive.emit()" role="menuitem" class="text-error">
-            {{
-              user().isActive ? ('users.deactivate' | translate) : ('users.activate' | translate)
-            }}
-          </button>
-        </li>
-      </ng-container>
-    </ul>
+<app-row-actions [opened]="opened()" (toggled)="toggled.emit()">
+  @if (isEnrollable()) {
+    <li>
+      <a
+        *appHasPermission="P.studentProfilesView"
+        [routerLink]="['/students', user().id, 'profile']"
+        role="menuitem"
+      >
+        {{ 'profile.title' | translate }}
+      </a>
+    </li>
   }
-</div>
+  <ng-container *appHasPermission="P.usersUpdate">
+    <li>
+      <button type="button" (click)="edit.emit()" role="menuitem">
+        {{ 'common.edit' | translate }}
+      </button>
+    </li>
+    <li>
+      <button type="button" (click)="roles.emit()" role="menuitem">
+        {{ 'users.manageRoles' | translate }}
+      </button>
+    </li>
+    <li>
+      <button type="button" (click)="password.emit()" role="menuitem">
+        {{ 'users.resetPassword' | translate }}
+      </button>
+    </li>
+    <li>
+      <button type="button" (click)="toggleActive.emit()" role="menuitem" class="text-error">
+        {{
+          user().isActive ? ('users.deactivate' | translate) : ('users.activate' | translate)
+        }}
+      </button>
+    </li>
+  </ng-container>
+</app-row-actions>

@@ -4,12 +4,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
+import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { User } from '../../models/user.models';
 
 @Component({
   selector: 'app-user-actions-menu',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective],
+  imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent],
   templateUrl: './user-actions-menu.component.html',
 })
 export class UserActionsMenuComponent {

@@ -4,7 +4,9 @@
       <th>{{ 'sections.day' | translate }}</th>
       <th>{{ 'sections.time' | translate }}</th>
       <th>{{ 'venues.title' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th>
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
   </thead>
   <tbody>
@@ -14,26 +16,30 @@
         <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
         <td>{{ row.venueName }}</td>
         <td>
-          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.slotsUpdate">
-            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.slotsDelete"
-              type="button"
-              (click)="confirmDelete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
+          <app-row-actions
+            [opened]="openMenuId() === row.id"
+            (toggled)="menuToggled.emit(row.id)"
+          >
+            <li *appHasPermission="P.slotsUpdate">
+              <button type="button" (click)="edit.emit(row)" role="menuitem">
+                {{ 'common.edit' | translate }}
+              </button>
+            </li>
+            <li *appHasPermission="P.slotsDelete">
+              <button
+                type="button"
+                (click)="confirmDelete(row)"
+                role="menuitem"
+                class="text-error"
+              >
+                {{
+                  pendingDeleteId() === row.id
+                    ? ('common.confirmYes' | translate)
+                    : ('common.delete' | translate)
+                }}
+              </button>
+            </li>
+          </app-row-actions>
         </td>
       </tr>
     }

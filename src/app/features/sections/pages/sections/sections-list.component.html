@@ -40,6 +40,8 @@
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
       <app-section-table
         [sections]="items()"
+        [openMenuId]="openMenuId()"
+        (menuToggled)="toggleMenu($event)"
         (edit)="openEdit($event)"
         (staff)="openStaff($event)"
         (delete)="delete($event)"
