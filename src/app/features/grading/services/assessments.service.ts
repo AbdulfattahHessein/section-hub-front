@@ -24,8 +24,8 @@ export class AssessmentsService {
       .pipe(map((res) => res.data!.id));
   }
 
-  update(id: string, title: string, maxScore: number): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { id, title, maxScore });
+  update(id: string, title: string, maxScore: number, curriculumWeekId: string | null): Observable<unknown> {
+    return this.http.put(`${this.base}/${id}`, { id, title, maxScore, curriculumWeekId });
   }
 
   delete(id: string): Observable<unknown> {
