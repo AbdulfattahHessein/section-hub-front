@@ -74,11 +74,10 @@
                 </svg>
               </button>
               @if (isGroupOpen(group.key)) {
-                <ul>
+                <ul class="flex flex-col gap-0.5 ps-4 pt-0.5">
                   @for (item of group.items; track item.route) {
-                    <li>
+                    <li *appHasPermission="item.perm">
                       <a
-                        *appHasPermission="item.perm"
                         [routerLink]="item.route"
                         routerLinkActive="menu-active"
                         [routerLinkActiveOptions]="{ exact: !!item.exact }"
@@ -94,9 +93,8 @@
           }
         }
 
-        <li>
+        <li *appHasPermission="P.venuesView">
           <a
-            *appHasPermission="P.venuesView"
             routerLink="/venues"
             routerLinkActive="menu-active"
             (click)="closeSidebar()"
