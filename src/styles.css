@@ -189,3 +189,30 @@ body {
   background: color-mix(in oklab, var(--color-primary) 18%, transparent);
   color: var(--color-primary);
 }
+
+/* Unlayered: an open row-actions menu must escape the table's
+   `overflow-x-auto` wrapper, otherwise a short table grows an inner
+   scrollbar. Note: `overflow-y: visible` alone would compute to `auto`
+   next to `overflow-x: auto`, so both axes go visible while open. */
+.d-table:has(.dropdown-open) {
+  overflow: visible;
+}
+
+/* Unlayered: branded active tab in boxed tab bars (matches btn-primary). */
+.tabs-box .tab.tab-active {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  border-radius: var(--radius-field, 0.5rem);
+}
+.tabs-box .tab-active .badge {
+  background: color-mix(in oklab, var(--color-primary-content) 25%, transparent);
+  color: var(--color-primary-content);
+  border-color: transparent;
+}
+
+/* Unlayered: direct row-action buttons (e.g. "manage", "edit") inside
+   tables and mobile cards get a subtle border instead of ghost look. */
+.d-table .table .btn-ghost.btn-sm,
+.m-card-actions .btn-ghost.btn-sm {
+  border-color: var(--color-base-300);
+}

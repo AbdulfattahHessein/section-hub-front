@@ -31,12 +31,13 @@
     </div>
   </section>
 
-  <div class="tabs tabs-box mb-4 w-fit" role="tablist">
+  <div class="tabs tabs-box border border-base-200 shadow-sm mb-4 max-w-full overflow-x-auto p-1.5 w-fit" role="tablist">
     <button
       type="button"
       role="tab"
-      class="tab"
+      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
       [class.tab-active]="tab() === 'slots'"
+      [attr.aria-selected]="tab() === 'slots'"
       (click)="tab.set('slots')"
     >
       {{ 'sections.slots' | translate }}
@@ -44,17 +45,20 @@
     <button
       type="button"
       role="tab"
-      class="tab"
+      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
       [class.tab-active]="tab() === 'roster'"
+      [attr.aria-selected]="tab() === 'roster'"
       (click)="tab.set('roster')"
     >
-      {{ 'sections.roster' | translate }} ({{ roster().length }})
+      {{ 'sections.roster' | translate }}
+      <span class="badge badge-sm">{{ roster().length }}</span>
     </button>
     <button
       type="button"
       role="tab"
-      class="tab"
+      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
       [class.tab-active]="tab() === 'sessions'"
+      [attr.aria-selected]="tab() === 'sessions'"
       (click)="tab.set('sessions')"
     >
       {{ 'sections.sessions' | translate }}
