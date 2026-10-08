@@ -8,14 +8,15 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subject, of, timer } from 'rxjs';
+import { debounce, distinctUntilChanged } from 'rxjs/operators';
 
 import {
   DisabledReason,
@@ -30,6 +31,8 @@ export interface SelectOption<T> {
   disabled?: boolean;
 }
 
+let nextSelectId = 0;
+
 @Component({
   selector: 'app-select',
   standalone: true,
@@ -41,11 +44,16 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchSubject = new Subject<string>();
 
+  /** Unique id prefix for aria relationships (label / listbox / options). */
+  private readonly uid = `app-select-${nextSelectId++}`;
+  readonly labelId = `${this.uid}-label`;
+  readonly listboxId = `${this.uid}-listbox`;
+
   // ============================================================
   // Template References
   // ============================================================
 
-  readonly triggerBtn = viewChild<ElementRef<HTMLButtonElement>>('triggerBtn');
+  readonly triggerBtn = viewChild<ElementRef<HTMLElement>>('triggerBtn');
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly optionsList = viewChild<ElementRef<HTMLDivElement>>('optionsList');
 
@@ -80,6 +88,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   readonly noResultsText = input('No results found');
   readonly selectAllText = input('Select all');
   readonly clearText = input('Clear');
+  readonly removeText = input('Remove');
   readonly maxVisibleTags = input(2);
   readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => Object.is(a, b));
 
@@ -96,11 +105,36 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   readonly searchTerm = signal('');
   readonly activeIndex = signal(-1);
 
+  /**
+   * ذاكرة لكل الـ options اللي ظهرت قبل كده.
+   * بتضمن إن الـ labels بتاعة العناصر المختارة تفضل ظاهرة حتى لو
+   * الباك إند رجّع قائمة مفلترة مفيهاش العناصر دي.
+   */
+  private readonly knownOptions = linkedSignal<readonly SelectOption<T>[], SelectOption<T>[]>({
+    source: this.options,
+    computation: (opts, previous) => {
+      const merged = previous ? [...previous.value] : [];
+
+      for (const opt of opts) {
+        const idx = merged.findIndex((known) => this.isEqual(known.value, opt.value));
+        if (idx === -1) {
+          merged.push(opt);
+        } else {
+          merged[idx] = opt;
+        }
+      }
+
+      return merged;
+    },
+  });
+
   constructor() {
-    // إرسال كلمة البحث للباك إند مع Debounce
+    // إرسال كلمة البحث للباك إند مع Debounce.
+    // - الـ debounce بيقرأ debounceTimeMs() وقت الإرسال (مش وقت الـ constructor).
+    // - القيمة الفاضية بتتبعت فوراً وبتلغي أي قيمة معلّقة، عشان ما يوصلش نتيجة قديمة.
     this.searchSubject
       .pipe(
-        debounceTime(this.debounceTimeMs()),
+        debounce((term) => (term === '' ? of(0) : timer(this.debounceTimeMs()))),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -153,12 +187,13 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
     return [value];
   });
 
+  /** العناصر المختارة بترتيب الاختيار، ومحلولة من الذاكرة حتى لو مش في options الحالية. */
   readonly selectedOptions = computed(() => {
-    const selected = this.selectedValues();
+    const known = this.knownOptions();
 
-    return this.options().filter((option) =>
-      selected.some((value) => this.isEqual(value, option.value)),
-    );
+    return this.selectedValues()
+      .map((value) => known.find((option) => this.isEqual(option.value, value)))
+      .filter((option): option is SelectOption<T> => option !== undefined);
   });
 
   readonly hasValue = computed(() => this.selectedValues().length > 0);
@@ -170,15 +205,16 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   );
 
   readonly remainingSelectedCount = computed(() =>
-    Math.max(0, this.selectedCount() - this.maxVisibleTags()),
+    Math.max(0, this.selectedCount() - this.visibleSelectedOptions().length),
   );
 
+  /** هل كل العناصر المتاحة (بعد الفلترة) مختارة؟ */
   readonly allSelected = computed(() => {
     if (!this.multiple()) {
       return false;
     }
 
-    const selectable = this.options().filter((option) => !option.disabled);
+    const selectable = this.filteredOptions().filter((option) => !option.disabled);
 
     if (!selectable.length) {
       return false;
@@ -186,6 +222,14 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
 
     return selectable.every((option) => this.isSelected(option.value));
   });
+
+  readonly activeOptionId = computed(() =>
+    this.opened() && this.activeIndex() >= 0 ? this.optionId(this.activeIndex()) : null,
+  );
+
+  optionId(index: number): string {
+    return `${this.uid}-option-${index}`;
+  }
 
   // ============================================================
   // Dropdown Lifecycle
@@ -219,21 +263,31 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
     });
   }
 
-  close(): void {
+  /**
+   * @param restoreFocus إرجاع الفوكس للـ trigger. بنعطّله عند الضغط خارج الـ select
+   * عشان ما نسرقش الفوكس من العنصر اللي المستخدم ضغط عليه.
+   */
+  close(restoreFocus = true): void {
     if (!this.opened()) {
       return;
     }
+
+    const hadSearchTerm = this.searchTerm() !== '';
 
     this.opened.set(false);
     this.searchTerm.set('');
     this.activeIndex.set(-1);
 
-    if (this.remoteSearch()) {
+    // نرجّع القائمة الأصلية من الباك إند فوراً (بدون debounce) لو كان فيه بحث
+    if (this.remoteSearch() && hadSearchTerm) {
       this.searchSubject.next('');
     }
 
     this.touch.emit();
-    this.triggerBtn()?.nativeElement.focus();
+
+    if (restoreFocus) {
+      this.triggerBtn()?.nativeElement.focus();
+    }
   }
 
   toggle(): void {
@@ -277,6 +331,12 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
     this.value.set(next);
   }
 
+  /** حذف tag من الـ multi-select مع إرجاع الفوكس (لأن زرار الـ × بيتشال من الـ DOM). */
+  removeTag(value: T): void {
+    this.toggleMultiple(value);
+    this.triggerBtn()?.nativeElement.focus();
+  }
+
   isSelected(value: T): boolean {
     return this.selectedValues().some((item) => this.isEqual(item, value));
   }
@@ -289,16 +349,23 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
     this.value.set(this.multiple() ? [] : null);
   }
 
+  /** زرار المسح جوه الـ trigger (single mode). */
+  clearFromTrigger(): void {
+    this.clear();
+    this.triggerBtn()?.nativeElement.focus();
+  }
+
+  /** بيختار العناصر الظاهرة حالياً (بعد الفلترة) ويحافظ على اللي مختار قبل كده. */
   selectAll(): void {
     if (!this.multiple() || this.disabled() || this.readonly()) {
       return;
     }
 
-    const values = this.options()
-      .filter((option) => !option.disabled)
+    const toAdd = this.filteredOptions()
+      .filter((option) => !option.disabled && !this.isSelected(option.value))
       .map((option) => option.value);
 
-    this.value.set(values);
+    this.value.set([...this.selectedValues(), ...toAdd]);
   }
 
   // ============================================================
@@ -315,6 +382,13 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   }
 
   onTriggerKeydown(event: KeyboardEvent): void {
+    // لو الـ panel مفتوح والفوكس على الـ trigger (مثلاً searchable = false)،
+    // نمرر الأزرار لنفس handler الـ panel عشان التنقل بالكيبورد يشتغل.
+    if (this.opened()) {
+      this.onPanelKeydown(event);
+      return;
+    }
+
     switch (event.key) {
       case 'Enter':
       case ' ':
@@ -322,13 +396,6 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
       case 'ArrowUp':
         event.preventDefault();
         this.open();
-        break;
-
-      case 'Escape':
-        if (this.opened()) {
-          event.preventDefault();
-          this.close();
-        }
         break;
     }
   }
@@ -358,6 +425,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   }
 
   onPanelKeydown(event: KeyboardEvent): void {
+    // الـ search input ليه handler خاص بيه
     if (event.target === this.searchInput()?.nativeElement) {
       return;
     }
@@ -444,9 +512,12 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
       return;
     }
 
-    const target = event.target as Node;
-    if (!this.elementRef.nativeElement.contains(target)) {
-      this.close();
+    // composedPath بيتحسب وقت الـ dispatch، فبيفضل صح حتى لو العنصر اتشال من الـ DOM
+    // أثناء الـ click (زي زرار × أو العلامة ✓).
+    const clickedInside = event.composedPath().includes(this.elementRef.nativeElement);
+
+    if (!clickedInside) {
+      this.close(false);
     }
   }
 
