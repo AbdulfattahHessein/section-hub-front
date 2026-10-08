@@ -19,17 +19,17 @@ export class UserRolesModalComponent implements OnInit {
 
   protected readonly selectedRoles = signal<string[]>([]);
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.selectedRoles.set([...this.selected()]);
   }
 
-  toggleRole(name: string, checked: boolean): void {
+  toggleRole(name: string, checked: boolean) {
     this.selectedRoles.update((list) =>
       checked ? [...new Set([...list, name])] : list.filter((r) => r !== name),
     );
   }
 
-  save(): void {
+  save() {
     if (this.selectedRoles().length === 0) return;
     this.saved.emit(this.selectedRoles());
   }

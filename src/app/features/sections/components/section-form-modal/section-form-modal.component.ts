@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { OfferingOption } from '../../../../core/lookup/lookup.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
 
@@ -62,7 +62,7 @@ export class SectionFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       // Offering is fixed after creation (rendered read-only, no select).
@@ -76,7 +76,7 @@ export class SectionFormModalComponent implements OnInit {
     }
   }
 
-  offeringLabel(o: OfferingOption): string {
+  offeringLabel(o: OfferingOption) {
     const term =
       o.termType === TermType.Fall
         ? this.translate.instant('academic.fall')

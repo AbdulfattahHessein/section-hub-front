@@ -38,7 +38,7 @@ export class SessionTableComponent {
   readonly substitute = output<Session>();
   readonly delete = output<Session>();
 
-  confirmDelete(row: Session): void {
+  confirmDelete(row: Session) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

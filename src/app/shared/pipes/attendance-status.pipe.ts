@@ -11,7 +11,7 @@ import { AttendanceStatus } from '../../features/attendance/models/attendance.mo
  */
 @Pipe({ name: 'attendanceStatus' })
 export class AttendanceStatusPipe {
-  transform(value: AttendanceStatus | null | undefined): string {
+  transform(value: AttendanceStatus | null | undefined) {
     if (value === undefined || value === null) return 'attendance.present';
 
     switch (value) {

@@ -54,7 +54,7 @@ export class CourseFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.model.set({

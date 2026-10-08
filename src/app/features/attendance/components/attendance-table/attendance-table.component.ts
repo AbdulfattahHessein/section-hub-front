@@ -1,8 +1,8 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
 
@@ -60,7 +60,7 @@ export class AttendanceTableComponent {
   protected readonly isExcusedWithReason = (row: AttendanceRow): boolean =>
     row.status === AttendanceStatus.Excused && !!row.excusedReason;
 
-  setStatus(row: AttendanceRow, status: AttendanceStatus): void {
+  setStatus(row: AttendanceRow, status: AttendanceStatus) {
     if (status === AttendanceStatus.Excused) {
       this.excuseTargetId.set(row.studentId);
       this.excuseForm().reset({ reason: row.excusedReason ?? '' });

@@ -18,7 +18,7 @@ export class VenueCardsComponent {
   readonly edit = output<Venue>();
   readonly delete = output<Venue>();
 
-  venueTypeKey(t: VenueType): string {
+  venueTypeKey(t: VenueType) {
     return t === VenueType.Lab
       ? 'venues.lab'
       : t === VenueType.LectureHall
@@ -26,12 +26,12 @@ export class VenueCardsComponent {
         : 'venues.classroom';
   }
 
-  hasLabInfo(row: Venue): boolean {
+  hasLabInfo(row: Venue) {
     const d = row.labDetails;
     return !!d && (d.computersCount != null || d.hasProjector || d.hasInternet || !!d.notes);
   }
 
-  confirmDelete(row: Venue): void {
+  confirmDelete(row: Venue) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

@@ -1,14 +1,13 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption } from '../../../../core/lookup/lookup.service';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { LoadCardsComponent } from '../../components/load-cards/load-cards.component';
+import { LoadTableComponent } from '../../components/load-table/load-table.component';
 import { TeachingLoadRow } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
-import { LoadTableComponent } from '../../components/load-table/load-table.component';
-import { LoadCardsComponent } from '../../components/load-cards/load-cards.component';
 
 @Component({
   selector: 'app-teaching-load',
@@ -45,12 +44,12 @@ export class TeachingLoadComponent {
     });
   }
 
-  onFilterOffering(value: string): void {
+  onFilterOffering(value: string) {
     this.filterOfferingId.set(value);
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api
       .teachingLoad(this.academic.termId() || undefined, this.filterOfferingId() || undefined)

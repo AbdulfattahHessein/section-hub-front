@@ -1,17 +1,16 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { ProfileHistoryCardsComponent } from '../../components/profile-history-cards/profile-history-cards.component';
+import { ProfileHistoryTableComponent } from '../../components/profile-history-table/profile-history-table.component';
+import { ProfileScheduleDayComponent } from '../../components/profile-schedule-day/profile-schedule-day.component';
+import { ProfileSectionsCardsComponent } from '../../components/profile-sections-cards/profile-sections-cards.component';
+import { ProfileSectionsTableComponent } from '../../components/profile-sections-table/profile-sections-table.component';
+import { ProfileStatsComponent } from '../../components/profile-stats/profile-stats.component';
 import { StudentProfile } from '../../models/student-profile.models';
 import { StudentProfileService } from '../../services/student-profile.service';
-import { ProfileStatsComponent } from '../../components/profile-stats/profile-stats.component';
-import { ProfileSectionsTableComponent } from '../../components/profile-sections-table/profile-sections-table.component';
-import { ProfileSectionsCardsComponent } from '../../components/profile-sections-cards/profile-sections-cards.component';
-import { ProfileScheduleDayComponent } from '../../components/profile-schedule-day/profile-schedule-day.component';
-import { ProfileHistoryTableComponent } from '../../components/profile-history-table/profile-history-table.component';
-import { ProfileHistoryCardsComponent } from '../../components/profile-history-cards/profile-history-cards.component';
 
 @Component({
   selector: 'app-student-profile',
@@ -64,7 +63,7 @@ export class StudentProfileComponent {
     });
   }
 
-  load(id: string): void {
+  load(id: string) {
     const term = this.academic.termId() || '';
     const key = `${id}|${term}`;
     if (key === this.lastKey) return;

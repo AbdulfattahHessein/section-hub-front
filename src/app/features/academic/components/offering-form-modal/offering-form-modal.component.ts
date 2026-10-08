@@ -1,10 +1,10 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, disabled, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { CourseOption, PersonOption, TermOption } from '../../../../core/lookup/lookup.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering, TermType } from '../../models/academic.models';
 
 export interface OfferingFormValue {
@@ -72,7 +72,7 @@ export class OfferingFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       // Backend update supports instructor + score only; course/term are fixed.
@@ -89,7 +89,7 @@ export class OfferingFormModalComponent implements OnInit {
     }
   }
 
-  termTypeKey(t: TermType): string {
+  termTypeKey(t: TermType) {
     return t === TermType.Fall
       ? 'academic.fall'
       : t === TermType.Spring
@@ -97,7 +97,7 @@ export class OfferingFormModalComponent implements OnInit {
         : 'academic.summer';
   }
 
-  termLabel(t: TermOption): string {
+  termLabel(t: TermOption) {
     return `${t.academicYearName} — ${this.translate.instant(this.termTypeKey(t.termType))}`;
   }
 }

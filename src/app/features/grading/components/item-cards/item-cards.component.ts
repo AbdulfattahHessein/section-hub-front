@@ -19,7 +19,7 @@ export class ItemCardsComponent {
   readonly edit = output<AssessmentItem>();
   readonly delete = output<AssessmentItem>();
 
-  categoryKey(c: AssessmentCategory): string {
+  categoryKey(c: AssessmentCategory) {
     switch (c) {
       case AssessmentCategory.Quiz:
         return 'grading.quiz';
@@ -32,7 +32,7 @@ export class ItemCardsComponent {
     }
   }
 
-  confirmDelete(row: AssessmentItem): void {
+  confirmDelete(row: AssessmentItem) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

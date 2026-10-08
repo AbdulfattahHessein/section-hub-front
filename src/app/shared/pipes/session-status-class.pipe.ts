@@ -7,7 +7,7 @@ import { SessionStatus } from '../../features/sections/models/section.models';
  */
 @Pipe({ name: 'sessionStatusBadgeClass' })
 export class SessionStatusBadgeClassPipe {
-  transform(value: SessionStatus | number | null | undefined): string {
+  transform(value: SessionStatus | number | null | undefined) {
     switch (value) {
       case SessionStatus.Scheduled:
         return 'badge-soft badge-primary';

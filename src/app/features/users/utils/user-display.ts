@@ -1,4 +1,4 @@
-export function userInitial(name: string): string {
+export function userInitial(name: string) {
   // First letter of the first substantial word (skips titles like "د." / "م.").
   const words = name
     .trim()

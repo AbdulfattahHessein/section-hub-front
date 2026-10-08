@@ -18,7 +18,7 @@ export class CourseTableComponent {
   readonly edit = output<Course>();
   readonly delete = output<Course>();
 
-  confirmDelete(row: Course): void {
+  confirmDelete(row: Course) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

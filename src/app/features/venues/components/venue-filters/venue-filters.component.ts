@@ -16,7 +16,7 @@ export class VenueFiltersComponent {
   readonly searchChange = output<string>();
   readonly filterTypeChange = output<string>();
 
-  venueTypeKey(t: VenueType): string {
+  venueTypeKey(t: VenueType) {
     return t === VenueType.Lab
       ? 'venues.lab'
       : t === VenueType.LectureHall

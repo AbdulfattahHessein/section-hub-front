@@ -9,10 +9,10 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { InputErrorComponent } from '../../../../shared/dynamic-signal-error/input-error/input-error.component';
 import { SectionOption } from '../../../../core/lookup/lookup.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { InputErrorComponent } from '../../../../shared/dynamic-signal-error/input-error/input-error.component';
 import { SectionNotice } from '../../models/curriculum.models';
 
 export interface NoticeFormValue {
@@ -67,7 +67,7 @@ export class NoticeFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.isEditing.set(true);
@@ -75,11 +75,11 @@ export class NoticeFormModalComponent implements OnInit {
     }
   }
 
-  isSelected(id: string): boolean {
+  isSelected(id: string) {
     return this.model().sectionIds.includes(id);
   }
 
-  toggle(id: string): void {
+  toggle(id: string) {
     if (this.isEditing()) return;
     this.model.update((m) => ({
       ...m,

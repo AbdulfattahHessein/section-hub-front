@@ -1,11 +1,11 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
-import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Session, SessionStatus } from '../../models/section.models';
 
 export interface UpdateSessionFormValue {
@@ -101,7 +101,7 @@ export class UpdateSessionModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const target = this.target();
     this.model.set({
       venueId: target.venueId,

@@ -1,9 +1,9 @@
 import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { Term, TermType } from '../../models/academic.models';
 
 @Component({
@@ -21,7 +21,7 @@ export class TermTableComponent {
   readonly setCurrent = output<Term>();
   readonly delete = output<Term>();
 
-  termTypeKey(t: TermType): string {
+  termTypeKey(t: TermType) {
     return t === TermType.Fall
       ? 'academic.fall'
       : t === TermType.Spring
@@ -29,7 +29,7 @@ export class TermTableComponent {
         : 'academic.summer';
   }
 
-  confirmDelete(row: Term): void {
+  confirmDelete(row: Term) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

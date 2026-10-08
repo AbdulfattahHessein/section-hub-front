@@ -1,11 +1,11 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
-import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Slot, WeekDays } from '../../models/section.models';
 
 export interface SlotFormValue {
@@ -78,7 +78,7 @@ export class SlotFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.model.set({

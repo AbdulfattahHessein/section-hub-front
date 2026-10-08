@@ -1,11 +1,11 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { TermCardsComponent } from '../../components/term-cards/term-cards.component';
 import {
   TermFormModalComponent,
@@ -50,7 +50,7 @@ export class TermsListComponent {
     });
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(this.academic.yearId() || undefined).subscribe({
       next: (rows) => {
@@ -63,21 +63,21 @@ export class TermsListComponent {
     });
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: Term): void {
+  openEdit(row: Term) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: TermFormValue): void {
+  submit(value: TermFormValue) {
     if (this.saving()) return;
     const dates = {
       termType: value.termType,
@@ -101,7 +101,7 @@ export class TermsListComponent {
     });
   }
 
-  setCurrent(row: Term): void {
+  setCurrent(row: Term) {
     this.api.setCurrent(row.id).subscribe({
       next: () => {
         this.load();
@@ -110,7 +110,7 @@ export class TermsListComponent {
     });
   }
 
-  delete(row: Term): void {
+  delete(row: Term) {
     this.api.delete(row.id).subscribe({
       next: () => {
         this.load();

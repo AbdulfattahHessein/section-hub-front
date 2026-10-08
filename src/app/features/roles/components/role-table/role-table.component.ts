@@ -19,7 +19,7 @@ export class RoleTableComponent {
   readonly edit = output<Role>();
   readonly delete = output<Role>();
 
-  confirmDelete(row: Role): void {
+  confirmDelete(row: Role) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

@@ -54,7 +54,7 @@ export class PermissionFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     this.model.set({
       displayName: editing.displayName,

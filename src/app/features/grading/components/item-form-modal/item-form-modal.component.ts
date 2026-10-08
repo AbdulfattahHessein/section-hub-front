@@ -9,10 +9,10 @@ import {
   required,
 } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { WeekOption } from '../../../../core/lookup/lookup.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
 
 export interface ItemFormValue {
@@ -100,7 +100,7 @@ export class ItemFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       // Backend update supports title + maxScore only.
@@ -123,7 +123,7 @@ export class ItemFormModalComponent implements OnInit {
     }
   }
 
-  categoryKey(c: AssessmentCategory): string {
+  categoryKey(c: AssessmentCategory) {
     switch (c) {
       case AssessmentCategory.Quiz:
         return 'grading.quiz';

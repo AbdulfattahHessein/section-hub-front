@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
@@ -43,7 +43,7 @@ export class CoursesListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(this.search() || undefined).subscribe({
       next: (rows) => {
@@ -56,26 +56,26 @@ export class CoursesListComponent {
     });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.load();
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: Course): void {
+  openEdit(row: Course) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: CourseFormValue): void {
+  submit(value: CourseFormValue) {
     if (this.saving()) return;
     const payload = {
       code: value.code.trim(),
@@ -99,7 +99,7 @@ export class CoursesListComponent {
     });
   }
 
-  delete(row: Course): void {
+  delete(row: Course) {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });

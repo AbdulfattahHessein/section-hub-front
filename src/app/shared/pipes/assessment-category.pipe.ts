@@ -7,7 +7,7 @@ import { AssessmentCategory } from '../../features/grading/models/grading.models
  */
 @Pipe({ name: 'assessmentCategory' })
 export class AssessmentCategoryPipe {
-  transform(value: AssessmentCategory | null | undefined): string {
+  transform(value: AssessmentCategory | null | undefined) {
     switch (value) {
       case AssessmentCategory.Quiz:
         return 'grading.quiz';

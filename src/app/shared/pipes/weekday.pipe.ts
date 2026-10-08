@@ -16,7 +16,7 @@ const WEEKDAY_KEYS = [
  */
 @Pipe({ name: 'weekday' })
 export class WeekdayPipe {
-  transform(value: number | string | null | undefined): string {
+  transform(value: number | string | null | undefined) {
     if (value === null || value === undefined) return '';
     const day = typeof value === 'number' ? value : new Date(`${value}T00:00`).getDay();
     return WEEKDAY_KEYS[day] ?? '';

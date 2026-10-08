@@ -1,27 +1,26 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import {
-  LookupService,
-  PersonOption as LookupPerson,
-} from '../../../../core/lookup/lookup.service';
 import { UserType } from '../../../../core/auth/user-type';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
+import {
+  PersonOption as LookupPerson,
+  LookupService,
+} from '../../../../core/lookup/lookup.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { Session } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
+import { AttendanceCardsComponent } from '../../components/attendance-cards/attendance-cards.component';
+import {
+  AttendanceMark,
+  AttendanceTableComponent,
+} from '../../components/attendance-table/attendance-table.component';
+import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
 import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
 import { AttendanceService } from '../../services/attendance.service';
-import {
-  AttendanceTableComponent,
-  AttendanceMark,
-} from '../../components/attendance-table/attendance-table.component';
-import { AttendanceCardsComponent } from '../../components/attendance-cards/attendance-cards.component';
-import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
 
 @Component({
   selector: 'app-attendance-take',
@@ -75,11 +74,11 @@ export class AttendanceTakeComponent {
     this.load();
   }
 
-  get presentCount(): number {
+  get presentCount() {
     return this.rows().filter((r) => r.status === AttendanceStatus.Present).length;
   }
 
-  load(): void {
+  load() {
     const id = this.sessionId();
     if (!id) return;
     this.loading.set(true);
@@ -94,11 +93,11 @@ export class AttendanceTakeComponent {
     });
   }
 
-  onMark(m: AttendanceMark): void {
+  onMark(m: AttendanceMark) {
     this.save(m.studentId, m.status, m.reason);
   }
 
-  save(studentId: string, status: AttendanceStatus, reason: string | null): void {
+  save(studentId: string, status: AttendanceStatus, reason: string | null) {
     this.savingId.set(studentId);
     this.api.mark(this.sessionId(), studentId, status, reason).subscribe({
       next: () => {
@@ -115,7 +114,7 @@ export class AttendanceTakeComponent {
     });
   }
 
-  markAll(): void {
+  markAll() {
     this.markingAll.set(true);
     this.api.markAllPresent(this.sessionId()).subscribe({
       next: () => {
@@ -128,11 +127,11 @@ export class AttendanceTakeComponent {
     });
   }
 
-  openGuest(): void {
+  openGuest() {
     this.showGuestModal.set(true);
   }
 
-  submitGuest(studentId: string): void {
+  submitGuest(studentId: string) {
     if (this.guestSaving()) return;
     this.guestSaving.set(true);
     this.api.mark(this.sessionId(), studentId, AttendanceStatus.Present, null).subscribe({

@@ -10,7 +10,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 export class LocalizedDatePipe {
   private readonly lang = inject(LanguageService);
 
-  transform(value: string | null | undefined): string {
+  transform(value: string | null | undefined) {
     if (!value) return '—';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return value;

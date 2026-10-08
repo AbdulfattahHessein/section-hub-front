@@ -1,8 +1,8 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering } from '../../models/academic.models';
 
@@ -44,7 +44,7 @@ export class OfferingScoreModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.model.set({ yearWorkMaxScore: this.target().yearWorkMaxScore });
   }
 }

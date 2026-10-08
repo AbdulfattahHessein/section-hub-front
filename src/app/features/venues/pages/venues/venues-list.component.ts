@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
@@ -48,7 +48,7 @@ export class VenuesListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api
       .list({
@@ -66,31 +66,31 @@ export class VenuesListComponent {
       });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.load();
   }
 
-  onFilterType(value: string): void {
+  onFilterType(value: string) {
     this.filterType.set(value);
     this.load();
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: Venue): void {
+  openEdit(row: Venue) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: VenueFormValue): void {
+  submit(value: VenueFormValue) {
     if (this.saving()) return;
     const payload = {
       name: value.name.trim(),
@@ -124,7 +124,7 @@ export class VenuesListComponent {
     });
   }
 
-  delete(row: Venue): void {
+  delete(row: Venue) {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });

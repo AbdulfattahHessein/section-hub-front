@@ -1,12 +1,11 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { Slot } from '../../models/section.models';
-import { SlotsService } from '../../services/slots.service';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
 import { ScheduleGridComponent } from '../../components/schedule-grid/schedule-grid.component';
+import { Slot } from '../../models/section.models';
+import { SlotsService } from '../../services/slots.service';
 
 @Component({
   selector: 'app-schedule-list',
@@ -41,7 +40,7 @@ export class ScheduleListComponent {
     });
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(undefined, this.academic.termId() || undefined).subscribe({
       next: (r) => {

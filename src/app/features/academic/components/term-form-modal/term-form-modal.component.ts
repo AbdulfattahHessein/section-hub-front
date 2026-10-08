@@ -1,9 +1,9 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, disabled, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { YearOption } from '../../../../core/lookup/lookup.service';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { dateRange } from '../../../../shared/signal-forms/date-range';
-import { YearOption } from '../../../../core/lookup/lookup.service';
 import { Term, TermType } from '../../models/academic.models';
 
 export interface TermFormValue {
@@ -73,7 +73,7 @@ export class TermFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.isEditing.set(true);
@@ -88,7 +88,7 @@ export class TermFormModalComponent implements OnInit {
     }
   }
 
-  termTypeKey(t: TermType): string {
+  termTypeKey(t: TermType) {
     return t === TermType.Fall
       ? 'academic.fall'
       : t === TermType.Spring

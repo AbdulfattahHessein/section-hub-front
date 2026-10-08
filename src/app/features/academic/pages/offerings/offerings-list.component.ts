@@ -1,15 +1,16 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { UserType } from '../../../../core/auth/user-type';
 import {
   CourseOption,
   PersonOption as LookupPerson,
   LookupService,
 } from '../../../../core/lookup/lookup.service';
-import { UserType } from '../../../../core/auth/user-type';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { OfferingCardsComponent } from '../../components/offering-cards/offering-cards.component';
 import {
@@ -18,7 +19,6 @@ import {
 } from '../../components/offering-form-modal/offering-form-modal.component';
 import { OfferingScoreModalComponent } from '../../components/offering-score-modal/offering-score-modal.component';
 import { OfferingTableComponent } from '../../components/offering-table/offering-table.component';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Offering } from '../../models/academic.models';
 import { OfferingsService } from '../../services/offerings.service';
 
@@ -71,7 +71,7 @@ export class OfferingsListComponent {
     });
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api
       .list({
@@ -89,21 +89,21 @@ export class OfferingsListComponent {
       });
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: Offering): void {
+  openEdit(row: Offering) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: OfferingFormValue): void {
+  submit(value: OfferingFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
     const req: Observable<unknown> = this.editing()
@@ -126,18 +126,18 @@ export class OfferingsListComponent {
     });
   }
 
-  delete(row: Offering): void {
+  delete(row: Offering) {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });
   }
 
-  openScore(row: Offering): void {
+  openScore(row: Offering) {
     this.scoreTarget.set(row);
     this.showScoreModal.set(true);
   }
 
-  saveScore(score: number): void {
+  saveScore(score: number) {
     const target = this.scoreTarget();
     if (!target || this.scoreSaving()) return;
     this.scoreSaving.set(true);

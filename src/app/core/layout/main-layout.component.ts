@@ -1,15 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthStore } from '../auth/auth.store';
-import { HasPermissionDirective } from '../auth/has-permission.directive';
-import { LanguageService } from '../i18n/language.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AcademicContextService } from '../academic/academic-context.service';
-import { TermOption } from '../lookup/lookup.service';
-import { ThemeService } from '../theme/theme.service';
 import { TermType } from '../../features/academic/models/academic.models';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
+import { AcademicContextService } from '../academic/academic-context.service';
+import { AuthStore } from '../auth/auth.store';
+import { HasPermissionDirective } from '../auth/has-permission.directive';
 import { AppPermissions } from '../auth/permissions';
+import { LanguageService } from '../i18n/language.service';
+import { TermOption } from '../lookup/lookup.service';
+import { ThemeService } from '../theme/theme.service';
 
 interface NavItem {
   labelKey: string;
@@ -108,7 +108,7 @@ export class MainLayoutComponent {
     this.notifications.refreshUnread();
   }
 
-  termLabel(t: TermOption): string {
+  termLabel(t: TermOption) {
     const type =
       t.termType === TermType.Fall
         ? this.translate.instant('academic.fall')
@@ -118,19 +118,19 @@ export class MainLayoutComponent {
     return `${t.academicYearName} — ${type}`;
   }
 
-  toggleSidebar(): void {
+  toggleSidebar() {
     this.sidebarOpen.update((v) => !v);
   }
 
-  groupVisible(group: NavGroup): boolean {
+  groupVisible(group: NavGroup) {
     return group.items.some((i) => this.store.has(i.perm));
   }
 
-  isGroupOpen(key: string): boolean {
+  isGroupOpen(key: string) {
     return this.openGroups()[key] ?? true;
   }
 
-  toggleGroup(key: string): void {
+  toggleGroup(key: string) {
     const next = { ...this.openGroups(), [key]: !this.isGroupOpen(key) };
     this.openGroups.set(next);
     try {
@@ -150,11 +150,11 @@ export class MainLayoutComponent {
     return {};
   }
 
-  closeSidebar(): void {
+  closeSidebar() {
     this.sidebarOpen.set(false);
   }
 
-  logout(): void {
+  logout() {
     this.store.logout();
     this.router.navigateByUrl('/login');
   }

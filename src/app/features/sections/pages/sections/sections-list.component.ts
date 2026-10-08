@@ -1,17 +1,17 @@
 import { Component, HostListener, effect, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { UserType } from '../../../../core/auth/user-type';
 import {
   PersonOption as LookupPerson,
   LookupService,
   OfferingOption,
 } from '../../../../core/lookup/lookup.service';
-import { UserType } from '../../../../core/auth/user-type';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
   SectionFormModalComponent,
@@ -60,16 +60,16 @@ export class SectionsListComponent {
   readonly openMenuId = signal<string | null>(null);
 
   @HostListener('document:click')
-  closeMenu(): void {
+  closeMenu() {
     this.openMenuId.set(null);
   }
 
   @HostListener('document:keydown.escape')
-  closeMenuOnEscape(): void {
+  closeMenuOnEscape() {
     this.openMenuId.set(null);
   }
 
-  toggleMenu(id: string): void {
+  toggleMenu(id: string) {
     this.openMenuId.update((v) => (v === id ? null : id));
   }
 
@@ -92,11 +92,11 @@ export class SectionsListComponent {
     });
   }
 
-  offeringLabel(o: OfferingOption): string {
+  offeringLabel(o: OfferingOption) {
     return `${o.courseCode} ${o.courseTitle}`;
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     const termId = this.academic.termId() || undefined;
     this.api.list(this.filterOfferingId() || undefined, termId).subscribe({
@@ -110,27 +110,27 @@ export class SectionsListComponent {
     });
   }
 
-  onFilterOffering(value: string): void {
+  onFilterOffering(value: string) {
     this.filterOfferingId.set(value);
     this.load();
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: Section): void {
+  openEdit(row: Section) {
     this.openMenuId.set(null);
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: SectionFormValue): void {
+  submit(value: SectionFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
     const req: Observable<unknown> = this.editing()
@@ -152,14 +152,14 @@ export class SectionsListComponent {
     });
   }
 
-  delete(row: Section): void {
+  delete(row: Section) {
     this.openMenuId.set(null);
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });
   }
 
-  openStaff(row: Section): void {
+  openStaff(row: Section) {
     this.openMenuId.set(null);
     this.staffTarget.set(row);
     this.showStaffModal.set(true);

@@ -1,13 +1,13 @@
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
 import { Component, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { extractApiErrorMessage } from '../../../../core/api/api-error';
 import { AuthStore } from '../../../../core/auth/auth.store';
+import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
+import { AppPermissions } from '../../../../core/auth/permissions';
+import { PagerComponent } from '../../../../shared/pager/pager.component';
+import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
 import { NotificationItem } from '../../models/notification.models';
 import { NotificationsService } from '../../services/notifications.service';
-import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
-import { PagerComponent } from '../../../../shared/pager/pager.component';
 
 @Component({
   selector: 'app-notifications-list',
@@ -32,7 +32,7 @@ export class NotificationsListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(this.search() || undefined, this.page()).subscribe({
       next: (paged) => {
@@ -48,27 +48,27 @@ export class NotificationsListComponent {
     });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.page.set(1);
     this.load();
   }
 
-  prevPage(): void {
+  prevPage() {
     if (this.page() > 1) {
       this.page.update((p) => p - 1);
       this.load();
     }
   }
 
-  nextPage(): void {
+  nextPage() {
     if (this.page() < this.totalPages()) {
       this.page.update((p) => p + 1);
       this.load();
     }
   }
 
-  markRead(row: NotificationItem): void {
+  markRead(row: NotificationItem) {
     if (row.isRead || !this.auth.has(AppPermissions.notificationsUpdate)) return;
     this.api.markRead(row.id).subscribe({
       next: () =>
@@ -78,7 +78,7 @@ export class NotificationsListComponent {
     });
   }
 
-  markAll(): void {
+  markAll() {
     this.api.markAllRead().subscribe({
       next: () => this.items.update((rows) => rows.map((r) => ({ ...r, isRead: true }))),
     });

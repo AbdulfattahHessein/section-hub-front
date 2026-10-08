@@ -6,7 +6,7 @@ import { Pipe } from '@angular/core';
  */
 @Pipe({ name: 'gradeCellKey' })
 export class GradeCellKeyPipe {
-  transform(itemId: string, studentId: string): string {
+  transform(itemId: string, studentId: string) {
     return `${itemId}:${studentId}`;
   }
 }

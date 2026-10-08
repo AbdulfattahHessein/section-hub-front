@@ -1,18 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { AcademicYear } from '../../models/academic.models';
-import { AcademicYearsService } from '../../services/academic-years.service';
-import { YearTableComponent } from '../../components/year-table/year-table.component';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { YearCardsComponent } from '../../components/year-cards/year-cards.component';
 import {
   YearFormModalComponent,
   YearFormValue,
 } from '../../components/year-form-modal/year-form-modal.component';
+import { YearTableComponent } from '../../components/year-table/year-table.component';
+import { AcademicYear } from '../../models/academic.models';
+import { AcademicYearsService } from '../../services/academic-years.service';
 
 @Component({
   selector: 'app-years-list',
@@ -44,7 +44,7 @@ export class YearsListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(this.search() || undefined).subscribe({
       next: (rows) => {
@@ -57,26 +57,26 @@ export class YearsListComponent {
     });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.load();
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: AcademicYear): void {
+  openEdit(row: AcademicYear) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: YearFormValue): void {
+  submit(value: YearFormValue) {
     if (this.saving()) return;
     const payload = {
       name: value.name.trim(),
@@ -100,7 +100,7 @@ export class YearsListComponent {
     });
   }
 
-  setActive(row: AcademicYear): void {
+  setActive(row: AcademicYear) {
     this.api.setActive(row.id).subscribe({
       next: () => {
         this.load();
@@ -109,7 +109,7 @@ export class YearsListComponent {
     });
   }
 
-  toggleArchive(row: AcademicYear): void {
+  toggleArchive(row: AcademicYear) {
     const call = row.isArchived ? this.api.unarchive(row.id) : this.api.archive(row.id);
     call.subscribe({
       next: () => {

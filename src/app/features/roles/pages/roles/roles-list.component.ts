@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
@@ -48,7 +48,7 @@ export class RolesListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(this.search() || undefined).subscribe({
       next: (rows) => {
@@ -61,26 +61,26 @@ export class RolesListComponent {
     });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.load();
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: Role): void {
+  openEdit(row: Role) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: RoleFormValue): void {
+  submit(value: RoleFormValue) {
     if (this.saving()) return;
     const payload = {
       name: value.name.trim(),
@@ -102,13 +102,13 @@ export class RolesListComponent {
     });
   }
 
-  delete(row: Role): void {
+  delete(row: Role) {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });
   }
 
-  openPermissions(row: Role): void {
+  openPermissions(row: Role) {
     this.permsTarget.set(row);
     this.showPermsModal.set(true);
   }

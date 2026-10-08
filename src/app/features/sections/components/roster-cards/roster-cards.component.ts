@@ -18,7 +18,7 @@ export class RosterCardsComponent {
 
   readonly unenroll = output<RosterEntry>();
 
-  confirmUnenroll(row: RosterEntry): void {
+  confirmUnenroll(row: RosterEntry) {
     if (this.pendingUnenrollId() !== row.studentId) {
       this.pendingUnenrollId.set(row.studentId);
       return;

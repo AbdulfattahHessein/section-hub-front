@@ -37,7 +37,7 @@ export class RolePermissionsModalComponent implements OnInit {
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
   });
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.permissionsApi.list().subscribe({
       next: (p) => this.allPermissions.set(p),
     });
@@ -49,25 +49,25 @@ export class RolePermissionsModalComponent implements OnInit {
     });
   }
 
-  togglePerm(id: string, checked: boolean): void {
+  togglePerm(id: string, checked: boolean) {
     this.selected.update((list) =>
       checked ? [...new Set([...list, id])] : list.filter((x) => x !== id),
     );
   }
 
-  toggleResource(resource: string, checked: boolean): void {
+  toggleResource(resource: string, checked: boolean) {
     const ids = (this.grouped().find(([r]) => r === resource)?.[1] ?? []).map((p) => p.id);
     this.selected.update((list) =>
       checked ? [...new Set([...list, ...ids])] : list.filter((x) => !ids.includes(x)),
     );
   }
 
-  resourceChecked(resource: string): boolean {
+  resourceChecked(resource: string) {
     const ids = (this.grouped().find(([r]) => r === resource)?.[1] ?? []).map((p) => p.id);
     return ids.length > 0 && ids.every((id) => this.selected().includes(id));
   }
 
-  save(): void {
+  save() {
     const target = this.target();
     if (!target || this.saving()) return;
     this.saving.set(true);

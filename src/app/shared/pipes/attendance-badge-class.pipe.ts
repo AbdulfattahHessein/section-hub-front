@@ -10,7 +10,7 @@ import { AttendanceStatus } from '../../features/attendance/models/attendance.mo
  */
 @Pipe({ name: 'attendanceBadgeClass' })
 export class AttendanceBadgeClassPipe {
-  transform(value: AttendanceStatus): string {
+  transform(value: AttendanceStatus) {
     switch (value) {
       case AttendanceStatus.Present:
         return 'badge-soft badge-success';

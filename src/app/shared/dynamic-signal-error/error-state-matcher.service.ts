@@ -13,7 +13,7 @@ export class ErrorStateMatcher implements ErrorStateMatcher {
   // fire an internal validity check on render which marks the field dirty
   // without user interaction, so relying on `dirty` shows errors on open.
   // `submit()` marks fields touched, so post-submit errors still surface.
-  isErrorVisible(control: FormField<any>['state']): boolean {
+  isErrorVisible(control: FormField<any>['state']) {
     return control().invalid() && (control().touched() || control().submitting());
   }
 }

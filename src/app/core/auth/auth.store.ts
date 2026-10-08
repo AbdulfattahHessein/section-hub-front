@@ -23,7 +23,7 @@ export class AuthStore {
   readonly error = this.errorSig.asReadonly();
   readonly isLoggedIn = computed(() => this.userSig() !== null);
 
-  has(permission: AppPermission | string): boolean {
+  has(permission: AppPermission | string) {
     return this.permissionsSig().includes(permission);
   }
 
@@ -51,7 +51,7 @@ export class AuthStore {
     );
   }
 
-  login(email: string, password: string): void {
+  login(email: string, password: string) {
     this.loadingSig.set(true);
     this.errorSig.set(null);
     this.api
@@ -81,7 +81,7 @@ export class AuthStore {
       .subscribe();
   }
 
-  logout(): void {
+  logout() {
     this.api.logout().subscribe();
     this.userSig.set(null);
     this.permissionsSig.set([]);

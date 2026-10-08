@@ -17,7 +17,7 @@ export class ThemeService {
   readonly dark = signal(false);
   private loaded = false;
 
-  init(): void {
+  init() {
     if (this.loaded) return;
     this.loaded = true;
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -25,11 +25,11 @@ export class ThemeService {
     this.apply(stored ? stored === DARK_THEME : prefersDark);
   }
 
-  toggle(): void {
+  toggle() {
     this.apply(!this.dark());
   }
 
-  private apply(isDark: boolean): void {
+  private apply(isDark: boolean) {
     this.dark.set(isDark);
     // DaisyUI theme sync (data-theme drives btn/card/modal/etc colors)
     document.documentElement.setAttribute('data-theme', isDark ? DARK_THEME : LIGHT_THEME);

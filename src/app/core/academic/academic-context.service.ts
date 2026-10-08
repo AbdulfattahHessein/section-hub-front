@@ -41,7 +41,7 @@ export class AcademicContextService {
     return inYear.find((t) => t.isCurrent)?.id ?? inYear[0]?.id ?? '';
   });
 
-  init(): void {
+  init() {
     if (this.loaded) return;
     this.loaded = true;
     this.reload();
@@ -53,7 +53,7 @@ export class AcademicContextService {
    * the archived banner and all disabled buttons update without refresh.
    * The user's selection is kept when still valid, else falls back to active.
    */
-  reload(): void {
+  reload() {
     // Terms depend on the resolved year: years first, then that year's terms.
     // switchMap cancels a stale terms request if reload() re-fires.
     this.lookup
@@ -80,7 +80,7 @@ export class AcademicContextService {
       .subscribe();
   }
 
-  setYear(id: string): void {
+  setYear(id: string) {
     if (id === this.yearIdSig()) return;
     this.yearIdSig.set(id);
     this.termOverrideSig.set('');
@@ -89,7 +89,7 @@ export class AcademicContextService {
     });
   }
 
-  setTerm(id: string): void {
+  setTerm(id: string) {
     // Accept only terms of the current year; anything else clears the override.
     const ok = !id || this.yearTerms().some((t) => t.id === id);
     this.termOverrideSig.set(ok ? id : '');

@@ -27,7 +27,7 @@ export class SlotCardsComponent {
   readonly edit = output<Slot>();
   readonly delete = output<Slot>();
 
-  confirmDelete(row: Slot): void {
+  confirmDelete(row: Slot) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

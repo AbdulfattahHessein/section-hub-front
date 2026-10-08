@@ -1,6 +1,6 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, tap } from 'rxjs';
+import { tap } from 'rxjs';
 
 export type Lang = 'ar' | 'en';
 
@@ -29,7 +29,7 @@ export class LanguageService {
     );
   }
 
-  toggle(): void {
+  toggle() {
     this.set(this.langSig() === 'ar' ? 'en' : 'ar').subscribe();
   }
 
@@ -40,7 +40,7 @@ export class LanguageService {
     return this.translate.use(lang);
   }
 
-  private initial(): Lang {
+  private initial() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       return saved === 'en' ? 'en' : 'ar';
@@ -49,7 +49,7 @@ export class LanguageService {
     }
   }
 
-  private apply(): void {
+  private apply() {
     const lang = this.langSig();
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';

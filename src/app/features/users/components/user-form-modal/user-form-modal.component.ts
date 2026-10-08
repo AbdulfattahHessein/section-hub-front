@@ -4,11 +4,11 @@ import {
   FormRoot,
   applyWhen,
   disabled,
+  email,
   form,
   maxLength,
   minLength,
   required,
-  email,
 } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserType } from '../../../../core/auth/user-type';
@@ -108,7 +108,7 @@ export class UserFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     // Default role comes from the live roles list, never a hardcoded name.
     const fallbackRole = this.roles()[0]?.name ?? '';

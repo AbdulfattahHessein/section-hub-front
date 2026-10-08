@@ -1,17 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { Permission } from '../../models/role.models';
-import { PermissionsService } from '../../services/permissions.service';
-import { PermissionFiltersComponent } from '../../components/permission-filters/permission-filters.component';
-import { PermissionTableComponent } from '../../components/permission-table/permission-table.component';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { PermissionCardsComponent } from '../../components/permission-cards/permission-cards.component';
+import { PermissionFiltersComponent } from '../../components/permission-filters/permission-filters.component';
 import {
   PermissionFormModalComponent,
   PermissionFormValue,
 } from '../../components/permission-form-modal/permission-form-modal.component';
+import { PermissionTableComponent } from '../../components/permission-table/permission-table.component';
+import { Permission } from '../../models/role.models';
+import { PermissionsService } from '../../services/permissions.service';
 
 @Component({
   selector: 'app-permissions-list',
@@ -47,7 +46,7 @@ export class PermissionsListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.list(this.search() || undefined, this.filterResource() || undefined).subscribe({
       next: (rows) => {
@@ -64,26 +63,26 @@ export class PermissionsListComponent {
     });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.load();
   }
 
-  onFilterResource(value: string): void {
+  onFilterResource(value: string) {
     this.filterResource.set(value);
     this.load();
   }
 
-  openEdit(row: Permission): void {
+  openEdit(row: Permission) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: PermissionFormValue): void {
+  submit(value: PermissionFormValue) {
     const target = this.editing();
     if (!target || this.saving()) return;
     this.saving.set(true);

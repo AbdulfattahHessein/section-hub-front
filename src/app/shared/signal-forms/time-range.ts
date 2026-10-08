@@ -1,9 +1,4 @@
-import {
-  PathKind,
-  SchemaPathRules,
-  validate,
-  type SchemaPath,
-} from '@angular/forms/signals';
+import { PathKind, SchemaPathRules, validate, type SchemaPath } from '@angular/forms/signals';
 
 /**
  * Shared rule: `end` time must be strictly after `start` time.
@@ -15,7 +10,7 @@ export function timeRange(
   start: SchemaPath<string, SchemaPathRules.Supported, PathKind>,
   end: SchemaPath<string, SchemaPathRules.Supported, PathKind>,
   kind = 'timeRange',
-): void {
+) {
   validate(end, ({ value, valueOf }) => {
     const startValue = valueOf(start);
     const endValue = value();

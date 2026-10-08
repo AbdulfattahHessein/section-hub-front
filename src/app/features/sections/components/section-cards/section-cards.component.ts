@@ -32,7 +32,7 @@ export class SectionCardsComponent {
   readonly staff = output<Section>();
   readonly delete = output<Section>();
 
-  confirmDelete(row: Section): void {
+  confirmDelete(row: Section) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

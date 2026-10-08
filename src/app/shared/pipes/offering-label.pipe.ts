@@ -7,7 +7,7 @@ import { OfferingOption } from '../../core/lookup/lookup.service';
  */
 @Pipe({ name: 'offeringLabel' })
 export class OfferingLabelPipe {
-  transform(value: OfferingOption | null | undefined): string {
+  transform(value: OfferingOption | null | undefined) {
     if (!value) return '';
     return `${value.courseCode} ${value.courseTitle}`;
   }

@@ -2,10 +2,10 @@ import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { Slot } from '../../models/section.models';
 
 @Component({
@@ -31,7 +31,7 @@ export class SlotTableComponent {
   readonly edit = output<Slot>();
   readonly delete = output<Slot>();
 
-  confirmDelete(row: Slot): void {
+  confirmDelete(row: Slot) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

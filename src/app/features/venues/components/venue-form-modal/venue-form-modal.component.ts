@@ -92,7 +92,7 @@ export class VenueFormModalComponent implements OnInit {
     () => Number(this.model().venueType) === VenueType.Lab,
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.model.set({
@@ -109,7 +109,7 @@ export class VenueFormModalComponent implements OnInit {
     }
   }
 
-  venueTypeKey(t: VenueType): string {
+  venueTypeKey(t: VenueType) {
     return t === VenueType.Lab
       ? 'venues.lab'
       : t === VenueType.LectureHall

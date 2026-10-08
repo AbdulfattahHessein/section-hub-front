@@ -18,12 +18,12 @@ interface Block {
   color: number;
 }
 
-function toMinutes(t: string): number {
+function toMinutes(t: string) {
   const [h = 0, m = 0] = t.split(':').map(Number);
   return h * 60 + (isNaN(m) ? 0 : m);
 }
 
-function hash(s: string): number {
+function hash(s: string) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return Math.abs(h);

@@ -7,7 +7,7 @@ import { ResourceType } from '../../features/curriculum/models/curriculum.models
  */
 @Pipe({ name: 'resourceType' })
 export class ResourceTypePipe {
-  transform(value: ResourceType | null | undefined): string {
+  transform(value: ResourceType | null | undefined) {
     switch (value) {
       case ResourceType.Pdf:
         return 'curriculum.pdf';

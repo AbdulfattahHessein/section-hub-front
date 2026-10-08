@@ -1,27 +1,25 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
-import { TermType } from '../../../academic/models/academic.models';
 import {
   LookupService,
   OfferingOption,
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
-import { Gradebook, GradebookRow } from '../../models/grading.models';
-import { GradebookService } from '../../services/gradebook.service';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import {
+  BonusFormValue,
+  BonusModalComponent,
+} from '../../components/bonus-modal/bonus-modal.component';
+import { GradebookCardsComponent } from '../../components/gradebook-cards/gradebook-cards.component';
 import { GradebookFiltersComponent } from '../../components/gradebook-filters/gradebook-filters.component';
 import {
   GradeCellSave,
   GradebookTableComponent,
 } from '../../components/gradebook-table/gradebook-table.component';
-import { GradebookCardsComponent } from '../../components/gradebook-cards/gradebook-cards.component';
-import {
-  BonusFormValue,
-  BonusModalComponent,
-} from '../../components/bonus-modal/bonus-modal.component';
 import { TranscriptModalComponent } from '../../components/transcript-modal/transcript-modal.component';
+import { Gradebook, GradebookRow } from '../../models/grading.models';
+import { GradebookService } from '../../services/gradebook.service';
 
 @Component({
   selector: 'app-gradebook',
@@ -77,11 +75,11 @@ export class GradebookComponent {
     });
   }
 
-  offeringLabel(o: OfferingOption): string {
+  offeringLabel(o: OfferingOption) {
     return `${o.courseCode} ${o.courseTitle}`;
   }
 
-  load(): void {
+  load() {
     const oid = this.filterOfferingId();
     if (!oid) {
       this.book.set(null);
@@ -101,22 +99,22 @@ export class GradebookComponent {
     });
   }
 
-  onFilterOffering(value: string): void {
+  onFilterOffering(value: string) {
     this.filterOfferingId.set(value);
     this.filterSectionId.set('');
     this.load();
   }
 
-  onFilterSection(value: string): void {
+  onFilterSection(value: string) {
     this.filterSectionId.set(value);
     this.load();
   }
 
-  cellKey(itemId: string, studentId: string): string {
+  cellKey(itemId: string, studentId: string) {
     return `${itemId}:${studentId}`;
   }
 
-  saveCell(save: GradeCellSave): void {
+  saveCell(save: GradeCellSave) {
     const { itemId, max, row, rawValue } = save;
     if (rawValue === '' || rawValue === null || rawValue === undefined) return;
     const score = Number(rawValue);
@@ -155,12 +153,12 @@ export class GradebookComponent {
     });
   }
 
-  openBonus(row: GradebookRow): void {
+  openBonus(row: GradebookRow) {
     this.bonusTarget.set(row);
     this.showBonusModal.set(true);
   }
 
-  submitBonus(value: BonusFormValue): void {
+  submitBonus(value: BonusFormValue) {
     const target = this.bonusTarget();
     if (!target || this.bonusSaving()) return;
     this.bonusSaving.set(true);
@@ -178,7 +176,7 @@ export class GradebookComponent {
       });
   }
 
-  openTranscript(row: GradebookRow): void {
+  openTranscript(row: GradebookRow) {
     this.transcriptTarget.set(row);
     this.showTranscriptModal.set(true);
   }

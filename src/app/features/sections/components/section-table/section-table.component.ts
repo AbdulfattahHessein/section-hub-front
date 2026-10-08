@@ -3,11 +3,11 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { TermTypePipe } from '../../../../shared/pipes/term-type.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { Section } from '../../models/section.models';
 
 @Component({
@@ -36,7 +36,7 @@ export class SectionTableComponent {
   readonly staff = output<Section>();
   readonly delete = output<Section>();
 
-  confirmDelete(row: Section): void {
+  confirmDelete(row: Section) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

@@ -1,17 +1,17 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { UserType } from '../../../../core/auth/user-type';
 import {
   PersonOption as LookupPerson,
   LookupService,
   VenueOption,
 } from '../../../../core/lookup/lookup.service';
-import { UserType } from '../../../../core/auth/user-type';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { EnrollModalComponent } from '../../components/enroll-modal/enroll-modal.component';
 import {
   MakeupFormValue,
@@ -101,16 +101,16 @@ export class SectionDetailsComponent {
   readonly openMenuId = signal<string | null>(null);
 
   @HostListener('document:click')
-  closeMenu(): void {
+  closeMenu() {
     this.openMenuId.set(null);
   }
 
   @HostListener('document:keydown.escape')
-  closeMenuOnEscape(): void {
+  closeMenuOnEscape() {
     this.openMenuId.set(null);
   }
 
-  toggleMenu(id: string): void {
+  toggleMenu(id: string) {
     this.openMenuId.update((v) => (v === id ? null : id));
   }
 
@@ -127,7 +127,7 @@ export class SectionDetailsComponent {
     this.loadAll();
   }
 
-  loadAll(): void {
+  loadAll() {
     const id = this.sectionId();
     if (!id) return;
     this.loading.set(true);
@@ -144,15 +144,15 @@ export class SectionDetailsComponent {
     });
   }
 
-  loadSlots(): void {
+  loadSlots() {
     this.slotsApi.list(this.sectionId()).subscribe({ next: (r) => this.slots.set(r) });
   }
 
-  loadRoster(): void {
+  loadRoster() {
     this.enrollApi.roster(this.sectionId()).subscribe({ next: (r) => this.roster.set(r) });
   }
 
-  loadSessions(): void {
+  loadSessions() {
     this.sessionsApi.list(this.sectionId()).subscribe({
       next: (r) => {
         this.sessions.set(r);
@@ -165,18 +165,18 @@ export class SectionDetailsComponent {
   }
 
   // ---------- slots ----------
-  openSlotCreate(): void {
+  openSlotCreate() {
     this.editingSlot.set(null);
     this.modal.set('slot');
   }
 
-  openSlotEdit(row: Slot): void {
+  openSlotEdit(row: Slot) {
     this.openMenuId.set(null);
     this.editingSlot.set(row);
     this.modal.set('slot');
   }
 
-  submitSlot(value: SlotFormValue): void {
+  submitSlot(value: SlotFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
     const req: Observable<unknown> = this.editingSlot()
@@ -194,14 +194,14 @@ export class SectionDetailsComponent {
     });
   }
 
-  deleteSlot(row: Slot): void {
+  deleteSlot(row: Slot) {
     this.openMenuId.set(null);
     this.slotsApi.delete(row.id).subscribe({
       next: () => this.loadSlots(),
     });
   }
 
-  deleteSession(row: Session): void {
+  deleteSession(row: Session) {
     this.openMenuId.set(null);
     this.sessionsApi.delete(row.id).subscribe({
       next: () => this.loadSessions(),
@@ -209,11 +209,11 @@ export class SectionDetailsComponent {
   }
 
   // ---------- roster ----------
-  openEnroll(): void {
+  openEnroll() {
     this.modal.set('enroll');
   }
 
-  submitEnroll(studentId: string): void {
+  submitEnroll(studentId: string) {
     if (this.saving()) return;
     this.saving.set(true);
     this.enrollApi.enroll(this.sectionId(), [studentId]).subscribe({
@@ -228,18 +228,18 @@ export class SectionDetailsComponent {
     });
   }
 
-  unenroll(row: RosterEntry): void {
+  unenroll(row: RosterEntry) {
     this.enrollApi.unenroll(this.sectionId(), row.studentId).subscribe({
       next: () => this.loadRoster(),
     });
   }
 
   // ---------- sessions ----------
-  openSessionCreate(): void {
+  openSessionCreate() {
     this.modal.set('session');
   }
 
-  submitSession(value: SessionFormValue): void {
+  submitSession(value: SessionFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
     this.sessionsApi.create({ sectionId: this.sectionId(), ...value }).subscribe({
@@ -254,11 +254,11 @@ export class SectionDetailsComponent {
     });
   }
 
-  openMakeup(): void {
+  openMakeup() {
     this.modal.set('makeup');
   }
 
-  submitMakeup(value: MakeupFormValue): void {
+  submitMakeup(value: MakeupFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
     this.sessionsApi.makeup({ sectionId: this.sectionId(), ...value }).subscribe({
@@ -273,13 +273,13 @@ export class SectionDetailsComponent {
     });
   }
 
-  openUpdate(row: Session): void {
+  openUpdate(row: Session) {
     this.openMenuId.set(null);
     this.targetSession.set(row);
     this.modal.set('update');
   }
 
-  submitUpdate(value: UpdateSessionFormValue): void {
+  submitUpdate(value: UpdateSessionFormValue) {
     const target = this.targetSession();
     if (!target || this.saving()) return;
     this.saving.set(true);
@@ -297,13 +297,13 @@ export class SectionDetailsComponent {
       });
   }
 
-  openSubstitute(row: Session): void {
+  openSubstitute(row: Session) {
     this.openMenuId.set(null);
     this.targetSession.set(row);
     this.modal.set('substitute');
   }
 
-  submitSubstitute(value: SubstituteFormValue): void {
+  submitSubstitute(value: SubstituteFormValue) {
     const target = this.targetSession();
     if (!target || this.saving()) return;
     this.saving.set(true);
@@ -319,7 +319,7 @@ export class SectionDetailsComponent {
     });
   }
 
-  closeModal(): void {
+  closeModal() {
     this.modal.set(null);
   }
 }

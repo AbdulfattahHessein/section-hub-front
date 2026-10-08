@@ -1,9 +1,4 @@
-import {
-  PathKind,
-  SchemaPathRules,
-  validate,
-  type SchemaPath,
-} from '@angular/forms/signals';
+import { PathKind, SchemaPathRules, validate, type SchemaPath } from '@angular/forms/signals';
 
 /**
  * Shared rule: the numeric value must be a multiple of `step`
@@ -13,7 +8,7 @@ export function multipleOf(
   path: SchemaPath<number, SchemaPathRules.Supported, PathKind>,
   step: number,
   kind = 'multipleOf',
-): void {
+) {
   validate(path, ({ value }) => {
     const v = value();
     if (typeof v !== 'number' || Number.isNaN(v)) return undefined;

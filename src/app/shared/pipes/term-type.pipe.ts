@@ -7,7 +7,7 @@ import { TermType } from '../../features/academic/models/academic.models';
  */
 @Pipe({ name: 'termType' })
 export class TermTypePipe {
-  transform(value: TermType | null | undefined): string {
+  transform(value: TermType | null | undefined) {
     switch (value) {
       case TermType.Fall:
         return 'academic.fall';

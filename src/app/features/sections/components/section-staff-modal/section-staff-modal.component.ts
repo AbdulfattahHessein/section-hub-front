@@ -3,8 +3,8 @@ import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
@@ -63,23 +63,23 @@ export class SectionStaffModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.refresh(false);
   }
 
-  removeStaff(taUserId: string): void {
+  removeStaff(taUserId: string) {
     this.api.removeTA(this.sectionId(), taUserId).subscribe({
       next: () => this.refresh(),
     });
   }
 
-  setPrimary(taUserId: string): void {
+  setPrimary(taUserId: string) {
     this.api.setPrimary(this.sectionId(), taUserId).subscribe({
       next: () => this.refresh(),
     });
   }
 
-  private refresh(notify = true): void {
+  private refresh(notify = true) {
     this.api.get(this.sectionId()).subscribe({
       next: (s) => {
         this.staff.set(s.staff);

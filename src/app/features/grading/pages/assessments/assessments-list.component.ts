@@ -1,12 +1,12 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { TermType } from '../../../academic/models/academic.models';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
 import {
@@ -65,7 +65,7 @@ export class AssessmentsListComponent {
     this.load();
   }
 
-  offeringLabel(o: OfferingOption): string {
+  offeringLabel(o: OfferingOption) {
     const term =
       o.termType === TermType.Fall
         ? this.translate.instant('academic.fall')
@@ -75,7 +75,7 @@ export class AssessmentsListComponent {
     return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     const oid = this.filterOfferingId() || undefined;
     this.api.list(oid).subscribe({
@@ -94,27 +94,27 @@ export class AssessmentsListComponent {
     }
   }
 
-  onFilterOffering(value: string): void {
+  onFilterOffering(value: string) {
     this.filterOfferingId.set(value);
     this.load();
   }
 
-  openCreate(): void {
+  openCreate() {
     if (!this.filterOfferingId()) return;
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: AssessmentItem): void {
+  openEdit(row: AssessmentItem) {
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: ItemFormValue): void {
+  submit(value: ItemFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
     const req: Observable<unknown> = this.editing()
@@ -143,7 +143,7 @@ export class AssessmentsListComponent {
     });
   }
 
-  delete(row: AssessmentItem): void {
+  delete(row: AssessmentItem) {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });

@@ -7,7 +7,7 @@ import { SessionStatus } from '../../features/sections/models/section.models';
  */
 @Pipe({ name: 'sessionStatus' })
 export class SessionStatusPipe {
-  transform(value: SessionStatus | number | null | undefined): string {
+  transform(value: SessionStatus | number | null | undefined) {
     switch (value) {
       case SessionStatus.Scheduled:
         return 'sections.scheduled';

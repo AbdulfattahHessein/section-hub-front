@@ -1,9 +1,4 @@
-import {
-  PathKind,
-  SchemaPathRules,
-  validate,
-  type SchemaPath,
-} from '@angular/forms/signals';
+import { PathKind, SchemaPathRules, validate, type SchemaPath } from '@angular/forms/signals';
 
 /**
  * Shared cross-field rule: `end` must be strictly after `start`.
@@ -13,7 +8,7 @@ export function dateRange(
   start: SchemaPath<string, SchemaPathRules.Supported, PathKind>,
   end: SchemaPath<string, SchemaPathRules.Supported, PathKind>,
   kind = 'dateRange',
-): void {
+) {
   validate(end, ({ value, valueOf }) => {
     const startValue = valueOf(start);
     const endValue = value();

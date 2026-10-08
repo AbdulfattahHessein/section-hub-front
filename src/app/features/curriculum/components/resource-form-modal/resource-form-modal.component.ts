@@ -1,8 +1,8 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { ResourceType, TargetAudience, WeekResource } from '../../models/curriculum.models';
 
 export interface ResourceFormValue {
@@ -78,7 +78,7 @@ export class ResourceFormModalComponent implements OnInit {
     },
   );
 
-  ngOnInit(): void {
+  ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.model.set({
@@ -90,7 +90,7 @@ export class ResourceFormModalComponent implements OnInit {
     }
   }
 
-  resourceTypeKey(t: ResourceType): string {
+  resourceTypeKey(t: ResourceType) {
     switch (t) {
       case ResourceType.Pdf:
         return 'curriculum.pdf';

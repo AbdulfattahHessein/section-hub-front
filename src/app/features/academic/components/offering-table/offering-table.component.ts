@@ -20,7 +20,7 @@ export class OfferingTableComponent {
   readonly edit = output<Offering>();
   readonly delete = output<Offering>();
 
-  termTypeKey(t: TermType): string {
+  termTypeKey(t: TermType) {
     return t === TermType.Fall
       ? 'academic.fall'
       : t === TermType.Spring
@@ -28,7 +28,7 @@ export class OfferingTableComponent {
         : 'academic.summer';
   }
 
-  confirmDelete(row: Offering): void {
+  confirmDelete(row: Offering) {
     if (this.pendingDeleteId() !== row.id) {
       this.pendingDeleteId.set(row.id);
       return;

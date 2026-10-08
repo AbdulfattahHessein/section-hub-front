@@ -17,7 +17,7 @@ export class GradebookFiltersComponent {
   readonly offeringChange = output<string>();
   readonly sectionChange = output<string>();
 
-  offeringLabel(o: OfferingOption): string {
+  offeringLabel(o: OfferingOption) {
     return `${o.courseCode} ${o.courseTitle}`;
   }
 }

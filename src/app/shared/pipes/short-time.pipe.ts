@@ -6,7 +6,7 @@ import { Pipe } from '@angular/core';
  */
 @Pipe({ name: 'shortTime' })
 export class ShortTimePipe {
-  transform(value: string | null | undefined): string {
+  transform(value: string | null | undefined) {
     return value?.slice(0, 5) ?? '';
   }
 }

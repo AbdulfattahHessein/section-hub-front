@@ -1,8 +1,9 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { UserType } from '../../../../core/auth/user-type';
 import { PagerComponent } from '../../../../shared/pager/pager.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import {
@@ -15,7 +16,6 @@ import { UsersCardsComponent } from '../../components/users-cards/users-cards.co
 import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
 import { UsersTableComponent } from '../../components/users-table/users-table.component';
 import { Role, User } from '../../models/user.models';
-import { UserType } from '../../../../core/auth/user-type';
 import { RolesService } from '../../services/roles.service';
 import { UsersService } from '../../services/users.service';
 
@@ -72,16 +72,16 @@ export class UsersListComponent {
   readonly openMenuId = signal<string | null>(null);
 
   @HostListener('document:click')
-  closeMenu(): void {
+  closeMenu() {
     this.openMenuId.set(null);
   }
 
   @HostListener('document:keydown.escape')
-  closeMenuOnEscape(): void {
+  closeMenuOnEscape() {
     this.openMenuId.set(null);
   }
 
-  toggleMenu(id: string): void {
+  toggleMenu(id: string) {
     this.openMenuId.update((v) => (v === id ? null : id));
   }
 
@@ -90,7 +90,7 @@ export class UsersListComponent {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api
       .list({
@@ -115,60 +115,60 @@ export class UsersListComponent {
       });
   }
 
-  onSearch(value: string): void {
+  onSearch(value: string) {
     this.search.set(value);
     this.page.set(1);
     this.load();
   }
 
-  onFilterRole(value: string): void {
+  onFilterRole(value: string) {
     this.filterRole.set(value);
     this.page.set(1);
     this.load();
   }
 
-  onFilterUserType(value: string): void {
+  onFilterUserType(value: string) {
     this.filterUserType.set(value);
     this.page.set(1);
     this.load();
   }
 
-  onFilterActive(value: string): void {
+  onFilterActive(value: string) {
     this.filterActive.set(value);
     this.page.set(1);
     this.load();
   }
 
-  prevPage(): void {
+  prevPage() {
     if (this.page() > 1) {
       this.page.update((p) => p - 1);
       this.load();
     }
   }
 
-  nextPage(): void {
+  nextPage() {
     if (this.page() < this.totalPages()) {
       this.page.update((p) => p + 1);
       this.load();
     }
   }
 
-  openCreate(): void {
+  openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
   }
 
-  openEdit(row: User): void {
+  openEdit(row: User) {
     this.openMenuId.set(null);
     this.editing.set(row);
     this.showModal.set(true);
   }
 
-  closeModal(): void {
+  closeModal() {
     this.showModal.set(false);
   }
 
-  submit(value: UserFormValue): void {
+  submit(value: UserFormValue) {
     if (this.saving()) return;
     const editing = this.editing();
     this.saving.set(true);
@@ -198,14 +198,14 @@ export class UsersListComponent {
     });
   }
 
-  openRoles(row: User): void {
+  openRoles(row: User) {
     this.openMenuId.set(null);
     this.rolesTarget.set(row);
     this.selectedRoles.set([...row.roles]);
     this.showRolesModal.set(true);
   }
 
-  saveRoles(selected: string[]): void {
+  saveRoles(selected: string[]) {
     const target = this.rolesTarget();
     if (!target || this.rolesSaving() || selected.length === 0) return;
     this.rolesSaving.set(true);
@@ -221,13 +221,13 @@ export class UsersListComponent {
     });
   }
 
-  openPassword(row: User): void {
+  openPassword(row: User) {
     this.openMenuId.set(null);
     this.passwordTarget.set(row);
     this.showPasswordModal.set(true);
   }
 
-  savePassword(newPassword: string): void {
+  savePassword(newPassword: string) {
     const target = this.passwordTarget();
     if (!target || this.passwordSaving()) return;
     this.passwordSaving.set(true);
@@ -242,7 +242,7 @@ export class UsersListComponent {
     });
   }
 
-  toggleActive(row: User): void {
+  toggleActive(row: User) {
     this.openMenuId.set(null);
     const call = row.isActive ? this.api.deactivate(row.id) : this.api.activate(row.id);
     call.subscribe({

@@ -27,11 +27,11 @@ export class TranscriptModalComponent implements OnInit {
   protected readonly transcript = signal<Transcript | null>(null);
   protected readonly loading = signal(false);
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.load();
   }
 
-  load(): void {
+  load() {
     this.loading.set(true);
     this.api.transcript(this.offeringId(), this.studentId()).subscribe({
       next: (t) => {
@@ -44,7 +44,7 @@ export class TranscriptModalComponent implements OnInit {
     });
   }
 
-  revokeBonus(id: string): void {
+  revokeBonus(id: string) {
     this.api.revokeBonus(id).subscribe({
       next: () => {
         this.load();

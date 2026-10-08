@@ -10,7 +10,7 @@ import {
  */
 @Pipe({ name: 'excusedWithReason' })
 export class ExcusedWithReasonPipe {
-  transform(row: AttendanceRow | null | undefined): boolean {
+  transform(row: AttendanceRow | null | undefined) {
     return !!row && row.status === AttendanceStatus.Excused && !!row.excusedReason;
   }
 }
