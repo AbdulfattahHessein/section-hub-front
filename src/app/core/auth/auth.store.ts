@@ -1,6 +1,6 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, finalize, forkJoin, of, tap } from 'rxjs';
+import { catchError, finalize, of, switchMap, tap } from 'rxjs';
 import { AuthService, MeUser } from './auth.service';
 import { AppPermission } from './permissions';
 import { UserType } from './user-type';
@@ -28,26 +28,37 @@ export class AuthStore {
   }
 
   init() {
-    if (this.initializedSig()) return of(void 0);
+    if (this.initializedSig()) {
+      return of(null);
+    }
+
     this.loadingSig.set(true);
-    return forkJoin({
-      user: this.api.me().pipe(
-        catchError(() => {
-          this.userSig.set(null);
-          return of(null);
-        }),
-      ),
-      permissions: this.api.myPermissions().pipe(catchError(() => of([] as string[]))),
-    }).pipe(
-      tap(({ user, permissions }) => {
+    this.errorSig.set(null);
+
+    return this.api.me().pipe(
+      catchError(() => of(null)),
+      switchMap((user) => {
         this.userSig.set(user);
-        this.permissionsSig.set(user ? permissions : []);
+
+        if (!user) {
+          this.permissionsSig.set([]);
+          return of(null);
+        }
+
+        return this.api.myPermissions().pipe(
+          tap((permissions) => {
+            this.permissionsSig.set(permissions);
+          }),
+          catchError(() => {
+            this.permissionsSig.set([]);
+            return of(null);
+          }),
+        );
       }),
       finalize(() => {
         this.loadingSig.set(false);
         this.initializedSig.set(true);
       }),
-      tap(() => undefined),
     );
   }
 
@@ -57,7 +68,7 @@ export class AuthStore {
     this.api
       .login(email, password)
       .pipe(
-        tap((res) => {
+        switchMap((res) => {
           this.userSig.set({
             id: res.id,
             name: res.name,
@@ -66,25 +77,36 @@ export class AuthStore {
             userType: res.userType ?? UserType.None,
             roles: res.roles,
           });
-          this.api.myPermissions().subscribe({
-            next: (p) => this.permissionsSig.set(p),
-            error: () => this.permissionsSig.set([]),
-          });
+          return this.api.myPermissions().pipe(catchError(() => of([] as string[])));
+        }),
+        tap((permissions) => {
+          this.permissionsSig.set(permissions);
+          this.initializedSig.set(true);
           this.router.navigateByUrl('/');
         }),
         catchError(() => {
           this.errorSig.set('auth.failed');
           return of(null);
         }),
-        finalize(() => this.loadingSig.set(false)),
+        finalize(() => {
+          this.loadingSig.set(false);
+        }),
       )
       .subscribe();
   }
 
   logout() {
-    this.api.logout().subscribe();
+    this.api.logout().subscribe({
+      next: () => this.clearAuth(),
+      error: () => this.clearAuth(),
+    });
+  }
+
+  private clearAuth(): void {
     this.userSig.set(null);
     this.permissionsSig.set([]);
+    this.initializedSig.set(false);
+    this.errorSig.set(null);
     this.router.navigateByUrl('/login');
   }
 }
