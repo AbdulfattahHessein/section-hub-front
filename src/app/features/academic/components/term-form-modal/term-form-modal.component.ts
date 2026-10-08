@@ -23,7 +23,7 @@ interface TermFormModel {
 
 @Component({
   selector: 'app-term-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './term-form-modal.component.html',
 })

@@ -15,7 +15,7 @@ import { VenuesService } from '../../services/venues.service';
 
 @Component({
   selector: 'app-venues-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

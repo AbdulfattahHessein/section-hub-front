@@ -23,7 +23,7 @@ import { SectionsService } from '../../services/sections.service';
 
 @Component({
   selector: 'app-sections-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

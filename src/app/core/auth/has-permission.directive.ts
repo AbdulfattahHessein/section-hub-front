@@ -8,7 +8,7 @@ import { AppPermission } from './permissions';
  *
  * Usage: <button *appHasPermission="'users:create'">…</button>
  */
-@Directive({ selector: '[appHasPermission]', standalone: true })
+@Directive({ selector: '[appHasPermission]' })
 export class HasPermissionDirective {
   readonly appHasPermission = input.required<AppPermission | string>();
 

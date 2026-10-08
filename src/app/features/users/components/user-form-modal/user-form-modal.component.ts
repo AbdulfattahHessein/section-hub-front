@@ -1,5 +1,15 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
-import { FormField, FormRoot, applyWhen, disabled, form, maxLength, minLength, required, email } from '@angular/forms/signals';
+import {
+  FormField,
+  FormRoot,
+  applyWhen,
+  disabled,
+  form,
+  maxLength,
+  minLength,
+  required,
+  email,
+} from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserType } from '../../../../core/auth/user-type';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
@@ -26,7 +36,7 @@ interface UserFormModel {
 
 @Component({
   selector: 'app-user-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './user-form-modal.component.html',
 })

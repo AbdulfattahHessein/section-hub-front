@@ -8,8 +8,14 @@ import { Offering } from '../../models/academic.models';
 
 @Component({
   selector: 'app-offering-score-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './offering-score-modal.component.html',
 })
 export class OfferingScoreModalComponent implements OnInit {

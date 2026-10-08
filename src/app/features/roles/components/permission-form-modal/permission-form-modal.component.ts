@@ -12,7 +12,7 @@ export interface PermissionFormValue {
 
 @Component({
   selector: 'app-permission-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './permission-form-modal.component.html',
 })

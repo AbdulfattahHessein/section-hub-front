@@ -7,7 +7,7 @@ import { Offering, TermType } from '../../models/academic.models';
 
 @Component({
   selector: 'app-offering-cards',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './offering-cards.component.html',
 })

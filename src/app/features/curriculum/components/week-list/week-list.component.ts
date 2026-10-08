@@ -14,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-week-list',
-  standalone: true,
+
   imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './week-list.component.html',
 })

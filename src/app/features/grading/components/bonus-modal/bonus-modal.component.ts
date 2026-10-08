@@ -13,8 +13,14 @@ export interface BonusFormValue {
 
 @Component({
   selector: 'app-bonus-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './bonus-modal.component.html',
 })
 export class BonusModalComponent {

@@ -6,7 +6,7 @@ import { Permission } from '../../models/role.models';
 
 @Component({
   selector: 'app-permission-table',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective],
   templateUrl: './permission-table.component.html',
 })

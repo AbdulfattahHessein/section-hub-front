@@ -18,7 +18,7 @@ import { AssessmentsService } from '../../services/assessments.service';
 
 @Component({
   selector: 'app-assessments-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,
@@ -117,7 +117,12 @@ export class AssessmentsListComponent {
     if (this.saving()) return;
     this.saving.set(true);
     const req = this.editing()
-      ? this.api.update(this.editing()!.id, value.title, Number(value.maxScore), value.curriculumWeekId)
+      ? this.api.update(
+          this.editing()!.id,
+          value.title,
+          Number(value.maxScore),
+          value.curriculumWeekId,
+        )
       : this.api.create({
           courseOfferingId: value.courseOfferingId,
           curriculumWeekId: value.curriculumWeekId,

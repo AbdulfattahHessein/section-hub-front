@@ -7,7 +7,7 @@ import { RosterEntry } from '../../models/section.models';
 
 @Component({
   selector: 'app-roster-cards',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './roster-cards.component.html',
 })

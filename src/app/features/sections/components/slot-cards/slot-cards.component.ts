@@ -9,8 +9,14 @@ import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-slot-cards',
-  standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective, ShortTimePipe, WeekdayPipe],
+
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+    ShortTimePipe,
+    WeekdayPipe,
+  ],
   templateUrl: './slot-cards.component.html',
 })
 export class SlotCardsComponent {

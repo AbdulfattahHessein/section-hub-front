@@ -15,7 +15,7 @@ import { RolesManageService } from '../../services/roles-manage.service';
 
 @Component({
   selector: 'app-roles-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

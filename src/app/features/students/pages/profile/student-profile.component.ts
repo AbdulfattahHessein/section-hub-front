@@ -15,7 +15,7 @@ import { ProfileHistoryCardsComponent } from '../../components/profile-history-c
 
 @Component({
   selector: 'app-student-profile',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     ViewSwitchComponent,
@@ -80,8 +80,4 @@ export class StudentProfileComponent {
       },
     });
   }
-
 }
-
-
-

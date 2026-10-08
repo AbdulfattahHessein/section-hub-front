@@ -22,8 +22,14 @@ interface ResourceFormModel {
 
 @Component({
   selector: 'app-resource-form-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './resource-form-modal.component.html',
 })
 export class ResourceFormModalComponent implements OnInit {

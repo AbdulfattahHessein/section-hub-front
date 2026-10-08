@@ -16,7 +16,7 @@ import { TermsService } from '../../services/terms.service';
 
 @Component({
   selector: 'app-terms-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

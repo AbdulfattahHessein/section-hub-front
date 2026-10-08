@@ -6,7 +6,7 @@ import { Venue, VenueType } from '../../models/venue.models';
 
 @Component({
   selector: 'app-venue-cards',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective],
   templateUrl: './venue-cards.component.html',
 })

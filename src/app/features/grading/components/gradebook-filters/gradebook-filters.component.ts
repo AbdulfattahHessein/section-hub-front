@@ -4,7 +4,7 @@ import { OfferingOption, SectionOption } from '../../../../core/lookup/lookup.se
 
 @Component({
   selector: 'app-gradebook-filters',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './gradebook-filters.component.html',
 })

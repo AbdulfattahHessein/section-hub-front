@@ -7,7 +7,7 @@ import { ProfileAttendanceItem } from '../../models/student-profile.models';
 
 @Component({
   selector: 'app-profile-history-table',
-  standalone: true,
+
   imports: [TranslatePipe, LocalizedDatePipe, AttendanceStatusPipe, AttendanceBadgeClassPipe],
   templateUrl: './profile-history-table.component.html',
 })

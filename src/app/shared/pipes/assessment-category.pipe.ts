@@ -5,7 +5,7 @@ import { AssessmentCategory } from '../../features/grading/models/grading.models
  * Maps AssessmentCategory to its translation key.
  * Usage: {{ row.category | assessmentCategory | translate }}
  */
-@Pipe({ name: 'assessmentCategory', standalone: true })
+@Pipe({ name: 'assessmentCategory' })
 export class AssessmentCategoryPipe {
   transform(value: AssessmentCategory | null | undefined): string {
     switch (value) {

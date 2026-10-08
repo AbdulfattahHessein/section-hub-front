@@ -14,7 +14,7 @@ import { CoursesService } from '../../services/courses.service';
 
 @Component({
   selector: 'app-courses-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

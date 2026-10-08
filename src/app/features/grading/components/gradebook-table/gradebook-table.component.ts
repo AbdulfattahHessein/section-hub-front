@@ -16,7 +16,7 @@ export interface GradeCellSave {
 
 @Component({
   selector: 'app-gradebook-table',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './gradebook-table.component.html',
 })

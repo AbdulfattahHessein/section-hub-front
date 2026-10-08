@@ -9,7 +9,7 @@ import { ProfileScheduleItem } from '../../models/student-profile.models';
 
 @Component({
   selector: 'app-profile-schedule-day',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     LocalizedDatePipe,

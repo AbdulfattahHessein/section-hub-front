@@ -13,8 +13,14 @@ export interface SubstituteFormValue {
 
 @Component({
   selector: 'app-substitute-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './substitute-modal.component.html',
 })
 export class SubstituteModalComponent {

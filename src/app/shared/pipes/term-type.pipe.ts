@@ -5,7 +5,7 @@ import { TermType } from '../../features/academic/models/academic.models';
  * Maps TermType to its translation key.
  * Usage: {{ row.termType | termType | translate }}
  */
-@Pipe({ name: 'termType', standalone: true })
+@Pipe({ name: 'termType' })
 export class TermTypePipe {
   transform(value: TermType | null | undefined): string {
     switch (value) {

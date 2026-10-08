@@ -7,8 +7,14 @@ import { PersonOption } from '../../../../core/lookup/lookup.service';
 
 @Component({
   selector: 'app-enroll-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './enroll-modal.component.html',
 })
 export class EnrollModalComponent {

@@ -7,7 +7,7 @@ import { AcademicYear } from '../../models/academic.models';
 
 @Component({
   selector: 'app-year-table',
-  standalone: true,
+
   imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
   templateUrl: './year-table.component.html',
 })

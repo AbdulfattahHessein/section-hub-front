@@ -12,7 +12,7 @@ import { LoadCardsComponent } from '../../components/load-cards/load-cards.compo
 
 @Component({
   selector: 'app-teaching-load',
-  standalone: true,
+
   imports: [TranslatePipe, ViewSwitchComponent, LoadTableComponent, LoadCardsComponent],
   templateUrl: './teaching-load.component.html',
 })
@@ -53,10 +53,7 @@ export class TeachingLoadComponent {
   load(): void {
     this.loading.set(true);
     this.api
-      .teachingLoad(
-        this.academic.termId() || undefined,
-        this.filterOfferingId() || undefined,
-      )
+      .teachingLoad(this.academic.termId() || undefined, this.filterOfferingId() || undefined)
       .subscribe({
         next: (rows) => {
           this.rows.set(rows);
@@ -67,5 +64,4 @@ export class TeachingLoadComponent {
         },
       });
   }
-
 }

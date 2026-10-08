@@ -9,7 +9,7 @@ import { GradebookService } from '../../services/gradebook.service';
 /** Student transcript viewer. Loads its own data and owns bonus revokes. */
 @Component({
   selector: 'app-transcript-modal',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './transcript-modal.component.html',
 })

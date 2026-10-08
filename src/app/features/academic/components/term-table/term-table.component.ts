@@ -8,7 +8,7 @@ import { Term, TermType } from '../../models/academic.models';
 
 @Component({
   selector: 'app-term-table',
-  standalone: true,
+
   imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './term-table.component.html',
 })

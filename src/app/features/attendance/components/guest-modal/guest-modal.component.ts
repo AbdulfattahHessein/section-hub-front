@@ -11,8 +11,14 @@ interface GuestFormModel {
 
 @Component({
   selector: 'app-guest-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './guest-modal.component.html',
 })
 export class GuestModalComponent {

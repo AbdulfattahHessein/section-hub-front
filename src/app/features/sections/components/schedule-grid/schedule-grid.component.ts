@@ -31,7 +31,7 @@ function hash(s: string): number {
 
 @Component({
   selector: 'app-schedule-grid',
-  standalone: true,
+
   imports: [TranslatePipe, ShortTimePipe, WeekdayPipe],
   templateUrl: './schedule-grid.component.html',
   styleUrl: './schedule-grid.component.css',

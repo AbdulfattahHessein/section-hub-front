@@ -13,7 +13,7 @@ export interface YearFormValue {
 
 @Component({
   selector: 'app-year-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './year-form-modal.component.html',
 })

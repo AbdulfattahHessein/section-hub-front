@@ -7,7 +7,7 @@ import { RosterEntry } from '../../models/section.models';
 
 @Component({
   selector: 'app-roster-table',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './roster-table.component.html',
 })

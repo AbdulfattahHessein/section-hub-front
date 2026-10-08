@@ -4,7 +4,7 @@ import { ProfileStats } from '../../models/student-profile.models';
 
 @Component({
   selector: 'app-profile-stats',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './profile-stats.component.html',
 })

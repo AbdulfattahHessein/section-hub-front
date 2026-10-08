@@ -5,7 +5,7 @@ import { SessionStatus } from '../../features/sections/models/section.models';
  * Maps SessionStatus to badge classes.
  * Usage: [class]="row.status | sessionStatusBadgeClass"
  */
-@Pipe({ name: 'sessionStatusBadgeClass', standalone: true })
+@Pipe({ name: 'sessionStatusBadgeClass' })
 export class SessionStatusBadgeClassPipe {
   transform(value: SessionStatus | number | null | undefined): string {
     switch (value) {

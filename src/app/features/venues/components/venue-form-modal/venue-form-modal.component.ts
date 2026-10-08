@@ -31,7 +31,7 @@ interface VenueFormModel {
 
 @Component({
   selector: 'app-venue-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './venue-form-modal.component.html',
 })

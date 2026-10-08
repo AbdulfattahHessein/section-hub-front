@@ -6,7 +6,7 @@ import { Course } from '../../models/academic.models';
 
 @Component({
   selector: 'app-course-cards',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective],
   templateUrl: './course-cards.component.html',
 })

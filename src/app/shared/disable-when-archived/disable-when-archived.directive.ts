@@ -8,7 +8,7 @@ import { AcademicContextService } from '../../core/academic/academic-context.ser
  */
 @Directive({
   selector: 'button[appDisableWhenArchived]',
-  standalone: true,
+
   host: {
     '[attr.disabled]': 'disabledAttr()',
   },

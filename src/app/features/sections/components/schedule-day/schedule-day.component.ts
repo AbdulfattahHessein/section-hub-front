@@ -6,7 +6,7 @@ import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-schedule-day',
-  standalone: true,
+
   imports: [TranslatePipe, ShortTimePipe, WeekdayPipe],
   templateUrl: './schedule-day.component.html',
 })

@@ -11,7 +11,7 @@ export interface RoleFormValue {
 
 @Component({
   selector: 'app-role-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './role-form-modal.component.html',
 })

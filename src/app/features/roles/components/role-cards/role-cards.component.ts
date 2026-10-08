@@ -6,7 +6,7 @@ import { Role } from '../../models/role.models';
 
 @Component({
   selector: 'app-role-cards',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective],
   templateUrl: './role-cards.component.html',
 })

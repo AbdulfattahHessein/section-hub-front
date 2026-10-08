@@ -5,7 +5,7 @@ import { UserActionsMenuComponent } from '../user-actions-menu/user-actions-menu
 
 @Component({
   selector: 'app-users-table',
-  standalone: true,
+
   imports: [TranslatePipe, UserActionsMenuComponent],
   templateUrl: './users-table.component.html',
   styleUrl: './users-table.component.css',

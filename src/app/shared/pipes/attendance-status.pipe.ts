@@ -9,7 +9,7 @@ import { AttendanceStatus } from '../../features/attendance/models/attendance.mo
  *   <span>{{ row.status | attendanceStatus | translate }}</span>
  *   or simply: <span class="badge" [class]="attendanceBadgeClass(row.status)">{{ row.status | attendanceStatus | translate }}</span>
  */
-@Pipe({ name: 'attendanceStatus', standalone: true })
+@Pipe({ name: 'attendanceStatus' })
 export class AttendanceStatusPipe {
   transform(value: AttendanceStatus | null | undefined): string {
     if (value === undefined || value === null) return 'attendance.present';

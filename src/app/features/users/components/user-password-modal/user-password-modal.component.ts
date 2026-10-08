@@ -5,7 +5,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 
 @Component({
   selector: 'app-user-password-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './user-password-modal.component.html',
 })

@@ -8,7 +8,7 @@ import { AttendanceStatus } from '../../features/attendance/models/attendance.mo
  * Example:
  *   <span [class]="row.status | attendanceBadgeClass">...</span>
  */
-@Pipe({ name: 'attendanceBadgeClass', standalone: true })
+@Pipe({ name: 'attendanceBadgeClass' })
 export class AttendanceBadgeClassPipe {
   transform(value: AttendanceStatus): string {
     switch (value) {

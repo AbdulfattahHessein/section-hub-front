@@ -1,5 +1,13 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
-import { FormField, FormRoot, disabled, form, maxLength, min, required } from '@angular/forms/signals';
+import {
+  FormField,
+  FormRoot,
+  disabled,
+  form,
+  maxLength,
+  min,
+  required,
+} from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -26,8 +34,14 @@ interface ItemFormModel {
 
 @Component({
   selector: 'app-item-form-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './item-form-modal.component.html',
 })
 export class ItemFormModalComponent implements OnInit {

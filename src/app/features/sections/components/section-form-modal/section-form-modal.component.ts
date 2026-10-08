@@ -15,8 +15,14 @@ export interface SectionFormValue {
 
 @Component({
   selector: 'app-section-form-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './section-form-modal.component.html',
 })
 export class SectionFormModalComponent implements OnInit {

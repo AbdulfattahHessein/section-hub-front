@@ -16,8 +16,14 @@ export interface SessionFormValue {
 
 @Component({
   selector: 'app-session-form-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './session-form-modal.component.html',
 })
 export class SessionFormModalComponent {

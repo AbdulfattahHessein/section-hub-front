@@ -29,8 +29,15 @@ interface UpdateSessionFormModel {
 
 @Component({
   selector: 'app-update-session-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective, SessionStatusPipe],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+    SessionStatusPipe,
+  ],
   templateUrl: './update-session-modal.component.html',
 })
 export class UpdateSessionModalComponent implements OnInit {

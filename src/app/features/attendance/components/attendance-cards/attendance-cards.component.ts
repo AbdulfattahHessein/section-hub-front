@@ -9,8 +9,15 @@ import { AttendanceMark } from '../attendance-table/attendance-table.component';
 
 @Component({
   selector: 'app-attendance-cards',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    AttendanceStatusPipe,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './attendance-cards.component.html',
 })
 export class AttendanceCardsComponent {

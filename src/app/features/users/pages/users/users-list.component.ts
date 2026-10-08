@@ -20,7 +20,7 @@ import { UsersService } from '../../services/users.service';
 
 @Component({
   selector: 'app-users-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

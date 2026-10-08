@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-pager',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './pager.component.html',
 })

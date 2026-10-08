@@ -4,7 +4,7 @@ import { NotificationItem } from '../../models/notification.models';
 
 @Component({
   selector: 'app-notification-list',
-  standalone: true,
+
   imports: [LocalizedDatePipe],
   templateUrl: './notification-list.component.html',
 })

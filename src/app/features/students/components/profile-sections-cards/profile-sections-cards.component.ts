@@ -4,7 +4,7 @@ import { ProfileSectionStat } from '../../models/student-profile.models';
 
 @Component({
   selector: 'app-profile-sections-cards',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './profile-sections-cards.component.html',
 })

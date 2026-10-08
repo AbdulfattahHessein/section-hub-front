@@ -17,8 +17,14 @@ export interface MakeupFormValue {
 
 @Component({
   selector: 'app-makeup-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './makeup-modal.component.html',
 })
 export class MakeupModalComponent {

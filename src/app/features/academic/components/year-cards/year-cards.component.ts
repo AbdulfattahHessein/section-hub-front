@@ -7,7 +7,7 @@ import { AcademicYear } from '../../models/academic.models';
 
 @Component({
   selector: 'app-year-cards',
-  standalone: true,
+
   imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
   templateUrl: './year-cards.component.html',
 })

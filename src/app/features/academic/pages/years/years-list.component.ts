@@ -15,7 +15,7 @@ import {
 
 @Component({
   selector: 'app-years-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

@@ -15,7 +15,7 @@ import {
 
 @Component({
   selector: 'app-permissions-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     ViewSwitchComponent,
@@ -98,5 +98,4 @@ export class PermissionsListComponent {
       },
     });
   }
-
 }

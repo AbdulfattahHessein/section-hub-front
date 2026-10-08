@@ -7,7 +7,7 @@ import { AssessmentCategory, AssessmentItem } from '../../models/grading.models'
 
 @Component({
   selector: 'app-item-table',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './item-table.component.html',
 })

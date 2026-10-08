@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-row-actions',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './row-actions.component.html',
 })

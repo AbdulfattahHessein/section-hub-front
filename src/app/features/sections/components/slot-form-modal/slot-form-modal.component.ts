@@ -25,8 +25,15 @@ interface SlotFormModel {
 
 @Component({
   selector: 'app-slot-form-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective, WeekdayPipe],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+    WeekdayPipe,
+  ],
   templateUrl: './slot-form-modal.component.html',
 })
 export class SlotFormModalComponent implements OnInit {

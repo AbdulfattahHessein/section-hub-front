@@ -10,7 +10,7 @@ import { ScheduleGridComponent } from '../../components/schedule-grid/schedule-g
 
 @Component({
   selector: 'app-schedule-list',
-  standalone: true,
+
   imports: [TranslatePipe, ViewSwitchComponent, ScheduleDayComponent, ScheduleGridComponent],
   templateUrl: './schedule-list.component.html',
 })
@@ -53,9 +53,4 @@ export class ScheduleListComponent {
       },
     });
   }
-
 }
-
-
-
-

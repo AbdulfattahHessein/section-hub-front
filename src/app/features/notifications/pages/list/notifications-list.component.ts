@@ -11,7 +11,7 @@ import { PagerComponent } from '../../../../shared/pager/pager.component';
 
 @Component({
   selector: 'app-notifications-list',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, NotificationListComponent, PagerComponent],
   templateUrl: './notifications-list.component.html',
 })
@@ -72,7 +72,9 @@ export class NotificationsListComponent {
     if (row.isRead || !this.auth.has(AppPermissions.notificationsUpdate)) return;
     this.api.markRead(row.id).subscribe({
       next: () =>
-        this.items.update((rows) => rows.map((r) => (r.id === row.id ? { ...r, isRead: true } : r))),
+        this.items.update((rows) =>
+          rows.map((r) => (r.id === row.id ? { ...r, isRead: true } : r)),
+        ),
     });
   }
 

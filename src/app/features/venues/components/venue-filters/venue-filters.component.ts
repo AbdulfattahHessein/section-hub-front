@@ -4,7 +4,7 @@ import { VenueType } from '../../models/venue.models';
 
 @Component({
   selector: 'app-venue-filters',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './venue-filters.component.html',
 })

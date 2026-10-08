@@ -4,11 +4,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
-import {
-  CourseOption,
-  PersonOption,
-  TermOption,
-} from '../../../../core/lookup/lookup.service';
+import { CourseOption, PersonOption, TermOption } from '../../../../core/lookup/lookup.service';
 import { Offering, TermType } from '../../models/academic.models';
 
 export interface OfferingFormValue {
@@ -20,8 +16,14 @@ export interface OfferingFormValue {
 
 @Component({
   selector: 'app-offering-form-modal',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './offering-form-modal.component.html',
 })
 export class OfferingFormModalComponent implements OnInit {

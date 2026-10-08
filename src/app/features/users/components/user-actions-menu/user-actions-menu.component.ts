@@ -9,7 +9,7 @@ import { User } from '../../models/user.models';
 
 @Component({
   selector: 'app-user-actions-menu',
-  standalone: true,
+
   imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent],
   templateUrl: './user-actions-menu.component.html',
 })
@@ -24,7 +24,5 @@ export class UserActionsMenuComponent {
   readonly toggleActive = output<void>();
 
   protected readonly P = AppPermissions;
-  protected readonly isEnrollable = computed(
-    () => this.user().userType === UserType.Student,
-  );
+  protected readonly isEnrollable = computed(() => this.user().userType === UserType.Student);
 }

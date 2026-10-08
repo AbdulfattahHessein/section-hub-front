@@ -7,7 +7,7 @@ import { RolesManageService } from '../../services/roles-manage.service';
 /** Permission matrix for one role. Loads details, owns selection + save. */
 @Component({
   selector: 'app-role-permissions-modal',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './role-permissions-modal.component.html',
 })

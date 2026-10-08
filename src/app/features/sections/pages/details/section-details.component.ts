@@ -48,7 +48,7 @@ type ModalKind = null | 'slot' | 'enroll' | 'session' | 'makeup' | 'update' | 's
 
 @Component({
   selector: 'app-section-details',
-  standalone: true,
+
   imports: [
     RouterLink,
     TranslatePipe,

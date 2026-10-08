@@ -12,8 +12,17 @@ import { Section } from '../../models/section.models';
 
 @Component({
   selector: 'app-section-table',
-  standalone: true,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent, DisableWhenArchivedDirective, ShortTimePipe, TermTypePipe, WeekdayPipe],
+
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    HasPermissionDirective,
+    RowActionsComponent,
+    DisableWhenArchivedDirective,
+    ShortTimePipe,
+    TermTypePipe,
+    WeekdayPipe,
+  ],
   templateUrl: './section-table.component.html',
 })
 export class SectionTableComponent {

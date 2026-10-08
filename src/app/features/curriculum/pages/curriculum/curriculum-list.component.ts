@@ -31,7 +31,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
 
 @Component({
   selector: 'app-curriculum-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

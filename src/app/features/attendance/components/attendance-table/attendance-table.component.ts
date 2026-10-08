@@ -14,8 +14,15 @@ export interface AttendanceMark {
 
 @Component({
   selector: 'app-attendance-table',
-  standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe, DisableWhenArchivedDirective],
+
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    AttendanceStatusPipe,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './attendance-table.component.html',
 })
 export class AttendanceTableComponent {

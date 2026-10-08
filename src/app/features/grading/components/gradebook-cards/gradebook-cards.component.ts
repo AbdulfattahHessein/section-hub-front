@@ -10,7 +10,7 @@ import { GradeCellSave } from '../gradebook-table/gradebook-table.component';
 
 @Component({
   selector: 'app-gradebook-cards',
-  standalone: true,
+
   imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './gradebook-cards.component.html',
 })

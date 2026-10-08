@@ -5,7 +5,7 @@ import { ResourceType } from '../../features/curriculum/models/curriculum.models
  * Maps ResourceType to its translation key.
  * Usage: {{ r.resourceType | resourceType | translate }}
  */
-@Pipe({ name: 'resourceType', standalone: true })
+@Pipe({ name: 'resourceType' })
 export class ResourceTypePipe {
   transform(value: ResourceType | null | undefined): string {
     switch (value) {

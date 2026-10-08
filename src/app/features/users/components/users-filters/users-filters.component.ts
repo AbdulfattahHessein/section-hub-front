@@ -4,7 +4,7 @@ import { Role } from '../../models/user.models';
 
 @Component({
   selector: 'app-users-filters',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './users-filters.component.html',
 })

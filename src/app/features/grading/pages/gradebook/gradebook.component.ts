@@ -25,7 +25,7 @@ import { TranscriptModalComponent } from '../../components/transcript-modal/tran
 
 @Component({
   selector: 'app-gradebook',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     ViewSwitchComponent,
@@ -182,5 +182,4 @@ export class GradebookComponent {
     this.transcriptTarget.set(row);
     this.showTranscriptModal.set(true);
   }
-
 }

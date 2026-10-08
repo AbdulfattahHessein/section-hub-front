@@ -13,7 +13,7 @@ interface LoginFormModel {
 
 @Component({
   selector: 'app-login',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',

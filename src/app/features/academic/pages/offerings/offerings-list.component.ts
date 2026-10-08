@@ -23,7 +23,7 @@ import { OfferingsService } from '../../services/offerings.service';
 
 @Component({
   selector: 'app-offerings-list',
-  standalone: true,
+
   imports: [
     TranslatePipe,
     HasPermissionDirective,

@@ -26,7 +26,7 @@ interface NavGroup {
 
 @Component({
   selector: 'app-main-layout',
-  standalone: true,
+
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, HasPermissionDirective],
   templateUrl: './main-layout.component.html',
 })
@@ -49,19 +49,45 @@ export class MainLayoutComponent {
       items: [
         { labelKey: 'academic.years', route: '/academic/years', perm: AppPermissions.yearsView },
         { labelKey: 'academic.terms', route: '/academic/terms', perm: AppPermissions.termsView },
-        { labelKey: 'academic.courses', route: '/academic/courses', perm: AppPermissions.coursesView },
-        { labelKey: 'academic.offerings', route: '/academic/offerings', perm: AppPermissions.offeringsView },
+        {
+          labelKey: 'academic.courses',
+          route: '/academic/courses',
+          perm: AppPermissions.coursesView,
+        },
+        {
+          labelKey: 'academic.offerings',
+          route: '/academic/offerings',
+          perm: AppPermissions.offeringsView,
+        },
       ],
     },
     {
       key: 'teaching',
       titleKey: 'nav.groups.teaching',
       items: [
-        { labelKey: 'sections.title', route: '/sections', perm: AppPermissions.sectionsView, exact: true },
-        { labelKey: 'sections.schedule', route: '/sections/schedule', perm: AppPermissions.sessionsView },
-        { labelKey: 'sections.teachingLoad', route: '/sections/teaching-load', perm: AppPermissions.teachingLoadView },
+        {
+          labelKey: 'sections.title',
+          route: '/sections',
+          perm: AppPermissions.sectionsView,
+          exact: true,
+        },
+        {
+          labelKey: 'sections.schedule',
+          route: '/sections/schedule',
+          perm: AppPermissions.sessionsView,
+        },
+        {
+          labelKey: 'sections.teachingLoad',
+          route: '/sections/teaching-load',
+          perm: AppPermissions.teachingLoadView,
+        },
         { labelKey: 'curriculum.title', route: '/curriculum', perm: AppPermissions.weeksView },
-        { labelKey: 'grading.gradebook', route: '/grading', perm: AppPermissions.gradesView, exact: true },
+        {
+          labelKey: 'grading.gradebook',
+          route: '/grading',
+          perm: AppPermissions.gradesView,
+          exact: true,
+        },
         { labelKey: 'grading.items', route: '/grading/items', perm: AppPermissions.itemsView },
       ],
     },

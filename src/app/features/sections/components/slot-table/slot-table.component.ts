@@ -10,8 +10,15 @@ import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-slot-table',
-  standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective, RowActionsComponent, DisableWhenArchivedDirective, ShortTimePipe, WeekdayPipe],
+
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    RowActionsComponent,
+    DisableWhenArchivedDirective,
+    ShortTimePipe,
+    WeekdayPipe,
+  ],
   templateUrl: './slot-table.component.html',
 })
 export class SlotTableComponent {

@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-permission-filters',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './permission-filters.component.html',
 })

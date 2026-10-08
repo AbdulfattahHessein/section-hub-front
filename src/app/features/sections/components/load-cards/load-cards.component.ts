@@ -4,7 +4,7 @@ import { TeachingLoadRow } from '../../models/section.models';
 
 @Component({
   selector: 'app-load-cards',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './load-cards.component.html',
 })

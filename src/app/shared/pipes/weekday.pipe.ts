@@ -14,7 +14,7 @@ const WEEKDAY_KEYS = [
  * Maps a DayOfWeek number (0-6) or an ISO date string to its translation key.
  * Usage: {{ day | weekday | translate }}
  */
-@Pipe({ name: 'weekday', standalone: true })
+@Pipe({ name: 'weekday' })
 export class WeekdayPipe {
   transform(value: number | string | null | undefined): string {
     if (value === null || value === undefined) return '';

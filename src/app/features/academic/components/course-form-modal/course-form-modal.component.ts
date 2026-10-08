@@ -13,7 +13,7 @@ export interface CourseFormValue {
 
 @Component({
   selector: 'app-course-form-modal',
-  standalone: true,
+
   imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
   templateUrl: './course-form-modal.component.html',
 })

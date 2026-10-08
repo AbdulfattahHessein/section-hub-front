@@ -6,7 +6,7 @@ import { UserActionsMenuComponent } from '../user-actions-menu/user-actions-menu
 
 @Component({
   selector: 'app-users-cards',
-  standalone: true,
+
   imports: [TranslatePipe, UserActionsMenuComponent],
   templateUrl: './users-cards.component.html',
   styleUrl: './users-cards.component.css',

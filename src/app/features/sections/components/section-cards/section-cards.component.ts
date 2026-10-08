@@ -11,8 +11,16 @@ import { Section } from '../../models/section.models';
 
 @Component({
   selector: 'app-section-cards',
-  standalone: true,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective, ShortTimePipe, TermTypePipe, WeekdayPipe],
+
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+    ShortTimePipe,
+    TermTypePipe,
+    WeekdayPipe,
+  ],
   templateUrl: './section-cards.component.html',
 })
 export class SectionCardsComponent {

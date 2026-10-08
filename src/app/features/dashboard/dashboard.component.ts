@@ -15,7 +15,7 @@ interface QuickLink {
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
+
   imports: [RouterLink, TranslatePipe, HasPermissionDirective],
   templateUrl: './dashboard.component.html',
 })
@@ -24,13 +24,48 @@ export class DashboardComponent {
   readonly notifications = inject(NotificationsService);
 
   readonly links: QuickLink[] = [
-    { route: '/academic/years', titleKey: 'academic.years', descKey: 'dashboard.goAcademic', permission: AppPermissions.yearsView },
-    { route: '/sections', titleKey: 'sections.title', descKey: 'dashboard.goSections', permission: AppPermissions.sectionsView },
-    { route: '/sections/schedule', titleKey: 'sections.schedule', descKey: 'dashboard.goSchedule', permission: AppPermissions.sessionsView },
-    { route: '/curriculum', titleKey: 'curriculum.title', descKey: 'dashboard.goCurriculum', permission: AppPermissions.weeksView },
-    { route: '/grading', titleKey: 'grading.gradebook', descKey: 'dashboard.goGrading', permission: AppPermissions.gradesView },
-    { route: '/venues', titleKey: 'venues.title', descKey: 'dashboard.goVenues', permission: AppPermissions.venuesView },
-    { route: '/users', titleKey: 'users.title', descKey: 'dashboard.goUsers', permission: AppPermissions.usersView },
+    {
+      route: '/academic/years',
+      titleKey: 'academic.years',
+      descKey: 'dashboard.goAcademic',
+      permission: AppPermissions.yearsView,
+    },
+    {
+      route: '/sections',
+      titleKey: 'sections.title',
+      descKey: 'dashboard.goSections',
+      permission: AppPermissions.sectionsView,
+    },
+    {
+      route: '/sections/schedule',
+      titleKey: 'sections.schedule',
+      descKey: 'dashboard.goSchedule',
+      permission: AppPermissions.sessionsView,
+    },
+    {
+      route: '/curriculum',
+      titleKey: 'curriculum.title',
+      descKey: 'dashboard.goCurriculum',
+      permission: AppPermissions.weeksView,
+    },
+    {
+      route: '/grading',
+      titleKey: 'grading.gradebook',
+      descKey: 'dashboard.goGrading',
+      permission: AppPermissions.gradesView,
+    },
+    {
+      route: '/venues',
+      titleKey: 'venues.title',
+      descKey: 'dashboard.goVenues',
+      permission: AppPermissions.venuesView,
+    },
+    {
+      route: '/users',
+      titleKey: 'users.title',
+      descKey: 'dashboard.goUsers',
+      permission: AppPermissions.usersView,
+    },
   ];
 
   constructor() {

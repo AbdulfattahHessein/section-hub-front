@@ -25,7 +25,7 @@ import { GuestModalComponent } from '../../components/guest-modal/guest-modal.co
 
 @Component({
   selector: 'app-attendance-take',
-  standalone: true,
+
   imports: [
     RouterLink,
     TranslatePipe,
@@ -146,5 +146,4 @@ export class AttendanceTakeComponent {
       },
     });
   }
-
 }

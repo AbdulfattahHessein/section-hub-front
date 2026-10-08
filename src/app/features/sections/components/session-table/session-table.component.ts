@@ -13,7 +13,7 @@ import { Session } from '../../models/section.models';
 
 @Component({
   selector: 'app-session-table',
-  standalone: true,
+
   imports: [
     RouterLink,
     TranslatePipe,

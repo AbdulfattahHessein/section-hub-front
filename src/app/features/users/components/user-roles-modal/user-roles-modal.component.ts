@@ -4,7 +4,7 @@ import { Role } from '../../models/user.models';
 
 @Component({
   selector: 'app-user-roles-modal',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './user-roles-modal.component.html',
 })

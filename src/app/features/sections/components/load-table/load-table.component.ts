@@ -4,7 +4,7 @@ import { TeachingLoadRow } from '../../models/section.models';
 
 @Component({
   selector: 'app-load-table',
-  standalone: true,
+
   imports: [TranslatePipe],
   templateUrl: './load-table.component.html',
 })
