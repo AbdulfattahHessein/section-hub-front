@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Slot, WeekDays } from '../../models/section.models';
@@ -25,7 +26,7 @@ interface SlotFormModel {
 @Component({
   selector: 'app-slot-form-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective, WeekdayPipe],
   templateUrl: './slot-form-modal.component.html',
 })
 export class SlotFormModalComponent implements OnInit {
@@ -80,19 +81,5 @@ export class SlotFormModalComponent implements OnInit {
         endTime: editing.endTime.slice(0, 5),
       });
     }
-  }
-
-  dayKey(d: number): string {
-    return (
-      [
-        'days.sunday',
-        'days.monday',
-        'days.tuesday',
-        'days.wednesday',
-        'days.thursday',
-        'days.friday',
-        'days.saturday',
-      ][d] ?? ''
-    );
   }
 }

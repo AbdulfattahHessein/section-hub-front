@@ -38,7 +38,7 @@
         <label class="label">{{ 'academic.status' | translate }}</label>
         <select [formField]="updateForm.status" class="select w-full">
           @for (s of statuses; track s) {
-            <option [value]="s">{{ statusKey(s) | translate }}</option>
+            <option [value]="s">{{ s | sessionStatus | translate }}</option>
           }
         </select>
       </fieldset>

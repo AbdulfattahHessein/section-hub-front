@@ -1,16 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
+import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { Slot } from '../../models/section.models';
-
-const weekdayKeys = [
-  'days.sunday',
-  'days.monday',
-  'days.tuesday',
-  'days.wednesday',
-  'days.thursday',
-  'days.friday',
-  'days.saturday',
-];
 
 // Work-week order starting Saturday (Egypt), 0 = Sunday … 6 = Saturday.
 const DAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
@@ -40,7 +32,7 @@ function hash(s: string): number {
 @Component({
   selector: 'app-schedule-grid',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ShortTimePipe, WeekdayPipe],
   templateUrl: './schedule-grid.component.html',
   styleUrl: './schedule-grid.component.css',
 })
@@ -84,12 +76,4 @@ export class ScheduleGridComponent {
         }),
     }));
   });
-
-  dayKey(d: number): string {
-    return weekdayKeys[d] ?? '';
-  }
-
-  shortTime(t: string): string {
-    return t.slice(0, 5);
-  }
 }

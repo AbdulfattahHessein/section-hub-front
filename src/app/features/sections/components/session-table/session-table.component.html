@@ -19,12 +19,12 @@
           <span class="badge badge-soft badge-primary">{{ row.weekNumber }}</span>
         </td>
         <td>{{ row.date | localDate }}</td>
-        <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
+        <td dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</td>
         <td>{{ row.venueName }}</td>
         <td>{{ row.effectiveTA_Name }}</td>
         <td>
-          <span class="badge" [class]="statusBadge(row.status)">{{
-            statusKey(row.status) | translate
+          <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
+            row.status | sessionStatus | translate
           }}</span>
           @if (row.changeReason) {
             <div class="text-xs opacity-60 mt-1">{{ row.changeReason }}</div>
@@ -44,12 +44,22 @@
               (toggled)="menuToggled.emit(row.id)"
             >
               <li *appHasPermission="P.sessionsUpdate">
-                <button type="button" appDisableWhenArchived (click)="reschedule.emit(row)" role="menuitem">
+                <button
+                  type="button"
+                  appDisableWhenArchived
+                  (click)="reschedule.emit(row)"
+                  role="menuitem"
+                >
                   {{ 'sections.reschedule' | translate }}
                 </button>
               </li>
               <li *appHasPermission="P.sessionsUpdate">
-                <button type="button" appDisableWhenArchived (click)="substitute.emit(row)" role="menuitem">
+                <button
+                  type="button"
+                  appDisableWhenArchived
+                  (click)="substitute.emit(row)"
+                  role="menuitem"
+                >
                   {{ 'sections.substitute' | translate }}
                 </button>
               </li>

@@ -15,7 +15,7 @@
         <label class="label">{{ 'sections.day' | translate }}</label>
         <select [formField]="slotForm.dayOfWeek" class="select w-full">
           @for (d of weekDays; track d) {
-            <option [value]="d">{{ dayKey(d) | translate }}</option>
+            <option [value]="d">{{ d | weekday | translate }}</option>
           }
         </select>
       </fieldset>

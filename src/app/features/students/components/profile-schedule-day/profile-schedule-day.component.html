@@ -1,6 +1,6 @@
 <article class="mb-4 last:mb-0">
   <h4 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-    <span class="badge badge-soft badge-primary">{{ dayKey(date()) | translate }}</span>
+    <span class="badge badge-soft badge-primary">{{ date() | weekday }}</span>
     <span class="font-medium">{{ date() | localDate }}</span>
   </h4>
   <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
@@ -18,7 +18,7 @@
         @for (row of entries(); track row.sessionId) {
           <tr>
             <td dir="ltr" class="whitespace-nowrap">
-              {{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}
+              {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
             </td>
             <td>
               <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
@@ -26,8 +26,8 @@
             <td>{{ row.sectionNumber }}</td>
             <td>{{ row.venueName }}</td>
             <td>
-              <span class="badge" [class]="sessionBadge(row.status)">{{
-                sessionKey(row.status) | translate
+              <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
+                row.status | sessionStatus | translate
               }}</span>
             </td>
           </tr>
@@ -39,9 +39,9 @@
     @for (row of entries(); track row.sessionId) {
       <article class="m-card">
         <div class="m-card-head">
-          <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
-          <span class="badge" [class]="sessionBadge(row.status)">{{
-            sessionKey(row.status) | translate
+          <span dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span>
+          <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
+            row.status | sessionStatus | translate
           }}</span>
         </div>
         <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>

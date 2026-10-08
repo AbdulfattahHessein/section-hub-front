@@ -7,17 +7,23 @@
     <div class="text-sm text-base-content/70">{{ row.courseTitle }}</div>
     <div class="m-card-row">
       <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-      <span class="badge badge-soft badge-neutral whitespace-nowrap">{{ sectionTerm(row) }}</span>
+      <span class="badge badge-soft badge-neutral whitespace-nowrap">
+        @if (row.termId) {
+          {{ row.academicYearName }} — {{ row.termType | termType | translate }}
+        } @else {
+          —
+        }
+      </span>
     </div>
     @if (row.slots.length > 0) {
       <div class="flex flex-col gap-1.5">
         @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
           <span class="flex items-center gap-1.5 text-xs">
             <span class="badge badge-soft badge-neutral">{{
-              dayKey(sl.dayOfWeek) | translate
+              sl.dayOfWeek | weekday | translate
             }}</span>
             <span dir="ltr" class="font-semibold"
-              >{{ shortTime(sl.startTime) }} - {{ shortTime(sl.endTime) }}</span
+              >{{ sl.startTime | shortTime }} - {{ sl.endTime | shortTime }}</span
             >
             <span class="text-xs opacity-60">• {{ sl.venueName }}</span>
           </span>

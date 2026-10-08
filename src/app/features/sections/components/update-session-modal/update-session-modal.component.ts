@@ -3,6 +3,7 @@ import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angu
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Session, SessionStatus } from '../../models/section.models';
@@ -29,7 +30,7 @@ interface UpdateSessionFormModel {
 @Component({
   selector: 'app-update-session-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective, SessionStatusPipe],
   templateUrl: './update-session-modal.component.html',
 })
 export class UpdateSessionModalComponent implements OnInit {
@@ -105,20 +106,5 @@ export class UpdateSessionModalComponent implements OnInit {
       ),
       changeReason: target.changeReason ?? '',
     });
-  }
-
-  statusKey(s: SessionStatus): string {
-    switch (s) {
-      case SessionStatus.Scheduled:
-        return 'sections.scheduled';
-      case SessionStatus.Rescheduled:
-        return 'sections.rescheduled';
-      case SessionStatus.Cancelled:
-        return 'sections.cancelled';
-      case SessionStatus.Makeup:
-        return 'sections.makeup';
-      case SessionStatus.Completed:
-        return 'sections.completed';
-    }
   }
 }

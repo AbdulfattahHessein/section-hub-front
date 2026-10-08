@@ -12,8 +12,8 @@
   <tbody>
     @for (row of slots(); track row.id) {
       <tr>
-        <td class="font-medium">{{ dayKey(row.dayOfWeek) | translate }}</td>
-        <td dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</td>
+        <td class="font-medium">{{ row.dayOfWeek | weekday | translate }}</td>
+        <td dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</td>
         <td>{{ row.venueName }}</td>
         <td>
           <app-row-actions

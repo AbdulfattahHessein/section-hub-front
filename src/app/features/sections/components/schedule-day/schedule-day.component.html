@@ -1,6 +1,6 @@
 <article>
   <h3 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-    <span class="badge badge-soft badge-primary">{{ dayKey(dayNumber()) | translate }}</span>
+    <span class="badge badge-soft badge-primary">{{ dayNumber() | weekday | translate }}</span>
   </h3>
   <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
     <table class="table min-w-160">
@@ -16,7 +16,7 @@
         @for (row of entries(); track row.id) {
           <tr>
             <td dir="ltr" class="whitespace-nowrap">
-              {{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}
+              {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
             </td>
             <td>
               <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
@@ -32,7 +32,7 @@
     @for (row of entries(); track row.id) {
       <article class="m-card">
         <div class="m-card-head">
-          <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
+          <span dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span>
           <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
         </div>
         <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>

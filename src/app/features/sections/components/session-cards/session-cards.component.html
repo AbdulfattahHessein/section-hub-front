@@ -4,8 +4,8 @@
       <span class="badge badge-soft badge-primary"
         >{{ 'sections.week' | translate }} {{ row.weekNumber }}</span
       >
-      <span class="badge" [class]="statusBadge(row.status)">{{
-        statusKey(row.status) | translate
+      <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
+        row.status | sessionStatus | translate
       }}</span>
     </div>
     @if (row.changeReason) {
@@ -17,7 +17,7 @@
     </div>
     <div class="m-card-row">
       <span class="m-card-label">{{ 'sections.time' | translate }}</span>
-      <span dir="ltr">{{ shortTime(row.startTime) }} - {{ shortTime(row.endTime) }}</span>
+      <span dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span>
     </div>
     <div class="m-card-row">
       <span class="m-card-label">{{ 'venues.title' | translate }}</span>

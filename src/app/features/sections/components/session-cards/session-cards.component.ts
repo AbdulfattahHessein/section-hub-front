@@ -1,16 +1,28 @@
 import { Component, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { Session, SessionStatus } from '../../models/section.models';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
+import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-status-class.pipe';
+import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
+import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
+import { Session } from '../../models/section.models';
 
 @Component({
   selector: 'app-session-cards',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    LocalizedDatePipe,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+    SessionStatusPipe,
+    SessionStatusBadgeClassPipe,
+    ShortTimePipe,
+  ],
   templateUrl: './session-cards.component.html',
 })
 export class SessionCardsComponent {
@@ -21,40 +33,6 @@ export class SessionCardsComponent {
   readonly reschedule = output<Session>();
   readonly substitute = output<Session>();
   readonly delete = output<Session>();
-
-  statusKey(s: SessionStatus): string {
-    switch (s) {
-      case SessionStatus.Scheduled:
-        return 'sections.scheduled';
-      case SessionStatus.Rescheduled:
-        return 'sections.rescheduled';
-      case SessionStatus.Cancelled:
-        return 'sections.cancelled';
-      case SessionStatus.Makeup:
-        return 'sections.makeup';
-      case SessionStatus.Completed:
-        return 'sections.completed';
-    }
-  }
-
-  statusBadge(s: SessionStatus): string {
-    switch (s) {
-      case SessionStatus.Scheduled:
-        return 'badge-soft badge-primary';
-      case SessionStatus.Rescheduled:
-        return 'badge-soft badge-warning';
-      case SessionStatus.Cancelled:
-        return 'badge-soft badge-error';
-      case SessionStatus.Makeup:
-        return 'badge-soft badge-warning';
-      case SessionStatus.Completed:
-        return 'badge-soft badge-success';
-    }
-  }
-
-  shortTime(t: string): string {
-    return t.slice(0, 5);
-  }
 
   confirmDelete(row: Session): void {
     if (this.pendingDeleteId() !== row.id) {

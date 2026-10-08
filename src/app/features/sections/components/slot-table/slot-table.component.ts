@@ -4,12 +4,14 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
+import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-slot-table',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective, RowActionsComponent, DisableWhenArchivedDirective],
+  imports: [TranslatePipe, HasPermissionDirective, RowActionsComponent, DisableWhenArchivedDirective, ShortTimePipe, WeekdayPipe],
   templateUrl: './slot-table.component.html',
 })
 export class SlotTableComponent {
@@ -21,24 +23,6 @@ export class SlotTableComponent {
   readonly menuToggled = output<string>();
   readonly edit = output<Slot>();
   readonly delete = output<Slot>();
-
-  dayKey(d: number): string {
-    return (
-      [
-        'days.sunday',
-        'days.monday',
-        'days.tuesday',
-        'days.wednesday',
-        'days.thursday',
-        'days.friday',
-        'days.saturday',
-      ][d] ?? ''
-    );
-  }
-
-  shortTime(t: string): string {
-    return t.slice(0, 5);
-  }
 
   confirmDelete(row: Slot): void {
     if (this.pendingDeleteId() !== row.id) {

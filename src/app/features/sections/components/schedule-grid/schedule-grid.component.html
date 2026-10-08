@@ -24,7 +24,7 @@
           class="flex items-center justify-center border-e border-base-300 px-3 py-2 text-center text-xs font-extrabold"
 
         >
-          {{ dayKey(row.day) | translate }}
+          {{ row.day | weekday | translate }}
         </div>
         <div class="relative min-w-0">
           <div
@@ -58,7 +58,7 @@
                 {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
               </div>
               <div class="opacity-70" >
-                {{ shortTime(b.slot.startTime) }} - {{ shortTime(b.slot.endTime) }}
+                {{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}
               </div>
               <div class="truncate opacity-70">{{ b.slot.venueName }}</div>
             </div>
