@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Section, SectionPayload, TeachingLoadRow } from '../models/section.models';
@@ -10,7 +10,7 @@ export class SectionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sections`;
 
-  list(courseOfferingId?: string, termId?: string): Observable<Section[]> {
+  list(courseOfferingId?: string, termId?: string) {
     let params = new HttpParams();
     if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
     if (termId) params = params.set('termId', termId);
@@ -19,23 +19,23 @@ export class SectionsService {
       .pipe(map((res) => res.data));
   }
 
-  get(id: string): Observable<Section> {
+  get(id: string) {
     return this.http.get<ApiResponse<Section>>(`${this.base}/${id}`).pipe(map((res) => res.data));
   }
 
-  create(payload: SectionPayload): Observable<string> {
+  create(payload: SectionPayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
-  update(id: string, sectionNumber: string, maxCapacity: number): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { id, sectionNumber, maxCapacity });
+  update(id: string, sectionNumber: string, maxCapacity: number) {
+    return this.http.put<void>(`${this.base}/${id}`, { id, sectionNumber, maxCapacity });
   }
 
-  delete(id: string): Observable<unknown> {
-    return this.http.delete(`${this.base}/${id}`);
+  delete(id: string) {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 
-  assignTA(sectionId: string, taUserId: string, isPrimary: boolean): Observable<unknown> {
+  assignTA(sectionId: string, taUserId: string, isPrimary: boolean) {
     return this.http.post(`${this.base}/${sectionId}/staff`, {
       sectionId,
       TA_UserId: taUserId,
@@ -43,18 +43,18 @@ export class SectionsService {
     });
   }
 
-  removeTA(sectionId: string, taUserId: string): Observable<unknown> {
-    return this.http.delete(`${this.base}/${sectionId}/staff/${taUserId}`);
+  removeTA(sectionId: string, taUserId: string) {
+    return this.http.delete<void>(`${this.base}/${sectionId}/staff/${taUserId}`);
   }
 
-  setPrimary(sectionId: string, taUserId: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${sectionId}/staff/primary`, {
+  setPrimary(sectionId: string, taUserId: string) {
+    return this.http.put<void>(`${this.base}/${sectionId}/staff/primary`, {
       sectionId,
       ta_UserId: taUserId,
     });
   }
 
-  teachingLoad(termId?: string, courseOfferingId?: string): Observable<TeachingLoadRow[]> {
+  teachingLoad(termId?: string, courseOfferingId?: string) {
     let params = new HttpParams();
     if (termId) params = params.set('termId', termId);
     if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);

@@ -1,4 +1,5 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -178,7 +179,7 @@ export class SectionDetailsComponent {
   submitSlot(value: SlotFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    const req = this.editingSlot()
+    const req: Observable<unknown> = this.editingSlot()
       ? this.slotsApi.update(this.editingSlot()!.id, value)
       : this.slotsApi.create({ ...value, sectionId: this.sectionId() });
     req.subscribe({

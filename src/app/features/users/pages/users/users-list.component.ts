@@ -1,4 +1,5 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -171,7 +172,7 @@ export class UsersListComponent {
     if (this.saving()) return;
     const editing = this.editing();
     this.saving.set(true);
-    const req = editing
+    const req: Observable<unknown> = editing
       ? this.api.update(editing.id, {
           name: value.name.trim(),
           universityCode: value.universityCode.trim() || null,

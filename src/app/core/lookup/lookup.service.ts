@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../api/api-models';
 import { UserType } from '../auth/user-type';
@@ -76,13 +76,13 @@ export class LookupService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/lookup`;
 
-  private get<T>(path: string, params?: HttpParams): Observable<T[]> {
+  private get<T>(path: string, params?: HttpParams) {
     return this.http
       .get<ApiResponse<T[]>>(`${this.base}/${path}`, { params })
       .pipe(map((res) => res.data));
   }
 
-  offerings(filter?: { termId?: string; academicYearId?: string }): Observable<OfferingOption[]> {
+  offerings(filter?: { termId?: string; academicYearId?: string }) {
     let params: HttpParams | undefined;
     if (filter?.termId) params = (params ?? new HttpParams()).set('termId', filter.termId);
     if (filter?.academicYearId)
@@ -90,37 +90,37 @@ export class LookupService {
     return this.get<OfferingOption>('offerings', params);
   }
 
-  sections(courseOfferingId?: string): Observable<SectionOption[]> {
+  sections(courseOfferingId?: string) {
     let params: HttpParams | undefined;
     if (courseOfferingId) params = new HttpParams().set('courseOfferingId', courseOfferingId);
     return this.get<SectionOption>('sections', params);
   }
 
-  venues(): Observable<VenueOption[]> {
+  venues() {
     return this.get<VenueOption>('venues');
   }
 
-  terms(academicYearId?: string): Observable<TermOption[]> {
+  terms(academicYearId?: string) {
     let params: HttpParams | undefined;
     if (academicYearId) params = new HttpParams().set('academicYearId', academicYearId);
     return this.get<TermOption>('terms', params);
   }
 
-  courses(): Observable<CourseOption[]> {
+  courses() {
     return this.get<CourseOption>('courses');
   }
 
-  years(): Observable<YearOption[]> {
+  years() {
     return this.get<YearOption>('years');
   }
 
-  weeks(courseOfferingId?: string): Observable<WeekOption[]> {
+  weeks(courseOfferingId?: string) {
     let params: HttpParams | undefined;
     if (courseOfferingId) params = new HttpParams().set('courseOfferingId', courseOfferingId);
     return this.get<WeekOption>('weeks', params);
   }
 
-  people(filter: PeopleFilter, searchTerm?: string): Observable<PersonOption[]> {
+  people(filter: PeopleFilter, searchTerm?: string) {
     let params = new HttpParams();
     if (filter.userType !== undefined && filter.userType !== null)
       params = params.set('userType', String(filter.userType));

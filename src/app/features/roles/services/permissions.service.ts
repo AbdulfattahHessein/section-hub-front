@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Permission } from '../models/role.models';
@@ -10,7 +10,7 @@ export class PermissionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/permissions`;
 
-  list(searchTerm?: string, resource?: string): Observable<Permission[]> {
+  list(searchTerm?: string, resource?: string) {
     let params = new HttpParams();
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     if (resource) params = params.set('resource', resource);
@@ -19,7 +19,7 @@ export class PermissionsService {
       .pipe(map((res) => res.data));
   }
 
-  update(id: string, displayName: string, resource: string, action: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { id, displayName, resource, action });
+  update(id: string, displayName: string, resource: string, action: string) {
+    return this.http.put<void>(`${this.base}/${id}`, { id, displayName, resource, action });
   }
 }

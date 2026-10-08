@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { map, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
 import { NotificationItem } from '../models/notification.models';
@@ -12,7 +12,7 @@ export class NotificationsService {
 
   readonly unreadCount = signal(0);
 
-  list(searchTerm?: string, page = 1, pageSize = 20): Observable<PagedList<NotificationItem>> {
+  list(searchTerm?: string, page = 1, pageSize = 20) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     return this.http
@@ -20,20 +20,20 @@ export class NotificationsService {
       .pipe(map((res) => res.data));
   }
 
-  refreshUnread(): void {
+  refreshUnread() {
     this.http
-      .get<ApiResponse<number>>(`${this.base}/unread-count`)
-      .pipe(map((res) => res.data))
+      .get<ApiResponse<{ count: number }>>(`${this.base}/unread-count`)
+      .pipe(map((res) => res.data.count))
       .subscribe({ next: (c) => this.unreadCount.set(c) });
   }
 
-  markRead(id: string): Observable<unknown> {
+  markRead(id: string) {
     return this.http
-      .put(`${this.base}/${id}/read`, {})
+      .put<void>(`${this.base}/${id}/read`, {})
       .pipe(tap(() => this.unreadCount.update((c) => Math.max(c - 1, 0))));
   }
 
-  markAllRead(): Observable<unknown> {
-    return this.http.put(`${this.base}/read-all`, {}).pipe(tap(() => this.unreadCount.set(0)));
+  markAllRead() {
+    return this.http.put<void>(`${this.base}/read-all`, {}).pipe(tap(() => this.unreadCount.set(0)));
   }
 }

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Offering, OfferingPayload } from '../models/academic.models';
@@ -16,7 +16,7 @@ export class OfferingsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/offerings`;
 
-  list(filter: OfferingsFilter = {}): Observable<Offering[]> {
+  list(filter: OfferingsFilter = {}) {
     let params = new HttpParams();
     if (filter.termId) params = params.set('termId', filter.termId);
     if (filter.courseId) params = params.set('courseId', filter.courseId);
@@ -26,19 +26,19 @@ export class OfferingsService {
       .pipe(map((res) => res.data));
   }
 
-  create(payload: OfferingPayload): Observable<string> {
+  create(payload: OfferingPayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
-  update(id: string, leadInstructorId: string, yearWorkMaxScore: number): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { id, leadInstructorId, yearWorkMaxScore });
+  update(id: string, leadInstructorId: string, yearWorkMaxScore: number) {
+    return this.http.put<void>(`${this.base}/${id}`, { id, leadInstructorId, yearWorkMaxScore });
   }
 
-  updateScore(id: string, yearWorkMaxScore: number): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/year-work-max-score`, { yearWorkMaxScore });
+  updateScore(id: string, yearWorkMaxScore: number) {
+    return this.http.put<void>(`${this.base}/${id}/year-work-max-score`, { yearWorkMaxScore });
   }
 
-  delete(id: string): Observable<unknown> {
-    return this.http.delete(`${this.base}/${id}`);
+  delete(id: string) {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 }

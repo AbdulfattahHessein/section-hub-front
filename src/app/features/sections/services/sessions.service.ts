@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Session, SessionStatus } from '../models/section.models';
@@ -29,7 +29,7 @@ export class SessionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sessions`;
 
-  get(id: string): Observable<Session> {
+  get(id: string) {
     return this.http.get<ApiResponse<Session>>(`${this.base}/${id}`).pipe(map((res) => res.data));
   }
 
@@ -38,7 +38,7 @@ export class SessionsService {
     weekNumber?: number,
     status?: SessionStatus,
     termId?: string,
-  ): Observable<Session[]> {
+  ) {
     let params = new HttpParams();
     if (sectionId) params = params.set('sectionId', sectionId);
     if (weekNumber) params = params.set('weekNumber', weekNumber);
@@ -49,7 +49,7 @@ export class SessionsService {
       .pipe(map((res) => res.data));
   }
 
-  create(payload: CreateSessionPayload): Observable<string> {
+  create(payload: CreateSessionPayload) {
     return this.http
       .post<ApiResponse>(this.base, payload)
       .pipe(map((res) => res.data.id));
@@ -65,25 +65,25 @@ export class SessionsService {
       status: SessionStatus;
       changeReason?: string | null;
     },
-  ): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { ...payload, id });
+  ) {
+    return this.http.put<void>(`${this.base}/${id}`, { ...payload, id });
   }
 
-  makeup(payload: MakeupPayload): Observable<string> {
+  makeup(payload: MakeupPayload) {
     return this.http
       .post<ApiResponse>(`${this.base}/makeup`, payload)
       .pipe(map((res) => res.data.id));
   }
 
-  substitute(id: string, substituteTA_Id: string, changeReason: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/substitute`, {
+  substitute(id: string, substituteTA_Id: string, changeReason: string) {
+    return this.http.put<void>(`${this.base}/${id}/substitute`, {
       id,
       substituteTA_Id,
       changeReason,
     });
   }
 
-  delete(id: string): Observable<unknown> {
-    return this.http.delete(`${this.base}/${id}`);
+  delete(id: string) {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 }

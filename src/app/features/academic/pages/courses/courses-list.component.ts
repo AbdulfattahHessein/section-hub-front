@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -83,7 +84,7 @@ export class CoursesListComponent {
       academicLevel: Number(value.academicLevel),
     };
     this.saving.set(true);
-    const req = this.editing()
+    const req: Observable<unknown> = this.editing()
       ? this.api.update(this.editing()!.id, payload)
       : this.api.create(payload);
     req.subscribe({

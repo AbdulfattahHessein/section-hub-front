@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
@@ -83,7 +84,7 @@ export class YearsListComponent {
       endDate: new Date(value.endDate).toISOString(),
     };
     this.saving.set(true);
-    const req = this.editing()
+    const req: Observable<unknown> = this.editing()
       ? this.api.update(this.editing()!.id, payload)
       : this.api.create(payload);
     req.subscribe({

@@ -1,4 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -151,7 +152,7 @@ export class CurriculumListComponent {
   submitWeek(value: WeekFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    const req = this.editingWeek()
+    const req: Observable<unknown> = this.editingWeek()
       ? this.weeksApi.update(
           this.editingWeek()!.id,
           Number(value.weekNumber),
@@ -206,7 +207,7 @@ export class CurriculumListComponent {
     const week = this.targetWeek();
     if (!week || this.saving()) return;
     this.saving.set(true);
-    const req = this.editingResource()
+    const req: Observable<unknown> = this.editingResource()
       ? this.resourcesApi.update(this.editingResource()!.id, value)
       : this.resourcesApi.create({ ...value, curriculumWeekId: week.id });
     req.subscribe({
@@ -243,7 +244,7 @@ export class CurriculumListComponent {
     const week = this.targetWeek();
     if (this.saving()) return;
     this.saving.set(true);
-    const req = this.editingNotice()
+    const req: Observable<unknown> = this.editingNotice()
       ? this.noticesApi.update(this.editingNotice()!.id, value.content)
       : this.noticesApi.create(value.sectionIds, week!.id, value.content);
     req.subscribe({

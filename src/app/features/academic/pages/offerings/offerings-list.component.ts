@@ -1,4 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -105,7 +106,7 @@ export class OfferingsListComponent {
   submit(value: OfferingFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    const req = this.editing()
+    const req: Observable<unknown> = this.editing()
       ? this.api.update(this.editing()!.id, value.leadInstructorId, Number(value.yearWorkMaxScore))
       : this.api.create({
           courseId: value.courseId,

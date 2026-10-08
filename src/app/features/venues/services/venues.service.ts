@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Venue, VenuePayload, VenuesFilter } from '../models/venue.models';
@@ -10,7 +10,7 @@ export class VenuesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/venues`;
 
-  list(filter: VenuesFilter = {}): Observable<Venue[]> {
+  list(filter: VenuesFilter = {}) {
     let params = new HttpParams();
     if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
     if (filter.venueType) params = params.set('venueType', filter.venueType);
@@ -18,15 +18,15 @@ export class VenuesService {
     return this.http.get<ApiResponse<Venue[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
-  create(payload: VenuePayload): Observable<string> {
+  create(payload: VenuePayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
-  update(id: string, payload: VenuePayload): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { ...payload, id });
+  update(id: string, payload: VenuePayload) {
+    return this.http.put<void>(`${this.base}/${id}`, { ...payload, id });
   }
 
-  delete(id: string): Observable<unknown> {
-    return this.http.delete(`${this.base}/${id}`);
+  delete(id: string) {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 }

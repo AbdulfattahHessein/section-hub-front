@@ -1,4 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -84,7 +85,7 @@ export class TermsListComponent {
       endDate: new Date(value.endDate).toISOString(),
     };
     this.saving.set(true);
-    const req = this.editing()
+    const req: Observable<unknown> = this.editing()
       ? this.api.update(this.editing()!.id, dates)
       : this.api.create({ ...dates, academicYearId: value.academicYearId });
     req.subscribe({

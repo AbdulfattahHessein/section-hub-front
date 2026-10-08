@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
 import { CreateUserPayload, UpdateUserPayload, User, UsersFilter } from '../models/user.models';
@@ -10,7 +10,7 @@ export class UsersService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/users`;
 
-  list(filter: UsersFilter): Observable<PagedList<User>> {
+  list(filter: UsersFilter) {
     let params = new HttpParams().set('page', filter.page).set('pageSize', filter.pageSize);
     if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
     if (filter.roleName) params = params.set('roleName', filter.roleName);
@@ -21,27 +21,27 @@ export class UsersService {
       .pipe(map((res) => res.data));
   }
 
-  create(payload: CreateUserPayload): Observable<string> {
+  create(payload: CreateUserPayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
-  update(id: string, payload: UpdateUserPayload): Observable<unknown> {
-    return this.http.put<ApiResponse>(`${this.base}/${id}`, { ...payload, id });
+  update(id: string, payload: UpdateUserPayload) {
+    return this.http.put<void>(`${this.base}/${id}`, { ...payload, id });
   }
 
-  setRoles(id: string, roleNames: string[]): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/roles`, { id, roleNames });
+  setRoles(id: string, roleNames: string[]) {
+    return this.http.put<void>(`${this.base}/${id}/roles`, { id, roleNames });
   }
 
-  activate(id: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/activate`, null);
+  activate(id: string) {
+    return this.http.put<void>(`${this.base}/${id}/activate`, null);
   }
 
-  deactivate(id: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/deactivate`, null);
+  deactivate(id: string) {
+    return this.http.put<void>(`${this.base}/${id}/deactivate`, null);
   }
 
-  resetPassword(id: string, newPassword: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/password`, { id, newPassword });
+  resetPassword(id: string, newPassword: string) {
+    return this.http.put<void>(`${this.base}/${id}/password`, { id, newPassword });
   }
 }

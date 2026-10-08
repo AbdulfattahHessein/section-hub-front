@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { Gradebook, Transcript } from '../models/grading.models';
@@ -10,7 +10,7 @@ export class GradebookService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/gradebook`;
 
-  get(offeringId: string, sectionId?: string): Observable<Gradebook> {
+  get(offeringId: string, sectionId?: string) {
     let params = new HttpParams();
     if (sectionId) params = params.set('sectionId', sectionId);
     return this.http
@@ -18,14 +18,14 @@ export class GradebookService {
       .pipe(map((res) => res.data));
   }
 
-  transcript(offeringId: string, studentId: string): Observable<Transcript> {
+  transcript(offeringId: string, studentId: string) {
     return this.http
       .get<ApiResponse<Transcript>>(`${this.base}/offerings/${offeringId}/students/${studentId}`)
       .pipe(map((res) => res.data));
   }
 
-  upsert(assessmentItemId: string, studentId: string, score: number): Observable<unknown> {
-    return this.http.put(`${this.base}/records`, {
+  upsert(assessmentItemId: string, studentId: string, score: number) {
+    return this.http.put<void>(`${this.base}/records`, {
       assessmentItemId,
       studentId,
       sessionId: null,
@@ -39,7 +39,7 @@ export class GradebookService {
     studentId: string,
     points: number,
     reason: string,
-  ): Observable<unknown> {
+  ) {
     return this.http.post(`${this.base}/bonus`, {
       studentId,
       courseOfferingId: offeringId,
@@ -49,7 +49,7 @@ export class GradebookService {
     });
   }
 
-  revokeBonus(id: string): Observable<unknown> {
-    return this.http.delete(`${this.base}/bonus/${id}`);
+  revokeBonus(id: string) {
+    return this.http.delete<void>(`${this.base}/bonus/${id}`);
   }
 }

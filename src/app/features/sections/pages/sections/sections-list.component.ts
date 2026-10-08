@@ -1,4 +1,5 @@
 import { Component, HostListener, effect, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -132,7 +133,7 @@ export class SectionsListComponent {
   submit(value: SectionFormValue): void {
     if (this.saving()) return;
     this.saving.set(true);
-    const req = this.editing()
+    const req: Observable<unknown> = this.editing()
       ? this.api.update(this.editing()!.id, value.sectionNumber.trim(), Number(value.maxCapacity))
       : this.api.create({
           courseOfferingId: value.courseOfferingId,

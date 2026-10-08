@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { AcademicYear, AcademicYearPayload } from '../models/academic.models';
@@ -13,7 +13,7 @@ export class AcademicYearsService {
   list(
     searchTerm?: string,
     filter?: { isActive?: boolean; isArchived?: boolean },
-  ): Observable<AcademicYear[]> {
+  ) {
     let params = new HttpParams();
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     if (filter?.isActive !== undefined) params = params.set('isActive', String(filter.isActive));
@@ -24,23 +24,23 @@ export class AcademicYearsService {
       .pipe(map((res) => res.data));
   }
 
-  create(payload: AcademicYearPayload): Observable<string> {
+  create(payload: AcademicYearPayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
-  update(id: string, payload: AcademicYearPayload): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}`, { ...payload, id });
+  update(id: string, payload: AcademicYearPayload) {
+    return this.http.put<void>(`${this.base}/${id}`, { ...payload, id });
   }
 
-  setActive(id: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/active`, {});
+  setActive(id: string) {
+    return this.http.put<void>(`${this.base}/${id}/active`, {});
   }
 
-  archive(id: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/archive`, null);
+  archive(id: string) {
+    return this.http.put<void>(`${this.base}/${id}/archive`, null);
   }
 
-  unarchive(id: string): Observable<unknown> {
-    return this.http.put(`${this.base}/${id}/unarchive`, null);
+  unarchive(id: string) {
+    return this.http.put<void>(`${this.base}/${id}/unarchive`, null);
   }
 }

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { AttendanceRow, AttendanceStatus } from '../models/attendance.models';
@@ -10,7 +10,7 @@ export class AttendanceService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/attendance`;
 
-  getSession(sessionId: string): Observable<AttendanceRow[]> {
+  getSession(sessionId: string) {
     return this.http
       .get<ApiResponse<AttendanceRow[]>>(`${this.base}/sessions/${sessionId}`)
       .pipe(map((res) => res.data));
@@ -21,7 +21,7 @@ export class AttendanceService {
     studentId: string,
     status: AttendanceStatus,
     excusedReason?: string | null,
-  ): Observable<unknown> {
+  ) {
     return this.http.post(`${this.base}/mark`, {
       sessionId,
       studentId,
@@ -30,7 +30,7 @@ export class AttendanceService {
     });
   }
 
-  markAllPresent(sessionId: string): Observable<number> {
+  markAllPresent(sessionId: string) {
     return this.http
       .post<ApiResponse<{ markedCount: number }>>(
         `${this.base}/sessions/${sessionId}/mark-all-present`,
