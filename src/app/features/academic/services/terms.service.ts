@@ -14,15 +14,11 @@ export class TermsService {
     let params = new HttpParams();
     if (academicYearId) params = params.set('academicYearId', academicYearId);
     if (termType) params = params.set('termType', termType);
-    return this.http
-      .get<ApiResponse<Term[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+    return this.http.get<ApiResponse<Term[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
   create(payload: TermPayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, payload: Omit<TermPayload, 'academicYearId'>): Observable<unknown> {

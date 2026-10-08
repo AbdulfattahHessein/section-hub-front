@@ -14,15 +14,11 @@ export class SlotsService {
     let params = new HttpParams();
     if (sectionId) params = params.set('sectionId', sectionId);
     if (termId) params = params.set('termId', termId);
-    return this.http
-      .get<ApiResponse<Slot[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+    return this.http.get<ApiResponse<Slot[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
   create(payload: SlotPayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, payload: Omit<SlotPayload, 'sectionId'>): Observable<unknown> {

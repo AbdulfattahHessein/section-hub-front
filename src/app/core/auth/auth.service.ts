@@ -41,13 +41,13 @@ export class AuthService {
   me(): Observable<MeUser | null> {
     return this.http
       .get<ApiResponse<MeResponse>>(`${this.base}/api/auth/me`)
-      .pipe(map((res) => res.data?.user ?? null));
+      .pipe(map((res) => res.data.user));
   }
 
   myPermissions(): Observable<string[]> {
     return this.http
       .get<ApiResponse<string[]>>(`${this.base}/api/permissions/mine`)
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   logout(): Observable<unknown> {

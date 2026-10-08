@@ -11,6 +11,6 @@ export class RolesService {
   private readonly base = `${environment.apiBaseUrl}/api/roles`;
 
   list(): Observable<Role[]> {
-    return this.http.get<ApiResponse<Role[]>>(this.base).pipe(map((res) => res.data ?? []));
+    return this.http.get<ApiResponse<Role[]>>(this.base).pipe(map((res) => res.data));
   }
 }

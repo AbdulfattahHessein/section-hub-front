@@ -15,13 +15,13 @@ export class GradebookService {
     if (sectionId) params = params.set('sectionId', sectionId);
     return this.http
       .get<ApiResponse<Gradebook>>(`${this.base}/offerings/${offeringId}`, { params })
-      .pipe(map((res) => res.data!));
+      .pipe(map((res) => res.data));
   }
 
   transcript(offeringId: string, studentId: string): Observable<Transcript> {
     return this.http
       .get<ApiResponse<Transcript>>(`${this.base}/offerings/${offeringId}/students/${studentId}`)
-      .pipe(map((res) => res.data!));
+      .pipe(map((res) => res.data));
   }
 
   upsert(assessmentItemId: string, studentId: string, score: number): Observable<unknown> {

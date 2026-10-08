@@ -20,7 +20,7 @@ export class LanguageService {
   }
 
   /** Called via provideAppInitializer — loads the saved language file. */
-  init(): Observable<unknown> {
+  init() {
     const lang = this.langSig();
     this.apply();
     return this.translate.use(lang).pipe(
@@ -33,7 +33,7 @@ export class LanguageService {
     this.set(this.langSig() === 'ar' ? 'en' : 'ar').subscribe();
   }
 
-  set(lang: Lang): Observable<unknown> {
+  set(lang: Lang) {
     this.langSig.set(lang);
     localStorage.setItem(STORAGE_KEY, lang);
     this.apply();

@@ -1,8 +1,8 @@
 // Shared API envelope matching Api/Common/ApiResponse.cs (camelCased by ASP.NET)
-export interface ApiResponse<T> {
+export interface ApiResponse<T = { id: string }> {
   message: string;
   errors?: Record<string, string[]> | string | null;
-  data?: T | null;
+  data: T;
 }
 
 // Matches Application/Common/Pagination/PagedList.cs + Pagination.cs (camelCased)
@@ -17,5 +17,3 @@ export interface PagedList<T> {
     hasNextPage: boolean;
   };
 }
-
-type Baseresponse = { id: string };

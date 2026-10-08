@@ -15,15 +15,11 @@ export class VenuesService {
     if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
     if (filter.venueType) params = params.set('venueType', filter.venueType);
     if (filter.minCapacity) params = params.set('minCapacity', filter.minCapacity);
-    return this.http
-      .get<ApiResponse<Venue[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+    return this.http.get<ApiResponse<Venue[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
   create(payload: VenuePayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, payload: VenuePayload): Observable<unknown> {

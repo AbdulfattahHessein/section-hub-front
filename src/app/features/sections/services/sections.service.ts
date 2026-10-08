@@ -16,19 +16,15 @@ export class SectionsService {
     if (termId) params = params.set('termId', termId);
     return this.http
       .get<ApiResponse<Section[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   get(id: string): Observable<Section> {
-    return this.http
-      .get<ApiResponse<Section>>(`${this.base}/${id}`)
-      .pipe(map((res) => res.data!));
+    return this.http.get<ApiResponse<Section>>(`${this.base}/${id}`).pipe(map((res) => res.data));
   }
 
   create(payload: SectionPayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, sectionNumber: string, maxCapacity: number): Observable<unknown> {
@@ -64,6 +60,6 @@ export class SectionsService {
     if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
     return this.http
       .get<ApiResponse<TeachingLoadRow[]>>(`${this.base}/teaching-load`, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 }

@@ -17,13 +17,13 @@ export class NotificationsService {
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     return this.http
       .get<ApiResponse<PagedList<NotificationItem>>>(this.base, { params })
-      .pipe(map((res) => res.data!));
+      .pipe(map((res) => res.data));
   }
 
   refreshUnread(): void {
     this.http
       .get<ApiResponse<number>>(`${this.base}/unread-count`)
-      .pipe(map((res) => res.data ?? 0))
+      .pipe(map((res) => res.data))
       .subscribe({ next: (c) => this.unreadCount.set(c) });
   }
 

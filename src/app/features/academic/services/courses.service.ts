@@ -13,15 +13,11 @@ export class CoursesService {
   list(searchTerm?: string): Observable<Course[]> {
     let params = new HttpParams();
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
-    return this.http
-      .get<ApiResponse<Course[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+    return this.http.get<ApiResponse<Course[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
   create(payload: CoursePayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, payload: CoursePayload): Observable<unknown> {

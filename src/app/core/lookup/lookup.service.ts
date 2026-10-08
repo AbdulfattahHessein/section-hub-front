@@ -79,7 +79,7 @@ export class LookupService {
   private get<T>(path: string, params?: HttpParams): Observable<T[]> {
     return this.http
       .get<ApiResponse<T[]>>(`${this.base}/${path}`, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   offerings(filter?: { termId?: string; academicYearId?: string }): Observable<OfferingOption[]> {

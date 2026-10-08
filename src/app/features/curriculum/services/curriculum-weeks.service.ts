@@ -16,13 +16,11 @@ export class CurriculumWeeksService {
     if (isPublished !== undefined) params = params.set('isPublished', isPublished);
     return this.http
       .get<ApiResponse<CurriculumWeek[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   create(payload: WeekPayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(

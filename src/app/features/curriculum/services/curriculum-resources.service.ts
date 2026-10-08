@@ -16,13 +16,11 @@ export class CurriculumResourcesService {
     if (targetAudience) params = params.set('targetAudience', targetAudience);
     return this.http
       .get<ApiResponse<WeekResource[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   create(payload: ResourcePayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, payload: Omit<ResourcePayload, 'curriculumWeekId'>): Observable<unknown> {

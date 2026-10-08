@@ -23,13 +23,11 @@ export class OfferingsService {
     if (filter.academicYearId) params = params.set('academicYearId', filter.academicYearId);
     return this.http
       .get<ApiResponse<Offering[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   create(payload: OfferingPayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, leadInstructorId: string, yearWorkMaxScore: number): Observable<unknown> {

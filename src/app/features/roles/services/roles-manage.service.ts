@@ -13,21 +13,17 @@ export class RolesManageService {
   list(searchTerm?: string): Observable<Role[]> {
     let params = new HttpParams();
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
-    return this.http
-      .get<ApiResponse<Role[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+    return this.http.get<ApiResponse<Role[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
   get(id: string): Observable<RoleDetails> {
     return this.http
       .get<ApiResponse<RoleDetails>>(`${this.base}/${id}`)
-      .pipe(map((res) => res.data!));
+      .pipe(map((res) => res.data));
   }
 
   create(payload: RolePayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
   update(id: string, payload: RolePayload): Observable<unknown> {

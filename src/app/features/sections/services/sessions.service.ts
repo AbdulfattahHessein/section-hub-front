@@ -30,7 +30,7 @@ export class SessionsService {
   private readonly base = `${environment.apiBaseUrl}/api/sessions`;
 
   get(id: string): Observable<Session> {
-    return this.http.get<ApiResponse<Session>>(`${this.base}/${id}`).pipe(map((res) => res.data!));
+    return this.http.get<ApiResponse<Session>>(`${this.base}/${id}`).pipe(map((res) => res.data));
   }
 
   list(
@@ -46,13 +46,13 @@ export class SessionsService {
     if (termId) params = params.set('termId', termId);
     return this.http
       .get<ApiResponse<Session[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   create(payload: CreateSessionPayload): Observable<string> {
     return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+      .post<ApiResponse>(this.base, payload)
+      .pipe(map((res) => res.data.id));
   }
 
   update(
@@ -71,8 +71,8 @@ export class SessionsService {
 
   makeup(payload: MakeupPayload): Observable<string> {
     return this.http
-      .post<ApiResponse<{ id: string }>>(`${this.base}/makeup`, payload)
-      .pipe(map((res) => res.data!.id));
+      .post<ApiResponse>(`${this.base}/makeup`, payload)
+      .pipe(map((res) => res.data.id));
   }
 
   substitute(id: string, substituteTA_Id: string, changeReason: string): Observable<unknown> {

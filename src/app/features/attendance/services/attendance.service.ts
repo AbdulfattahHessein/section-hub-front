@@ -13,7 +13,7 @@ export class AttendanceService {
   getSession(sessionId: string): Observable<AttendanceRow[]> {
     return this.http
       .get<ApiResponse<AttendanceRow[]>>(`${this.base}/sessions/${sessionId}`)
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   mark(
@@ -36,6 +36,6 @@ export class AttendanceService {
         `${this.base}/sessions/${sessionId}/mark-all-present`,
         {},
       )
-      .pipe(map((res) => res.data?.markedCount ?? 0));
+      .pipe(map((res) => res.data.markedCount));
   }
 }

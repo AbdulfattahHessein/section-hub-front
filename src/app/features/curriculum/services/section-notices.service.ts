@@ -16,7 +16,7 @@ export class SectionNoticesService {
     if (curriculumWeekId) params = params.set('curriculumWeekId', curriculumWeekId);
     return this.http
       .get<ApiResponse<SectionNotice[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   create(sectionIds: string[], curriculumWeekId: string, content: string): Observable<number> {
@@ -26,7 +26,7 @@ export class SectionNoticesService {
         curriculumWeekId,
         content,
       })
-      .pipe(map((res) => res.data?.createdCount ?? 0));
+      .pipe(map((res) => res.data.createdCount));
   }
 
   update(id: string, content: string): Observable<unknown> {

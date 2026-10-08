@@ -16,7 +16,7 @@ export class PermissionsService {
     if (resource) params = params.set('resource', resource);
     return this.http
       .get<ApiResponse<Permission[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   update(id: string, displayName: string, resource: string, action: string): Observable<unknown> {

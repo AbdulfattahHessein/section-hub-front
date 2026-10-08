@@ -13,7 +13,7 @@ export class EnrollmentsService {
   roster(sectionId: string): Observable<RosterEntry[]> {
     return this.http
       .get<ApiResponse<RosterEntry[]>>(`${this.base}/${sectionId}/enrollments`)
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   enroll(
@@ -25,7 +25,7 @@ export class EnrollmentsService {
         `${this.base}/${sectionId}/enrollments`,
         { sectionId, studentIds },
       )
-      .pipe(map((res) => res.data!));
+      .pipe(map((res) => res.data));
   }
 
   unenroll(sectionId: string, studentId: string): Observable<unknown> {

@@ -15,6 +15,6 @@ export class StudentProfileService {
     if (termId) params = params.set('termId', termId);
     return this.http
       .get<ApiResponse<StudentProfile>>(`${this.base}/${studentId}`, { params })
-      .pipe(map((res) => res.data!));
+      .pipe(map((res) => res.data));
   }
 }

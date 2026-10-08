@@ -15,16 +15,19 @@ export class AssessmentsService {
     if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
     return this.http
       .get<ApiResponse<AssessmentItem[]>>(this.base, { params })
-      .pipe(map((res) => res.data ?? []));
+      .pipe(map((res) => res.data));
   }
 
   create(payload: AssessmentPayload): Observable<string> {
-    return this.http
-      .post<ApiResponse<{ id: string }>>(this.base, payload)
-      .pipe(map((res) => res.data!.id));
+    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }
 
-  update(id: string, title: string, maxScore: number, curriculumWeekId: string | null): Observable<unknown> {
+  update(
+    id: string,
+    title: string,
+    maxScore: number,
+    curriculumWeekId: string | null,
+  ): Observable<unknown> {
     return this.http.put(`${this.base}/${id}`, { id, title, maxScore, curriculumWeekId });
   }
 
