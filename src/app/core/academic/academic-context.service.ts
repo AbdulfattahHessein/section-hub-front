@@ -1,12 +1,14 @@
 import { Service, computed, inject, signal } from '@angular/core';
+import { switchMap, tap } from 'rxjs';
 import { LookupService, TermOption, YearOption } from '../lookup/lookup.service';
 
 /**
  * Global academic filter (year + term).
  * - The year defaults to the ACTIVE year on every load.
- * - The term is always derived from the selected year (current term of that
- *   year, else its first term, else empty) unless the user picks one manually
- *   within the same year. Nothing stale is ever persisted.
+ * - Terms are always loaded scoped to the selected year
+ *   (GET /api/lookup/terms?academicYearId=...).
+ * - The term is the manual pick when still valid, else the year's
+ *   current term, else its first term, else empty.
  * Pages read yearId()/termId() and reload when they change.
  */
 @Service()
@@ -28,10 +30,8 @@ export class AcademicContextService {
     return this.yearsSig().find((y) => y.id === yid)?.isArchived ?? false;
   });
 
-  readonly yearTerms = computed(() => {
-    const yid = this.yearIdSig();
-    return this.termsSig().filter((t) => !yid || t.academicYearId === yid);
-  });
+  /** Terms of the globally selected year (already year-scoped by the API). */
+  readonly yearTerms = this.termsSig.asReadonly();
 
   /** Effective term: manual pick if still in year, else year current/first. */
   readonly termId = computed(() => {
@@ -44,21 +44,49 @@ export class AcademicContextService {
   init(): void {
     if (this.loaded) return;
     this.loaded = true;
-    // Sequential: the year must resolve before terms are considered.
-    this.lookup.years().subscribe({
-      next: (years) => {
-        this.yearsSig.set(years);
-        const active = years.find((y) => y.isActive) ?? years[0];
-        this.yearIdSig.set(active?.id ?? '');
-        this.termOverrideSig.set('');
-        this.lookup.terms().subscribe({ next: (terms) => this.termsSig.set(terms) });
-      },
-    });
+    this.reload();
+  }
+
+  /**
+   * Re-fetch years + terms. Call after any year/term mutation
+   * (create, setActive, archive, setCurrent...) so the sidebar dropdown,
+   * the archived banner and all disabled buttons update without refresh.
+   * The user's selection is kept when still valid, else falls back to active.
+   */
+  reload(): void {
+    // Terms depend on the resolved year: years first, then that year's terms.
+    // switchMap cancels a stale terms request if reload() re-fires.
+    this.lookup
+      .years()
+      .pipe(
+        tap((years) => {
+          this.yearsSig.set(years);
+          if (!years.some((y) => y.id === this.yearIdSig())) {
+            const active = years.find((y) => y.isActive) ?? years[0];
+            this.yearIdSig.set(active?.id ?? '');
+            this.termOverrideSig.set('');
+          }
+        }),
+        switchMap(() => this.lookup.terms(this.yearIdSig() || undefined)),
+        tap((terms) => {
+          this.termsSig.set(terms);
+          // Drop a manual term pick that no longer exists.
+          const manual = this.termOverrideSig();
+          if (manual && !terms.some((t) => t.id === manual)) {
+            this.termOverrideSig.set('');
+          }
+        }),
+      )
+      .subscribe();
   }
 
   setYear(id: string): void {
+    if (id === this.yearIdSig()) return;
     this.yearIdSig.set(id);
     this.termOverrideSig.set('');
+    this.lookup.terms(id || undefined).subscribe({
+      next: (terms) => this.termsSig.set(terms),
+    });
   }
 
   setTerm(id: string): void {

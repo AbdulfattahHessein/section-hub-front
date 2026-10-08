@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -27,6 +28,7 @@ import {
 })
 export class YearsListComponent {
   private readonly api = inject(AcademicYearsService);
+  private readonly academic = inject(AcademicContextService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
@@ -89,6 +91,7 @@ export class YearsListComponent {
         this.saving.set(false);
         this.showModal.set(false);
         this.load();
+        this.academic.reload();
       },
       error: () => {
         this.saving.set(false);
@@ -98,14 +101,20 @@ export class YearsListComponent {
 
   setActive(row: AcademicYear): void {
     this.api.setActive(row.id).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.load();
+        this.academic.reload();
+      },
     });
   }
 
   toggleArchive(row: AcademicYear): void {
     const call = row.isArchived ? this.api.unarchive(row.id) : this.api.archive(row.id);
     call.subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.load();
+        this.academic.reload();
+      },
     });
   }
 }

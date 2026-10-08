@@ -17,19 +17,6 @@
     </div>
   </div>
 
-  <select
-    [value]="filterYearId()"
-    (change)="onFilterYear($any($event.target).value)"
-    class="select w-full mb-4 max-w-sm"
-  >
-    <option value="">{{ 'academic.allYears' | translate }}</option>
-    @for (y of academic.years(); track y.id) {
-      <option [value]="y.id">
-        {{ y.name }}{{ y.isArchived ? ' — ' + ('academic.archived' | translate) : '' }}
-      </option>
-    }
-  </select>
-
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span
@@ -61,7 +48,7 @@
 @if (showModal()) {
   <app-term-form-modal
     [years]="academic.years()"
-    [defaultYearId]="filterYearId()"
+    [defaultYearId]="academic.yearId()"
     [editing]="editing()"
     [saving]="saving()"
     (closed)="closeModal()"

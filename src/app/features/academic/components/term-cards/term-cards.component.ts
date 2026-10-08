@@ -1,19 +1,18 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Term, TermType } from '../../models/academic.models';
 
 @Component({
   selector: 'app-term-cards',
   standalone: true,
-  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './term-cards.component.html',
 })
 export class TermCardsComponent {
-  private readonly academic = inject(AcademicContextService);
   readonly terms = input.required<Term[]>();
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
@@ -21,13 +20,6 @@ export class TermCardsComponent {
   readonly edit = output<Term>();
   readonly setCurrent = output<Term>();
   readonly delete = output<Term>();
-
-  /** Row-aware: the terms page can list years other than the sidebar selection. */
-  isArchived(row: Term): boolean {
-    return (
-      this.academic.years().find((y) => y.id === row.academicYearId)?.isArchived ?? false
-    );
-  }
 
   termTypeKey(t: TermType): string {
     return t === TermType.Fall

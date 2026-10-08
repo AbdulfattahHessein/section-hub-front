@@ -37,26 +37,21 @@ export class TermsListComponent {
 
   readonly items = signal<Term[]>([]);
   readonly loading = signal(false);
-  readonly filterYearId = signal('');
   readonly showModal = signal(false);
   readonly editing = signal<Term | null>(null);
   readonly saving = signal(false);
 
   constructor() {
-    // Global academic year is the default filter; local override sticks
-    // until the global selection changes again.
+    // The list strictly follows the global year.
     effect(() => {
-      const y = this.academic.yearId();
-      if (y !== this.filterYearId()) {
-        this.filterYearId.set(y);
-        this.load();
-      }
+      this.academic.yearId();
+      this.load();
     });
   }
 
   load(): void {
     this.loading.set(true);
-    this.api.list(this.filterYearId() || undefined).subscribe({
+    this.api.list(this.academic.yearId() || undefined).subscribe({
       next: (rows) => {
         this.items.set(rows);
         this.loading.set(false);
@@ -65,11 +60,6 @@ export class TermsListComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  onFilterYear(value: string): void {
-    this.filterYearId.set(value);
-    this.load();
   }
 
   openCreate(): void {
@@ -102,6 +92,7 @@ export class TermsListComponent {
         this.saving.set(false);
         this.showModal.set(false);
         this.load();
+        this.academic.reload();
       },
       error: (err) => {
         this.saving.set(false);
@@ -111,13 +102,19 @@ export class TermsListComponent {
 
   setCurrent(row: Term): void {
     this.api.setCurrent(row.id).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.load();
+        this.academic.reload();
+      },
     });
   }
 
   delete(row: Term): void {
     this.api.delete(row.id).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.load();
+        this.academic.reload();
+      },
     });
   }
 }

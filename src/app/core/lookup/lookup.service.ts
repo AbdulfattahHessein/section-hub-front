@@ -100,8 +100,10 @@ export class LookupService {
     return this.get<VenueOption>('venues');
   }
 
-  terms(): Observable<TermOption[]> {
-    return this.get<TermOption>('terms');
+  terms(academicYearId?: string): Observable<TermOption[]> {
+    let params: HttpParams | undefined;
+    if (academicYearId) params = new HttpParams().set('academicYearId', academicYearId);
+    return this.get<TermOption>('terms', params);
   }
 
   courses(): Observable<CourseOption[]> {
