@@ -1,0 +1,242 @@
+<div class="w-full">
+  <!-- Label -->
+  @if (label()) {
+    <label class="mb-1.5 block text-sm font-medium">
+      {{ label() }}
+
+      @if (required()) {
+        <span class="text-error">*</span>
+      }
+    </label>
+  }
+
+  <!-- Select -->
+  <div class="dropdown dropdown-bottom w-full" [class.dropdown-open]="opened()">
+    <!-- Trigger -->
+    <button
+      #triggerBtn
+      type="button"
+      class="input input-bordered cursor-pointer flex h-auto min-h-12 w-full items-center justify-between gap-2 px-3 text-left"
+      [class.input-error]="invalid() && touched()"
+      [class.opacity-60]="disabled()"
+      [disabled]="disabled()"
+      [attr.aria-expanded]="opened()"
+      [attr.aria-haspopup]="'listbox'"
+      [attr.aria-invalid]="invalid()"
+      (click)="toggle()"
+      (keydown)="onTriggerKeydown($event)"
+    >
+      <!-- Selected Value -->
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+        <!-- Empty -->
+        @if (!hasValue()) {
+          <span class="text-base-content/50">
+            {{ placeholder() }}
+          </span>
+        }
+
+        <!-- Single -->
+        @else if (!multiple()) {
+          <span class="truncate">
+            {{ selectedOptions()[0]?.label }}
+          </span>
+        }
+
+        <!-- Multiple -->
+        @else {
+          @for (option of visibleSelectedOptions(); track $index) {
+            <span class="badge badge-primary max-w-48 gap-1">
+              <span class="truncate">
+                {{ option.label }}
+              </span>
+
+              <button
+                type="button"
+                class="cursor-pointer font-bold leading-none"
+                [disabled]="disabled() || readonly()"
+                (click)="$event.stopPropagation(); toggleMultiple(option.value)"
+              >
+                ×
+              </button>
+            </span>
+          }
+
+          @if (remainingSelectedCount() > 0) {
+            <span class="badge badge-neutral">+{{ remainingSelectedCount() }}</span>
+          }
+        }
+      </div>
+
+      <!-- Arrow -->
+      <svg
+        class="h-4 w-4 shrink-0 transition-transform duration-200"
+        [class.rotate-180]="opened()"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+        stroke="currentColor"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+      </svg>
+    </button>
+
+    <!-- Dropdown Panel -->
+    @if (opened()) {
+      <div
+        class="dropdown-content z-50 mt-1 w-full min-w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+        role="listbox"
+        [attr.aria-multiselectable]="multiple()"
+        tabindex="-1"
+        (keydown)="onPanelKeydown($event)"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Search -->
+        @if (searchable()) {
+          <div class="mb-2">
+            <label class="input input-bordered flex w-full items-center gap-2">
+              <svg
+                class="h-4 w-4 opacity-50"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+
+              <input
+                #searchInput
+                type="text"
+                class="grow"
+                [placeholder]="searchPlaceholder()"
+                [value]="searchTerm()"
+                (input)="onSearch($any($event.target).value)"
+                (keydown)="onSearchKeydown($event)"
+              />
+
+              @if (loading() && remoteSearch()) {
+                <span class="loading loading-spinner loading-xs text-primary"></span>
+              }
+            </label>
+          </div>
+        }
+
+        <!-- Actions -->
+        <!-- Actions -->
+        @if (multiple() && selectAllEnabled()) {
+          <div class="mb-1 flex items-center justify-between border-b border-base-300 pb-2">
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              [disabled]="allSelected() || disabled() || readonly()"
+              (mousedown)="$event.preventDefault()"
+              (click)="$event.stopPropagation(); selectAll()"
+            >
+              {{ selectAllText() }}
+            </button>
+
+            @if (clearable()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error"
+                [disabled]="!hasValue() || disabled() || readonly()"
+                (mousedown)="$event.preventDefault()"
+                (click)="$event.stopPropagation(); clear()"
+              >
+                {{ clearText() }}
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Loading State -->
+        @if (loading() && (!remoteSearch() || filteredOptions().length === 0)) {
+          <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>{{ loadingText() }}</span>
+          </div>
+        }
+
+        <!-- Options -->
+        @else {
+          <div #optionsList class="max-h-64 overflow-y-auto">
+            @for (option of filteredOptions(); track $index; let index = $index) {
+              <button
+                type="button"
+                role="option"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-base-200"
+                [class.bg-base-200]="activeIndex() === index"
+                [class.opacity-50]="option.disabled"
+                [disabled]="option.disabled || disabled() || readonly()"
+                [attr.aria-selected]="isSelected(option.value)"
+                (mouseenter)="activeIndex.set(index)"
+                (click)="selectOption(option)"
+              >
+                <!-- Multi Checkbox -->
+                @if (multiple()) {
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-primary checkbox-sm pointer-events-none"
+                    [checked]="isSelected(option.value)"
+                    tabindex="-1"
+                  />
+                }
+
+                <!-- Single Check -->
+                @else {
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center">
+                    @if (isSelected(option.value)) {
+                      <svg class="h-5 w-5 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                        <path
+                          fill-rule="evenodd"
+                          d="M16.704 4.153a.75.75 0 01.143 1.052l-7.5 9a.75.75 0 01-1.127.075l-4-4.5a.75.75 0 011.12-1l3.42 3.847 6.98-8.374a.75.75 0 011.052-.1z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    }
+                  </span>
+                }
+
+                <!-- Option Label -->
+                <span class="min-w-0 flex-1 truncate">
+                  {{ option.label }}
+                </span>
+              </button>
+            }
+
+            <!-- Empty -->
+            @if (filteredOptions().length === 0) {
+              <div class="px-3 py-8 text-center text-sm text-base-content/50">
+                {{ noResultsText() }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Validation Errors -->
+  @if (invalid() && touched()) {
+    <div class="mt-1" role="alert">
+      @for (error of errors(); track $index) {
+        <p class="text-sm text-error">
+          {{ error.message }}
+        </p>
+      }
+    </div>
+  }
+
+  <!-- Disabled Reasons -->
+  @if (disabled() && disabledReasons().length > 0) {
+    <div class="mt-1">
+      @for (reason of disabledReasons(); track $index) {
+        <p class="text-xs text-base-content/60">
+          {{ reason.message }}
+        </p>
+      }
+    </div>
+  }
+</div>
