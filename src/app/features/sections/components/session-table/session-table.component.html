@@ -44,18 +44,19 @@
               (toggled)="menuToggled.emit(row.id)"
             >
               <li *appHasPermission="P.sessionsUpdate">
-                <button type="button" (click)="reschedule.emit(row)" role="menuitem">
+                <button type="button" appDisableWhenArchived (click)="reschedule.emit(row)" role="menuitem">
                   {{ 'sections.reschedule' | translate }}
                 </button>
               </li>
               <li *appHasPermission="P.sessionsUpdate">
-                <button type="button" (click)="substitute.emit(row)" role="menuitem">
+                <button type="button" appDisableWhenArchived (click)="substitute.emit(row)" role="menuitem">
                   {{ 'sections.substitute' | translate }}
                 </button>
               </li>
               <li *appHasPermission="P.sessionsDelete">
                 <button
                   type="button"
+                  appDisableWhenArchived
                   (click)="confirmDelete(row)"
                   role="menuitem"
                   class="text-error"

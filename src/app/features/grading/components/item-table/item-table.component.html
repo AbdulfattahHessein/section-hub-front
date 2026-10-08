@@ -21,11 +21,12 @@
         <td>{{ row.maxScore }}</td>
         <td>
           <div class="flex flex-wrap gap-1.5" *appHasPermission="P.itemsUpdate">
-            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+            <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
               {{ 'common.edit' | translate }}
             </button>
             <button
               *appHasPermission="P.itemsDelete"
+              appDisableWhenArchived
               type="button"
               (click)="confirmDelete(row)"
               class="btn btn-sm"

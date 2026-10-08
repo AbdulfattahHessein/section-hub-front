@@ -115,6 +115,7 @@
     "status": "Status",
     "active": "Active",
     "archived": "Archived",
+    "archivedReadonly": "Archived year — read-only view",
     "current": "Current",
     "termsCount": "Terms",
     "setActive": "Set active",

@@ -5,6 +5,7 @@
     </div>
     <button
       *appHasPermission="P.weeksCreate"
+      appDisableWhenArchived
       type="button"
       (click)="openWeekCreate()"
       [disabled]="!filterOfferingId()"

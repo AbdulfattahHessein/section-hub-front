@@ -2,6 +2,7 @@ import { Component, OnInit, inject, input, output, signal } from '@angular/core'
 import { FormField, FormRoot, disabled, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import {
   CourseOption,
@@ -20,7 +21,7 @@ export interface OfferingFormValue {
 @Component({
   selector: 'app-offering-form-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './offering-form-modal.component.html',
 })
 export class OfferingFormModalComponent implements OnInit {

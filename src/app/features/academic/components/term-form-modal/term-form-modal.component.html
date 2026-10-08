@@ -9,7 +9,9 @@
         <select [formField]="termForm.academicYearId" class="select w-full">
           <option value="">{{ 'academic.allYears' | translate }}</option>
           @for (y of years(); track y.id) {
-            <option [value]="y.id">{{ y.name }}</option>
+            <option [value]="y.id">
+              {{ y.name }}{{ y.isArchived ? ' — ' + ('academic.archived' | translate) : '' }}
+            </option>
           }
         </select>
       </fieldset>

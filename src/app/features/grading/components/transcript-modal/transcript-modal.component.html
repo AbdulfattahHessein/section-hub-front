@@ -65,6 +65,7 @@
               >
               <button
                 *appHasPermission="P.bonusDelete"
+                appDisableWhenArchived
                 type="button"
                 (click)="revokeBonus(bonus.id)"
                 class="btn btn-ghost btn-sm"

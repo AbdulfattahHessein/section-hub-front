@@ -7,6 +7,7 @@
       <app-view-switch [(mode)]="view" />
       <button
         *appHasPermission="P.offeringsCreate"
+        appDisableWhenArchived
         type="button"
         (click)="openCreate()"
         class="btn btn-primary"

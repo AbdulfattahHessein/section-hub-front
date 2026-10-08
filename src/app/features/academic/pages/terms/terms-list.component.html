@@ -7,6 +7,7 @@
       <app-view-switch [(mode)]="view" />
       <button
         *appHasPermission="P.termsCreate"
+        appDisableWhenArchived
         type="button"
         (click)="openCreate()"
         class="btn btn-primary"
@@ -23,7 +24,9 @@
   >
     <option value="">{{ 'academic.allYears' | translate }}</option>
     @for (y of academic.years(); track y.id) {
-      <option [value]="y.id">{{ y.name }}</option>
+      <option [value]="y.id">
+        {{ y.name }}{{ y.isArchived ? ' — ' + ('academic.archived' | translate) : '' }}
+      </option>
     }
   </select>
 

@@ -2,6 +2,7 @@ import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { Session, SessionStatus } from '../../models/section.models';
@@ -28,7 +29,7 @@ interface UpdateSessionFormModel {
 @Component({
   selector: 'app-update-session-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './update-session-modal.component.html',
 })
 export class UpdateSessionModalComponent implements OnInit {

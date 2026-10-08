@@ -13,6 +13,7 @@
       @for (st of statuses(); track st) {
         <button
           type="button"
+          appDisableWhenArchived
           (click)="setStatus(row, st)"
           [disabled]="savingId() === row.studentId || !canMark()"
           class="btn btn-sm"
@@ -34,7 +35,7 @@
           [placeholder]="'attendance.excuseReason' | translate"
           class="input w-full"
         />
-        <button type="submit" class="btn btn-primary btn-sm">
+        <button type="submit" appDisableWhenArchived class="btn btn-primary btn-sm">
           {{ 'common.save' | translate }}
         </button>
       </form>

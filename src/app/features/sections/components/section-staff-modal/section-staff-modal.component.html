@@ -19,13 +19,14 @@
             @if (!s.isPrimary) {
               <button
                 type="button"
+                appDisableWhenArchived
                 (click)="setPrimary(s.tA_UserId)"
                 class="btn btn-soft btn-success btn-sm"
               >
                 {{ 'sections.setPrimary' | translate }}
               </button>
             }
-            <button type="button" (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
+            <button type="button" appDisableWhenArchived (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
               {{ 'common.delete' | translate }}
             </button>
           </span>
@@ -57,7 +58,7 @@
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.close' | translate }}
         </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
           {{ 'common.save' | translate }}
         </button>
       </div>

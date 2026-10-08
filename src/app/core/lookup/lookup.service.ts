@@ -46,6 +46,7 @@ export interface YearOption {
   id: string;
   name: string;
   isActive: boolean;
+  isArchived: boolean;
 }
 
 export interface WeekOption {

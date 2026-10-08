@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
@@ -14,7 +15,7 @@ import { SectionsService } from '../../services/sections.service';
 @Component({
   selector: 'app-section-staff-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './section-staff-modal.component.html',
 })
 export class SectionStaffModalComponent implements OnInit {

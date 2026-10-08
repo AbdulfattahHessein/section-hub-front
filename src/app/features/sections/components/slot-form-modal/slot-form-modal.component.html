@@ -43,7 +43,7 @@
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">
           {{ 'common.cancel' | translate }}
         </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
+        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
           {{ 'common.save' | translate }}
         </button>
       </div>

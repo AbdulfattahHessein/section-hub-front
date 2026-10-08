@@ -10,6 +10,7 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { UserType } from '../../../../core/auth/user-type';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
   SectionFormModalComponent,
@@ -26,6 +27,7 @@ import { SectionsService } from '../../services/sections.service';
   imports: [
     TranslatePipe,
     HasPermissionDirective,
+    DisableWhenArchivedDirective,
     ViewSwitchComponent,
     SectionTableComponent,
     SectionCardsComponent,

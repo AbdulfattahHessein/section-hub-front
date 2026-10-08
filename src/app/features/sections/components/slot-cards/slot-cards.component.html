@@ -12,11 +12,12 @@
       <span>{{ row.venueName }}</span>
     </div>
     <div class="m-card-actions" *appHasPermission="P.slotsUpdate">
-      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+      <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
         {{ 'common.edit' | translate }}
       </button>
       <button
         *appHasPermission="P.slotsDelete"
+        appDisableWhenArchived
         type="button"
         (click)="confirmDelete(row)"
         class="btn btn-sm"

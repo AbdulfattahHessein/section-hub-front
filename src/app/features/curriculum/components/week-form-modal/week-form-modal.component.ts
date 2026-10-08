@@ -2,6 +2,7 @@ import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, disabled, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { CurriculumWeek } from '../../models/curriculum.models';
 
 export interface WeekFormValue {
@@ -14,7 +15,7 @@ export interface WeekFormValue {
 @Component({
   selector: 'app-week-form-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './week-form-modal.component.html',
 })
 export class WeekFormModalComponent implements OnInit {

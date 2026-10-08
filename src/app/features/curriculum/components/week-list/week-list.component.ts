@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import {
   CurriculumWeek,
   ResourceType,
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'app-week-list',
   standalone: true,
-  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './week-list.component.html',
 })
 export class WeekListComponent {

@@ -40,7 +40,7 @@
               min="0"
               step="0.5"
               dir="ltr"
-              [disabled]="!auth.has(P.gradesUpdate)"
+              [disabled]="!auth.has(P.gradesUpdate) || academic.isCurrentYearArchived()"
               class="input w-full w-20 px-2 py-1 text-left"
               [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
             />
@@ -58,6 +58,7 @@
         <td>
           <button
             *appHasPermission="P.bonusCreate"
+            appDisableWhenArchived
             type="button"
             (click)="openBonus.emit(row)"
             class="btn btn-ghost btn-sm"

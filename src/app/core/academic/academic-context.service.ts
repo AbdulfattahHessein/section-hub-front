@@ -22,6 +22,12 @@ export class AcademicContextService {
   readonly years = this.yearsSig.asReadonly();
   readonly yearId = this.yearIdSig.asReadonly();
 
+  /** True when the selected year is archived: every page must render read-only. */
+  readonly isCurrentYearArchived = computed(() => {
+    const yid = this.yearIdSig();
+    return this.yearsSig().find((y) => y.id === yid)?.isArchived ?? false;
+  });
+
   readonly yearTerms = computed(() => {
     const yid = this.yearIdSig();
     return this.termsSig().filter((t) => !yid || t.academicYearId === yid);

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, input, output, signal } from '@angular/core'
 import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { OfferingOption } from '../../../../core/lookup/lookup.service';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
@@ -15,7 +16,7 @@ export interface SectionFormValue {
 @Component({
   selector: 'app-section-form-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './section-form-modal.component.html',
 })
 export class SectionFormModalComponent implements OnInit {

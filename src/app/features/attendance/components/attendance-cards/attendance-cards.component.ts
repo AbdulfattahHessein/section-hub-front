@@ -2,6 +2,7 @@ import { Component, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
 import { AttendanceMark } from '../attendance-table/attendance-table.component';
@@ -9,7 +10,7 @@ import { AttendanceMark } from '../attendance-table/attendance-table.component';
 @Component({
   selector: 'app-attendance-cards',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, AttendanceStatusPipe, DisableWhenArchivedDirective],
   templateUrl: './attendance-cards.component.html',
 })
 export class AttendanceCardsComponent {

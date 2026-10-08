@@ -2,12 +2,13 @@ import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Offering, TermType } from '../../models/academic.models';
 
 @Component({
   selector: 'app-offering-table',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './offering-table.component.html',
 })
 export class OfferingTableComponent {

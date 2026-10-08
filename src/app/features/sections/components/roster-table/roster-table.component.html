@@ -16,6 +16,7 @@
         <td>
           <button
             *appHasPermission="P.enrollmentsDelete"
+            appDisableWhenArchived
             type="button"
             (click)="confirmUnenroll(row)"
             class="btn btn-sm"

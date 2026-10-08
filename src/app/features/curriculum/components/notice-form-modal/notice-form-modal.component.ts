@@ -2,6 +2,7 @@ import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, disabled, form, maxLength, required, validate } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { InputErrorComponent } from '../../../../shared/dynamic-signal-error/input-error/input-error.component';
 import { SectionOption } from '../../../../core/lookup/lookup.service';
 import { SectionNotice } from '../../models/curriculum.models';
@@ -14,7 +15,7 @@ export interface NoticeFormValue {
 @Component({
   selector: 'app-notice-form-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, InputErrorComponent],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective, InputErrorComponent],
   templateUrl: './notice-form-modal.component.html',
 })
 export class NoticeFormModalComponent implements OnInit {

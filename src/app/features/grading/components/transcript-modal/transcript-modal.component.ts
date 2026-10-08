@@ -2,6 +2,7 @@ import { Component, OnInit, inject, input, output, signal } from '@angular/core'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Transcript } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
 
@@ -9,7 +10,7 @@ import { GradebookService } from '../../services/gradebook.service';
 @Component({
   selector: 'app-transcript-modal',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './transcript-modal.component.html',
 })
 export class TranscriptModalComponent implements OnInit {

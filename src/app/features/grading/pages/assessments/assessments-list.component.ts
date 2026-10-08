@@ -5,6 +5,7 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { TermType } from '../../../academic/models/academic.models';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
 import {
@@ -21,6 +22,7 @@ import { AssessmentsService } from '../../services/assessments.service';
   imports: [
     TranslatePipe,
     HasPermissionDirective,
+    DisableWhenArchivedDirective,
     ViewSwitchComponent,
     ItemTableComponent,
     ItemCardsComponent,

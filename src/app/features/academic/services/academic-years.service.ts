@@ -10,9 +10,12 @@ export class AcademicYearsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/academic-years`;
 
-  list(searchTerm?: string): Observable<AcademicYear[]> {
+  list(searchTerm?: string, filter?: { isActive?: boolean; isArchived?: boolean }): Observable<AcademicYear[]> {
     let params = new HttpParams();
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
+    if (filter?.isActive !== undefined) params = params.set('isActive', String(filter.isActive));
+    if (filter?.isArchived !== undefined)
+      params = params.set('isArchived', String(filter.isArchived));
     return this.http
       .get<ApiResponse<AcademicYear[]>>(this.base, { params })
       .pipe(map((res) => res.data ?? []));

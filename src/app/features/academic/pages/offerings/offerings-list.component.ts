@@ -17,6 +17,7 @@ import {
 } from '../../components/offering-form-modal/offering-form-modal.component';
 import { OfferingScoreModalComponent } from '../../components/offering-score-modal/offering-score-modal.component';
 import { OfferingTableComponent } from '../../components/offering-table/offering-table.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Offering } from '../../models/academic.models';
 import { OfferingsService } from '../../services/offerings.service';
 
@@ -26,6 +27,7 @@ import { OfferingsService } from '../../services/offerings.service';
   imports: [
     TranslatePipe,
     HasPermissionDirective,
+    DisableWhenArchivedDirective,
     ViewSwitchComponent,
     OfferingTableComponent,
     OfferingCardsComponent,

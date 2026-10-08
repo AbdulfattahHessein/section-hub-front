@@ -19,13 +19,14 @@
       <span class="badge badge-soft badge-neutral">{{ row.offeringsCount }}</span>
     </div>
     <div class="m-card-actions" *appHasPermission="P.termsUpdate">
-      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
+      <button type="button" (click)="edit.emit(row)" [disabled]="isArchived(row)" class="btn btn-ghost btn-sm">
         {{ 'common.edit' | translate }}
       </button>
       @if (!row.isCurrent) {
         <button
           type="button"
           (click)="setCurrent.emit(row)"
+          [disabled]="isArchived(row)"
           class="btn btn-soft btn-success btn-sm"
         >
           {{ 'academic.setCurrent' | translate }}
@@ -34,6 +35,7 @@
           *appHasPermission="P.termsDelete"
           type="button"
           (click)="confirmDelete(row)"
+          [disabled]="isArchived(row)"
           class="btn btn-sm"
           [class.btn-soft]="pendingDeleteId() === row.id"
           [class.btn-error]="pendingDeleteId() === row.id"

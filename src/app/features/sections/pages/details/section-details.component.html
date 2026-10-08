@@ -73,6 +73,7 @@
         <app-view-switch [(mode)]="view" />
         <button
           *appHasPermission="P.slotsCreate"
+          appDisableWhenArchived
           type="button"
           (click)="openSlotCreate()"
           class="btn btn-primary btn-sm"
@@ -113,6 +114,7 @@
         <app-view-switch [(mode)]="view" />
         <button
           *appHasPermission="P.enrollmentsCreate"
+          appDisableWhenArchived
           type="button"
           (click)="openEnroll()"
           class="btn btn-primary btn-sm"
@@ -143,10 +145,10 @@
       <div class="flex items-center gap-2">
         <app-view-switch [(mode)]="view" />
         <div class="flex gap-2" *appHasPermission="P.sessionsCreate">
-          <button type="button" (click)="openSessionCreate()" class="btn btn-ghost btn-sm">
+          <button type="button" appDisableWhenArchived (click)="openSessionCreate()" class="btn btn-ghost btn-sm">
             {{ 'sections.newSession' | translate }}
           </button>
-          <button type="button" (click)="openMakeup()" class="btn btn-primary btn-sm">
+          <button type="button" appDisableWhenArchived (click)="openMakeup()" class="btn btn-primary btn-sm">
             {{ 'sections.makeup' | translate }}
           </button>
         </div>

@@ -16,7 +16,9 @@
           class="select select-xs w-full"
         >
           @for (y of academic.years(); track y.id) {
-            <option [value]="y.id" [selected]="y.id === academic.yearId()">{{ y.name }}</option>
+            <option [value]="y.id" [selected]="y.id === academic.yearId()">
+              {{ y.name }}{{ y.isArchived ? ' — ' + ('academic.archived' | translate) : '' }}
+            </option>
           }
         </select>
       </label>
@@ -248,6 +250,11 @@
       </div>
     </header>
     <main class="page-wrap">
+      @if (academic.isCurrentYearArchived()) {
+        <div class="alert alert-warning mb-3 flex items-center gap-2 text-sm font-semibold">
+          <span>{{ 'academic.archivedReadonly' | translate }}</span>
+        </div>
+      }
       <router-outlet />
     </main>
   </div>

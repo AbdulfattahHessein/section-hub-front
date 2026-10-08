@@ -73,18 +73,19 @@
               (toggled)="menuToggled.emit(row.id)"
             >
               <li *appHasPermission="P.sectionsUpdate">
-                <button type="button" (click)="edit.emit(row)" role="menuitem">
+                <button type="button" appDisableWhenArchived (click)="edit.emit(row)" role="menuitem">
                   {{ 'common.edit' | translate }}
                 </button>
               </li>
               <li *appHasPermission="P.sectionsUpdate">
-                <button type="button" (click)="staff.emit(row)" role="menuitem">
+                <button type="button" appDisableWhenArchived (click)="staff.emit(row)" role="menuitem">
                   {{ 'sections.staff' | translate }}
                 </button>
               </li>
               <li *appHasPermission="P.sectionsDelete">
                 <button
                   type="button"
+                  appDisableWhenArchived
                   (click)="confirmDelete(row)"
                   role="menuitem"
                   class="text-error"

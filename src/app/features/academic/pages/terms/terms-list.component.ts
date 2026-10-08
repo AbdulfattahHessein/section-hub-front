@@ -4,6 +4,7 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { TermCardsComponent } from '../../components/term-cards/term-cards.component';
 import {
   TermFormModalComponent,
@@ -19,6 +20,7 @@ import { TermsService } from '../../services/terms.service';
   imports: [
     TranslatePipe,
     HasPermissionDirective,
+    DisableWhenArchivedDirective,
     ViewSwitchComponent,
     TermTableComponent,
     TermCardsComponent,

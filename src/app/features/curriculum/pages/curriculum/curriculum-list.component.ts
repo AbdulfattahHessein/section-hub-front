@@ -21,6 +21,7 @@ import {
   WeekFormValue,
 } from '../../components/week-form-modal/week-form-modal.component';
 import { WeekListComponent } from '../../components/week-list/week-list.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { CurriculumWeek, SectionNotice, WeekResource } from '../../models/curriculum.models';
 import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
 import { CurriculumWeeksService } from '../../services/curriculum-weeks.service';
@@ -34,6 +35,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
   imports: [
     TranslatePipe,
     HasPermissionDirective,
+    DisableWhenArchivedDirective,
     WeekListComponent,
     WeekFormModalComponent,
     ResourceFormModalComponent,

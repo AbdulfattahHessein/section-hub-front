@@ -10,6 +10,7 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { UserType } from '../../../../core/auth/user-type';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { EnrollModalComponent } from '../../components/enroll-modal/enroll-modal.component';
 import {
   MakeupFormValue,
@@ -52,6 +53,7 @@ type ModalKind = null | 'slot' | 'enroll' | 'session' | 'makeup' | 'update' | 's
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
+    DisableWhenArchivedDirective,
     ViewSwitchComponent,
     SlotTableComponent,
     SlotCardsComponent,

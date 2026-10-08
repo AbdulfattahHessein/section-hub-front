@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -28,6 +29,7 @@ import { GuestModalComponent } from '../../components/guest-modal/guest-modal.co
   imports: [
     RouterLink,
     TranslatePipe,
+    DisableWhenArchivedDirective,
     HasPermissionDirective,
     ViewSwitchComponent,
     AttendanceTableComponent,

@@ -2,6 +2,7 @@ import { Component, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 
 interface GuestFormModel {
@@ -11,7 +12,7 @@ interface GuestFormModel {
 @Component({
   selector: 'app-guest-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './guest-modal.component.html',
 })
 export class GuestModalComponent {

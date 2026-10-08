@@ -2,6 +2,7 @@ import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, disabled, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { WeekOption } from '../../../../core/lookup/lookup.service';
 import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
@@ -26,7 +27,7 @@ interface ItemFormModel {
 @Component({
   selector: 'app-item-form-modal',
   standalone: true,
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, DisableWhenArchivedDirective],
   templateUrl: './item-form-modal.component.html',
 })
 export class ItemFormModalComponent implements OnInit {

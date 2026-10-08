@@ -115,6 +115,7 @@
     "status": "الحالة",
     "active": "نشطة",
     "archived": "مؤرشفة",
+    "archivedReadonly": "سنة مؤرشفة — عرض فقط",
     "current": "الحالي",
     "termsCount": "الفصول",
     "setActive": "تفعيل",

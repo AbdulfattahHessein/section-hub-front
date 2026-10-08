@@ -4,13 +4,14 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
 
 @Component({
   selector: 'app-section-table',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent],
+  imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent, DisableWhenArchivedDirective],
   templateUrl: './section-table.component.html',
 })
 export class SectionTableComponent {

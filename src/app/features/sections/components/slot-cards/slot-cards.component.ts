@@ -2,12 +2,13 @@ import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-slot-cards',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './slot-cards.component.html',
 })
 export class SlotCardsComponent {

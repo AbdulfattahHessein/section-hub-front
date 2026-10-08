@@ -37,6 +37,7 @@
       </a>
       <button
         *appHasPermission="P.sessionsUpdate"
+        appDisableWhenArchived
         type="button"
         (click)="reschedule.emit(row)"
         class="btn btn-ghost btn-sm"
@@ -45,6 +46,7 @@
       </button>
       <button
         *appHasPermission="P.sessionsUpdate"
+        appDisableWhenArchived
         type="button"
         (click)="substitute.emit(row)"
         class="btn btn-ghost btn-sm"
@@ -53,6 +55,7 @@
       </button>
       <button
         *appHasPermission="P.sessionsDelete"
+        appDisableWhenArchived
         type="button"
         (click)="confirmDelete(row)"
         class="btn btn-sm"

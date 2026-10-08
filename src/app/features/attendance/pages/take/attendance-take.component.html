@@ -16,11 +16,12 @@
     </div>
     <div class="flex gap-2" *appHasPermission="P.attendanceCreate">
       <app-view-switch [(mode)]="view" />
-      <button type="button" (click)="openGuest()" class="btn btn-ghost btn-sm">
+      <button type="button" appDisableWhenArchived (click)="openGuest()" class="btn btn-ghost btn-sm">
         {{ 'attendance.addGuest' | translate }}
       </button>
       <button
         type="button"
+        appDisableWhenArchived
         (click)="markAll()"
         [disabled]="markingAll()"
         class="btn btn-primary btn-sm"

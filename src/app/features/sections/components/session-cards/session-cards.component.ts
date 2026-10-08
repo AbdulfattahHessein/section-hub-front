@@ -4,12 +4,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Session, SessionStatus } from '../../models/section.models';
 
 @Component({
   selector: 'app-session-cards',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  imports: [RouterLink, TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './session-cards.component.html',
 })
 export class SessionCardsComponent {

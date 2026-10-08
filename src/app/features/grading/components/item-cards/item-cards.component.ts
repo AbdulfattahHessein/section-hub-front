@@ -2,12 +2,13 @@ import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
 
 @Component({
   selector: 'app-item-cards',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './item-cards.component.html',
 })
 export class ItemCardsComponent {

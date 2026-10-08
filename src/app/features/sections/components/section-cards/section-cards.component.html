@@ -47,6 +47,7 @@
       </a>
       <button
         *appHasPermission="P.sectionsUpdate"
+        appDisableWhenArchived
         type="button"
         (click)="edit.emit(row)"
         class="btn btn-ghost btn-sm"
@@ -55,6 +56,7 @@
       </button>
       <button
         *appHasPermission="P.sectionsUpdate"
+        appDisableWhenArchived
         type="button"
         (click)="staff.emit(row)"
         class="btn btn-ghost btn-sm"
@@ -63,6 +65,7 @@
       </button>
       <button
         *appHasPermission="P.sectionsDelete"
+        appDisableWhenArchived
         type="button"
         (click)="confirmDelete(row)"
         class="btn btn-sm"

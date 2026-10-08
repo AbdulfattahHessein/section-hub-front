@@ -28,6 +28,7 @@
           <div class="mb-3 flex flex-wrap gap-1.5">
             <button
               *appHasPermission="P.weeksUpdate"
+              appDisableWhenArchived
               type="button"
               (click)="editWeek.emit(w)"
               class="btn btn-ghost btn-sm"
@@ -36,6 +37,7 @@
             </button>
             <button
               *appHasPermission="P.weeksUpdate"
+              appDisableWhenArchived
               type="button"
               (click)="publishToggled.emit(w)"
               class="btn btn-ghost btn-sm"
@@ -48,6 +50,7 @@
             </button>
             <button
               *appHasPermission="P.weeksDelete"
+              appDisableWhenArchived
               type="button"
               (click)="requestDeleteWeek(w)"
               class="btn btn-sm"
@@ -63,6 +66,7 @@
             </button>
             <button
               *appHasPermission="P.resourcesCreate"
+              appDisableWhenArchived
               type="button"
               (click)="addResource.emit(w)"
               class="btn btn-ghost btn-sm"
@@ -71,6 +75,7 @@
             </button>
             <button
               *appHasPermission="P.noticesCreate"
+              appDisableWhenArchived
               type="button"
               (click)="addNotice.emit(w)"
               class="btn btn-ghost btn-sm"
@@ -113,6 +118,7 @@
                   <span class="flex flex-wrap gap-1.5">
                     <button
                       *appHasPermission="P.resourcesUpdate"
+                      appDisableWhenArchived
                       type="button"
                       (click)="editResource.emit({ week: w, resource: r })"
                       class="btn btn-ghost btn-sm"
@@ -121,6 +127,7 @@
                     </button>
                     <button
                       *appHasPermission="P.resourcesDelete"
+                      appDisableWhenArchived
                       type="button"
                       (click)="requestDeleteResource(r)"
                       class="btn btn-sm"
@@ -161,6 +168,7 @@
                   <span class="flex flex-wrap gap-1.5">
                     <button
                       *appHasPermission="P.noticesUpdate"
+                      appDisableWhenArchived
                       type="button"
                       (click)="editNotice.emit(n)"
                       class="btn btn-ghost btn-sm"
@@ -169,6 +177,7 @@
                     </button>
                     <button
                       *appHasPermission="P.noticesDelete"
+                      appDisableWhenArchived
                       type="button"
                       (click)="requestDeleteNotice(n)"
                       class="btn btn-sm"

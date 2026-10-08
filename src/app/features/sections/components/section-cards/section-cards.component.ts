@@ -3,13 +3,14 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { TermType } from '../../../academic/models/academic.models';
 import { Section } from '../../models/section.models';
 
 @Component({
   selector: 'app-section-cards',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective],
+  imports: [RouterLink, TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './section-cards.component.html',
 })
 export class SectionCardsComponent {

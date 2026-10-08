@@ -3,6 +3,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { AuthStore } from '../../../../core/auth/auth.store';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Gradebook, GradebookRow } from '../../models/grading.models';
 
 export interface GradeCellSave {
@@ -15,11 +17,12 @@ export interface GradeCellSave {
 @Component({
   selector: 'app-gradebook-table',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
   templateUrl: './gradebook-table.component.html',
 })
 export class GradebookTableComponent {
   protected readonly auth = inject(AuthStore);
+  protected readonly academic = inject(AcademicContextService);
   protected readonly P = AppPermissions;
 
   readonly book = input.required<Gradebook>();

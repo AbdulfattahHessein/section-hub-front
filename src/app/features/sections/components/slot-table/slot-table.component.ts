@@ -3,12 +3,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Slot } from '../../models/section.models';
 
 @Component({
   selector: 'app-slot-table',
   standalone: true,
-  imports: [TranslatePipe, HasPermissionDirective, RowActionsComponent],
+  imports: [TranslatePipe, HasPermissionDirective, RowActionsComponent, DisableWhenArchivedDirective],
   templateUrl: './slot-table.component.html',
 })
 export class SlotTableComponent {

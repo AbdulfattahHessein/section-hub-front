@@ -21,13 +21,14 @@
             (toggled)="menuToggled.emit(row.id)"
           >
             <li *appHasPermission="P.slotsUpdate">
-              <button type="button" (click)="edit.emit(row)" role="menuitem">
+              <button type="button" appDisableWhenArchived (click)="edit.emit(row)" role="menuitem">
                 {{ 'common.edit' | translate }}
               </button>
             </li>
             <li *appHasPermission="P.slotsDelete">
               <button
                 type="button"
+                appDisableWhenArchived
                 (click)="confirmDelete(row)"
                 role="menuitem"
                 class="text-error"
