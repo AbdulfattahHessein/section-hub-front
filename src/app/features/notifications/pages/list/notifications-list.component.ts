@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { extractApiErrorMessage } from '../../../../core/api/api-error';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -19,8 +18,6 @@ export class NotificationsListComponent {
   readonly api = inject(NotificationsService);
   private readonly auth = inject(AuthStore);
   readonly P = AppPermissions;
-  private readonly translate = inject(TranslateService);
-
   readonly items = signal<NotificationItem[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
@@ -42,7 +39,6 @@ export class NotificationsListComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        const m = extractApiErrorMessage(err);
         this.loading.set(false);
       },
     });
