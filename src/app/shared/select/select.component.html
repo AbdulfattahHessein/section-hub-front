@@ -1,7 +1,7 @@
 <div class="w-full">
   <!-- Label -->
   @if (label()) {
-    <label [id]="labelId" class="mb-1.5 block text-sm font-medium">
+    <label [id]="labelId" [for]="labelId" class="mb-1.5 block text-sm font-medium">
       {{ label() }}
 
       @if (required()) {
@@ -15,9 +15,18 @@
     <!-- Trigger -->
     <div
       #triggerBtn
+      cdkOverlayOrigin
+      #origin="cdkOverlayOrigin"
       role="combobox"
       class="input flex h-auto w-full items-center justify-between gap-2 text-start"
-      [class]="size() === 'xs' ? 'min-h-6 px-2 text-xs' : size() === 'sm' ? 'min-h-8 px-3 text-sm' : 'min-h-10 px-3 text-sm'"
+      [id]="labelId"
+      [class]="
+        size() === 'xs'
+          ? 'min-h-6 px-2 text-xs'
+          : size() === 'sm'
+            ? 'min-h-8 px-3 text-sm'
+            : 'min-h-10 px-3 text-sm'
+      "
       [class.cursor-pointer]="!disabled()"
       [class.cursor-not-allowed]="disabled()"
       [class.input-error]="invalid() && touched()"
@@ -48,9 +57,11 @@
         @else if (!multiple()) {
           @let singleLabel = selectedOptions()[0];
           <span class="truncate">
-            {{ singleLabel?.labelKey
-              ? (singleLabel.labelKey | translate: singleLabel.labelParams)
-              : singleLabel?.label }}
+            {{
+              singleLabel?.labelKey
+                ? (singleLabel.labelKey | translate: singleLabel.labelParams)
+                : singleLabel?.label
+            }}
           </span>
         }
 
@@ -59,7 +70,9 @@
           @for (option of visibleSelectedOptions(); track option.value) {
             <span class="badge badge-primary max-w-48 gap-1">
               <span class="truncate">
-                {{ option.labelKey ? (option.labelKey | translate: option.labelParams) : option.label }}
+                {{
+                  option.labelKey ? (option.labelKey | translate: option.labelParams) : option.label
+                }}
               </span>
 
               <button
@@ -92,8 +105,8 @@
         }
       </div>
 
-      <!-- Clear (single mode) -->
-      @if (clearable() && !multiple() && hasValue() && !disabled() && !readonly()) {
+      <!-- Clear (single and multiple) -->
+      @if (clearable() && hasValue() && !disabled() && !readonly()) {
         <button
           type="button"
           class="btn btn-ghost btn-xs btn-circle shrink-0"
@@ -131,10 +144,20 @@
       </svg>
     </div>
 
-    <!-- Dropdown Panel -->
-    @if (opened()) {
+    <!-- Dropdown Panel (CDK overlay: rendered outside any modal clipping) -->
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="origin"
+      [cdkConnectedOverlayOpen]="opened()"
+      [cdkConnectedOverlayPositions]="overlayPositions"
+      [cdkConnectedOverlayWidth]="overlayWidth()"
+      [cdkConnectedOverlayScrollStrategy]="overlayScrollStrategy"
+      [cdkConnectedOverlayPush]="false"
+      (attach)="onOverlayAttached()"
+    >
       <div
-        class="absolute start-0 top-full z-50 mt-1 w-full min-w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+        class="w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+        [style.width.px]="overlayWidth()"
         tabindex="-1"
         (mousemove)="onMouseMove()"
         (keydown)="onPanelKeydown($event)"
@@ -179,17 +202,19 @@
         }
 
         <!-- Actions -->
-        @if (multiple() && selectAllEnabled()) {
+        @if (multiple() && (selectAllEnabled() || clearable())) {
           <div class="mb-1 flex items-center justify-between border-b border-base-300 pb-2">
-            <button
-              type="button"
-              class="btn btn-ghost btn-xs disabled:cursor-not-allowed"
-              [disabled]="allSelected() || disabled() || readonly()"
-              (mousedown)="$event.preventDefault()"
-              (click)="selectAll()"
-            >
-              {{ selectAllText() ?? ('common.selectAll' | translate) }}
-            </button>
+            @if (selectAllEnabled()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs disabled:cursor-not-allowed"
+                [disabled]="allSelected() || disabled() || readonly()"
+                (mousedown)="$event.preventDefault()"
+                (click)="selectAll()"
+              >
+                {{ selectAllText() ?? ('common.selectAll' | translate) }}
+              </button>
+            }
 
             @if (clearable()) {
               <button
@@ -271,7 +296,11 @@
 
                 <!-- Option Label -->
                 <span class="min-w-0 flex-1 truncate">
-                  {{ option.labelKey ? (option.labelKey | translate: option.labelParams) : option.label }}
+                  {{
+                    option.labelKey
+                      ? (option.labelKey | translate: option.labelParams)
+                      : option.label
+                  }}
                 </span>
               </button>
             }
@@ -285,7 +314,7 @@
           </div>
         }
       </div>
-    }
+    </ng-template>
   </div>
 
   <!-- Disabled Reasons -->

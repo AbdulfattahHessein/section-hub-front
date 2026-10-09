@@ -1,3 +1,5 @@
+import type { ConnectedPosition } from '@angular/cdk/overlay';
+import { CdkConnectedOverlay, Overlay, OverlayModule } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,14 +44,14 @@ let nextSelectId = 0;
 @Component({
   selector: 'app-select',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, OverlayModule],
   templateUrl: './select.component.html',
   styles: ':host { display: block; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SelectComponent<T, M extends boolean = false>
-  implements FormValueControl<SelectValue<T, M>>
-{
+export class SelectComponent<T, M extends boolean = false> implements FormValueControl<
+  SelectValue<T, M>
+> {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
@@ -70,6 +72,7 @@ export class SelectComponent<T, M extends boolean = false>
   readonly triggerBtn = viewChild<ElementRef<HTMLElement>>('triggerBtn');
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly optionsList = viewChild<ElementRef<HTMLDivElement>>('optionsList');
+  readonly overlayDir = viewChild(CdkConnectedOverlay);
 
   // ============================================================
   // Signal Forms
@@ -132,7 +135,7 @@ export class SelectComponent<T, M extends boolean = false>
   readonly clearText = input<string>();
 
   readonly loading = input(false);
-  readonly maxVisibleTags = input(2);
+  readonly maxVisibleTags = input(1);
   readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => Object.is(a, b));
 
   readonly remoteSearch = input(false);
@@ -144,12 +147,30 @@ export class SelectComponent<T, M extends boolean = false>
   // ============================================================
 
   readonly opened = signal(false);
+  readonly overlayWidth = signal(0);
   readonly searchTerm = signal('');
   readonly activeIndex = signal(-1);
 
-  /**
-   * ذاكرة لكل الـ options السابقة مع تفادي التكرار وضمان الحفاظ على العناصر المختارة
-   */
+  private readonly overlayScrollStrategy = inject(Overlay).scrollStrategies.reposition();
+
+  /** تحت وفوق (CDK بيقلب تلقائياً حسب المساحة). */
+  readonly overlayPositions: ConnectedPosition[] = [
+    {
+      originX: 'end',
+      originY: 'bottom',
+      overlayX: 'end',
+      overlayY: 'top',
+      offsetY: 4,
+    },
+    {
+      originX: 'end',
+      originY: 'top',
+      overlayX: 'end',
+      overlayY: 'bottom',
+      offsetY: -4,
+    },
+  ];
+
   private readonly knownOptions = linkedSignal<readonly SelectOption<T>[], SelectOption<T>[]>({
     source: this.options,
     computation: (opts, previous) => {
@@ -244,9 +265,14 @@ export class SelectComponent<T, M extends boolean = false>
 
   readonly selectedCount = computed(() => this.selectedValues().length);
 
-  readonly visibleSelectedOptions = computed(() =>
-    this.selectedOptions().slice(0, this.maxVisibleTags()),
-  );
+  readonly visibleSelectedOptions = computed(() => {
+    const limit = this.maxVisibleTags();
+    if (limit <= 0) {
+      // 0 or negative means show all
+      return this.selectedOptions();
+    }
+    return this.selectedOptions().slice(0, limit);
+  });
 
   readonly remainingSelectedCount = computed(() =>
     Math.max(0, this.selectedCount() - this.visibleSelectedOptions().length),
@@ -284,6 +310,7 @@ export class SelectComponent<T, M extends boolean = false>
     }
 
     this.opened.set(true);
+    this.overlayWidth.set(this.triggerBtn()?.nativeElement.offsetWidth ?? 0);
 
     const initialIndex =
       !this.multiple() && this.hasValue()
@@ -297,7 +324,17 @@ export class SelectComponent<T, M extends boolean = false>
         ? initialIndex
         : this.findNextEnabledIndex(-1, 1),
     );
+  }
 
+  /** Overlay اتركب — ثبّت عرضه على عرض الحقل وركز/focus جوه البانل بعد الرندر. */
+  onOverlayAttached(): void {
+    const width = this.triggerBtn()?.nativeElement.offsetWidth ?? 0;
+    this.overlayWidth.set(width);
+    // مباشرة على الـ pane: أضمن من width input لوحده.
+    const pane = this.overlayDir()?.overlayRef?.overlayElement as HTMLElement | undefined;
+    if (pane) {
+      pane.style.width = `${width}px`;
+    }
     queueMicrotask(() => {
       if (this.searchable()) {
         this.searchInput()?.nativeElement.focus();
@@ -351,6 +388,7 @@ export class SelectComponent<T, M extends boolean = false>
     }
 
     this.value.set(option.value as SelectValue<T, M>);
+    this.touch.emit();
     this.close();
   }
 
@@ -367,6 +405,7 @@ export class SelectComponent<T, M extends boolean = false>
       : [...current, value];
 
     this.value.set(next as SelectValue<T, M>);
+    this.touch.emit();
   }
 
   removeTag(value: T): void {
@@ -384,6 +423,7 @@ export class SelectComponent<T, M extends boolean = false>
     }
 
     this.value.set((this.multiple() ? [] : null) as SelectValue<T, M>);
+    this.touch.emit();
 
     if (this.opened() && !this.multiple()) {
       this.close();
@@ -400,11 +440,16 @@ export class SelectComponent<T, M extends boolean = false>
       return;
     }
 
-    const toAdd = this.filteredOptions()
-      .filter((option) => !option.disabled && !this.isSelected(option.value))
-      .map((option) => option.value);
+    const current = this.selectedValues();
+    const next = [...current];
 
-    this.value.set([...this.selectedValues(), ...toAdd] as SelectValue<T, M>);
+    for (const option of this.filteredOptions()) {
+      if (!option.disabled && !next.some((value) => this.isEqual(value, option.value))) {
+        next.push(option.value);
+      }
+    }
+    this.value.set(next as SelectValue<T, M>);
+    this.touch.emit();
   }
 
   // ============================================================
@@ -457,6 +502,20 @@ export class SelectComponent<T, M extends boolean = false>
       case 'ArrowUp':
         event.preventDefault();
         this.moveActive(-1);
+        break;
+
+      case 'Home':
+        event.preventDefault();
+        this.isKeyboardNavigating = true;
+        this.activeIndex.set(this.findNextEnabledIndex(-1, 1));
+        this.scrollToActive();
+        break;
+
+      case 'End':
+        event.preventDefault();
+        this.isKeyboardNavigating = true;
+        this.activeIndex.set(this.findNextEnabledIndex(this.filteredOptions().length, -1));
+        this.scrollToActive();
         break;
 
       case 'Enter':
@@ -545,9 +604,19 @@ export class SelectComponent<T, M extends boolean = false>
     const container = this.optionsList()?.nativeElement;
     if (!container) return;
 
-    const activeEl = container.children[this.activeIndex()] as HTMLElement | undefined;
-    if (activeEl) {
-      activeEl.scrollIntoView({ block: 'nearest' });
+    const activeEl =
+      this.activeIndex() >= 0
+        ? (container.querySelector(`#${this.optionId(this.activeIndex())}`) as HTMLElement | null)
+        : null;
+    if (!activeEl) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const elRect = activeEl.getBoundingClientRect();
+
+    if (elRect.top < containerRect.top) {
+      container.scrollTop -= containerRect.top - elRect.top;
+    } else if (elRect.bottom > containerRect.bottom) {
+      container.scrollTop += elRect.bottom - containerRect.bottom;
     }
   }
 
@@ -560,8 +629,10 @@ export class SelectComponent<T, M extends boolean = false>
       return;
     }
 
-    const clickedInside = event.composedPath().includes(this.elementRef.nativeElement);
-    if (!clickedInside) {
+    // البانل مترندرة في CDK overlay بره الـ host — الدوسة جواها مش inside بالـ composedPath.
+    const target = event.target instanceof Node ? event.target : null;
+    const inOverlay = !!target && !!this.overlayDir()?.overlayRef?.overlayElement.contains(target);
+    if (!event.composedPath().includes(this.elementRef.nativeElement) && !inOverlay) {
       this.close(false);
     }
   }
