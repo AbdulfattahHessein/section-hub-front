@@ -2,6 +2,7 @@ import { Component, OnInit, computed, input, output, signal } from '@angular/cor
 import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { Venue, VenueType } from '../../models/venue.models';
 
 export interface VenueFormValue {
@@ -16,10 +17,9 @@ export interface VenueFormValue {
   notes: string;
 }
 
-// Native <select> values are strings; venueType is numeric and converted on submit.
 interface VenueFormModel {
   name: string;
-  venueType: string;
+  venueType: VenueType;
   building: string;
   floor: string;
   capacity: number;
@@ -32,7 +32,7 @@ interface VenueFormModel {
 @Component({
   selector: 'app-venue-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, SelectComponent],
   templateUrl: './venue-form-modal.component.html',
 })
 export class VenueFormModalComponent implements OnInit {
@@ -42,11 +42,15 @@ export class VenueFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<VenueFormValue>();
 
-  protected readonly venueTypes = [VenueType.Lab, VenueType.LectureHall, VenueType.Classroom];
+  protected readonly venueTypeOptions: readonly SelectOption<VenueType>[] = [
+    { value: VenueType.Lab, label: 'Lab', labelKey: 'venues.lab' },
+    { value: VenueType.LectureHall, label: 'Lecture hall', labelKey: 'venues.lectureHall' },
+    { value: VenueType.Classroom, label: 'Classroom', labelKey: 'venues.classroom' },
+  ];
 
   private readonly model = signal<VenueFormModel>({
     name: '',
-    venueType: String(VenueType.Lab),
+    venueType: VenueType.Lab,
     building: '',
     floor: '',
     capacity: 30,
@@ -73,7 +77,7 @@ export class VenueFormModalComponent implements OnInit {
           const v = this.model();
           this.submitted.emit({
             name: v.name,
-            venueType: Number(v.venueType) as VenueType,
+            venueType: v.venueType,
             building: v.building,
             floor: v.floor,
             capacity: Number(v.capacity),
@@ -88,16 +92,14 @@ export class VenueFormModalComponent implements OnInit {
     },
   );
 
-  protected readonly isLabSelected = computed(
-    () => Number(this.model().venueType) === VenueType.Lab,
-  );
+  protected readonly isLabSelected = computed(() => this.model().venueType === VenueType.Lab);
 
   ngOnInit() {
     const editing = this.editing();
     if (editing) {
       this.model.set({
         name: editing.name,
-        venueType: String(editing.venueType),
+        venueType: editing.venueType,
         building: editing.building ?? '',
         floor: editing.floor ?? '',
         capacity: editing.capacity,
@@ -107,13 +109,5 @@ export class VenueFormModalComponent implements OnInit {
         notes: editing.labDetails?.notes ?? '',
       });
     }
-  }
-
-  venueTypeKey(t: VenueType) {
-    return t === VenueType.Lab
-      ? 'venues.lab'
-      : t === VenueType.LectureHall
-        ? 'venues.lectureHall'
-        : 'venues.classroom';
   }
 }

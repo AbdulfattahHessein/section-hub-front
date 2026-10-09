@@ -10,16 +10,13 @@
   </div>
 
   <div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-    <select
-      [value]="filterOfferingId()"
-      (change)="onFilterOffering($any($event.target).value)"
-      class="select w-full"
-    >
-      <option value="">{{ 'sections.allOfferings' | translate }}</option>
-      @for (o of offerings(); track o.id) {
-        <option [value]="o.id">{{ o.courseCode }} — {{ o.courseTitle }}</option>
-      }
-    </select>
+    <app-select
+      class="w-full"
+      [options]="offeringOptions()"
+      [multiple]="false"
+      [(value)]="filterOfferingId"
+      [placeholder]="'sections.allOfferings' | translate"
+    />
   </div>
 
   @if (loading()) {

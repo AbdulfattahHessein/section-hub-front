@@ -29,21 +29,22 @@
         </fieldset>
         <fieldset class="fieldset">
           <label class="label">{{ 'users.role' | translate }}</label>
-          <select [formField]="userForm.roleName" class="select w-full">
-            @for (r of roles(); track r.id) {
-              <option [value]="r.name">{{ r.name }}</option>
-            }
-          </select>
+          <app-select
+            [formField]="userForm.roleName"
+            [options]="roleOptions()"
+            [multiple]="false"
+            [placeholder]="'users.role' | translate"
+          />
         </fieldset>
       }
       <fieldset class="fieldset">
         <label class="label">{{ 'users.userType' | translate }}</label>
-        <select [formField]="userForm.userType" class="select w-full">
-          <option [value]="UserType.None">{{ 'users.userTypes.none' | translate }}</option>
-          <option [value]="UserType.Student">{{ 'users.userTypes.student' | translate }}</option>
-          <option [value]="UserType.Professor">{{ 'users.userTypes.professor' | translate }}</option>
-          <option [value]="UserType.TeachingAssistant">{{ 'users.userTypes.teachingAssistant' | translate }}</option>
-        </select>
+        <app-select
+          [formField]="userForm.userType"
+          [options]="userTypeOptions"
+          [multiple]="false"
+          [placeholder]="'users.userType' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'users.universityCode' | translate }}</label>

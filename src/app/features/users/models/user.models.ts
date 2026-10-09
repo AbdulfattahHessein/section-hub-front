@@ -1,6 +1,7 @@
 import { UserType } from '../../../core/auth/user-type';
 
-export interface User {  id: string;
+export interface User {
+  id: string;
   name: string;
   email: string;
   universityCode?: string | null;
@@ -32,11 +33,11 @@ export interface Role {
   permissionsCount: number;
 }
 
-export interface UsersFilter {
-  searchTerm?: string;
-  roleName?: string;
-  userType?: UserType;
-  isActive?: boolean;
+export type UsersFilter = {
+  searchTerm?: string | null;
+  roleName?: string | null;
+  userType?: UserType | null;
+  isActive?: boolean | null;
   page: number;
   pageSize: number;
-}
+};

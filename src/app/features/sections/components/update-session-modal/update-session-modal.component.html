@@ -4,11 +4,12 @@
     <form [formRoot]="updateForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.title' | translate }}</label>
-        <select [formField]="updateForm.venueId" class="select w-full">
-          @for (v of venues(); track v.id) {
-            <option [value]="v.id">{{ v.name }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="updateForm.venueId"
+          [options]="venueOptions()"
+          [multiple]="false"
+          [placeholder]="'venues.title' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.startDate' | translate }}</label>
@@ -36,11 +37,13 @@
       </div>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.status' | translate }}</label>
-        <select [formField]="updateForm.status" class="select w-full">
-          @for (s of statuses; track s) {
-            <option [value]="s">{{ s | sessionStatus | translate }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="updateForm.status"
+          [options]="statusOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'academic.status' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>

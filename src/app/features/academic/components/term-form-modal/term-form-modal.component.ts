@@ -1,9 +1,11 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, disabled, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { YearOption } from '../../../../core/lookup/lookup.service';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { dateRange } from '../../../../shared/signal-forms/date-range';
+import { academicYearSelectOption } from '../../utils/academic-options';
 import { Term, TermType } from '../../models/academic.models';
 
 export interface TermFormValue {
@@ -13,10 +15,9 @@ export interface TermFormValue {
   endDate: string;
 }
 
-// Native <select> values are strings; TermType is numeric and converted on submit.
 interface TermFormModel {
-  academicYearId: string;
-  termType: string;
+  academicYearId: string | null;
+  termType: TermType;
   startDate: string;
   endDate: string;
 }
@@ -24,7 +25,7 @@ interface TermFormModel {
 @Component({
   selector: 'app-term-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, SelectComponent],
   templateUrl: './term-form-modal.component.html',
 })
 export class TermFormModalComponent implements OnInit {
@@ -36,13 +37,21 @@ export class TermFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<TermFormValue>();
 
-  protected readonly termTypes = [TermType.Fall, TermType.Spring, TermType.Summer];
+  protected readonly yearOptions = computed(() =>
+    this.years().map(academicYearSelectOption),
+  );
+
+  protected readonly termTypeOptions: readonly SelectOption<TermType>[] = [
+    { value: TermType.Fall, label: 'Fall', labelKey: 'academic.fall' },
+    { value: TermType.Spring, label: 'Spring', labelKey: 'academic.spring' },
+    { value: TermType.Summer, label: 'Summer', labelKey: 'academic.summer' },
+  ];
 
   private readonly isEditing = signal(false);
 
   private readonly model = signal<TermFormModel>({
-    academicYearId: '',
-    termType: String(TermType.Fall),
+    academicYearId: null,
+    termType: TermType.Fall,
     startDate: '',
     endDate: '',
   });
@@ -62,8 +71,8 @@ export class TermFormModalComponent implements OnInit {
         action: async () => {
           const v = this.model();
           this.submitted.emit({
-            academicYearId: v.academicYearId,
-            termType: Number(v.termType) as TermType,
+            academicYearId: v.academicYearId ?? '',
+            termType: v.termType,
             startDate: v.startDate,
             endDate: v.endDate,
           });
@@ -79,20 +88,12 @@ export class TermFormModalComponent implements OnInit {
       this.isEditing.set(true);
       this.model.set({
         academicYearId: editing.academicYearId,
-        termType: String(editing.termType),
+        termType: editing.termType,
         startDate: editing.startDate.slice(0, 10),
         endDate: editing.endDate.slice(0, 10),
       });
     } else if (this.defaultYearId()) {
       this.model.update((m) => ({ ...m, academicYearId: this.defaultYearId() }));
     }
-  }
-
-  termTypeKey(t: TermType) {
-    return t === TermType.Fall
-      ? 'academic.fall'
-      : t === TermType.Spring
-        ? 'academic.spring'
-        : 'academic.summer';
   }
 }

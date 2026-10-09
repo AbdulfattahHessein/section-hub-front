@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -41,7 +41,10 @@ export class YearsListComponent {
   readonly saving = signal(false);
 
   constructor() {
-    this.load();
+    effect(() => {
+      this.search();
+      untracked(() => this.load());
+    });
   }
 
   load() {
@@ -55,11 +58,6 @@ export class YearsListComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  onSearch(value: string) {
-    this.search.set(value);
-    this.load();
   }
 
   openCreate() {

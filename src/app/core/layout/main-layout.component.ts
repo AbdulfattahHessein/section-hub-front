@@ -1,15 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TermType } from '../../features/academic/models/academic.models';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
 import { AcademicContextService } from '../academic/academic-context.service';
 import { AuthStore } from '../auth/auth.store';
 import { HasPermissionDirective } from '../auth/has-permission.directive';
 import { AppPermissions } from '../auth/permissions';
 import { LanguageService } from '../i18n/language.service';
-import { TermOption } from '../lookup/lookup.service';
+import { SelectComponent } from '../../shared/select/select.component';
 import { ThemeService } from '../theme/theme.service';
+import { academicYearSelectOption, termSelectOption } from '../../features/academic/utils/academic-options';
 
 interface NavItem {
   labelKey: string;
@@ -27,7 +27,7 @@ interface NavGroup {
 @Component({
   selector: 'app-main-layout',
 
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, HasPermissionDirective],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, HasPermissionDirective, SelectComponent],
   templateUrl: './main-layout.component.html',
 })
 export class MainLayoutComponent {
@@ -36,7 +36,6 @@ export class MainLayoutComponent {
   readonly theme = inject(ThemeService);
   readonly notifications = inject(NotificationsService);
   readonly academic = inject(AcademicContextService);
-  private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
   private readonly router = inject(Router);
   readonly sidebarOpen = signal(false);
@@ -108,15 +107,11 @@ export class MainLayoutComponent {
     this.notifications.refreshUnread();
   }
 
-  termLabel(t: TermOption) {
-    const type =
-      t.termType === TermType.Fall
-        ? this.translate.instant('academic.fall')
-        : t.termType === TermType.Spring
-          ? this.translate.instant('academic.spring')
-          : this.translate.instant('academic.summer');
-    return `${t.academicYearName} — ${type}`;
-  }
+  readonly yearOptions = computed(() =>
+    this.academic.years().map(academicYearSelectOption),
+  );
+
+  readonly termOptions = computed(() => this.academic.yearTerms().map(termSelectOption));
 
   toggleSidebar() {
     this.sidebarOpen.update((v) => !v);

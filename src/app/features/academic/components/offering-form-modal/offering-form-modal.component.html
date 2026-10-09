@@ -6,30 +6,30 @@
     <form [formRoot]="offeringForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.course' | translate }}</label>
-        <select [formField]="offeringForm.courseId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (c of courses(); track c.id) {
-            <option [value]="c.id">{{ c.code }} — {{ c.title }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="offeringForm.courseId"
+          [options]="courseOptions()"
+          [multiple]="false"
+          [placeholder]="'academic.course' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.term' | translate }}</label>
-        <select [formField]="offeringForm.termId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (t of terms(); track t.id) {
-            <option [value]="t.id">{{ termLabel(t) }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="offeringForm.termId"
+          [options]="termOptions()"
+          [multiple]="false"
+          [placeholder]="'academic.term' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.instructor' | translate }}</label>
-        <select [formField]="offeringForm.leadInstructorId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (i of instructors(); track i.id) {
-            <option [value]="i.id">{{ i.name }} ({{ i.email }})</option>
-          }
-        </select>
+        <app-select
+          [formField]="offeringForm.leadInstructorId"
+          [options]="instructorOptions()"
+          [multiple]="false"
+          [placeholder]="'academic.instructor' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.maxScore' | translate }}</label>

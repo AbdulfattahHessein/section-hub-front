@@ -1,8 +1,9 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption } from '../../../../core/lookup/lookup.service';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { LoadCardsComponent } from '../../components/load-cards/load-cards.component';
 import { LoadTableComponent } from '../../components/load-table/load-table.component';
@@ -12,7 +13,7 @@ import { SectionsService } from '../../services/sections.service';
 @Component({
   selector: 'app-teaching-load',
 
-  imports: [TranslatePipe, ViewSwitchComponent, LoadTableComponent, LoadCardsComponent],
+  imports: [TranslatePipe, ViewSwitchComponent, SelectComponent, LoadTableComponent, LoadCardsComponent],
   templateUrl: './teaching-load.component.html',
 })
 export class TeachingLoadComponent {
@@ -26,7 +27,11 @@ export class TeachingLoadComponent {
   readonly rows = signal<TeachingLoadRow[]>([]);
   readonly offerings = signal<OfferingOption[]>([]);
   readonly loading = signal(false);
-  readonly filterOfferingId = signal('');
+  readonly filterOfferingId = signal<string | null>(null);
+
+  readonly offeringOptions = computed(() =>
+    this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} — ${o.courseTitle}` })),
+  );
 
   constructor() {
     // Offerings dropdown follows the global term; the report follows both.
@@ -38,15 +43,14 @@ export class TeachingLoadComponent {
           if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
             this.filterOfferingId.set('');
           }
-          this.load();
         },
       });
     });
-  }
-
-  onFilterOffering(value: string) {
-    this.filterOfferingId.set(value);
-    this.load();
+    effect(() => {
+      this.filterOfferingId();
+      this.academic.termId();
+      untracked(() => this.load());
+    });
   }
 
   load() {

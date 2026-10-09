@@ -4,12 +4,12 @@
     <form [formRoot]="enrollForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'users.name' | translate }}</label>
-        <select [formField]="enrollForm.studentId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (s of students(); track s.id) {
-            <option [value]="s.id">{{ s.name }} ({{ s.email }})</option>
-          }
-        </select>
+        <app-select
+          [formField]="enrollForm.studentId"
+          [options]="studentOptions()"
+          [multiple]="false"
+          [placeholder]="'users.name' | translate"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

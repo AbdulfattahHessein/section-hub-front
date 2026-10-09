@@ -1,4 +1,4 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import {
   FormField,
   FormRoot,
@@ -12,6 +12,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { WeekOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import {
+  SelectComponent,
+  type SelectOption,
+} from '../../../../shared/select/select.component';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
 
@@ -23,12 +27,11 @@ export interface ItemFormValue {
   maxScore: number;
 }
 
-// Native <select> values are strings; category is numeric and converted on submit.
 interface ItemFormModel {
   courseOfferingId: string;
-  curriculumWeekId: string;
+  curriculumWeekId: string | null;
   title: string;
-  category: string;
+  category: AssessmentCategory;
   maxScore: number;
 }
 
@@ -41,6 +44,7 @@ interface ItemFormModel {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    SelectComponent,
   ],
   templateUrl: './item-form-modal.component.html',
 })
@@ -53,20 +57,24 @@ export class ItemFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<ItemFormValue>();
 
-  protected readonly categories = [
-    AssessmentCategory.Quiz,
-    AssessmentCategory.LabTask,
-    AssessmentCategory.Project,
-    AssessmentCategory.Oral,
+  protected readonly categoryOptions: readonly SelectOption<AssessmentCategory>[] = [
+    { value: AssessmentCategory.Quiz, label: 'Quiz', labelKey: 'grading.quiz' },
+    { value: AssessmentCategory.LabTask, label: 'Lab task', labelKey: 'grading.labTask' },
+    { value: AssessmentCategory.Project, label: 'Project', labelKey: 'grading.project' },
+    { value: AssessmentCategory.Oral, label: 'Oral', labelKey: 'grading.oral' },
   ];
+
+  protected readonly weekOptions = computed<SelectOption<string>[]>(() =>
+    this.weeks().map((w) => ({ value: w.id, label: `${w.weekNumber} — ${w.title}` })),
+  );
 
   private readonly isEditing = signal(false);
 
   private readonly model = signal<ItemFormModel>({
     courseOfferingId: '',
-    curriculumWeekId: '',
+    curriculumWeekId: null,
     title: '',
-    category: String(AssessmentCategory.Quiz),
+    category: AssessmentCategory.Quiz,
     maxScore: 10,
   });
 
@@ -89,9 +97,9 @@ export class ItemFormModalComponent implements OnInit {
           const v = this.model();
           this.submitted.emit({
             courseOfferingId: v.courseOfferingId,
-            curriculumWeekId: v.curriculumWeekId || null,
+            curriculumWeekId: v.curriculumWeekId,
             title: v.title.trim(),
-            category: Number(v.category) as AssessmentCategory,
+            category: v.category,
             maxScore: Number(v.maxScore),
           });
           return undefined;
@@ -107,32 +115,19 @@ export class ItemFormModalComponent implements OnInit {
       this.isEditing.set(true);
       this.model.set({
         courseOfferingId: editing.courseOfferingId,
-        curriculumWeekId: editing.curriculumWeekId ?? '',
+        curriculumWeekId: editing.curriculumWeekId ?? null,
         title: editing.title,
-        category: String(editing.category),
+        category: editing.category,
         maxScore: editing.maxScore,
       });
     } else {
       this.model.set({
         courseOfferingId: this.defaultOfferingId(),
-        curriculumWeekId: '',
+        curriculumWeekId: null,
         title: '',
-        category: String(AssessmentCategory.Quiz),
+        category: AssessmentCategory.Quiz,
         maxScore: 10,
       });
-    }
-  }
-
-  categoryKey(c: AssessmentCategory) {
-    switch (c) {
-      case AssessmentCategory.Quiz:
-        return 'grading.quiz';
-      case AssessmentCategory.LabTask:
-        return 'grading.labTask';
-      case AssessmentCategory.Project:
-        return 'grading.project';
-      case AssessmentCategory.Oral:
-        return 'grading.oral';
     }
   }
 }

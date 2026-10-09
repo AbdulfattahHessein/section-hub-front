@@ -18,10 +18,8 @@
 
   <app-venue-filters
     [search]="search()"
-    [filterType]="filterType()"
-    [venueTypes]="venueTypes"
-    (searchChange)="onSearch($event)"
-    (filterTypeChange)="onFilterType($event)"
+    [(filterType)]="filterType"
+    (searchChange)="search.set($event)"
   />
 
   @if (loading()) {

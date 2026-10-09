@@ -46,8 +46,8 @@ export class GradebookComponent {
   readonly sections = signal<SectionOption[]>([]);
   readonly book = signal<Gradebook | null>(null);
   readonly loading = signal(false);
-  readonly filterOfferingId = signal('');
-  readonly filterSectionId = signal('');
+  readonly filterOfferingId = signal<string | null>(null);
+  readonly filterSectionId = signal<string | null>(null);
   readonly savingCell = signal<string | null>(null);
 
   readonly showBonusModal = signal(false);
@@ -99,14 +99,12 @@ export class GradebookComponent {
     });
   }
 
-  onFilterOffering(value: string) {
-    this.filterOfferingId.set(value);
-    this.filterSectionId.set('');
+  onFilterOffering() {
+    this.filterSectionId.set(null);
     this.load();
   }
 
-  onFilterSection(value: string) {
-    this.filterSectionId.set(value);
+  onFilterSection() {
     this.load();
   }
 
@@ -160,10 +158,11 @@ export class GradebookComponent {
 
   submitBonus(value: BonusFormValue) {
     const target = this.bonusTarget();
-    if (!target || this.bonusSaving()) return;
+    const oid = this.filterOfferingId();
+    if (!target || !oid || this.bonusSaving()) return;
     this.bonusSaving.set(true);
     this.api
-      .grantBonus(this.filterOfferingId(), target.studentId, Number(value.points), value.reason)
+      .grantBonus(oid, target.studentId, Number(value.points), value.reason)
       .subscribe({
         next: () => {
           this.bonusSaving.set(false);

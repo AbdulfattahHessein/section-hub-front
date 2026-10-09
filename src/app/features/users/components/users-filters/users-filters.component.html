@@ -2,38 +2,26 @@
   <input
     type="search"
     [value]="search()"
-    (input)="searchChange.emit($any($event.target).value)"
+    (input)="search.set($any($event.target).value)"
     [placeholder]="'common.search' | translate"
     class="input w-full"
   />
-  <select
-    [value]="filterRole()"
-    (change)="filterRoleChange.emit($any($event.target).value)"
-    class="select w-full"
-  >
-    <option value="">{{ 'users.allRoles' | translate }}</option>
-    @for (r of roles(); track r.id) {
-      <option [value]="r.name">{{ r.name }}</option>
-    }
-  </select>
-  <select
-    [value]="filterUserType()"
-    (change)="filterUserTypeChange.emit($any($event.target).value)"
-    class="select w-full"
-  >
-    <option value="">{{ 'users.allUserTypes' | translate }}</option>
-    <option value="0">{{ 'users.userTypes.none' | translate }}</option>
-    <option value="1">{{ 'users.userTypes.student' | translate }}</option>
-    <option value="2">{{ 'users.userTypes.professor' | translate }}</option>
-    <option value="3">{{ 'users.userTypes.teachingAssistant' | translate }}</option>
-  </select>
-  <select
-    [value]="filterActive()"
-    (change)="filterActiveChange.emit($any($event.target).value)"
-    class="select w-full"
-  >
-    <option value="">{{ 'users.allStatuses' | translate }}</option>
-    <option value="true">{{ 'users.active' | translate }}</option>
-    <option value="false">{{ 'users.inactive' | translate }}</option>
-  </select>
+  <app-select
+    [options]="roleOptions()"
+    [multiple]="false"
+    [(value)]="filterRole"
+    [placeholder]="'users.allRoles' | translate"
+  />
+  <app-select
+    [options]="userTypeOptions"
+    [multiple]="false"
+    [(value)]="filterUserType"
+    [placeholder]="'users.allUserTypes' | translate"
+  />
+  <app-select
+    [options]="activeOptions"
+    [multiple]="false"
+    [(value)]="filterActive"
+    [placeholder]="'users.allStatuses' | translate"
+  />
 </div>

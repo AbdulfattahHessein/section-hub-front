@@ -8,11 +8,9 @@
   </div>
 
   <app-permission-filters
-    [search]="search()"
-    [filterResource]="filterResource()"
+    [(search)]="search"
+    [(filterResource)]="filterResource"
     [resources]="resources()"
-    (searchChange)="onSearch($event)"
-    (filterResourceChange)="onFilterResource($event)"
   />
 
   @if (loading()) {

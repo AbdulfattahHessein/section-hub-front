@@ -19,12 +19,12 @@
         <label class="label"
           >{{ 'venues.title' | translate }} ({{ 'sections.optional' | translate }})</label
         >
-        <select [formField]="sessionForm.venueId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (v of venues(); track v.id) {
-            <option [value]="v.id">{{ v.name }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="sessionForm.venueId"
+          [options]="venueOptions()"
+          [multiple]="false"
+          [placeholder]="'venues.title' | translate"
+        />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">

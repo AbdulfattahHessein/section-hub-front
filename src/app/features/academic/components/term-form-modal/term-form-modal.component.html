@@ -6,22 +6,22 @@
     <form [formRoot]="termForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.academicYear' | translate }}</label>
-        <select [formField]="termForm.academicYearId" class="select w-full">
-          <option value="">{{ 'academic.allYears' | translate }}</option>
-          @for (y of years(); track y.id) {
-            <option [value]="y.id">
-              {{ y.name }}{{ y.isArchived ? ' — ' + ('academic.archived' | translate) : '' }}
-            </option>
-          }
-        </select>
+        <app-select
+          [formField]="termForm.academicYearId"
+          [options]="yearOptions()"
+          [multiple]="false"
+          [placeholder]="'academic.academicYear' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.termType' | translate }}</label>
-        <select [formField]="termForm.termType" class="select w-full">
-          @for (t of termTypes; track t) {
-            <option [value]="t">{{ termTypeKey(t) | translate }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="termForm.termType"
+          [options]="termTypeOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'academic.termType' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'academic.startDate' | translate }}</label>

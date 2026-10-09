@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, HostListener, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -48,9 +48,9 @@ export class UsersListComponent {
   readonly roles = signal<Role[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
-  readonly filterRole = signal('');
-  readonly filterUserType = signal('');
-  readonly filterActive = signal('');
+  readonly filterRole = signal<string | null>(null);
+  readonly filterUserType = signal<UserType | null>(null);
+  readonly filterActive = signal<boolean | null>(null);
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
@@ -87,18 +87,26 @@ export class UsersListComponent {
 
   constructor() {
     this.rolesApi.list().subscribe({ next: (r) => this.roles.set(r) });
-    this.load();
+    // أي تغيير في الفلاتر = رجوع لأول صفحة + reload.
+    // load() بتقرا search/page فلازم untracked عشان ما يبقوش dependencies.
+    effect(() => {
+      this.search();
+      this.filterRole();
+      this.filterUserType();
+      this.filterActive();
+      this.page.set(1);
+      untracked(() => this.load());
+    });
   }
 
   load() {
     this.loading.set(true);
     this.api
       .list({
-        searchTerm: this.search() || undefined,
-        roleName: this.filterRole() || undefined,
-        userType:
-          this.filterUserType() === '' ? undefined : (Number(this.filterUserType()) as UserType),
-        isActive: this.filterActive() === '' ? undefined : this.filterActive() === 'true',
+        searchTerm: this.search(),
+        roleName: this.filterRole(),
+        userType: this.filterUserType(),
+        isActive: this.filterActive(),
         page: this.page(),
         pageSize: this.pageSize(),
       })
@@ -113,30 +121,6 @@ export class UsersListComponent {
           this.loading.set(false);
         },
       });
-  }
-
-  onSearch(value: string) {
-    this.search.set(value);
-    this.page.set(1);
-    this.load();
-  }
-
-  onFilterRole(value: string) {
-    this.filterRole.set(value);
-    this.page.set(1);
-    this.load();
-  }
-
-  onFilterUserType(value: string) {
-    this.filterUserType.set(value);
-    this.page.set(1);
-    this.load();
-  }
-
-  onFilterActive(value: string) {
-    this.filterActive.set(value);
-    this.page.set(1);
-    this.load();
   }
 
   prevPage() {

@@ -12,10 +12,11 @@ export class UsersService {
 
   list(filter: UsersFilter) {
     let params = new HttpParams().set('page', filter.page).set('pageSize', filter.pageSize);
-    if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
-    if (filter.roleName) params = params.set('roleName', filter.roleName);
-    if (filter.userType !== undefined) params = params.set('userType', String(filter.userType));
-    if (filter.isActive !== undefined) params = params.set('isActive', filter.isActive);
+    if (filter.searchTerm?.trim() != null)
+      params = params.set('searchTerm', filter.searchTerm.trim());
+    if (filter.roleName != null) params = params.set('roleName', filter.roleName);
+    if (filter.userType != null) params = params.set('userType', String(filter.userType));
+    if (filter.isActive != null) params = params.set('isActive', filter.isActive);
     return this.http
       .get<ApiResponse<PagedList<User>>>(this.base, { params })
       .pipe(map((res) => res.data));

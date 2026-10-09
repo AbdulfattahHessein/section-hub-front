@@ -16,7 +16,7 @@
   <input
     type="search"
     [value]="search()"
-    (input)="onSearch($any($event.target).value)"
+    (input)="search.set($any($event.target).value)"
     [placeholder]="'common.search' | translate"
     class="input w-full mb-4 max-w-sm"
   />

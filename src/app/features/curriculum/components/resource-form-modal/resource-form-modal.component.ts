@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/s
 import { TranslatePipe } from '@ngx-translate/core';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { ResourceType, TargetAudience, WeekResource } from '../../models/curriculum.models';
 
 export interface ResourceFormValue {
@@ -12,12 +13,11 @@ export interface ResourceFormValue {
   targetAudience: TargetAudience;
 }
 
-// Native <select> values are strings; enums are numeric and converted on submit.
 interface ResourceFormModel {
   title: string;
-  resourceType: string;
+  resourceType: ResourceType;
   url: string;
-  targetAudience: string;
+  targetAudience: TargetAudience;
 }
 
 @Component({
@@ -29,6 +29,7 @@ interface ResourceFormModel {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    SelectComponent,
   ],
   templateUrl: './resource-form-modal.component.html',
 })
@@ -39,19 +40,28 @@ export class ResourceFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<ResourceFormValue>();
 
-  protected readonly resourceTypes = [
-    ResourceType.Pdf,
-    ResourceType.Slides,
-    ResourceType.Video,
-    ResourceType.Link,
-    ResourceType.Other,
+  protected readonly resourceTypeOptions: readonly SelectOption<ResourceType>[] = [
+    { value: ResourceType.Pdf, label: 'PDF', labelKey: 'curriculum.pdf' },
+    { value: ResourceType.Slides, label: 'Slides', labelKey: 'curriculum.slides' },
+    { value: ResourceType.Video, label: 'Video', labelKey: 'curriculum.video' },
+    { value: ResourceType.Link, label: 'Link', labelKey: 'curriculum.link' },
+    { value: ResourceType.Other, label: 'Other', labelKey: 'curriculum.other' },
+  ];
+
+  protected readonly audienceOptions: readonly SelectOption<TargetAudience>[] = [
+    { value: TargetAudience.All, label: 'Everyone', labelKey: 'curriculum.forAll' },
+    {
+      value: TargetAudience.InstructorsOnly,
+      label: 'Instructors only',
+      labelKey: 'curriculum.instructorsOnly',
+    },
   ];
 
   private readonly model = signal<ResourceFormModel>({
     title: '',
-    resourceType: String(ResourceType.Pdf),
+    resourceType: ResourceType.Pdf,
     url: '',
-    targetAudience: String(TargetAudience.All),
+    targetAudience: TargetAudience.All,
   });
 
   readonly resourceForm = form(
@@ -68,9 +78,9 @@ export class ResourceFormModalComponent implements OnInit {
           const v = this.model();
           this.submitted.emit({
             title: v.title.trim(),
-            resourceType: Number(v.resourceType) as ResourceType,
+            resourceType: v.resourceType,
             url: v.url.trim(),
-            targetAudience: Number(v.targetAudience) as TargetAudience,
+            targetAudience: v.targetAudience,
           });
           return undefined;
         },
@@ -83,25 +93,10 @@ export class ResourceFormModalComponent implements OnInit {
     if (editing) {
       this.model.set({
         title: editing.title,
-        resourceType: String(editing.resourceType),
+        resourceType: editing.resourceType,
         url: editing.url,
-        targetAudience: String(editing.targetAudience),
+        targetAudience: editing.targetAudience,
       });
-    }
-  }
-
-  resourceTypeKey(t: ResourceType) {
-    switch (t) {
-      case ResourceType.Pdf:
-        return 'curriculum.pdf';
-      case ResourceType.Slides:
-        return 'curriculum.slides';
-      case ResourceType.Video:
-        return 'curriculum.video';
-      case ResourceType.Link:
-        return 'curriculum.link';
-      case ResourceType.Other:
-        return 'curriculum.other';
     }
   }
 }

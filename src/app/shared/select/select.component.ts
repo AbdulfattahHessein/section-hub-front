@@ -1,9 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   DestroyRef,
   ElementRef,
-  HostListener,
   computed,
   effect,
   inject,
@@ -24,11 +24,18 @@ import { DisabledReason, FormValueControl, WithOptionalFieldTree } from '@angula
 export interface SelectOption<T> {
   value: T;
   label: string;
+  /** مفتاح ترجمة اختياري — لو موجود بيتعرض بدل label (وبيبقى reactive مع تغيير اللغة). */
+  labelKey?: string;
+  /** params بتتبعت مع labelKey للـ translate pipe (e.g. أسماء dynamic). */
+  labelParams?: Record<string, string | number>;
   disabled?: boolean;
 }
 
 /** القيمة حسب وضع الاختيار: مفرد `T | null` أو متعدد `T[]`. */
 export type SelectValue<T, M extends boolean = false> = M extends true ? T[] : T | null;
+
+/** مقاس الـ select (افتراضي md). */
+export type SelectSize = 'xs' | 'sm' | 'md';
 
 let nextSelectId = 0;
 
@@ -45,6 +52,7 @@ export class SelectComponent<T, M extends boolean = false>
 {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
   private readonly searchSubject = new Subject<string>();
 
   /** يمنع mouseenter من تصفير activeIndex أثناء التنقل بالأسهم */
@@ -110,6 +118,7 @@ export class SelectComponent<T, M extends boolean = false>
 
   readonly options = input.required<readonly SelectOption<T>[]>();
   readonly multiple = input<M>(false as M);
+  readonly size = input<SelectSize>('md');
   readonly searchable = input(true);
   readonly clearable = input(true);
   readonly selectAllEnabled = input(true);
@@ -160,6 +169,14 @@ export class SelectComponent<T, M extends boolean = false>
   });
 
   constructor() {
+    // Capture phase: الـ modal-box بيعمل stopPropagation للـ clicks جواه،
+    // فـ document listener العادي (bubble) مبيشوفهاش. الـ capture بيتنفذ قبلها.
+    const onDocumentClickCapture = (event: MouseEvent) => this.onDocumentClick(event);
+    this.document.addEventListener('click', onDocumentClickCapture, true);
+    this.destroyRef.onDestroy(() =>
+      this.document.removeEventListener('click', onDocumentClickCapture, true),
+    );
+
     this.searchSubject
       .pipe(
         debounce((term) => (term === '' ? of(0) : timer(this.debounceTimeMs()))),
@@ -367,6 +384,10 @@ export class SelectComponent<T, M extends boolean = false>
     }
 
     this.value.set((this.multiple() ? [] : null) as SelectValue<T, M>);
+
+    if (this.opened() && !this.multiple()) {
+      this.close();
+    }
   }
 
   clearFromTrigger(): void {
@@ -534,7 +555,6 @@ export class SelectComponent<T, M extends boolean = false>
   // Outside Click & Comparison
   // ============================================================
 
-  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.opened()) {
       return;

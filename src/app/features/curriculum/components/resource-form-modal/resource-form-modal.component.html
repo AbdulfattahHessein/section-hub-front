@@ -8,11 +8,13 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.resourceType' | translate }}</label>
-        <select [formField]="resourceForm.resourceType" class="select w-full">
-          @for (t of resourceTypes; track t) {
-            <option [value]="t">{{ resourceTypeKey(t) | translate }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="resourceForm.resourceType"
+          [options]="resourceTypeOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'curriculum.resourceType' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.url' | translate }}</label>
@@ -26,10 +28,13 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.audience' | translate }}</label>
-        <select [formField]="resourceForm.targetAudience" class="select w-full">
-          <option [value]="1">{{ 'curriculum.forAll' | translate }}</option>
-          <option [value]="2">{{ 'curriculum.instructorsOnly' | translate }}</option>
-        </select>
+        <app-select
+          [formField]="resourceForm.targetAudience"
+          [options]="audienceOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'curriculum.audience' | translate"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

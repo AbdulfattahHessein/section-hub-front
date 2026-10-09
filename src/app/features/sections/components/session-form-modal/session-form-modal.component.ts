@@ -1,8 +1,9 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 
@@ -23,6 +24,7 @@ export interface SessionFormValue {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    SelectComponent,
   ],
   templateUrl: './session-form-modal.component.html',
 })
@@ -33,10 +35,20 @@ export class SessionFormModalComponent {
   readonly closed = output<void>();
   readonly submitted = output<SessionFormValue>();
 
-  private readonly model = signal({
+  readonly venueOptions = computed(() =>
+    this.venues().map((v) => ({ value: v.id, label: v.name })),
+  );
+
+  private readonly model = signal<{
+    weekNumber: number;
+    date: string;
+    venueId: string | null;
+    startTime: string;
+    endTime: string;
+  }>({
     weekNumber: 1,
     date: '',
-    venueId: '',
+    venueId: null,
     startTime: '',
     endTime: '',
   });
@@ -54,9 +66,9 @@ export class SessionFormModalComponent {
         action: async () => {
           const v = this.model();
           this.submitted.emit({
-            weekNumber: Number(v.weekNumber),
+            weekNumber: v.weekNumber,
             date: v.date,
-            venueId: v.venueId || null,
+            venueId: v.venueId ?? null,
             startTime: v.startTime || null,
             endTime: v.endTime || null,
           });

@@ -9,10 +9,10 @@
   <app-gradebook-filters
     [offerings]="offerings()"
     [sections]="sections()"
-    [filterOfferingId]="filterOfferingId()"
-    [filterSectionId]="filterSectionId()"
-    (offeringChange)="onFilterOffering($event)"
-    (sectionChange)="onFilterSection($event)"
+    [(filterOfferingId)]="filterOfferingId"
+    [(filterSectionId)]="filterSectionId"
+    (filterOfferingIdChange)="onFilterOffering()"
+    (filterSectionIdChange)="onFilterSection()"
   />
 
   @if (loading()) {
@@ -66,7 +66,7 @@
 
 @if (showTranscriptModal() && transcriptTarget()) {
   <app-transcript-modal
-    [offeringId]="filterOfferingId()"
+    [offeringId]="filterOfferingId() ?? ''"
     [studentId]="transcriptTarget()!.studentId"
     (closed)="showTranscriptModal.set(false)"
     (changed)="load()"

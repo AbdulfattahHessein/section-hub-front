@@ -11,29 +11,29 @@
     <div class="sidebar-context">
       <label class="flex flex-col gap-1 font-semibold text-base-content/70">
         {{ 'academic.academicYear' | translate }}
-        <select
-          (change)="academic.setYear($any($event.target).value)"
-          class="select select-xs w-full"
-        >
-          @for (y of academic.years(); track y.id) {
-            <option [value]="y.id" [selected]="y.id === academic.yearId()">
-              {{ y.name }}{{ y.isArchived ? ' — ' + ('academic.archived' | translate) : '' }}
-            </option>
-          }
-        </select>
+        <app-select
+          size="xs"
+          [options]="yearOptions()"
+          [multiple]="false"
+          [value]="academic.yearId() || null"
+          (valueChange)="academic.setYear($event ?? '')"
+          [searchable]="false"
+          [clearable]="false"
+          [placeholder]="'academic.academicYear' | translate"
+        />
       </label>
       <label class="flex flex-col gap-1 font-semibold text-base-content/70">
         {{ 'academic.term' | translate }}
-        <select
-          (change)="academic.setTerm($any($event.target).value)"
-          class="select select-xs w-full"
-        >
-          @for (t of academic.yearTerms(); track t.id) {
-            <option [value]="t.id" [selected]="t.id === academic.termId()">
-              {{ termLabel(t) }}
-            </option>
-          }
-        </select>
+        <app-select
+          size="xs"
+          [options]="termOptions()"
+          [multiple]="false"
+          [value]="academic.termId() || null"
+          (valueChange)="academic.setTerm($event ?? '')"
+          [searchable]="false"
+          [clearable]="false"
+          [placeholder]="'academic.term' | translate"
+        />
       </label>
     </div>
 

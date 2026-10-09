@@ -1,26 +1,22 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { VenueType } from '../../models/venue.models';
 
 @Component({
   selector: 'app-venue-filters',
-
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, SelectComponent],
   templateUrl: './venue-filters.component.html',
 })
 export class VenueFiltersComponent {
   readonly search = input<string>('');
-  readonly filterType = input<string>('');
-  readonly venueTypes = input.required<VenueType[]>();
+  readonly filterType = model<VenueType | null>(null);
 
   readonly searchChange = output<string>();
-  readonly filterTypeChange = output<string>();
 
-  venueTypeKey(t: VenueType) {
-    return t === VenueType.Lab
-      ? 'venues.lab'
-      : t === VenueType.LectureHall
-        ? 'venues.lectureHall'
-        : 'venues.classroom';
-  }
+  protected readonly venueTypeOptions: readonly SelectOption<VenueType>[] = [
+    { value: VenueType.Lab, label: 'Lab', labelKey: 'venues.lab' },
+    { value: VenueType.LectureHall, label: 'Lecture hall', labelKey: 'venues.lectureHall' },
+    { value: VenueType.Classroom, label: 'Classroom', labelKey: 'venues.classroom' },
+  ];
 }

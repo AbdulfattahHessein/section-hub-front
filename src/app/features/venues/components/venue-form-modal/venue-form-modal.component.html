@@ -15,11 +15,13 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.type' | translate }}</label>
-        <select [formField]="venueForm.venueType" class="select w-full">
-          @for (t of venueTypes; track t) {
-            <option [value]="t">{{ venueTypeKey(t) | translate }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="venueForm.venueType"
+          [options]="venueTypeOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'venues.type' | translate"
+        />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">

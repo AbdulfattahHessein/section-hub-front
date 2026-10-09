@@ -10,22 +10,26 @@
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'grading.category' | translate }}</label>
-        <select [formField]="itemForm.category" class="select w-full">
-          @for (c of categories; track c) {
-            <option [value]="c">{{ categoryKey(c) | translate }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="itemForm.category"
+          [options]="categoryOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [clearable]="false"
+          [placeholder]="'grading.category' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label"
           >{{ 'sections.week' | translate }} ({{ 'sections.optional' | translate }})</label
         >
-        <select [formField]="itemForm.curriculumWeekId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (w of weeks(); track w.id) {
-            <option [value]="w.id">{{ w.weekNumber }} — {{ w.title }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="itemForm.curriculumWeekId"
+          [options]="weekOptions()"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'common.empty' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'grading.maxScore' | translate }}</label>

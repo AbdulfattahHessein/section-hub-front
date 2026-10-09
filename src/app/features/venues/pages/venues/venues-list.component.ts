@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -34,18 +34,20 @@ export class VenuesListComponent {
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
 
-  readonly venueTypes = [VenueType.Lab, VenueType.LectureHall, VenueType.Classroom];
-
   readonly items = signal<Venue[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
-  readonly filterType = signal('');
+  readonly filterType = signal<VenueType | null>(null);
   readonly showModal = signal(false);
   readonly editing = signal<Venue | null>(null);
   readonly saving = signal(false);
 
   constructor() {
-    this.load();
+    effect(() => {
+      this.search();
+      this.filterType();
+      untracked(() => this.load());
+    });
   }
 
   load() {
@@ -53,7 +55,7 @@ export class VenuesListComponent {
     this.api
       .list({
         searchTerm: this.search() || undefined,
-        venueType: this.filterType() ? (Number(this.filterType()) as VenueType) : undefined,
+        venueType: this.filterType() ?? undefined,
       })
       .subscribe({
         next: (rows) => {
@@ -64,16 +66,6 @@ export class VenuesListComponent {
           this.loading.set(false);
         },
       });
-  }
-
-  onSearch(value: string) {
-    this.search.set(value);
-    this.load();
-  }
-
-  onFilterType(value: string) {
-    this.filterType.set(value);
-    this.load();
   }
 
   openCreate() {

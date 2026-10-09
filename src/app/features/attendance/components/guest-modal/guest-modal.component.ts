@@ -1,12 +1,13 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 
 interface GuestFormModel {
-  studentId: string;
+  studentId: string | null;
 }
 
 @Component({
@@ -18,6 +19,7 @@ interface GuestFormModel {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    SelectComponent,
   ],
   templateUrl: './guest-modal.component.html',
 })
@@ -28,7 +30,11 @@ export class GuestModalComponent {
   readonly closed = output<void>();
   readonly submitted = output<string>();
 
-  private readonly model = signal<GuestFormModel>({ studentId: '' });
+  private readonly model = signal<GuestFormModel>({ studentId: null });
+
+  readonly studentOptions = computed(() =>
+    this.students().map((s) => ({ value: s.id, label: `${s.name} (${s.email})` })),
+  );
 
   readonly guestForm = form(
     this.model,
@@ -38,7 +44,7 @@ export class GuestModalComponent {
     {
       submission: {
         action: async (f) => {
-          this.submitted.emit(f().value().studentId);
+          this.submitted.emit(f().value().studentId ?? '');
           return undefined;
         },
       },

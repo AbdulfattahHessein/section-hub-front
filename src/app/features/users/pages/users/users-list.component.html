@@ -17,15 +17,11 @@
   </div>
 
   <app-users-filters
-    [search]="search()"
+    [(search)]="search"
     [roles]="roles()"
-    [filterRole]="filterRole()"
-    [filterUserType]="filterUserType()"
-    [filterActive]="filterActive()"
-    (searchChange)="onSearch($event)"
-    (filterRoleChange)="onFilterRole($event)"
-    (filterUserTypeChange)="onFilterUserType($event)"
-    (filterActiveChange)="onFilterActive($event)"
+    [(filterRole)]="filterRole"
+    [(filterUserType)]="filterUserType"
+    [(filterActive)]="filterActive"
   />
 
   @if (loading()) {

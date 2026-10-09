@@ -4,20 +4,22 @@
     <form [formRoot]="slotForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'venues.title' | translate }}</label>
-        <select [formField]="slotForm.venueId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (v of venues(); track v.id) {
-            <option [value]="v.id">{{ v.name }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="slotForm.venueId"
+          [options]="venueOptions()"
+          [multiple]="false"
+          [placeholder]="'venues.title' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.day' | translate }}</label>
-        <select [formField]="slotForm.dayOfWeek" class="select w-full">
-          @for (d of weekDays; track d) {
-            <option [value]="d">{{ d | weekday | translate }}</option>
-          }
-        </select>
+        <app-select
+          [formField]="slotForm.dayOfWeek"
+          [options]="dayOptions"
+          [multiple]="false"
+          [searchable]="false"
+          [placeholder]="'sections.day' | translate"
+        />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">

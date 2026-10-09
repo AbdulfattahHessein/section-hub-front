@@ -6,14 +6,11 @@
     [placeholder]="'common.search' | translate"
     class="input w-full"
   />
-  <select
-    [value]="filterType()"
-    (change)="filterTypeChange.emit($any($event.target).value)"
-    class="select w-full"
-  >
-    <option value="">{{ 'venues.allTypes' | translate }}</option>
-    @for (t of venueTypes(); track t) {
-      <option [value]="t">{{ venueTypeKey(t) | translate }}</option>
-    }
-  </select>
+  <app-select
+    [options]="venueTypeOptions"
+    [multiple]="false"
+    [(value)]="filterType"
+    [searchable]="false"
+    [placeholder]="'venues.allTypes' | translate"
+  />
 </div>

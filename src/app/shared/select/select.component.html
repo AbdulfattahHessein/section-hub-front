@@ -16,7 +16,8 @@
     <div
       #triggerBtn
       role="combobox"
-      class="input flex h-auto min-h-10 w-full items-center justify-between gap-2 px-3 text-start"
+      class="input flex h-auto w-full items-center justify-between gap-2 text-start"
+      [class]="size() === 'xs' ? 'min-h-6 px-2 text-xs' : size() === 'sm' ? 'min-h-8 px-3 text-sm' : 'min-h-10 px-3 text-sm'"
       [class.cursor-pointer]="!disabled()"
       [class.cursor-not-allowed]="disabled()"
       [class.input-error]="invalid() && touched()"
@@ -45,8 +46,11 @@
 
         <!-- Single -->
         @else if (!multiple()) {
+          @let singleLabel = selectedOptions()[0];
           <span class="truncate">
-            {{ selectedOptions()[0]?.label }}
+            {{ singleLabel?.labelKey
+              ? (singleLabel.labelKey | translate: singleLabel.labelParams)
+              : singleLabel?.label }}
           </span>
         }
 
@@ -55,7 +59,7 @@
           @for (option of visibleSelectedOptions(); track option.value) {
             <span class="badge badge-primary max-w-48 gap-1">
               <span class="truncate">
-                {{ option.label }}
+                {{ option.labelKey ? (option.labelKey | translate: option.labelParams) : option.label }}
               </span>
 
               <button
@@ -138,7 +142,7 @@
         <!-- Search -->
         @if (searchable()) {
           <div class="mb-2">
-            <label class="input flex w-full items-center gap-2">
+            <label class="input flex w-full items-center gap-2" [class.input-xs]="size() === 'xs'">
               <svg
                 class="h-4 w-4 opacity-50"
                 viewBox="0 0 24 24"
@@ -223,7 +227,8 @@
                 type="button"
                 role="option"
                 tabindex="-1"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 py-2 text-start text-sm transition-colors hover:bg-base-200"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 text-start transition-colors hover:bg-base-200"
+                [class]="size() === 'xs' ? 'py-1 text-xs' : 'py-2 text-sm'"
                 [id]="optionId(index)"
                 [class.bg-base-200]="activeIndex() === index"
                 [class.opacity-50]="option.disabled"
@@ -266,7 +271,7 @@
 
                 <!-- Option Label -->
                 <span class="min-w-0 flex-1 truncate">
-                  {{ option.label }}
+                  {{ option.labelKey ? (option.labelKey | translate: option.labelParams) : option.label }}
                 </span>
               </button>
             }

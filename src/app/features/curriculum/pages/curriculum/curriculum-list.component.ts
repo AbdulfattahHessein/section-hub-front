@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -10,6 +10,7 @@ import {
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import {
   NoticeFormModalComponent,
   NoticeFormValue,
@@ -37,6 +38,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
     TranslatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
+    SelectComponent,
     WeekListComponent,
     WeekFormModalComponent,
     ResourceFormModalComponent,
@@ -58,7 +60,7 @@ export class CurriculumListComponent {
   readonly sections = signal<SectionOption[]>([]);
   readonly notices = signal<SectionNotice[]>([]);
   readonly loading = signal(false);
-  readonly filterOfferingId = signal('');
+  readonly filterOfferingId = signal<string | null>(null);
   readonly expandedWeekId = signal<string | null>(null);
 
   readonly modal = signal<ModalKind>(null);
@@ -76,18 +78,25 @@ export class CurriculumListComponent {
           this.offerings.set(o);
           if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
             this.filterOfferingId.set('');
-            this.expandedWeekId.set(null);
-            this.load();
           }
         },
       });
     });
-    this.load();
+    // أي تغيير في الفلتر = تصفير المفتوح + reload (ويغطي أول تحميل).
+    effect(() => {
+      this.filterOfferingId();
+      this.expandedWeekId.set(null);
+      untracked(() => this.load());
+    });
   }
 
   offeringLabel(o: OfferingOption) {
     return `${o.courseCode} ${o.courseTitle}`;
   }
+
+  readonly offeringOptions = computed(() =>
+    this.offerings().map((o) => ({ value: o.id, label: this.offeringLabel(o) })),
+  );
 
   load() {
     this.loading.set(true);
@@ -121,12 +130,6 @@ export class CurriculumListComponent {
         }
       },
     });
-  }
-
-  onFilterOffering(value: string) {
-    this.filterOfferingId.set(value);
-    this.expandedWeekId.set(null);
-    this.load();
   }
 
   toggleWeek(id: string) {

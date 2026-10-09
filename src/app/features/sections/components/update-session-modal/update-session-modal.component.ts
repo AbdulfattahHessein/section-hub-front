@@ -1,10 +1,10 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { Session, SessionStatus } from '../../models/section.models';
 
@@ -17,16 +17,6 @@ export interface UpdateSessionFormValue {
   changeReason: string;
 }
 
-// Native <select> values are strings; status is numeric and converted on submit.
-interface UpdateSessionFormModel {
-  venueId: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  status: string;
-  changeReason: string;
-}
-
 @Component({
   selector: 'app-update-session-modal',
 
@@ -36,7 +26,7 @@ interface UpdateSessionFormModel {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
-    SessionStatusPipe,
+    SelectComponent,
   ],
   templateUrl: './update-session-modal.component.html',
 })
@@ -49,19 +39,30 @@ export class UpdateSessionModalComponent implements OnInit {
   readonly submitted = output<UpdateSessionFormValue>();
 
   // Completed is system-set only; manual choices exclude it.
-  protected readonly statuses = [
-    SessionStatus.Scheduled,
-    SessionStatus.Rescheduled,
-    SessionStatus.Cancelled,
-    SessionStatus.Makeup,
+  readonly statusOptions = [
+    { value: SessionStatus.Scheduled, label: 'Scheduled', labelKey: 'sections.scheduled' },
+    { value: SessionStatus.Rescheduled, label: 'Rescheduled', labelKey: 'sections.rescheduled' },
+    { value: SessionStatus.Cancelled, label: 'Cancelled', labelKey: 'sections.cancelled' },
+    { value: SessionStatus.Makeup, label: 'Makeup session', labelKey: 'sections.makeup' },
   ];
 
-  private readonly model = signal<UpdateSessionFormModel>({
-    venueId: '',
+  readonly venueOptions = computed(() =>
+    this.venues().map((v) => ({ value: v.id, label: v.name })),
+  );
+
+  private readonly model = signal<{
+    venueId: string | null;
+    date: string;
+    startTime: string;
+    endTime: string;
+    status: SessionStatus;
+    changeReason: string;
+  }>({
+    venueId: null,
     date: '',
     startTime: '10:00',
     endTime: '12:00',
-    status: String(SessionStatus.Rescheduled),
+    status: SessionStatus.Rescheduled,
     changeReason: '',
   });
 
@@ -77,7 +78,7 @@ export class UpdateSessionModalComponent implements OnInit {
       // Backend requires a reason for any status except Scheduled.
       applyWhen(
         p.changeReason,
-        ({ valueOf }) => valueOf(p.status) !== String(SessionStatus.Scheduled),
+        ({ valueOf }) => valueOf(p.status) !== SessionStatus.Scheduled,
         (r) => {
           required(r);
         },
@@ -88,11 +89,11 @@ export class UpdateSessionModalComponent implements OnInit {
         action: async () => {
           const v = this.model();
           this.submitted.emit({
-            venueId: v.venueId,
+            venueId: v.venueId ?? '',
             date: v.date,
             startTime: v.startTime,
             endTime: v.endTime,
-            status: Number(v.status) as SessionStatus,
+            status: v.status,
             changeReason: v.changeReason.trim(),
           });
           return undefined;
@@ -108,9 +109,8 @@ export class UpdateSessionModalComponent implements OnInit {
       date: target.date,
       startTime: target.startTime.slice(0, 5),
       endTime: target.endTime.slice(0, 5),
-      status: String(
+      status:
         target.status === SessionStatus.Scheduled ? SessionStatus.Rescheduled : target.status,
-      ),
       changeReason: target.changeReason ?? '',
     });
   }

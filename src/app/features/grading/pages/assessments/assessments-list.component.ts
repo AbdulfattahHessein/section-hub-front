@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -6,6 +6,7 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { TermType } from '../../../academic/models/academic.models';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
@@ -24,6 +25,7 @@ import { AssessmentsService } from '../../services/assessments.service';
     TranslatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
+    SelectComponent,
     ViewSwitchComponent,
     ItemTableComponent,
     ItemCardsComponent,
@@ -43,7 +45,7 @@ export class AssessmentsListComponent {
   readonly offerings = signal<OfferingOption[]>([]);
   readonly weeks = signal<WeekOption[]>([]);
   readonly loading = signal(false);
-  readonly filterOfferingId = signal('');
+  readonly filterOfferingId = signal<string | null>(null);
   readonly showModal = signal(false);
   readonly editing = signal<AssessmentItem | null>(null);
   readonly saving = signal(false);
@@ -56,13 +58,14 @@ export class AssessmentsListComponent {
           this.offerings.set(o);
           if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
             this.filterOfferingId.set('');
-            this.weeks.set([]);
-            this.load();
           }
         },
       });
     });
-    this.load();
+    effect(() => {
+      this.filterOfferingId();
+      untracked(() => this.load());
+    });
   }
 
   offeringLabel(o: OfferingOption) {
@@ -74,6 +77,10 @@ export class AssessmentsListComponent {
           : this.translate.instant('academic.summer');
     return `${o.courseCode} ${o.courseTitle} — ${o.academicYearName} (${term})`;
   }
+
+  readonly offeringOptions = computed(() =>
+    this.offerings().map((o) => ({ value: o.id, label: this.offeringLabel(o) })),
+  );
 
   load() {
     this.loading.set(true);
@@ -92,11 +99,6 @@ export class AssessmentsListComponent {
     } else {
       this.weeks.set([]);
     }
-  }
-
-  onFilterOffering(value: string) {
-    this.filterOfferingId.set(value);
-    this.load();
   }
 
   openCreate() {

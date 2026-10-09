@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -26,7 +26,11 @@ export class NotificationsListComponent {
   readonly totalCount = signal(0);
 
   constructor() {
-    this.load();
+    effect(() => {
+      this.search();
+      this.page.set(1);
+      untracked(() => this.load());
+    });
   }
 
   load() {
@@ -42,12 +46,6 @@ export class NotificationsListComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  onSearch(value: string) {
-    this.search.set(value);
-    this.page.set(1);
-    this.load();
   }
 
   prevPage() {

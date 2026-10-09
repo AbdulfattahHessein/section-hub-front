@@ -1,8 +1,9 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 import { Session } from '../../models/section.models';
 
@@ -20,6 +21,7 @@ export interface SubstituteFormValue {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    SelectComponent,
   ],
   templateUrl: './substitute-modal.component.html',
 })
@@ -31,7 +33,14 @@ export class SubstituteModalComponent {
   readonly closed = output<void>();
   readonly submitted = output<SubstituteFormValue>();
 
-  private readonly model = signal({ taId: '', changeReason: '' });
+  private readonly model = signal<{ taId: string | null; changeReason: string }>({
+    taId: null,
+    changeReason: '',
+  });
+
+  readonly taOptions = computed(() =>
+    this.tas().map((t) => ({ value: t.id, label: `${t.name} (${t.email})` })),
+  );
 
   readonly substituteForm = form(
     this.model,
@@ -44,7 +53,7 @@ export class SubstituteModalComponent {
       submission: {
         action: async (f) => {
           const v = f().value();
-          this.submitted.emit({ taId: v.taId, changeReason: v.changeReason.trim() });
+          this.submitted.emit({ taId: v.taId ?? '', changeReason: v.changeReason.trim() });
           return undefined;
         },
       },

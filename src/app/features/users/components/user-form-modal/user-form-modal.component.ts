@@ -1,4 +1,4 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import {
   FormField,
   FormRoot,
@@ -13,7 +13,9 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserType } from '../../../../core/auth/user-type';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { Role, User } from '../../models/user.models';
+import { USER_TYPE_OPTIONS } from '../../utils/user-options';
 
 export interface UserFormValue {
   name: string;
@@ -24,20 +26,20 @@ export interface UserFormValue {
   universityCode: string;
 }
 
-// Native <select> values are strings; userType is numeric and converted on submit.
+// userType is numeric (enum) all the way down; app-select carries it typed.
 interface UserFormModel {
   name: string;
   email: string;
   password: string;
-  roleName: string;
-  userType: string;
+  roleName: string | null;
+  userType: UserType;
   universityCode: string;
 }
 
 @Component({
   selector: 'app-user-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, SelectComponent],
   templateUrl: './user-form-modal.component.html',
 })
 export class UserFormModalComponent implements OnInit {
@@ -48,7 +50,11 @@ export class UserFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<UserFormValue>();
 
-  protected readonly UserType = UserType;
+  readonly roleOptions = computed(() =>
+    this.roles().map((r) => ({ value: r.name, label: r.name })),
+  );
+
+  readonly userTypeOptions = USER_TYPE_OPTIONS;
 
   private readonly isEditing = signal(false);
 
@@ -56,8 +62,8 @@ export class UserFormModalComponent implements OnInit {
     name: '',
     email: '',
     password: '',
-    roleName: '',
-    userType: String(UserType.Student),
+    roleName: null,
+    userType: UserType.Student,
     universityCode: '',
   });
 
@@ -78,7 +84,7 @@ export class UserFormModalComponent implements OnInit {
       // University code is mandatory for students (backend rule).
       applyWhen(
         p.universityCode,
-        ({ valueOf }) => valueOf(p.userType) === String(UserType.Student),
+        ({ valueOf }) => valueOf(p.userType) === UserType.Student,
         (c) => {
           required(c);
         },
@@ -98,8 +104,8 @@ export class UserFormModalComponent implements OnInit {
             name: v.name,
             email: v.email,
             password: v.password,
-            roleName: v.roleName,
-            userType: Number(v.userType) as UserType,
+            roleName: v.roleName ?? '',
+            userType: v.userType,
             universityCode: v.universityCode,
           });
           return undefined;
@@ -111,7 +117,7 @@ export class UserFormModalComponent implements OnInit {
   ngOnInit() {
     const editing = this.editing();
     // Default role comes from the live roles list, never a hardcoded name.
-    const fallbackRole = this.roles()[0]?.name ?? '';
+    const fallbackRole = this.roles()[0]?.name ?? null;
     if (editing) {
       this.isEditing.set(true);
       this.model.set({
@@ -119,14 +125,14 @@ export class UserFormModalComponent implements OnInit {
         email: editing.email,
         password: '',
         roleName: editing.roles[0] ?? fallbackRole,
-        userType: String(editing.userType ?? UserType.None),
+        userType: editing.userType ?? UserType.None,
         universityCode: editing.universityCode ?? '',
       });
     } else {
       this.model.update((m) => ({
         ...m,
         roleName: fallbackRole,
-        userType: String(UserType.Student),
+        userType: UserType.Student,
       }));
     }
   }

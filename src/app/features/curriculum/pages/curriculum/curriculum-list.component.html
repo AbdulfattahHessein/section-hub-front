@@ -15,16 +15,13 @@
     </button>
   </div>
 
-  <select
-    [value]="filterOfferingId()"
-    (change)="onFilterOffering($any($event.target).value)"
-    class="select w-full mb-4 max-w-sm"
-  >
-    <option value="">{{ 'curriculum.selectOffering' | translate }}</option>
-    @for (o of offerings(); track o.id) {
-      <option [value]="o.id">{{ offeringLabel(o) }}</option>
-    }
-  </select>
+  <app-select
+    class="mb-4 w-full max-w-sm"
+    [options]="offeringOptions()"
+    [multiple]="false"
+    [(value)]="filterOfferingId"
+    [placeholder]="'curriculum.selectOffering' | translate"
+  />
 
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
@@ -60,7 +57,7 @@
 
 @if (modal() === 'week') {
   <app-week-form-modal
-    [defaultOfferingId]="filterOfferingId()"
+    [defaultOfferingId]="filterOfferingId() ?? ''"
     [defaultWeekNumber]="nextWeekNumber()"
     [editing]="editingWeek()"
     [saving]="saving()"

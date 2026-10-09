@@ -1,24 +1,16 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
-import { Slot, WeekDays } from '../../models/section.models';
+import { Slot } from '../../models/section.models';
 
 export interface SlotFormValue {
   venueId: string;
   dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-}
-
-// Native <select> values are strings; dayOfWeek is numeric and converted on submit.
-interface SlotFormModel {
-  venueId: string;
-  dayOfWeek: string;
   startTime: string;
   endTime: string;
 }
@@ -32,7 +24,7 @@ interface SlotFormModel {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
-    WeekdayPipe,
+    SelectComponent,
   ],
   templateUrl: './slot-form-modal.component.html',
 })
@@ -44,11 +36,28 @@ export class SlotFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<SlotFormValue>();
 
-  protected readonly weekDays = WeekDays;
+  readonly venueOptions = computed(() =>
+    this.venues().map((v) => ({ value: v.id, label: v.name })),
+  );
 
-  private readonly model = signal<SlotFormModel>({
-    venueId: '',
-    dayOfWeek: '6',
+  readonly dayOptions = [
+    { value: 0, label: 'Sunday', labelKey: 'days.sunday' },
+    { value: 1, label: 'Monday', labelKey: 'days.monday' },
+    { value: 2, label: 'Tuesday', labelKey: 'days.tuesday' },
+    { value: 3, label: 'Wednesday', labelKey: 'days.wednesday' },
+    { value: 4, label: 'Thursday', labelKey: 'days.thursday' },
+    { value: 5, label: 'Friday', labelKey: 'days.friday' },
+    { value: 6, label: 'Saturday', labelKey: 'days.saturday' },
+  ];
+
+  private readonly model = signal<{
+    venueId: string | null;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+  }>({
+    venueId: null,
+    dayOfWeek: 6,
     startTime: '10:00',
     endTime: '12:00',
   });
@@ -66,12 +75,7 @@ export class SlotFormModalComponent implements OnInit {
       submission: {
         action: async () => {
           const v = this.model();
-          this.submitted.emit({
-            venueId: v.venueId,
-            dayOfWeek: Number(v.dayOfWeek),
-            startTime: v.startTime,
-            endTime: v.endTime,
-          });
+          this.submitted.emit({ ...v, venueId: v.venueId ?? '' });
           return undefined;
         },
       },
@@ -83,7 +87,7 @@ export class SlotFormModalComponent implements OnInit {
     if (editing) {
       this.model.set({
         venueId: editing.venueId,
-        dayOfWeek: String(editing.dayOfWeek),
+        dayOfWeek: editing.dayOfWeek,
         startTime: editing.startTime.slice(0, 5),
         endTime: editing.endTime.slice(0, 5),
       });

@@ -1,10 +1,11 @@
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
@@ -21,6 +22,7 @@ import { SectionsService } from '../../services/sections.service';
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    SelectComponent,
   ],
   templateUrl: './section-staff-modal.component.html',
 })
@@ -37,7 +39,14 @@ export class SectionStaffModalComponent implements OnInit {
   protected readonly staff = signal<Section['staff']>([]);
   protected readonly saving = signal(false);
 
-  private readonly model = signal({ taUserId: '', isPrimary: false });
+  private readonly model = signal<{ taUserId: string | null; isPrimary: boolean }>({
+    taUserId: null,
+    isPrimary: false,
+  });
+
+  readonly taOptions = computed(() =>
+    this.tas().map((t) => ({ value: t.id, label: `${t.name} (${t.email})` })),
+  );
 
   readonly assignForm = form(
     this.model,
@@ -51,8 +60,8 @@ export class SectionStaffModalComponent implements OnInit {
           this.saving.set(true);
           try {
             const v = this.model();
-            await lastValueFrom(this.api.assignTA(this.sectionId(), v.taUserId, v.isPrimary));
-            this.assignForm().reset({ taUserId: '', isPrimary: false });
+            await lastValueFrom(this.api.assignTA(this.sectionId(), v.taUserId ?? '', v.isPrimary));
+            this.assignForm().reset({ taUserId: null, isPrimary: false });
             this.refresh();
           } finally {
             this.saving.set(false);

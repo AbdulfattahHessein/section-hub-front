@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -40,7 +40,10 @@ export class CoursesListComponent {
   readonly saving = signal(false);
 
   constructor() {
-    this.load();
+    effect(() => {
+      this.search();
+      untracked(() => this.load());
+    });
   }
 
   load() {
@@ -54,11 +57,6 @@ export class CoursesListComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  onSearch(value: string) {
-    this.search.set(value);
-    this.load();
   }
 
   openCreate() {

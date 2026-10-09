@@ -5,12 +5,12 @@
     <form [formRoot]="substituteForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.substituteTA' | translate }}</label>
-        <select [formField]="substituteForm.taId" class="select w-full">
-          <option value="">{{ 'common.empty' | translate }}</option>
-          @for (t of tas(); track t.id) {
-            <option [value]="t.id">{{ t.name }} ({{ t.email }})</option>
-          }
-        </select>
+        <app-select
+          [formField]="substituteForm.taId"
+          [options]="taOptions()"
+          [multiple]="false"
+          [placeholder]="'sections.substituteTA' | translate"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'sections.reason' | translate }}</label>

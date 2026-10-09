@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
@@ -34,7 +34,7 @@ export class PermissionsListComponent {
   readonly items = signal<Permission[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
-  readonly filterResource = signal('');
+  readonly filterResource = signal<string | null>(null);
 
   readonly resources = computed(() => [...new Set(this.items().map((p) => p.resource))].sort());
 
@@ -43,7 +43,11 @@ export class PermissionsListComponent {
   readonly saving = signal(false);
 
   constructor() {
-    this.load();
+    effect(() => {
+      this.search();
+      this.filterResource();
+      untracked(() => this.load());
+    });
   }
 
   load() {
@@ -53,24 +57,15 @@ export class PermissionsListComponent {
         this.items.set(rows);
         this.loading.set(false);
         // Keep the resource filter valid after reload.
-        if (this.filterResource() && !this.resources().includes(this.filterResource())) {
-          this.filterResource.set('');
+        const fr = this.filterResource();
+        if (fr && !this.resources().includes(fr)) {
+          this.filterResource.set(null);
         }
       },
       error: (err) => {
         this.loading.set(false);
       },
     });
-  }
-
-  onSearch(value: string) {
-    this.search.set(value);
-    this.load();
-  }
-
-  onFilterResource(value: string) {
-    this.filterResource.set(value);
-    this.load();
   }
 
   openEdit(row: Permission) {

@@ -2,18 +2,14 @@
   <input
     type="search"
     [value]="search()"
-    (input)="searchChange.emit($any($event.target).value)"
+    (input)="search.set($any($event.target).value)"
     [placeholder]="'common.search' | translate"
     class="input w-full"
   />
-  <select
-    [value]="filterResource()"
-    (change)="filterResourceChange.emit($any($event.target).value)"
-    class="select w-full"
-  >
-    <option value="">{{ 'roles.allResources' | translate }}</option>
-    @for (r of resources(); track r) {
-      <option [value]="r">{{ r }}</option>
-    }
-  </select>
+  <app-select
+    [options]="resourceOptions()"
+    [multiple]="false"
+    [(value)]="filterResource"
+    [placeholder]="'roles.allResources' | translate"
+  />
 </div>
