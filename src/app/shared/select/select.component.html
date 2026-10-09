@@ -10,13 +10,13 @@
     </label>
   }
 
-  <!-- Select -->
+  <!-- Select Container -->
   <div class="relative w-full">
-    <!-- Trigger (div بدل button عشان نقدر نحط buttons جواه بشكل صحيح) -->
+    <!-- Trigger -->
     <div
       #triggerBtn
       role="combobox"
-      class="input input-bordered flex h-auto min-h-12 w-full items-center justify-between gap-2 px-3 text-start"
+      class="input flex h-auto min-h-10 w-full items-center justify-between gap-2 px-3 text-start"
       [class.cursor-pointer]="!disabled()"
       [class.cursor-not-allowed]="disabled()"
       [class.input-error]="invalid() && touched()"
@@ -27,6 +27,7 @@
       [attr.aria-controls]="opened() ? listboxId : null"
       [attr.aria-activedescendant]="searchable() ? null : activeOptionId()"
       [attr.aria-labelledby]="label() ? labelId : null"
+      [attr.aria-label]="label() ? null : (placeholder() ?? ('common.select' | translate))"
       [attr.aria-required]="required()"
       [attr.aria-disabled]="disabled()"
       [attr.aria-invalid]="invalid()"
@@ -38,7 +39,7 @@
         <!-- Empty -->
         @if (!hasValue()) {
           <span class="text-base-content/50">
-            {{ placeholder() }}
+            {{ placeholder() ?? ('common.select' | translate) }}
           </span>
         }
 
@@ -61,7 +62,7 @@
                 type="button"
                 class="cursor-pointer font-bold leading-none"
                 [disabled]="disabled() || readonly()"
-                [attr.aria-label]="removeText() + ' ' + option.label"
+                [attr.aria-label]="'common.removeItem' | translate: { label: option.label }"
                 (mousedown)="$event.preventDefault()"
                 (click)="$event.stopPropagation(); removeTag(option.value)"
                 (keydown)="$event.stopPropagation()"
@@ -82,7 +83,7 @@
         <button
           type="button"
           class="btn btn-ghost btn-xs btn-circle shrink-0"
-          [attr.aria-label]="clearText()"
+          [attr.aria-label]="clearText() ?? ('common.clear' | translate)"
           (mousedown)="$event.preventDefault()"
           (click)="$event.stopPropagation(); clearFromTrigger()"
           (keydown)="$event.stopPropagation()"
@@ -111,12 +112,13 @@
       <div
         class="absolute start-0 top-full z-50 mt-1 w-full min-w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
         tabindex="-1"
+        (mousemove)="onMouseMove()"
         (keydown)="onPanelKeydown($event)"
       >
         <!-- Search -->
         @if (searchable()) {
           <div class="mb-2">
-            <label class="input input-bordered flex w-full items-center gap-2">
+            <label class="input flex w-full items-center gap-2">
               <svg
                 class="h-4 w-4 opacity-50"
                 viewBox="0 0 24 24"
@@ -138,8 +140,8 @@
                 [attr.aria-expanded]="true"
                 [attr.aria-controls]="listboxId"
                 [attr.aria-activedescendant]="activeOptionId()"
-                [placeholder]="searchPlaceholder()"
-                [attr.aria-label]="searchPlaceholder()"
+                [placeholder]="searchPlaceholder() ?? ('common.search' | translate)"
+                [attr.aria-label]="searchPlaceholder() ?? ('common.search' | translate)"
                 [value]="searchTerm()"
                 (input)="onSearch($any($event.target).value)"
                 (keydown)="onSearchKeydown($event)"
@@ -162,7 +164,7 @@
               (mousedown)="$event.preventDefault()"
               (click)="selectAll()"
             >
-              {{ selectAllText() }}
+              {{ selectAllText() ?? ('common.selectAll' | translate) }}
             </button>
 
             @if (clearable()) {
@@ -173,7 +175,7 @@
                 (mousedown)="$event.preventDefault()"
                 (click)="clear()"
               >
-                {{ clearText() }}
+                {{ clearText() ?? ('common.clear' | translate) }}
               </button>
             }
           </div>
@@ -183,7 +185,7 @@
         @if (loading() && (!remoteSearch() || filteredOptions().length === 0)) {
           <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm">
             <span class="loading loading-spinner loading-sm"></span>
-            <span>{{ loadingText() }}</span>
+            <span>{{ loadingText() ?? ('common.loading' | translate) }}</span>
           </div>
         }
 
@@ -201,14 +203,14 @@
                 type="button"
                 role="option"
                 tabindex="-1"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors hover:bg-base-200"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 py-2 text-start transition-colors hover:bg-base-200"
                 [id]="optionId(index)"
                 [class.bg-base-200]="activeIndex() === index"
                 [class.opacity-50]="option.disabled"
                 [disabled]="option.disabled || disabled() || readonly()"
                 [attr.aria-selected]="isSelected(option.value)"
                 (mousedown)="$event.preventDefault()"
-                (mouseenter)="activeIndex.set(index)"
+                (mouseenter)="onOptionMouseEnter(index)"
                 (click)="selectOption(option)"
               >
                 <!-- Multi Checkbox -->
@@ -252,7 +254,7 @@
             <!-- Empty -->
             @if (filteredOptions().length === 0) {
               <div class="px-3 py-8 text-center text-sm text-base-content/50">
-                {{ noResultsText() }}
+                {{ noResultsText() ?? ('common.noResults' | translate) }}
               </div>
             }
           </div>
@@ -261,21 +263,10 @@
     }
   </div>
 
-  <!-- Validation Errors -->
-  @if (invalid() && touched()) {
-    <div class="mt-1" role="alert">
-      @for (error of errors(); track $index) {
-        <p class="text-sm text-error">
-          {{ error.message }}
-        </p>
-      }
-    </div>
-  }
-
   <!-- Disabled Reasons -->
-  @if (disabled() && disabledReasons().length > 0) {
+  @if (disabled() && disabledReasons!().length > 0) {
     <div class="mt-1">
-      @for (reason of disabledReasons(); track $index) {
+      @for (reason of disabledReasons!(); track $index) {
         <p class="text-xs text-base-content/60">
           {{ reason.message }}
         </p>

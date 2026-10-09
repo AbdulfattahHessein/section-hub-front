@@ -1,4 +1,4 @@
-import { Component, HostListener, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -11,6 +11,7 @@ import {
   OfferingOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { SelectComponent } from '../../../../shared/select/select.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
@@ -29,6 +30,7 @@ import { SectionsService } from '../../services/sections.service';
     TranslatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
+    SelectComponent,
     ViewSwitchComponent,
     SectionTableComponent,
     SectionCardsComponent,
@@ -92,9 +94,9 @@ export class SectionsListComponent {
     });
   }
 
-  offeringLabel(o: OfferingOption) {
-    return `${o.courseCode} ${o.courseTitle}`;
-  }
+  readonly offeringOptions = computed(() =>
+    this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} ${o.courseTitle}` })),
+  );
 
   load() {
     this.loading.set(true);
@@ -110,8 +112,8 @@ export class SectionsListComponent {
     });
   }
 
-  onFilterOffering(value: string) {
-    this.filterOfferingId.set(value);
+  onFilterOffering(value: string | string[] | null) {
+    this.filterOfferingId.set(Array.isArray(value) ? '' : (value ?? ''));
     this.load();
   }
 

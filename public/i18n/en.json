@@ -92,7 +92,12 @@
     "loading": "Loading...",
     "confirmDelete": "Confirm delete?",
     "confirmYes": "Yes, delete",
-    "total": "Total"
+    "total": "Total",
+    "select": "Select...",
+    "noResults": "No results found",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "removeItem": "Remove {{label}}"
   },
   "academic": {
     "title": "Academic",

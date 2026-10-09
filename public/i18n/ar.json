@@ -92,7 +92,12 @@
     "loading": "جاري التحميل...",
     "confirmDelete": "تأكيد الحذف؟",
     "confirmYes": "نعم، احذف",
-    "total": "الإجمالي"
+    "total": "الإجمالي",
+    "select": "اختر...",
+    "noResults": "لا توجد نتائج",
+    "selectAll": "تحديد الكل",
+    "clear": "مسح",
+    "removeItem": "إزالة {{label}}"
   },
   "academic": {
     "title": "الشؤون الأكاديمية",
