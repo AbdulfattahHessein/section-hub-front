@@ -27,6 +27,9 @@ export interface SelectOption<T> {
   disabled?: boolean;
 }
 
+/** القيمة حسب وضع الاختيار: مفرد `T | null` أو متعدد `T[]`. */
+export type SelectValue<T, M extends boolean = false> = M extends true ? T[] : T | null;
+
 let nextSelectId = 0;
 
 @Component({
@@ -37,7 +40,9 @@ let nextSelectId = 0;
   styles: ':host { display: block; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
+export class SelectComponent<T, M extends boolean = false>
+  implements FormValueControl<SelectValue<T, M>>
+{
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchSubject = new Subject<string>();
@@ -62,7 +67,9 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   // Signal Forms
   // ============================================================
 
-  readonly value = model<T | T[] | null>(null);
+  // M يُستنتج من `multiple` فقط (NoInfer يمنع الاستنتاج من `value`).
+  // اكتب `[multiple]="false"` صريحاً عشان الـ value تبقى `T | null`.
+  readonly value = model<SelectValue<T, NoInfer<M>>>(null as SelectValue<T, M>);
   readonly disabled = input(false);
   readonly readonly = input(false);
   readonly touched = input(false);
@@ -70,7 +77,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   readonly disabledReasons = input<readonly WithOptionalFieldTree<DisabledReason>[]>([]);
   readonly required = input(false);
   readonly touch = output<void>();
-  private readonly initialValue: T | T[] | null = this.value();
+  private readonly initialValue: SelectValue<T, M> = this.value();
 
   focus(): void {
     if (this.disabled()) {
@@ -84,8 +91,8 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
     }
   }
 
-  reset(value?: T | T[] | null): void {
-    const fallback = this.multiple() ? [] : null;
+  reset(value?: SelectValue<T, M>): void {
+    const fallback = (this.multiple() ? [] : null) as SelectValue<T, M>;
     const nextVal = value !== undefined ? value : (this.initialValue ?? fallback);
 
     this.value.set(nextVal);
@@ -102,7 +109,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   // ============================================================
 
   readonly options = input.required<readonly SelectOption<T>[]>();
-  readonly multiple = input(false);
+  readonly multiple = input<M>(false as M);
   readonly searchable = input(true);
   readonly clearable = input(true);
   readonly selectAllEnabled = input(true);
@@ -193,7 +200,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
   });
 
   readonly selectedValues = computed<T[]>(() => {
-    const value = this.value();
+    const value = this.value() as T | T[] | null;
 
     if (value === null || value === undefined) {
       return [];
@@ -326,7 +333,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
       return;
     }
 
-    this.value.set(option.value);
+    this.value.set(option.value as SelectValue<T, M>);
     this.close();
   }
 
@@ -342,7 +349,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
       ? current.filter((item) => !this.isEqual(item, value))
       : [...current, value];
 
-    this.value.set(next);
+    this.value.set(next as SelectValue<T, M>);
   }
 
   removeTag(value: T): void {
@@ -359,7 +366,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
       return;
     }
 
-    this.value.set(this.multiple() ? [] : null);
+    this.value.set((this.multiple() ? [] : null) as SelectValue<T, M>);
   }
 
   clearFromTrigger(): void {
@@ -376,7 +383,7 @@ export class SelectComponent<T> implements FormValueControl<T | T[] | null> {
       .filter((option) => !option.disabled && !this.isSelected(option.value))
       .map((option) => option.value);
 
-    this.value.set([...this.selectedValues(), ...toAdd]);
+    this.value.set([...this.selectedValues(), ...toAdd] as SelectValue<T, M>);
   }
 
   // ============================================================

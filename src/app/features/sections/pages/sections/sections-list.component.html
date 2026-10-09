@@ -20,8 +20,9 @@
   <app-select
     class="mb-4 w-full max-w-sm"
     [options]="offeringOptions()"
-    [value]="filterOfferingId() || null"
-    (valueChange)="onFilterOffering($event)"
+    [multiple]="false"
+    [(value)]="filterOfferingId"
+    (valueChange)="load()"
     [placeholder]="'sections.allOfferings' | translate"
   />
 
@@ -58,7 +59,7 @@
 @if (showModal()) {
   <app-section-form-modal
     [offerings]="offerings()"
-    [defaultOfferingId]="filterOfferingId()"
+    [defaultOfferingId]="filterOfferingId() ?? ''"
     [editing]="editing()"
     [saving]="saving()"
     (closed)="closeModal()"

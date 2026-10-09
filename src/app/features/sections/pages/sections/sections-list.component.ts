@@ -51,7 +51,7 @@ export class SectionsListComponent {
   readonly offerings = signal<OfferingOption[]>([]);
   readonly tas = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
-  readonly filterOfferingId = signal('');
+  readonly filterOfferingId = signal<string | null>(null);
   readonly showModal = signal(false);
   readonly editing = signal<Section | null>(null);
   readonly saving = signal(false);
@@ -110,11 +110,6 @@ export class SectionsListComponent {
         this.loading.set(false);
       },
     });
-  }
-
-  onFilterOffering(value: string | string[] | null) {
-    this.filterOfferingId.set(Array.isArray(value) ? '' : (value ?? ''));
-    this.load();
   }
 
   openCreate() {
