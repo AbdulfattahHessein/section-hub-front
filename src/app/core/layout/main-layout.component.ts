@@ -85,6 +85,11 @@ export class MainLayoutComponent {
           perm: AppPermissions.sessionsView,
         },
         {
+          labelKey: 'timetable.title',
+          route: '/sections/timetable',
+          perm: AppPermissions.slotsView,
+        },
+        {
           labelKey: 'sections.teachingLoad',
           route: '/sections/teaching-load',
           perm: AppPermissions.teachingLoadView,

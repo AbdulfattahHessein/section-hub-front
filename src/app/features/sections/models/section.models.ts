@@ -96,6 +96,85 @@ export interface Session {
   changeReason?: string | null;
 }
 
+export interface TaScheduleRow {
+  sectionId: string;
+  sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
+  venueId: string;
+  venueName: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isPrimary: boolean;
+  isActual: boolean;
+  sessionStatus?: SessionStatus | null;
+  date?: string | null;
+}
+
+export interface VenueScheduleRow {
+  sectionId: string;
+  sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
+  taId: string;
+  taName: string;
+  isPrimary: boolean;
+  venueId: string;
+  venueName: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActual: boolean;
+  sessionStatus?: SessionStatus | null;
+  date?: string | null;
+}
+
+export interface FreeVenue {
+  id: string;
+  name: string;
+  venueType: number;
+  capacity: number;
+  building?: string | null;
+  floor?: string | null;
+}
+
+export interface StudentScheduleRow {
+  sectionId: string;
+  sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
+  venueId: string;
+  venueName: string;
+  taName: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActual: boolean;
+  sessionStatus?: SessionStatus | null;
+  date?: string | null;
+}
+
+export interface LiveCourseRow {
+  courseId: string;
+  courseCode: string;
+  courseTitle: string;
+  courseOfferingId: string;
+  sectionId: string;
+  sectionNumber: string;
+  venueId: string;
+  venueName: string;
+  taId: string;
+  taName: string;
+  isPrimary: boolean;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActual: boolean;
+  sessionStatus?: SessionStatus | null;
+  date?: string | null;
+}
+
 export interface RosterEntry {
   studentId: string;
   name: string;

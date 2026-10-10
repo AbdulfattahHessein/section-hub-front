@@ -1,0 +1,58 @@
+<div class="mb-2 rounded-box border border-base-200 bg-base-200/40 p-3">
+  <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <fieldset class="fieldset">
+      <label class="label">{{ 'timetable.venue' | translate }}</label>
+      <app-select
+        class="w-full"
+        [options]="venueOptions()"
+        [multiple]="false"
+        [(value)]="selectedVenueId"
+        [placeholder]="'timetable.venuePlaceholder' | translate"
+      />
+    </fieldset>
+    <app-time-fields [(filter)]="filter" />
+    <app-timetable-actions
+      [searchDisabled]="!selectedVenueId()"
+      (now)="setNow()"
+      (cleared)="filter.set(freshFilter())"
+      (search)="search()"
+    />
+  </div>
+  <p class="mt-2 text-xs opacity-60">{{ 'timetable.dateOverridesHint' | translate }}</p>
+</div>
+<app-search-results [loading]="loading()" [searched]="searched()" [count]="rows().length">
+  <div class="overflow-x-auto rounded-box border border-base-200">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>{{ 'timetable.day' | translate }}</th>
+          <th>{{ 'timetable.time' | translate }}</th>
+          <th>{{ 'timetable.taColumn' | translate }}</th>
+          <th>{{ 'timetable.section' | translate }}</th>
+          <th>{{ 'timetable.course' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.sectionId + r.taId + r.dayOfWeek + r.startTime) {
+          <tr>
+            <td>{{ dayKey(r.dayOfWeek) | translate }}</td>
+            <td dir="ltr" class="whitespace-nowrap">
+              {{ shortTime(r.startTime) }} – {{ shortTime(r.endTime) }}
+            </td>
+            <td>{{ r.taName }}</td>
+            <td>{{ r.sectionNumber }}</td>
+            <td>{{ r.courseCode }} — {{ r.courseTitle }}</td>
+            <td>
+              <app-status-badges
+                [isPrimary]="r.isPrimary"
+                [isActual]="r.isActual"
+                [sessionStatus]="r.sessionStatus"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-search-results>

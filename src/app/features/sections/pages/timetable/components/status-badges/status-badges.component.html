@@ -1,0 +1,16 @@
+<span class="flex flex-wrap gap-1">
+  @if (isPrimary()) {
+    <span class="badge badge-soft badge-primary badge-xs">{{
+      'timetable.primary' | translate
+    }}</span>
+  }
+  @if (isActual()) {
+    <span class="badge badge-soft badge-success badge-xs">
+      {{ sessionStatus() | sessionStatus | translate }}
+    </span>
+  } @else {
+    <span class="badge badge-soft badge-neutral badge-xs">{{
+      'timetable.scheduled' | translate
+    }}</span>
+  }
+</span>

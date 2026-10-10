@@ -1,0 +1,4 @@
+/* Unselected toggle pills keep their soft look, with a visible border. */
+.pill.btn-soft {
+  border-color: var(--color-base-300);
+}

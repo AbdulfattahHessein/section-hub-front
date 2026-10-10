@@ -1,0 +1,69 @@
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
+import type { LiveCourseRow } from '../../../../models/section.models';
+import { TimetableService } from '../../../../services/timetable.service';
+import {
+  applyNowFilter,
+  dayKey as dayKeyFn,
+  emptyTimeFilter,
+  shortTime as shortTimeFn,
+  toTimetableFilter,
+} from '../../timetable.helpers';
+import { SearchResultsComponent } from '../../components/search-results/search-results.component';
+import { StatusBadgesComponent } from '../../components/status-badges/status-badges.component';
+import { TimeFieldsComponent } from '../../components/time-fields/time-fields.component';
+import { TimetableActionsComponent } from '../../components/timetable-actions/timetable-actions.component';
+
+@Component({
+  selector: 'app-live-tab',
+  imports: [
+    TranslatePipe,
+    TimeFieldsComponent,
+    TimetableActionsComponent,
+    SearchResultsComponent,
+    StatusBadgesComponent,
+  ],
+  templateUrl: './live-tab.component.html',
+})
+export class LiveTabComponent {
+  private readonly api = inject(TimetableService);
+  private readonly academic = inject(AcademicContextService);
+
+  readonly filter = signal(emptyTimeFilter());
+  readonly rows = signal<LiveCourseRow[]>([]);
+  readonly loading = signal(false);
+  readonly searched = signal(false);
+
+  protected readonly dayKey = dayKeyFn;
+  protected readonly shortTime = shortTimeFn;
+  protected readonly freshFilter = emptyTimeFilter;
+
+  constructor() {
+    effect(() => {
+      this.academic.termId();
+      if (!this.searched()) return;
+      untracked(() => this.search());
+    });
+  }
+
+  setNow() {
+    this.filter.set(applyNowFilter());
+    this.search();
+  }
+
+  search() {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.api
+      .liveCourses(toTimetableFilter(this.filter(), this.academic.termId() || undefined))
+      .subscribe({
+        next: (rows) => {
+          this.rows.set(rows);
+          this.loading.set(false);
+          this.searched.set(true);
+        },
+        error: () => this.loading.set(false),
+      });
+  }
+}

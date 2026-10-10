@@ -1,0 +1,53 @@
+<fieldset class="fieldset">
+  <label class="label">{{ 'timetable.day' | translate }}</label>
+  <app-select
+    class="w-full"
+    [options]="dayOptions"
+    [multiple]="false"
+    [searchable]="false"
+    [value]="filter().day"
+    (valueChange)="filter.update((f) => ({ ...f, day: $event }))"
+    [placeholder]="'timetable.allDays' | translate"
+  />
+</fieldset>
+<fieldset class="fieldset">
+  <label class="label">{{ 'timetable.date' | translate }}</label>
+  <input
+    type="date"
+    class="input w-full"
+    [value]="filter().date"
+    (input)="setDate($any($event.target).value)"
+  />
+</fieldset>
+<fieldset class="fieldset">
+  <label class="label">{{ 'timetable.timePoint' | translate }}</label>
+  <input
+    type="time"
+    class="input w-full text-left"
+    dir="ltr"
+    [value]="filter().pointTime"
+    (input)="setPoint($any($event.target).value)"
+  />
+</fieldset>
+<div class="grid grid-cols-2 gap-2">
+  <fieldset class="fieldset">
+    <label class="label">{{ 'timetable.start' | translate }}</label>
+    <input
+      type="time"
+      class="input w-full text-left"
+      dir="ltr"
+      [value]="filter().startTime"
+      (input)="setStart($any($event.target).value)"
+    />
+  </fieldset>
+  <fieldset class="fieldset">
+    <label class="label">{{ 'timetable.end' | translate }}</label>
+    <input
+      type="time"
+      class="input w-full text-left"
+      dir="ltr"
+      [value]="filter().endTime"
+      (input)="setEnd($any($event.target).value)"
+    />
+  </fieldset>
+</div>

@@ -1,0 +1,13 @@
+@if (loading()) {
+  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+    <span class="loading loading-spinner loading-sm"></span
+    ><span>{{ 'common.loading' | translate }}</span>
+  </p>
+} @else if (!searched()) {
+  <p class="py-10 text-center text-sm opacity-60">{{ 'timetable.searchHint' | translate }}</p>
+} @else if (count() === 0) {
+  <p class="py-10 text-center text-sm opacity-60">{{ 'common.empty' | translate }}</p>
+} @else {
+  <p class="mb-2 text-xs opacity-60">{{ 'common.total' | translate }}: {{ count() }}</p>
+  <ng-content />
+}

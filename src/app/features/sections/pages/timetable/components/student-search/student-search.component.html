@@ -1,0 +1,69 @@
+<div class="relative w-full" id="student-search-root">
+  @if (pickedStudent(); as picked) {
+    <div class="input flex w-full cursor-default items-center justify-between gap-2">
+      <span class="min-w-0 flex-1 truncate">{{ studentLabel(picked) }}</span>
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs btn-circle shrink-0"
+        [attr.aria-label]="'common.clear' | translate"
+        (click)="clearPickedStudent()"
+      >
+        <svg
+          class="h-3.5 w-3.5 opacity-60"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  } @else {
+    <input
+      type="search"
+      class="input w-full"
+      [placeholder]="'timetable.studentPlaceholder' | translate"
+      [value]="studentSearch()"
+      (input)="onStudentSearchInput($any($event.target).value)"
+      (keydown)="onStudentKeydown($event)"
+      (focus)="studentMenuOpen.set(studentSearch().trim().length > 0)"
+    />
+    @if (studentMenuOpen()) {
+      <div class="absolute inset-x-0 top-full z-30 mt-1 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
+        @if (studentsLoading()) {
+          <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm">
+            <span class="loading loading-spinner loading-sm"></span>
+            <span>{{ 'common.loading' | translate }}</span>
+          </div>
+        } @else {
+          <div class="max-h-64 overflow-y-auto" role="listbox">
+            @for (s of students(); track s.id; let i = $index) {
+              <button
+                type="button"
+                role="option"
+                tabindex="-1"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 py-2 text-start text-sm transition-colors hover:bg-base-200"
+                [class.bg-base-200]="activeStudentIndex() === i"
+                (mouseenter)="activeStudentIndex.set(i)"
+                (click)="pickStudent(s)"
+              >
+                <span class="min-w-0 flex-1 truncate">{{ s.name }}</span>
+                <span class="shrink-0 text-xs opacity-60">{{
+                  s.universityCode || s.email
+                }}</span>
+              </button>
+            }
+            @if (students().length === 0) {
+              <div class="px-3 py-8 text-center text-sm text-base-content/50">
+                {{ 'common.noResults' | translate }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

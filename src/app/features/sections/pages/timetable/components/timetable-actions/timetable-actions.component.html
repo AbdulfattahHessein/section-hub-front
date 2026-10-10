@@ -1,0 +1,23 @@
+<div class="fieldset">
+  <span class="label" aria-hidden="true">&nbsp;</span>
+  <div class="flex min-h-10 flex-wrap items-end gap-2">
+    <button type="button" class="btn btn-soft flex-1 border-base-300" (click)="now.emit()">
+      {{ 'timetable.now' | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-ghost flex-1 border-base-300"
+      (click)="cleared.emit()"
+    >
+      {{ 'timetable.clearTime' | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary flex-1"
+      [disabled]="searchDisabled()"
+      (click)="search.emit()"
+    >
+      {{ 'timetable.search' | translate }}
+    </button>
+  </div>
+</div>

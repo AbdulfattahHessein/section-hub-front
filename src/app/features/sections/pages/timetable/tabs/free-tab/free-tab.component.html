@@ -1,0 +1,129 @@
+<div class="mb-2 rounded-box border border-base-200 bg-base-200/40 p-3">
+  <div class="grid gap-3 lg:grid-cols-2">
+    <fieldset class="fieldset">
+      <label class="label">{{ 'timetable.daysLabel' | translate }}</label>
+      <div class="flex flex-wrap gap-1.5">
+        @for (d of weekDays; track d) {
+          <button
+            type="button"
+            class="btn btn-sm pill"
+            [class.btn-primary]="freeDays().includes(d)"
+            [class.btn-soft]="!freeDays().includes(d)"
+            (click)="toggleFreeDay(d)"
+          >
+            {{ dayKey(d) | translate }}
+          </button>
+        }
+      </div>
+    </fieldset>
+    <fieldset class="fieldset">
+      <label class="label">{{ 'timetable.type' | translate }}</label>
+      <div class="flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          class="btn btn-sm pill"
+          [class.btn-primary]="freeType() === null"
+          [class.btn-soft]="freeType() !== null"
+          (click)="freeType.set(null)"
+        >
+          {{ 'timetable.allTypes' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm pill"
+          [class.btn-primary]="freeType() === 1"
+          [class.btn-soft]="freeType() !== 1"
+          (click)="freeType.set(1)"
+        >
+          {{ 'venues.lab' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm pill"
+          [class.btn-primary]="freeType() === 2"
+          [class.btn-soft]="freeType() !== 2"
+          (click)="freeType.set(2)"
+        >
+          {{ 'venues.lectureHall' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm pill"
+          [class.btn-primary]="freeType() === 3"
+          [class.btn-soft]="freeType() !== 3"
+          (click)="freeType.set(3)"
+        >
+          {{ 'venues.classroom' | translate }}
+        </button>
+      </div>
+    </fieldset>
+  </div>
+  <div class="mt-2 grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <fieldset class="fieldset">
+      <label class="label">{{ 'timetable.start' | translate }}</label>
+      <input
+        type="time"
+        class="input w-full text-left"
+        dir="ltr"
+        [value]="freeStart()"
+        (input)="freeStart.set($any($event.target).value)"
+      />
+    </fieldset>
+    <fieldset class="fieldset">
+      <label class="label">{{ 'timetable.end' | translate }}</label>
+      <input
+        type="time"
+        class="input w-full text-left"
+        dir="ltr"
+        [value]="freeEnd()"
+        (input)="freeEnd.set($any($event.target).value)"
+      />
+    </fieldset>
+    <fieldset class="fieldset">
+      <label class="label">{{ 'timetable.minCapacity' | translate }}</label>
+      <input
+        type="number"
+        min="0"
+        class="input w-full text-left"
+        dir="ltr"
+        [value]="freeMinCapacity()"
+        (input)="freeMinCapacity.set($any($event.target).value)"
+      />
+    </fieldset>
+    <div class="fieldset">
+      <span class="label" aria-hidden="true">&nbsp;</span>
+      <button
+        type="button"
+        class="btn btn-primary w-full"
+        [disabled]="freeDays().length === 0 || !freeStart() || !freeEnd()"
+        (click)="search()"
+      >
+        {{ 'timetable.search' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+<app-search-results [loading]="loading()" [searched]="searched()" [count]="rows().length">
+  <div class="overflow-x-auto rounded-box border border-base-200">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>{{ 'timetable.venue' | translate }}</th>
+          <th>{{ 'timetable.type' | translate }}</th>
+          <th>{{ 'timetable.capacity' | translate }}</th>
+          <th>{{ 'timetable.building' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of rows(); track v.id) {
+          <tr>
+            <td>{{ v.name }}</td>
+            <td>{{ venueTypeKey(v.venueType) | translate }}</td>
+            <td>{{ v.capacity }}</td>
+            <td>{{ v.building ?? '—' }} / {{ v.floor ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-search-results>
