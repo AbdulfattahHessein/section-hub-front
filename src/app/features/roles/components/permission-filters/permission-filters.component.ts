@@ -1,12 +1,11 @@
 import { Component, computed, input, model } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SelectComponent } from '../../../../shared/select/select.component';
-import { SearchClearDirective } from '../../../../shared/search-clear/search-clear.directive';
 
 @Component({
   selector: 'app-permission-filters',
 
-  imports: [TranslatePipe, SelectComponent, SearchClearDirective],
+  imports: [TranslatePipe, SelectComponent],
   templateUrl: './permission-filters.component.html',
 })
 export class PermissionFiltersComponent {

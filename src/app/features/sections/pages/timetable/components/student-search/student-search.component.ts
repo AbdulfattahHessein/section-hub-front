@@ -5,7 +5,6 @@ import {
   type PersonOption,
 } from '../../../../../../core/lookup/lookup.service';
 import { UserType } from '../../../../../../core/auth/user-type';
-import { SearchClearDirective } from '../../../../../../shared/search-clear/search-clear.directive';
 
 /**
  * Server-side student search (no preload — students can be thousands).
@@ -13,7 +12,7 @@ import { SearchClearDirective } from '../../../../../../shared/search-clear/sear
  */
 @Component({
   selector: 'app-student-search',
-  imports: [TranslatePipe, SearchClearDirective],
+  imports: [TranslatePipe],
   templateUrl: './student-search.component.html',
 })
 export class StudentSearchComponent {

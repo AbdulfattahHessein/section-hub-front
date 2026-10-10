@@ -4,7 +4,6 @@ import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { SearchClearDirective } from '../../../../shared/search-clear/search-clear.directive';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { YearCardsComponent } from '../../components/year-cards/year-cards.component';
 import {
@@ -22,7 +21,6 @@ import { AcademicYearsService } from '../../services/academic-years.service';
     TranslatePipe,
     HasPermissionDirective,
     ViewSwitchComponent,
-    SearchClearDirective,
     YearTableComponent,
     YearCardsComponent,
     YearFormModalComponent,

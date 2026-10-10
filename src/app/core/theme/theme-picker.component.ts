@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { SearchClearDirective } from '../../shared/search-clear/search-clear.directive';
 import { ThemeCardComponent } from './theme-card.component';
 import { BUILTIN_THEMES } from './theme.registry';
 import { ThemeService } from './theme.service';
@@ -12,7 +11,7 @@ import { ThemeService } from './theme.service';
  */
 @Component({
   selector: 'app-theme-picker',
-  imports: [TranslatePipe, ThemeCardComponent, SearchClearDirective],
+  imports: [TranslatePipe, ThemeCardComponent],
   templateUrl: './theme-picker.component.html',
 })
 export class ThemePickerComponent {

@@ -191,11 +191,6 @@ body {
   background: color-mix(in oklab, var(--color-primary) 7%, transparent);
 }
 
-/* Search inputs use our own clear button (SearchClearDirective) everywhere. */
-input[type='search']::-webkit-search-cancel-button {
-  display: none;
-}
-
 /* Unlayered focus ring (theme-adaptive): the old branded glow on fields.
    Note: Chrome drops :focus while a native <select> popup is open
    (it matches :open instead), so both are covered. */

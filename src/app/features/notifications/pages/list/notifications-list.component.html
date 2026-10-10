@@ -13,15 +13,13 @@
     </button>
   </div>
 
-  <div class="mb-4 max-w-sm">
-    <input
-      type="search"
-      [value]="search()"
-      (input)="search.set($any($event.target).value)"
-      [placeholder]="'common.search' | translate"
-      class="input w-full mb-4 max-w-sm"
-    />
-  </div>
+  <input
+    type="search"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+    [placeholder]="'common.search' | translate"
+    class="input w-full mb-4 max-w-sm"
+  />
 
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">

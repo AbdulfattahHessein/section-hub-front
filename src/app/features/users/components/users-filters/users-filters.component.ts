@@ -2,13 +2,12 @@ import { Component, computed, input, model } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserType } from '../../../../core/auth/user-type';
 import { SelectComponent } from '../../../../shared/select/select.component';
-import { SearchClearDirective } from '../../../../shared/search-clear/search-clear.directive';
 import { Role } from '../../models/user.models';
 import { ACTIVE_OPTIONS, USER_TYPE_OPTIONS } from '../../utils/user-options';
 
 @Component({
   selector: 'app-users-filters',
-  imports: [TranslatePipe, SelectComponent, SearchClearDirective],
+  imports: [TranslatePipe, SelectComponent],
   templateUrl: './users-filters.component.html',
 })
 export class UsersFiltersComponent {

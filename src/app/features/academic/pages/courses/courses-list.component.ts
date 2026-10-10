@@ -3,7 +3,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { SearchClearDirective } from '../../../../shared/search-clear/search-clear.directive';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { CourseCardsComponent } from '../../components/course-cards/course-cards.component';
 import {
@@ -21,7 +20,6 @@ import { CoursesService } from '../../services/courses.service';
     TranslatePipe,
     HasPermissionDirective,
     ViewSwitchComponent,
-    SearchClearDirective,
     CourseTableComponent,
     CourseCardsComponent,
     CourseFormModalComponent,

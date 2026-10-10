@@ -3,7 +3,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { SearchClearDirective } from '../../../../shared/search-clear/search-clear.directive';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { RoleCardsComponent } from '../../components/role-cards/role-cards.component';
 import {
@@ -22,7 +21,6 @@ import { RolesManageService } from '../../services/roles-manage.service';
     TranslatePipe,
     HasPermissionDirective,
     ViewSwitchComponent,
-    SearchClearDirective,
     RoleTableComponent,
     RoleCardsComponent,
     RoleFormModalComponent,

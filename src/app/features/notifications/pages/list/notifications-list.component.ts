@@ -4,7 +4,6 @@ import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { PagerComponent } from '../../../../shared/pager/pager.component';
-import { SearchClearDirective } from '../../../../shared/search-clear/search-clear.directive';
 import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
 import { NotificationItem } from '../../models/notification.models';
 import { NotificationsService } from '../../services/notifications.service';
@@ -12,7 +11,7 @@ import { NotificationsService } from '../../services/notifications.service';
 @Component({
   selector: 'app-notifications-list',
 
-  imports: [TranslatePipe, HasPermissionDirective, NotificationListComponent, PagerComponent, SearchClearDirective],
+  imports: [TranslatePipe, HasPermissionDirective, NotificationListComponent, PagerComponent],
   templateUrl: './notifications-list.component.html',
 })
 export class NotificationsListComponent {
