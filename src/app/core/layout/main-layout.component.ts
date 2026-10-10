@@ -8,6 +8,7 @@ import { HasPermissionDirective } from '../auth/has-permission.directive';
 import { AppPermissions } from '../auth/permissions';
 import { LanguageService } from '../i18n/language.service';
 import { SelectComponent } from '../../shared/select/select.component';
+import { ThemePickerComponent } from '../theme/theme-picker.component';
 import { ThemeService } from '../theme/theme.service';
 import { academicYearSelectOption, termSelectOption } from '../../features/academic/utils/academic-options';
 
@@ -27,7 +28,15 @@ interface NavGroup {
 @Component({
   selector: 'app-main-layout',
 
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, HasPermissionDirective, SelectComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslatePipe,
+    HasPermissionDirective,
+    SelectComponent,
+    ThemePickerComponent,
+  ],
   templateUrl: './main-layout.component.html',
 })
 export class MainLayoutComponent {

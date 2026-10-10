@@ -4,20 +4,20 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
-import { ResourceType, TargetAudience, WeekResource } from '../../models/curriculum.models';
+import { ResourceType, WeekResource } from '../../models/curriculum.models';
 
 export interface ResourceFormValue {
   title: string;
   resourceType: ResourceType;
   url: string;
-  targetAudience: TargetAudience;
+  isPublic: boolean;
 }
 
 interface ResourceFormModel {
   title: string;
   resourceType: ResourceType;
   url: string;
-  targetAudience: TargetAudience;
+  isPublic: boolean;
 }
 
 @Component({
@@ -48,20 +48,16 @@ export class ResourceFormModalComponent implements OnInit {
     { value: ResourceType.Other, label: 'Other', labelKey: 'curriculum.other' },
   ];
 
-  protected readonly audienceOptions: readonly SelectOption<TargetAudience>[] = [
-    { value: TargetAudience.All, label: 'Everyone', labelKey: 'curriculum.forAll' },
-    {
-      value: TargetAudience.InstructorsOnly,
-      label: 'Instructors only',
-      labelKey: 'curriculum.instructorsOnly',
-    },
+  protected readonly visibilityOptions: readonly SelectOption<boolean>[] = [
+    { value: true, label: 'Public', labelKey: 'curriculum.public' },
+    { value: false, label: 'Private', labelKey: 'curriculum.private' },
   ];
 
   private readonly model = signal<ResourceFormModel>({
     title: '',
     resourceType: ResourceType.Pdf,
     url: '',
-    targetAudience: TargetAudience.All,
+    isPublic: true,
   });
 
   readonly resourceForm = form(
@@ -80,7 +76,7 @@ export class ResourceFormModalComponent implements OnInit {
             title: v.title.trim(),
             resourceType: v.resourceType,
             url: v.url.trim(),
-            targetAudience: v.targetAudience,
+            isPublic: v.isPublic,
           });
           return undefined;
         },
@@ -95,7 +91,7 @@ export class ResourceFormModalComponent implements OnInit {
         title: editing.title,
         resourceType: editing.resourceType,
         url: editing.url,
-        targetAudience: editing.targetAudience,
+        isPublic: editing.isPublic,
       });
     }
   }

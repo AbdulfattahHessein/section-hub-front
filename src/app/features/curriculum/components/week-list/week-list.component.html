@@ -109,10 +109,10 @@
                     </a>
                     <span
                       class="badge"
-                      [class.badge-warning]="r.targetAudience !== 1"
-                      [class.badge-neutral]="r.targetAudience === 1"
+                      [class.badge-warning]="!r.isPublic"
+                      [class.badge-neutral]="r.isPublic"
                     >
-                      {{ audienceKey(r.targetAudience) | translate }}
+                      {{ visibilityKey(r.isPublic) | translate }}
                     </span>
                   </span>
                   <span class="flex flex-wrap gap-1.5">

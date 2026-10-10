@@ -12,6 +12,37 @@
     rel="stylesheet"
   >
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    /* Apply the saved theme before first paint (no flash). */
+    (function () {
+      try {
+        var darkThemes = ['abyss','aqua','black','business','coffee','dark','dim','dracula','forest','halloween','luxury','night','sectionhub-dark','sunset','synthwave'];
+        var t = localStorage.getItem('sectionhub.theme');
+        if (t) {
+          document.documentElement.setAttribute('data-theme', t);
+          if (darkThemes.indexOf(t) !== -1) {
+            document.documentElement.classList.add('dark');
+          }
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'sectionhub-dark');
+          document.documentElement.classList.add('dark');
+        }
+        var raw = localStorage.getItem('sectionhub.customTheme');
+        if (raw) {
+          var c = JSON.parse(raw);
+          if (c && c.enabled && c.colors) {
+            var style = document.documentElement.style;
+            for (var k in c.colors) {
+              if (c.colors[k]) style.setProperty('--color-' + k, c.colors[k]);
+            }
+            if (c.colorScheme === 'light' || c.colorScheme === 'dark') {
+              style.colorScheme = c.colorScheme;
+            }
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

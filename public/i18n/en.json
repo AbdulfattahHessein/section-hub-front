@@ -45,7 +45,12 @@
     "toggle": "عربي"
   },
   "theme": {
-    "toggle": "Dark / light mode"
+    "toggle": "Dark / light mode",
+    "title": "Theme",
+    "search": "Search themes…",
+    "noResults": "No themes match your search",
+    "sectionBrand": "SectionHub",
+    "sectionDaisy": "DaisyUI themes"
   },
   "view": {
     "table": "Table view",
@@ -249,9 +254,9 @@
     "link": "Link",
     "other": "Other",
     "url": "URL",
-    "audience": "Audience",
-    "forAll": "Everyone",
-    "instructorsOnly": "Instructors only",
+    "visibility": "Visibility",
+    "public": "Public",
+    "private": "Private",
     "notices": "Section notices",
     "addNotice": "Add notice",
     "noticeContent": "Notice text"

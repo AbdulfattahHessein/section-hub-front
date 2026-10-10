@@ -8,7 +8,6 @@ import {
   CurriculumWeek,
   ResourceType,
   SectionNotice,
-  TargetAudience,
   WeekResource,
 } from '../../models/curriculum.models';
 
@@ -51,8 +50,8 @@ export class WeekListComponent {
     }
   }
 
-  audienceKey(a: TargetAudience) {
-    return a === TargetAudience.All ? 'curriculum.forAll' : 'curriculum.instructorsOnly';
+  visibilityKey(isPublic: boolean) {
+    return isPublic ? 'curriculum.public' : 'curriculum.private';
   }
 
   weekNotices(weekId: string): SectionNotice[] {

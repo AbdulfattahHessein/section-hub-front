@@ -53,6 +53,7 @@ export const AppPermissions = {
   weeksUpdate: 'curriculum-weeks:update',
   weeksDelete: 'curriculum-weeks:delete',
   resourcesView: 'curriculum-resources:view',
+  resourcesViewPrivate: 'curriculum-resources:view-private',
   resourcesCreate: 'curriculum-resources:create',
   resourcesUpdate: 'curriculum-resources:update',
   resourcesDelete: 'curriculum-resources:delete',

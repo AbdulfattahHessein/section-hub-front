@@ -6,17 +6,12 @@ export enum ResourceType {
   Other = 5,
 }
 
-export enum TargetAudience {
-  All = 1,
-  InstructorsOnly = 2,
-}
-
 export interface WeekResource {
   id: string;
   title: string;
   resourceType: ResourceType;
   url: string;
-  targetAudience: TargetAudience;
+  isPublic: boolean;
 }
 
 export interface CurriculumWeek {
@@ -41,7 +36,7 @@ export interface ResourcePayload {
   title: string;
   resourceType: ResourceType;
   url: string;
-  targetAudience: TargetAudience;
+  isPublic: boolean;
 }
 
 export interface SectionNotice {

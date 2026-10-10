@@ -27,13 +27,13 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'curriculum.audience' | translate }}</label>
+        <label class="label">{{ 'curriculum.visibility' | translate }}</label>
         <app-select
-          [formField]="resourceForm.targetAudience"
-          [options]="audienceOptions"
+          [formField]="resourceForm.isPublic"
+          [options]="visibilityOptions"
           [multiple]="false"
           [searchable]="false"
-          [placeholder]="'curriculum.audience' | translate"
+          [placeholder]="'curriculum.visibility' | translate"
         />
       </fieldset>
       <div class="modal-action">

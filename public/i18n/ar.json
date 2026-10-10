@@ -45,7 +45,12 @@
     "toggle": "EN"
   },
   "theme": {
-    "toggle": "المظهر الداكن / الفاتح"
+    "toggle": "المظهر الداكن / الفاتح",
+    "title": "المظهر",
+    "search": "ابحث عن ثيم…",
+    "noResults": "لا توجد ثيمات مطابقة لبحثك",
+    "sectionBrand": "سيكشن هَب",
+    "sectionDaisy": "ثيمات DaisyUI"
   },
   "view": {
     "table": "عرض جدول",
@@ -249,9 +254,9 @@
     "link": "رابط",
     "other": "أخرى",
     "url": "الرابط",
-    "audience": "الجمهور",
-    "forAll": "للجميع",
-    "instructorsOnly": "للمعيدين فقط",
+    "visibility": "الظهور",
+    "public": "عام",
+    "private": "خاص",
     "notices": "ملاحظات السكاشن",
     "addNotice": "إضافة ملاحظة",
     "noticeContent": "نص الملاحظة"

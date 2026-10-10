@@ -3,17 +3,17 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { ResourcePayload, TargetAudience, WeekResource } from '../models/curriculum.models';
+import { ResourcePayload, WeekResource } from '../models/curriculum.models';
 
 @Service()
 export class CurriculumResourcesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/curriculum-resources`;
 
-  list(curriculumWeekId?: string, targetAudience?: TargetAudience) {
+  list(curriculumWeekId?: string, isPublic?: boolean) {
     let params = new HttpParams();
     if (curriculumWeekId) params = params.set('curriculumWeekId', curriculumWeekId);
-    if (targetAudience) params = params.set('targetAudience', targetAudience);
+    if (isPublic !== undefined) params = params.set('isPublic', isPublic);
     return this.http
       .get<ApiResponse<WeekResource[]>>(this.base, { params })
       .pipe(map((res) => res.data));
