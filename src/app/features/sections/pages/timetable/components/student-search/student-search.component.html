@@ -27,7 +27,7 @@
       class="input w-full"
       [placeholder]="'timetable.studentPlaceholder' | translate"
       [value]="studentSearch()"
-      (input)="onStudentSearchInput($any($event.target).value)"
+      (input.debounce400)="onStudentSearchInput($any($event.target).value)"
       (keydown)="onStudentKeydown($event)"
       (focus)="studentMenuOpen.set(studentSearch().trim().length > 0)"
     />

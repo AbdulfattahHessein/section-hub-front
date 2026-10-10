@@ -28,8 +28,6 @@ export class StudentSearchComponent {
   readonly activeStudentIndex = signal(-1);
   readonly pickedStudent = signal<PersonOption | null>(null);
 
-  private studentSearchTimer: ReturnType<typeof setTimeout> | null = null;
-
   constructor() {
     const closeMenu = (e: MouseEvent) => {
       const root = document.getElementById('student-search-root');
@@ -45,9 +43,8 @@ export class StudentSearchComponent {
     this.selectedId.set(null);
     this.activeStudentIndex.set(-1);
     this.studentMenuOpen.set(value.trim().length > 0);
-    if (this.studentSearchTimer) clearTimeout(this.studentSearchTimer);
     if (value.trim()) {
-      this.studentSearchTimer = setTimeout(() => this.searchStudents(value), 400);
+      this.searchStudents(value);
     } else {
       this.students.set([]);
     }

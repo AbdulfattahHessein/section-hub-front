@@ -9,6 +9,7 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideHotToastConfig } from '@ngxpert/hot-toast';
+import { DEBOUNCE_EVENT_PLUGIN_PROVIDER } from './shared/events/debounce-event.plugin';
 import { routes } from './app.routes';
 import { AuthStore } from './core/auth/auth.store';
 import { authInterceptor } from './core/http/auth.interceptor';
@@ -18,6 +19,7 @@ import { ThemeService } from './core/theme/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    DEBOUNCE_EVENT_PLUGIN_PROVIDER,
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(withInterceptors([authInterceptor, toastInterceptor])),
