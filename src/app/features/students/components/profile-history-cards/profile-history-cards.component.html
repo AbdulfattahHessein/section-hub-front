@@ -1,21 +1,26 @@
 @for (row of rows(); track row.sessionId) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.date | localDate }}</span>
-      <span class="flex flex-wrap gap-1">
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.courseCode.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.date | localDate }}</span>
+        <span class="m-card-sub">{{ row.courseCode }} — {{ row.courseTitle }}</span>
+      </div>
+      <div class="m-card-side">
         <span class="badge" [class]="row.status | attendanceBadgeClass">{{ row.status | attendanceStatus | translate }}</span>
         @if (row.isGuest) {
           <span class="badge badge-soft badge-neutral">{{ 'attendance.guest' | translate }}</span>
         }
-      </span>
+      </div>
     </div>
-    <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-      <span>{{ row.sectionNumber }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'sections.number' | translate }}</span>
+        <span>{{ row.sectionNumber }}</span>
+      </div>
+      @if (row.excusedReason) {
+        <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
+      }
     </div>
-    @if (row.excusedReason) {
-      <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
-    }
   </article>
 }

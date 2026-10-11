@@ -1,52 +1,59 @@
 @for (row of sections(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span dir="ltr">{{ row.courseCode }}</span>
-      <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.courseCode.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name" dir="ltr">{{ row.courseCode }}</span>
+        <span class="m-card-sub">{{ row.courseTitle }}</span>
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
+      </div>
     </div>
-    <div class="text-sm text-base-content/70">{{ row.courseTitle }}</div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-      <span class="badge badge-soft badge-neutral whitespace-nowrap">
-        @if (row.termId) {
-          {{ row.academicYearName }} — {{ row.termType | termType | translate }}
-        } @else {
-          —
-        }
-      </span>
-    </div>
-    @if (row.slots.length > 0) {
-      <div class="flex flex-col gap-1.5">
-        @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
-          <span class="flex items-center gap-1.5 text-xs">
-            <span class="badge badge-soft badge-neutral">{{
-              sl.dayOfWeek | weekday | translate
-            }}</span>
-            <span dir="ltr" class="font-semibold"
-              >{{ sl.startTime | shortTime }} - {{ sl.endTime | shortTime }}</span
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'academic.term' | translate }}</span>
+        <span class="badge badge-soft badge-neutral whitespace-nowrap">
+          @if (row.termId) {
+            {{ row.academicYearName }} — {{ row.termType | termType | translate }}
+          } @else {
+            —
+          }
+        </span>
+      </div>
+      @if (row.slots.length > 0) {
+        <div class="flex flex-col gap-1.5">
+          @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
+            <span class="flex items-center gap-1.5 text-xs">
+              <span class="badge badge-soft badge-neutral">{{
+                sl.dayOfWeek | weekday | translate
+              }}</span>
+              <span dir="ltr" class="font-semibold"
+                >{{ sl.startTime | shortTime }} - {{ sl.endTime | shortTime }}</span
+              >
+              <span class="text-xs opacity-60">• {{ sl.venueName }}</span>
+            </span>
+          }
+        </div>
+      }
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'sections.capacity' | translate }}</span>
+        <span>{{ row.maxCapacity }}</span>
+      </div>
+      @if (row.staff.length > 0) {
+        <div class="flex flex-wrap gap-1">
+          @for (s of row.staff; track s.tA_UserId) {
+            <span
+              class="badge badge-soft whitespace-nowrap"
+              [class.badge-success]="s.isPrimary"
+              [class.badge-neutral]="!s.isPrimary"
             >
-            <span class="text-xs opacity-60">• {{ sl.venueName }}</span>
-          </span>
-        }
-      </div>
-    }
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'sections.capacity' | translate }}</span>
-      <span>{{ row.maxCapacity }}</span>
+              {{ s.tA_Name }}
+            </span>
+          }
+        </div>
+      }
     </div>
-    @if (row.staff.length > 0) {
-      <div class="flex flex-wrap gap-1">
-        @for (s of row.staff; track s.tA_UserId) {
-          <span
-            class="badge badge-soft whitespace-nowrap"
-            [class.badge-success]="s.isPrimary"
-            [class.badge-neutral]="!s.isPrimary"
-          >
-            {{ s.tA_Name }}
-          </span>
-        }
-      </div>
-    }
     <div class="m-card-actions">
       <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
         {{ 'sections.manage' | translate }}

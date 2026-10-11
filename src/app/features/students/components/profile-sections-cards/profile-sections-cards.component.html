@@ -1,16 +1,23 @@
 @for (s of sections(); track s.sectionId) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ s.courseCode }} — {{ s.courseTitle }}</span>
-      <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ s.courseCode.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ s.courseCode }} — {{ s.courseTitle }}</span>
+        <span class="m-card-sub"
+          >{{ 'attendance.present' | translate }}: {{ s.present }} /
+          {{ s.present + s.absent + s.late + s.excused }}</span
+        >
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-      <span>{{ s.sectionNumber }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'attendance.present' | translate }}</span>
-      <span>{{ s.present }} / {{ s.present + s.absent + s.late + s.excused }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'sections.number' | translate }}</span>
+        <span>{{ s.sectionNumber }}</span>
+      </div>
     </div>
   </article>
 }

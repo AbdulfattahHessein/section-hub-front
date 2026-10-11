@@ -1,31 +1,28 @@
 @for (row of sessions(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span class="badge badge-soft badge-primary"
-        >{{ 'sections.week' | translate }} {{ row.weekNumber }}</span
-      >
-      <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
-        row.status | sessionStatus | translate
-      }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.weekNumber }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.date | localDate }}</span>
+        <span class="m-card-sub" dir="ltr"
+          >{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }} •
+          {{ row.venueName }}</span
+        >
+      </div>
+      <div class="m-card-side">
+        <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
+          row.status | sessionStatus | translate
+        }}</span>
+      </div>
     </div>
-    @if (row.changeReason) {
-      <div class="text-xs opacity-60">{{ row.changeReason }}</div>
-    }
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
-      <span>{{ row.date | localDate }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'sections.time' | translate }}</span>
-      <span dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-      <span>{{ row.venueName }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'sections.effectiveTA' | translate }}</span>
-      <span>{{ row.effectiveTA_Name }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'sections.effectiveTA' | translate }}</span>
+        <span>{{ row.effectiveTA_Name }}</span>
+      </div>
+      @if (row.changeReason) {
+        <div class="text-xs opacity-60">{{ row.changeReason }}</div>
+      }
     </div>
     <div class="m-card-actions">
       <a

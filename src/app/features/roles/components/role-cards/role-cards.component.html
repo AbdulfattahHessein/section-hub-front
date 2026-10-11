@@ -1,19 +1,25 @@
 @for (row of roles(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span dir="ltr">{{ row.name }}</span>
-    </div>
-    @if (row.description) {
-      <div class="text-sm text-base-content/70">{{ row.description }}</div>
-    }
-    <div class="m-card-row">
-      <span class="m-card-label"
-        >{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span
-      >
-      <span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name" dir="ltr">{{ row.name }}</span>
+        @if (row.description) {
+          <span class="m-card-sub">{{ row.description }}</span>
+        }
+      </div>
+      <div class="m-card-side">
         <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
         <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
-      </span>
+      </div>
+    </div>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label"
+          >{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span
+        >
+        <span>{{ row.usersCount }} / {{ row.permissionsCount }}</span>
+      </div>
     </div>
     <div class="m-card-actions" *appHasPermission="P.rolesUpdate">
       <button type="button" (click)="permissions.emit(row)" class="btn btn-primary btn-sm">

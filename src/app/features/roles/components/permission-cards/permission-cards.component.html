@@ -1,18 +1,20 @@
 @for (row of permissions(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.displayName }}</span>
-      <span class="badge badge-soft badge-primary">{{ row.resource | permissionResource | translate }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.displayName.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.displayName }}</span>
+        <span class="m-card-sub" dir="ltr">{{ row.name }}</span>
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ row.resource | permissionResource | translate }}</span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'roles.codeName' | translate }}</span>
-      <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs dark:bg-base-100/10" dir="ltr">{{
-        row.name
-      }}</code>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'roles.action' | translate }}</span>
-      <span dir="ltr">{{ row.action }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'roles.action' | translate }}</span>
+        <span dir="ltr">{{ row.action }}</span>
+      </div>
     </div>
     <div class="m-card-actions">
       <button

@@ -1,10 +1,16 @@
 @for (row of rows(); track row.studentId) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.name }}</span>
-      @if (row.isGuest) {
-        <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
-      }
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.name }}</span>
+        <span class="m-card-sub" dir="ltr">{{ row.universityCode ?? '' }}</span>
+      </div>
+      <div class="m-card-side">
+        @if (row.isGuest) {
+          <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
+        }
+      </div>
     </div>
     @if (isExcusedWithReason(row)) {
       <div class="text-xs opacity-60">{{ row.excusedReason }}</div>

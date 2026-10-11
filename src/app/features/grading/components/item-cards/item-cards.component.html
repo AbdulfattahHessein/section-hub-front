@@ -1,18 +1,24 @@
 @for (row of items(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.title }}</span>
-      <span class="badge badge-soft badge-primary">{{
-        categoryKey(row.category) | translate
-      }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.title.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.title }}</span>
+        <span class="m-card-sub"
+          >{{ 'sections.week' | translate }} {{ row.weekNumber ?? '—' }}</span
+        >
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{
+          categoryKey(row.category) | translate
+        }}</span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'sections.week' | translate }}</span>
-      <span>{{ row.weekNumber ?? '—' }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
-      <span>{{ row.maxScore }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
+        <span>{{ row.maxScore }}</span>
+      </div>
     </div>
     <div class="m-card-actions" *appHasPermission="P.itemsUpdate">
       <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">

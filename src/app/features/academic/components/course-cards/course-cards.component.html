@@ -1,17 +1,24 @@
 @for (row of courses(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span dir="ltr">{{ row.code }}</span>
-      <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.code.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name" dir="ltr">{{ row.code }}</span>
+        <span class="m-card-sub">{{ row.title }}</span>
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
+      </div>
     </div>
-    <div class="font-medium">{{ row.title }}</div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.department' | translate }}</span>
-      <span>{{ row.department }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
-      <span>{{ row.offeringsCount }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'academic.department' | translate }}</span>
+        <span>{{ row.department }}</span>
+      </div>
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
+        <span>{{ row.offeringsCount }}</span>
+      </div>
     </div>
     <div class="m-card-actions" *appHasPermission="P.coursesUpdate">
       <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">

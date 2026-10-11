@@ -1,19 +1,20 @@
 @for (row of offerings(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.courseCode }} — {{ row.courseTitle }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.courseCode.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.courseCode }} — {{ row.courseTitle }}</span>
+        <span class="m-card-sub">{{ row.leadInstructorName }}</span>
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-      <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.instructor' | translate }}</span>
-      <span>{{ row.leadInstructorName }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.maxScore' | translate }}</span>
-      <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'academic.term' | translate }}</span>
+        <span>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span>
+      </div>
     </div>
     <div class="m-card-actions">
       <button
@@ -25,7 +26,7 @@
       >
         {{ 'academic.editYearWork' | translate }}
       </button>
-      <div class="m-card-actions" *appHasPermission="P.offeringsUpdate">
+      <ng-container *appHasPermission="P.offeringsUpdate">
         <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
           {{ 'common.edit' | translate }}
         </button>
@@ -45,7 +46,7 @@
               : ('common.delete' | translate)
           }}
         </button>
-      </div>
+      </ng-container>
     </div>
   </article>
 }

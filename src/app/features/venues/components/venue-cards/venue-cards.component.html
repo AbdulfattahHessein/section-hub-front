@@ -1,37 +1,41 @@
 @for (row of venues(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.name }}</span>
-      <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'venues.type' | translate }}</span>
-      <span>{{ venueTypeKey(row.venueType) | translate }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'venues.building' | translate }}</span>
-      <span
-        >{{ row.building ?? '—' }}
-        @if (row.floor) {
-          • {{ row.floor }}
-        }
-      </span>
-    </div>
-    @if (hasLabInfo(row)) {
-      <div class="flex flex-wrap gap-1">
-        @if (row.labDetails!.computersCount != null) {
-          <span class="badge badge-soft badge-neutral"
-            >{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span
-          >
-        }
-        @if (row.labDetails!.hasProjector) {
-          <span class="badge badge-soft badge-neutral">{{ 'venues.projector' | translate }}</span>
-        }
-        @if (row.labDetails!.hasInternet) {
-          <span class="badge badge-soft badge-neutral">{{ 'venues.internet' | translate }}</span>
-        }
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.name }}</span>
+        <span class="m-card-sub">{{ venueTypeKey(row.venueType) | translate }}</span>
       </div>
-    }
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
+      </div>
+    </div>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'venues.building' | translate }}</span>
+        <span
+          >{{ row.building ?? '—' }}
+          @if (row.floor) {
+            • {{ row.floor }}
+          }
+        </span>
+      </div>
+      @if (hasLabInfo(row)) {
+        <div class="flex flex-wrap gap-1">
+          @if (row.labDetails!.computersCount != null) {
+            <span class="badge badge-soft badge-neutral"
+              >{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span
+            >
+          }
+          @if (row.labDetails!.hasProjector) {
+            <span class="badge badge-soft badge-neutral">{{ 'venues.projector' | translate }}</span>
+          }
+          @if (row.labDetails!.hasInternet) {
+            <span class="badge badge-soft badge-neutral">{{ 'venues.internet' | translate }}</span>
+          }
+        </div>
+      }
+    </div>
     <div class="m-card-actions" *appHasPermission="P.venuesUpdate">
       <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
         {{ 'common.edit' | translate }}

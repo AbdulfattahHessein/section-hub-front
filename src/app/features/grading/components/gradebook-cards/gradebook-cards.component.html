@@ -1,52 +1,60 @@
 @for (row of book().rows; track row.studentId) {
   <article class="m-card">
-    <div class="m-card-head">
-      <button
-        type="button"
-        (click)="openTranscript.emit(row)"
-        class="font-medium text-start underline decoration-dotted underline-offset-2"
-      >
-        {{ row.name }}
-      </button>
-      <span class="font-medium">{{ row.cappedTotal }}</span>
-    </div>
-    @for (item of book().items; track item.id) {
-      <div class="m-card-row">
-        <span class="m-card-label">{{ item.title }} ({{ item.maxScore }})</span>
-        <input
-          type="number"
-          [value]="row.scores[item.id] ?? ''"
-          (change)="
-            cellSave.emit({
-              itemId: item.id,
-              max: item.maxScore,
-              row: row,
-              rawValue: $any($event.target).value,
-            })
-          "
-          [max]="item.maxScore"
-          min="0"
-          step="0.5"
-          dir="ltr"
-          [disabled]="!auth.has(P.gradesUpdate) || academic.isCurrentYearArchived()"
-          class="input w-full w-20 px-2 py-1 text-left"
-          [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
-        />
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
+      <div class="m-card-id">
+        <button
+          type="button"
+          (click)="openTranscript.emit(row)"
+          class="m-card-name text-start underline decoration-dotted underline-offset-2"
+        >
+          {{ row.name }}
+        </button>
+        <span class="m-card-sub" dir="ltr">{{ row.universityCode ?? '' }}</span>
       </div>
-    }
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'grading.bonus' | translate }}</span>
-      @if (row.bonusTotal > 0) {
-        <span class="badge badge-soft badge-success">+{{ row.bonusTotal }}</span>
-      } @else {
-        <span class="text-xs opacity-60">—</span>
-      }
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ row.cappedTotal }}</span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label"
-        >{{ 'grading.raw' | translate }} / {{ 'grading.capped' | translate }}</span
-      >
-      <span>{{ row.rawTotal }} / {{ row.cappedTotal }}</span>
+    <div class="m-card-meta">
+      @for (item of book().items; track item.id) {
+        <div class="m-card-row">
+          <span class="m-card-label">{{ item.title }} ({{ item.maxScore }})</span>
+          <input
+            type="number"
+            [value]="row.scores[item.id] ?? ''"
+            (change)="
+              cellSave.emit({
+                itemId: item.id,
+                max: item.maxScore,
+                row: row,
+                rawValue: $any($event.target).value,
+              })
+            "
+            [max]="item.maxScore"
+            min="0"
+            step="0.5"
+            dir="ltr"
+            [disabled]="!auth.has(P.gradesUpdate) || academic.isCurrentYearArchived()"
+            class="input w-full w-20 px-2 py-1 text-left"
+            [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
+          />
+        </div>
+      }
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'grading.bonus' | translate }}</span>
+        @if (row.bonusTotal > 0) {
+          <span class="badge badge-soft badge-success">+{{ row.bonusTotal }}</span>
+        } @else {
+          <span class="text-xs opacity-60">—</span>
+        }
+      </div>
+      <div class="m-card-row">
+        <span class="m-card-label"
+          >{{ 'grading.raw' | translate }} / {{ 'grading.capped' | translate }}</span
+        >
+        <span>{{ row.rawTotal }} / {{ row.cappedTotal }}</span>
+      </div>
     </div>
     <div class="m-card-actions">
       <button

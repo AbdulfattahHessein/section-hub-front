@@ -1,27 +1,29 @@
 @for (row of years(); track row.id) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.name }}</span>
-      <span class="flex flex-wrap gap-1">
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.name }}</span>
+        <span class="m-card-sub">{{ 'academic.termsCount' | translate }}: {{ row.termsCount }}</span>
+      </div>
+      <div class="m-card-side">
         @if (row.isActive) {
           <span class="badge badge-soft badge-success">{{ 'academic.active' | translate }}</span>
         }
         @if (row.isArchived) {
           <span class="badge badge-soft badge-neutral">{{ 'academic.archived' | translate }}</span>
         }
-      </span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
-      <span>{{ row.startDate | localDate }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
-      <span>{{ row.endDate | localDate }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'academic.termsCount' | translate }}</span>
-      <span>{{ row.termsCount }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
+        <span>{{ row.startDate | localDate }}</span>
+      </div>
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
+        <span>{{ row.endDate | localDate }}</span>
+      </div>
     </div>
     <div class="m-card-actions" *appHasPermission="P.yearsUpdate">
       <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">

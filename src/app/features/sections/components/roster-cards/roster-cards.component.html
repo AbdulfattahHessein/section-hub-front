@@ -1,15 +1,17 @@
 @for (row of roster(); track row.studentId) {
   <article class="m-card">
-    <div class="m-card-head">
-      <span>{{ row.name }}</span>
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ row.name }}</span>
+        <span class="m-card-sub" dir="ltr">{{ row.email }}</span>
+      </div>
     </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'users.email' | translate }}</span>
-      <span dir="ltr">{{ row.email }}</span>
-    </div>
-    <div class="m-card-row">
-      <span class="m-card-label">{{ 'users.universityCode' | translate }}</span>
-      <span dir="ltr">{{ row.universityCode ?? '—' }}</span>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'users.universityCode' | translate }}</span>
+        <span dir="ltr">{{ row.universityCode ?? '—' }}</span>
+      </div>
     </div>
     <div class="m-card-actions">
       <button
