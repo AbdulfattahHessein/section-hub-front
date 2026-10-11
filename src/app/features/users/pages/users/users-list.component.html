@@ -16,6 +16,72 @@
     </div>
   </div>
 
+  @if (statsLoading()) {
+    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+        <div class="skeleton h-19 rounded-box"></div>
+      }
+    </div>
+  } @else if (stats(); as s) {
+    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <app-stat-card
+        [labelKey]="'users.stats.total'"
+        [value]="s.total"
+        tone="primary"
+        [hintKey]="'users.stats.accounts'"
+      />
+      <app-stat-card
+        [labelKey]="'users.stats.active'"
+        [value]="s.active"
+        tone="success"
+        [hintKey]="'users.stats.share'"
+        [hintParams]="{ percent: share(s.active) }"
+        [interactive]="true"
+        [active]="filterActive() === true"
+        (select)="toggleStatusFilter(true)"
+      />
+      <app-stat-card
+        [labelKey]="'users.stats.inactive'"
+        [value]="s.inactive"
+        tone="warning"
+        [hintKey]="'users.stats.share'"
+        [hintParams]="{ percent: share(s.inactive) }"
+        [interactive]="true"
+        [active]="filterActive() === false"
+        (select)="toggleStatusFilter(false)"
+      />
+      <app-stat-card
+        [labelKey]="'users.stats.students'"
+        [value]="s.studentsCount"
+        tone="accent"
+        [hintKey]="'users.stats.share'"
+        [hintParams]="{ percent: share(s.studentsCount) }"
+        [interactive]="true"
+        [active]="filterUserType() === UserType.Student"
+        (select)="toggleTypeFilter(UserType.Student)"
+      />
+      <app-stat-card
+        [labelKey]="'users.stats.staff'"
+        [value]="s.staffCount"
+        tone="neutral"
+        [hintKey]="'users.stats.share'"
+        [hintParams]="{ percent: share(s.staffCount) }"
+        [interactive]="true"
+        [active]="filterUserType() === UserType.Professor"
+        (select)="toggleTypeFilter(UserType.Professor)"
+      />
+      <app-stat-card
+        [labelKey]="'users.stats.assistants'"
+        [value]="s.assistantsCount"
+        tone="secondary"
+        [hintKey]="'users.stats.share'"
+        [hintParams]="{ percent: share(s.assistantsCount) }"
+        [interactive]="true"
+        [active]="filterUserType() === UserType.TeachingAssistant"
+        (select)="toggleTypeFilter(UserType.TeachingAssistant)"
+      />
+    </div>
+  }
   <app-users-filters
     [(search)]="search"
     [roles]="roles()"

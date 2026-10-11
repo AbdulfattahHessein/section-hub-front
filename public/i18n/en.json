@@ -361,6 +361,16 @@
   },
   "users": {
     "title": "User management",
+    "stats": {
+      "total": "Total users",
+      "active": "Active",
+      "inactive": "Inactive",
+      "students": "Students",
+      "staff": "Instructors",
+      "assistants": "Teaching assistants",
+      "share": "{{percent}} of total",
+      "accounts": "Registered accounts"
+    },
     "newUser": "New user",
     "editUser": "Edit user",
     "name": "Name",

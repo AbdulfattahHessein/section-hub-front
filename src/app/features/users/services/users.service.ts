@@ -3,12 +3,24 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
-import { CreateUserPayload, UpdateUserPayload, User, UsersFilter } from '../models/user.models';
+import {
+  CreateUserPayload,
+  UpdateUserPayload,
+  User,
+  UserStats,
+  UsersFilter,
+} from '../models/user.models';
 
 @Service()
 export class UsersService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/users`;
+
+  stats() {
+    return this.http
+      .get<ApiResponse<UserStats>>(`${this.base}/stats`)
+      .pipe(map((res) => res.data));
+  }
 
   list(filter: UsersFilter) {
     let params = new HttpParams().set('page', filter.page).set('pageSize', filter.pageSize);

@@ -33,11 +33,30 @@ export interface Role {
   permissionsCount: number;
 }
 
-export type UsersFilter = {
+export interface UsersFilter {
   searchTerm?: string | null;
   roleName?: string | null;
   userType?: UserType | null;
   isActive?: boolean | null;
   page: number;
   pageSize: number;
-};
+}
+
+export interface UserTypeCount {
+  userType: UserType;
+  count: number;
+}
+
+export interface RoleCount {
+  roleName: string;
+  count: number;
+}
+
+export interface UserStats {
+  total: number;
+  active: number;
+  inactive: number;
+  staffCount: number;
+  assistantsCount: number;
+  studentsCount: number;
+}

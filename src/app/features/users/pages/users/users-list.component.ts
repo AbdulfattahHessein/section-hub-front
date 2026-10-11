@@ -1,10 +1,11 @@
 import { Component, HostListener, effect, inject, signal, untracked } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
+import { type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
 import { PagerComponent } from '../../../../shared/pager/pager.component';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import {
   UserFormModalComponent,
@@ -15,7 +16,7 @@ import { UserRolesModalComponent } from '../../components/user-roles-modal/user-
 import { UsersCardsComponent } from '../../components/users-cards/users-cards.component';
 import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
 import { UsersTableComponent } from '../../components/users-table/users-table.component';
-import { Role, User } from '../../models/user.models';
+import { Role, User, UserStats } from '../../models/user.models';
 import { RolesService } from '../../services/roles.service';
 import { UsersService } from '../../services/users.service';
 
@@ -30,6 +31,7 @@ import { UsersService } from '../../services/users.service';
     UsersTableComponent,
     UsersCardsComponent,
     PagerComponent,
+    StatCardComponent,
     UserFormModalComponent,
     UserRolesModalComponent,
     UserPasswordModalComponent,
@@ -40,9 +42,9 @@ import { UsersService } from '../../services/users.service';
 export class UsersListComponent {
   private readonly api = inject(UsersService);
   private readonly rolesApi = inject(RolesService);
-  private readonly translate = inject(TranslateService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
+  readonly UserType = UserType;
 
   readonly items = signal<User[]>([]);
   readonly roles = signal<Role[]>([]);
@@ -55,7 +57,8 @@ export class UsersListComponent {
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
   readonly totalPages = signal(1);
-
+  readonly stats = signal<UserStats | null>(null);
+  readonly statsLoading = signal(false);
   readonly showModal = signal(false);
   readonly editing = signal<User | null>(null);
   readonly saving = signal(false);
@@ -70,6 +73,12 @@ export class UsersListComponent {
   readonly passwordSaving = signal(false);
 
   readonly openMenuId = signal<string | null>(null);
+
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
 
   @HostListener('document:click')
   closeMenu() {
@@ -87,8 +96,7 @@ export class UsersListComponent {
 
   constructor() {
     this.rolesApi.list().subscribe({ next: (r) => this.roles.set(r) });
-    // أي تغيير في الفلاتر = رجوع لأول صفحة + reload.
-    // load() بتقرا search/page فلازم untracked عشان ما يبقوش dependencies.
+    this.loadStats();
     effect(() => {
       this.search();
       this.filterRole();
@@ -97,6 +105,32 @@ export class UsersListComponent {
       this.page.set(1);
       untracked(() => this.load());
     });
+  }
+
+  loadStats() {
+    this.statsLoading.set(true);
+    this.api.stats().subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsLoading.set(false);
+      },
+    });
+  }
+
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  toggleStatusFilter(active: boolean) {
+    this.filterActive.update((v) => (v === active ? null : active));
+  }
+
+  toggleTypeFilter(type: UserType) {
+    this.filterUserType.update((v) => (v === type ? null : type));
   }
 
   load() {
@@ -174,7 +208,7 @@ export class UsersListComponent {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.load();
+        this.refresh();
       },
       error: (err) => {
         this.saving.set(false);
@@ -197,7 +231,7 @@ export class UsersListComponent {
       next: () => {
         this.rolesSaving.set(false);
         this.showRolesModal.set(false);
-        this.load();
+        this.refresh();
       },
       error: (err) => {
         this.rolesSaving.set(false);
@@ -230,7 +264,7 @@ export class UsersListComponent {
     this.openMenuId.set(null);
     const call = row.isActive ? this.api.deactivate(row.id) : this.api.activate(row.id);
     call.subscribe({
-      next: () => this.load(),
+      next: () => this.refresh(),
     });
   }
 }
