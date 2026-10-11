@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { PermissionResourcePipe } from '../../../../shared/pipes/permission-resource.pipe';
 import { Permission, RoleDetails } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
 import { RolesManageService } from '../../services/roles-manage.service';
@@ -8,7 +9,7 @@ import { RolesManageService } from '../../services/roles-manage.service';
 @Component({
   selector: 'app-role-permissions-modal',
 
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, PermissionResourcePipe],
   templateUrl: './role-permissions-modal.component.html',
 })
 export class RolePermissionsModalComponent implements OnInit {

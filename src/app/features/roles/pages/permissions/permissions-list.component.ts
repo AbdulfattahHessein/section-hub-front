@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { PermissionCardsComponent } from '../../components/permission-cards/permission-cards.component';
 import { PermissionFiltersComponent } from '../../components/permission-filters/permission-filters.component';
@@ -9,7 +10,7 @@ import {
   PermissionFormValue,
 } from '../../components/permission-form-modal/permission-form-modal.component';
 import { PermissionTableComponent } from '../../components/permission-table/permission-table.component';
-import { Permission } from '../../models/role.models';
+import { Permission, PermissionStats } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
 
 @Component({
@@ -18,6 +19,7 @@ import { PermissionsService } from '../../services/permissions.service';
   imports: [
     TranslatePipe,
     ViewSwitchComponent,
+    StatCardComponent,
     PermissionFiltersComponent,
     PermissionTableComponent,
     PermissionCardsComponent,
@@ -35,6 +37,9 @@ export class PermissionsListComponent {
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterResource = signal<string | null>(null);
+  readonly filterAction = signal<string | null>(null);
+  readonly stats = signal<PermissionStats | null>(null);
+  readonly statsLoading = signal(false);
 
   readonly resources = computed(() => [...new Set(this.items().map((p) => p.resource))].sort());
 
@@ -43,16 +48,55 @@ export class PermissionsListComponent {
   readonly saving = signal(false);
 
   constructor() {
+    this.loadStats();
     effect(() => {
       this.search();
       this.filterResource();
+      this.filterAction();
       untracked(() => this.load());
     });
   }
 
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
+
+  /** العدّادات عامة على كل الصلاحيات، فمش بتتأثر بالفلاتر — بتتحدث لوحدها. */
+  loadStats() {
+    this.statsLoading.set(true);
+    this.api.stats().subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsLoading.set(false);
+      },
+    });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  /** الضغط على بطاقة = تطبيق/إلغاء فلتر الإجراء. */
+  toggleActionFilter(action: string) {
+    this.filterAction.update((v) => (v === action ? null : action));
+  }
+
   load() {
     this.loading.set(true);
-    this.api.list(this.search() || undefined, this.filterResource() || undefined).subscribe({
+    this.api
+      .list(
+        this.search() || undefined,
+        this.filterResource() || undefined,
+        this.filterAction() || undefined,
+      )
+      .subscribe({
       next: (rows) => {
         this.items.set(rows);
         this.loading.set(false);
@@ -85,7 +129,7 @@ export class PermissionsListComponent {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.load();
+        this.refresh();
       },
       error: (err) => {
         this.saving.set(false);

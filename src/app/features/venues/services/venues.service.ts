@@ -3,12 +3,18 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { Venue, VenuePayload, VenuesFilter } from '../models/venue.models';
+import { Venue, VenuePayload, VenueStats, VenuesFilter } from '../models/venue.models';
 
 @Service()
 export class VenuesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/venues`;
+
+  stats() {
+    return this.http
+      .get<ApiResponse<VenueStats>>(`${this.base}/stats`)
+      .pipe(map((res) => res.data));
+  }
 
   list(filter: VenuesFilter = {}) {
     let params = new HttpParams();

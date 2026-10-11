@@ -154,6 +154,73 @@
         </div>
       </div>
     </div>
+    @if (sessionStatsLoading()) {
+      <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+          <div class="skeleton h-19 rounded-box"></div>
+        }
+      </div>
+    } @else if (sessionStats()) {
+      @let ss = sessionStats()!;
+      <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <app-stat-card
+          [labelKey]="'sections.stats.total'"
+          [value]="ss.total"
+          tone="primary"
+          [hintKey]="'sections.stats.sessions'"
+        />
+        <app-stat-card
+          [labelKey]="'sections.scheduled'"
+          [value]="ss.scheduledCount"
+          tone="secondary"
+          [hintKey]="'sections.stats.share'"
+          [hintParams]="{ percent: share(ss.scheduledCount) }"
+          [interactive]="true"
+          [active]="filterStatus() === SessionStatus.Scheduled"
+          (select)="toggleStatusFilter(SessionStatus.Scheduled)"
+        />
+        <app-stat-card
+          [labelKey]="'sections.rescheduled'"
+          [value]="ss.rescheduledCount"
+          tone="warning"
+          [hintKey]="'sections.stats.share'"
+          [hintParams]="{ percent: share(ss.rescheduledCount) }"
+          [interactive]="true"
+          [active]="filterStatus() === SessionStatus.Rescheduled"
+          (select)="toggleStatusFilter(SessionStatus.Rescheduled)"
+        />
+        <app-stat-card
+          [labelKey]="'sections.cancelled'"
+          [value]="ss.cancelledCount"
+          tone="error"
+          [hintKey]="'sections.stats.share'"
+          [hintParams]="{ percent: share(ss.cancelledCount) }"
+          [interactive]="true"
+          [active]="filterStatus() === SessionStatus.Cancelled"
+          (select)="toggleStatusFilter(SessionStatus.Cancelled)"
+        />
+        <app-stat-card
+          [labelKey]="'sections.makeup'"
+          [value]="ss.makeupCount"
+          tone="accent"
+          [hintKey]="'sections.stats.share'"
+          [hintParams]="{ percent: share(ss.makeupCount) }"
+          [interactive]="true"
+          [active]="filterStatus() === SessionStatus.Makeup"
+          (select)="toggleStatusFilter(SessionStatus.Makeup)"
+        />
+        <app-stat-card
+          [labelKey]="'sections.completed'"
+          [value]="ss.completedCount"
+          tone="success"
+          [hintKey]="'sections.stats.share'"
+          [hintParams]="{ percent: share(ss.completedCount) }"
+          [interactive]="true"
+          [active]="filterStatus() === SessionStatus.Completed"
+          (select)="toggleStatusFilter(SessionStatus.Completed)"
+        />
+      </div>
+    }
     @if (sessions().length === 0) {
       <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
     } @else {

@@ -16,6 +16,44 @@
     </div>
   </div>
 
+  @if (statsLoading()) {
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="skeleton h-19 rounded-box"></div>
+      }
+    </div>
+  } @else if (stats()) {
+    @let s = stats()!;
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <app-stat-card
+        [labelKey]="'academic.stats.total'"
+        [value]="s.total"
+        tone="primary"
+        [hintKey]="'academic.stats.years'"
+      />
+      <app-stat-card
+        [labelKey]="'academic.stats.active'"
+        [value]="s.activeCount"
+        tone="success"
+        [hintKey]="'academic.stats.share'"
+        [hintParams]="{ percent: share(s.activeCount) }"
+        [interactive]="true"
+        [active]="filterActive() === true"
+        (select)="toggleActiveFilter()"
+      />
+      <app-stat-card
+        [labelKey]="'academic.stats.archived'"
+        [value]="s.archivedCount"
+        tone="neutral"
+        [hintKey]="'academic.stats.share'"
+        [hintParams]="{ percent: share(s.archivedCount) }"
+        [interactive]="true"
+        [active]="filterArchived() === true"
+        (select)="toggleArchivedFilter()"
+      />
+    </div>
+  }
+
   <input
     type="search"
     [value]="search()"

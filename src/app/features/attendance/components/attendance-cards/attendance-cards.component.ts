@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/s
 import { TranslatePipe } from '@ngx-translate/core';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { AttendanceBadgeClassPipe } from '../../../../shared/pipes/attendance-badge-class.pipe';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
 import { AttendanceMark } from '../attendance-table/attendance-table.component';
@@ -16,6 +17,7 @@ import { AttendanceMark } from '../attendance-table/attendance-table.component';
     TranslatePipe,
     DynamicValidatorMessage,
     AttendanceStatusPipe,
+    AttendanceBadgeClassPipe,
     DisableWhenArchivedDirective,
   ],
   templateUrl: './attendance-cards.component.html',

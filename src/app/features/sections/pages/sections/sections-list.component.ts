@@ -12,6 +12,7 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
@@ -20,7 +21,7 @@ import {
 } from '../../components/section-form-modal/section-form-modal.component';
 import { SectionStaffModalComponent } from '../../components/section-staff-modal/section-staff-modal.component';
 import { SectionTableComponent } from '../../components/section-table/section-table.component';
-import { Section } from '../../models/section.models';
+import { Section, SectionStats } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
 @Component({
@@ -31,6 +32,7 @@ import { SectionsService } from '../../services/sections.service';
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     SelectComponent,
+    StatCardComponent,
     ViewSwitchComponent,
     SectionTableComponent,
     SectionCardsComponent,
@@ -52,6 +54,8 @@ export class SectionsListComponent {
   readonly tas = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
   readonly filterOfferingId = signal<string | null>(null);
+  readonly stats = signal<SectionStats | null>(null);
+  readonly statsLoading = signal(false);
   readonly showModal = signal(false);
   readonly editing = signal<Section | null>(null);
   readonly saving = signal(false);
@@ -89,6 +93,7 @@ export class SectionsListComponent {
             this.filterOfferingId.set('');
           }
           this.load();
+          this.loadStats();
         },
       });
     });
@@ -110,6 +115,39 @@ export class SectionsListComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  /** نسبة الإشغال = المسكنون من السعة الكلية. */
+  fillRate() {
+    const s = this.stats();
+    if (!s || !s.capacity) return '0%';
+    return `${Math.round((s.enrolled / s.capacity) * 100)}%`;
+  }
+
+  /** العدّادات على مستوى المقرر/الترم المختار — بتتحدث معهما. */
+  loadStats() {
+    this.statsLoading.set(true);
+    const termId = this.academic.termId() || undefined;
+    this.api.stats(this.filterOfferingId() || undefined, termId).subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsLoading.set(false);
+      },
+    });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد إنشاء/تعديل/حذف سكشن). */
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  onFilterOffering() {
+    this.load();
+    this.loadStats();
   }
 
   openCreate() {
@@ -141,7 +179,7 @@ export class SectionsListComponent {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.load();
+        this.refresh();
       },
       error: (err) => {
         this.saving.set(false);
@@ -152,7 +190,7 @@ export class SectionsListComponent {
   delete(row: Section) {
     this.openMenuId.set(null);
     this.api.delete(row.id).subscribe({
-      next: () => this.load(),
+      next: () => this.refresh(),
     });
   }
 

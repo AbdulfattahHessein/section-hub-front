@@ -47,7 +47,7 @@ export const AppPermissions = {
   sessionsCreate: 'sessions:create',
   sessionsUpdate: 'sessions:update',
   sessionsDelete: 'sessions:delete',
-  teachingLoadView: 'teaching-load:view',
+  timetableView: 'timetable:view',
   weeksView: 'curriculum-weeks:view',
   weeksCreate: 'curriculum-weeks:create',
   weeksUpdate: 'curriculum-weeks:update',

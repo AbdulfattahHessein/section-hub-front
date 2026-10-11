@@ -87,12 +87,7 @@ export class MainLayoutComponent {
         {
           labelKey: 'timetable.title',
           route: '/sections/timetable',
-          perm: AppPermissions.slotsView,
-        },
-        {
-          labelKey: 'sections.teachingLoad',
-          route: '/sections/teaching-load',
-          perm: AppPermissions.teachingLoadView,
+          perm: AppPermissions.timetableView,
         },
         { labelKey: 'curriculum.title', route: '/curriculum', perm: AppPermissions.weeksView },
         {
@@ -110,6 +105,11 @@ export class MainLayoutComponent {
       items: [
         { labelKey: 'users.title', route: '/users', perm: AppPermissions.usersView },
         { labelKey: 'roles.title', route: '/roles', perm: AppPermissions.rolesView, exact: true },
+        {
+          labelKey: 'roles.permissionsTitle',
+          route: '/roles/permissions',
+          perm: AppPermissions.permissionsView,
+        },
       ],
     },
   ];

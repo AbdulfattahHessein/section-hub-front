@@ -1,32 +1,7 @@
-<section class="card bg-base-100 mb-4 shadow-sm">
-  <div class="card-body">
-    <h2 class="card-title">{{ 'dashboard.welcome' | translate }}، {{ store.user()?.name }}</h2>
-    <p class="text-sm opacity-60">
-      {{ store.user()?.email }} •
-      {{ store.user()?.roles?.join('، ') }}
-      @if (notifications.unreadCount() > 0) {
-        •
-        <a routerLink="/notifications" class="link link-primary font-bold">
-          {{ 'dashboard.unread' | translate }}: {{ notifications.unreadCount() }}
-        </a>
-      }
-    </p>
-  </div>
-</section>
-
-<section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-  @for (link of links; track link.route) {
-    <a
-      *appHasPermission="link.permission"
-      [routerLink]="link.route"
-      class="card bg-base-100 group shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-    >
-      <span class="card-body gap-1 p-5">
-        <span class="block font-extrabold group-hover:text-primary">
-          {{ link.titleKey | translate }}
-        </span>
-        <span class="block text-sm opacity-60">{{ link.descKey | translate }}</span>
-      </span>
-    </a>
-  }
-</section>
+@if (kind() === 'staff') {
+  <app-staff-dashboard />
+} @else if (kind() === 'student') {
+  <app-student-dashboard />
+} @else {
+  <app-admin-dashboard />
+}

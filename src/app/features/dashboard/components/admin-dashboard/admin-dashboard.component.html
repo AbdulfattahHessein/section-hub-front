@@ -1,0 +1,83 @@
+<section class="card bg-base-100 mb-4 shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">{{ 'dashboard.welcome' | translate }}، {{ store.user()?.name }}</h2>
+    <p class="text-sm opacity-60">
+      {{ store.user()?.email }} •
+      {{ store.user()?.roles?.join('، ') }}
+      @if (notifications.unreadCount() > 0) {
+        •
+        <a routerLink="/notifications" class="link link-primary font-bold">
+          {{ 'dashboard.unread' | translate }}: {{ notifications.unreadCount() }}
+        </a>
+      }
+    </p>
+  </div>
+</section>
+
+@if (!overview()) {
+  <section class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    @for (_ of [1, 2, 3, 4]; track $index) {
+      <div class="skeleton h-19 rounded-box"></div>
+    }
+  </section>
+} @else if (overview(); as o) {
+  <section class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    @if (o.users) {
+      <a *appHasPermission="P.usersView" routerLink="/users" class="block transition hover:-translate-y-0.5">
+        <app-stat-card
+          [labelKey]="'users.stats.total'"
+          [value]="o.users.total"
+          tone="primary"
+          [hintKey]="'users.stats.accounts'"
+        />
+      </a>
+    }
+    @if (o.venues) {
+      <a *appHasPermission="P.venuesView" routerLink="/venues" class="block transition hover:-translate-y-0.5">
+        <app-stat-card
+          [labelKey]="'venues.stats.total'"
+          [value]="o.venues.total"
+          tone="accent"
+          [hintKey]="'venues.stats.places'"
+        />
+      </a>
+    }
+    @if (o.years) {
+      <a *appHasPermission="P.yearsView" routerLink="/academic/years" class="block transition hover:-translate-y-0.5">
+        <app-stat-card
+          [labelKey]="'academic.stats.total'"
+          [value]="o.years.total"
+          tone="success"
+          [hintKey]="'academic.stats.years'"
+        />
+      </a>
+    }
+    @if (o.permissions) {
+      <a *appHasPermission="P.permissionsView" routerLink="/roles/permissions" class="block transition hover:-translate-y-0.5">
+        <app-stat-card
+          [labelKey]="'roles.stats.total'"
+          [value]="o.permissions.total"
+          tone="secondary"
+          [hintKey]="'roles.stats.items'"
+        />
+      </a>
+    }
+  </section>
+}
+
+<section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  @for (link of links; track link.route) {
+    <a
+      *appHasPermission="link.permission"
+      [routerLink]="link.route"
+      class="card bg-base-100 group shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+    >
+      <span class="card-body gap-1 p-5">
+        <span class="block font-extrabold group-hover:text-primary">
+          {{ link.titleKey | translate }}
+        </span>
+        <span class="block text-sm opacity-60">{{ link.descKey | translate }}</span>
+      </span>
+    </a>
+  }
+</section>

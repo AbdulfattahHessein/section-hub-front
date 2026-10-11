@@ -21,6 +21,44 @@
     class="input w-full mb-4 max-w-sm"
   />
 
+  @if (statsLoading()) {
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="skeleton h-19 rounded-box"></div>
+      }
+    </div>
+  } @else if (stats()) {
+    @let s = stats()!;
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <app-stat-card
+        [labelKey]="'notifications.stats.total'"
+        [value]="s.total"
+        tone="primary"
+        [hintKey]="'notifications.stats.items'"
+      />
+      <app-stat-card
+        [labelKey]="'notifications.stats.unread'"
+        [value]="s.unreadCount"
+        tone="warning"
+        [hintKey]="'notifications.stats.share'"
+        [hintParams]="{ percent: share(s.unreadCount) }"
+        [interactive]="true"
+        [active]="filterRead() === false"
+        (select)="toggleReadFilter(false)"
+      />
+      <app-stat-card
+        [labelKey]="'notifications.stats.read'"
+        [value]="s.readCount"
+        tone="neutral"
+        [hintKey]="'notifications.stats.share'"
+        [hintParams]="{ percent: share(s.readCount) }"
+        [interactive]="true"
+        [active]="filterRead() === true"
+        (select)="toggleReadFilter(true)"
+      />
+    </div>
+  }
+
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span

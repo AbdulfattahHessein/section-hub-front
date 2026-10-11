@@ -14,6 +14,12 @@ export interface AcademicYearPayload {
   endDate: string;
 }
 
+export interface AcademicYearStats {
+  total: number;
+  activeCount: number;
+  archivedCount: number;
+}
+
 export enum TermType {
   Fall = 1,
   Spring = 2,

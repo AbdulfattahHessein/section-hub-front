@@ -3,12 +3,20 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { CurriculumWeek, WeekPayload } from '../models/curriculum.models';
+import { CurriculumStats, CurriculumWeek, WeekPayload } from '../models/curriculum.models';
 
 @Service()
 export class CurriculumWeeksService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/curriculum-weeks`;
+
+  stats(courseOfferingId?: string) {
+    let params = new HttpParams();
+    if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
+    return this.http
+      .get<ApiResponse<CurriculumStats>>(`${this.base}/stats`, { params })
+      .pipe(map((res) => res.data));
+  }
 
   list(courseOfferingId?: string, isPublished?: boolean) {
     let params = new HttpParams();

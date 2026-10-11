@@ -3,12 +3,18 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { AcademicYear, AcademicYearPayload } from '../models/academic.models';
+import { AcademicYear, AcademicYearPayload, AcademicYearStats } from '../models/academic.models';
 
 @Service()
 export class AcademicYearsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/academic-years`;
+
+  stats() {
+    return this.http
+      .get<ApiResponse<AcademicYearStats>>(`${this.base}/stats`)
+      .pipe(map((res) => res.data));
+  }
 
   list(
     searchTerm?: string,

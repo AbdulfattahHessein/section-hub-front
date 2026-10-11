@@ -3,7 +3,7 @@ import { Service, inject, signal } from '@angular/core';
 import { map, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
-import { NotificationItem } from '../models/notification.models';
+import { NotificationItem, NotificationStats } from '../models/notification.models';
 
 @Service()
 export class NotificationsService {
@@ -12,9 +12,16 @@ export class NotificationsService {
 
   readonly unreadCount = signal(0);
 
-  list(searchTerm?: string, page = 1, pageSize = 20) {
+  stats() {
+    return this.http
+      .get<ApiResponse<NotificationStats>>(`${this.base}/stats`)
+      .pipe(map((res) => res.data));
+  }
+
+  list(searchTerm?: string, page = 1, pageSize = 20, isRead?: boolean) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
+    if (isRead !== undefined) params = params.set('isRead', isRead);
     return this.http
       .get<ApiResponse<PagedList<NotificationItem>>>(this.base, { params })
       .pipe(map((res) => res.data));

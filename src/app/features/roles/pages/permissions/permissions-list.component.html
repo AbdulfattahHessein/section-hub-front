@@ -10,8 +10,74 @@
   <app-permission-filters
     [(search)]="search"
     [(filterResource)]="filterResource"
+    [(filterAction)]="filterAction"
     [resources]="resources()"
   />
+
+  @if (statsLoading()) {
+    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
+        <div class="skeleton h-19 rounded-box"></div>
+      }
+    </div>
+  } @else if (stats()) {
+    @let s = stats()!;
+    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <app-stat-card
+        [labelKey]="'roles.stats.total'"
+        [value]="s.total"
+        tone="primary"
+        [hintKey]="'roles.stats.items'"
+      />
+      <app-stat-card
+        [labelKey]="'roles.stats.view'"
+        [value]="s.viewCount"
+        tone="accent"
+        [hintKey]="'roles.stats.share'"
+        [hintParams]="{ percent: share(s.viewCount) }"
+        [interactive]="true"
+        [active]="filterAction() === 'view'"
+        (select)="toggleActionFilter('view')"
+      />
+      <app-stat-card
+        [labelKey]="'roles.stats.create'"
+        [value]="s.createCount"
+        tone="success"
+        [hintKey]="'roles.stats.share'"
+        [hintParams]="{ percent: share(s.createCount) }"
+        [interactive]="true"
+        [active]="filterAction() === 'create'"
+        (select)="toggleActionFilter('create')"
+      />
+      <app-stat-card
+        [labelKey]="'roles.stats.update'"
+        [value]="s.updateCount"
+        tone="warning"
+        [hintKey]="'roles.stats.share'"
+        [hintParams]="{ percent: share(s.updateCount) }"
+        [interactive]="true"
+        [active]="filterAction() === 'update'"
+        (select)="toggleActionFilter('update')"
+      />
+      <app-stat-card
+        [labelKey]="'roles.stats.delete'"
+        [value]="s.deleteCount"
+        tone="error"
+        [hintKey]="'roles.stats.share'"
+        [hintParams]="{ percent: share(s.deleteCount) }"
+        [interactive]="true"
+        [active]="filterAction() === 'delete'"
+        (select)="toggleActionFilter('delete')"
+      />
+      <app-stat-card
+        [labelKey]="'roles.stats.other'"
+        [value]="s.otherCount"
+        tone="neutral"
+        [hintKey]="'roles.stats.share'"
+        [hintParams]="{ percent: share(s.otherCount) }"
+      />
+    </div>
+  }
 
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">

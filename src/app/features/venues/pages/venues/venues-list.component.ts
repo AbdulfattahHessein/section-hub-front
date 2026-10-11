@@ -3,6 +3,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { VenueCardsComponent } from '../../components/venue-cards/venue-cards.component';
 import { VenueFiltersComponent } from '../../components/venue-filters/venue-filters.component';
@@ -11,7 +12,7 @@ import {
   VenueFormValue,
 } from '../../components/venue-form-modal/venue-form-modal.component';
 import { VenueTableComponent } from '../../components/venue-table/venue-table.component';
-import { Venue, VenueType } from '../../models/venue.models';
+import { Venue, VenueStats, VenueType } from '../../models/venue.models';
 import { VenuesService } from '../../services/venues.service';
 
 @Component({
@@ -21,6 +22,7 @@ import { VenuesService } from '../../services/venues.service';
     TranslatePipe,
     HasPermissionDirective,
     ViewSwitchComponent,
+    StatCardComponent,
     VenueFiltersComponent,
     VenueTableComponent,
     VenueCardsComponent,
@@ -33,21 +35,56 @@ export class VenuesListComponent {
   private readonly translate = inject(TranslateService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
+  readonly VenueType = VenueType;
 
   readonly items = signal<Venue[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterType = signal<VenueType | null>(null);
+  readonly stats = signal<VenueStats | null>(null);
+  readonly statsLoading = signal(false);
   readonly showModal = signal(false);
   readonly editing = signal<Venue | null>(null);
   readonly saving = signal(false);
 
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
+
   constructor() {
+    this.loadStats();
     effect(() => {
       this.search();
       this.filterType();
       untracked(() => this.load());
     });
+  }
+
+  /** العدّادات عامة على كل الأماكن، فمش بتتأثر بالفلاتر — بتتحدث لوحدها. */
+  loadStats() {
+    this.statsLoading.set(true);
+    this.api.stats().subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsLoading.set(false);
+      },
+    });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  /** الضغط على بطاقة = تطبيق/إلغاء الفلتر المنقول عليها. */
+  toggleTypeFilter(type: VenueType) {
+    this.filterType.update((v) => (v === type ? null : type));
   }
 
   load() {
@@ -108,7 +145,7 @@ export class VenuesListComponent {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.load();
+        this.refresh();
       },
       error: (err) => {
         this.saving.set(false);
@@ -118,7 +155,7 @@ export class VenuesListComponent {
 
   delete(row: Venue) {
     this.api.delete(row.id).subscribe({
-      next: () => this.load(),
+      next: () => this.refresh(),
     });
   }
 }

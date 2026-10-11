@@ -27,6 +27,13 @@
   },
   "notifications": {
     "title": "Notifications",
+    "stats": {
+      "total": "Total notifications",
+      "unread": "Unread",
+      "read": "Read",
+      "share": "{{percent}} of total",
+      "items": "Registered notifications"
+    },
     "markAll": "Mark all as read"
   },
   "dashboard": {
@@ -39,6 +46,28 @@
     "goCurriculum": "Weeks, resources and notices",
     "goGrading": "Assessment items, gradebook and bonus",
     "goVenues": "Labs, halls and classrooms",
+    "goTimetable": "Timetable search and free venues",
+    "staff": {
+      "sections": "My sections",
+      "sectionsHint": "Sections assigned to you",
+      "thisWeek": "This week",
+      "thisWeekHint": "Planned occurrences within 7 days",
+      "unread": "Unread",
+      "unreadHint": "Notifications awaiting reading",
+      "upcoming": "Upcoming sessions",
+      "upcomingHint": "Derived from fixed weekly slots",
+      "emptyUpcoming": "No upcoming sessions"
+    },
+    "student": {
+      "sections": "My sections",
+      "sectionsHint": "Sections you are enrolled in",
+      "unread": "Unread",
+      "unreadHint": "Notifications awaiting reading",
+      "upcoming": "Upcoming sessions",
+      "upcomingHint": "Derived from fixed weekly slots",
+      "emptyUpcoming": "No upcoming sessions",
+      "mySections": "My sections"
+    },
     "goUsers": "TAs, instructors and students"
   },
   "lang": {
@@ -106,6 +135,13 @@
   },
   "academic": {
     "title": "Academic",
+    "stats": {
+      "total": "Total years",
+      "active": "Active",
+      "archived": "Archived",
+      "share": "{{percent}} of total",
+      "years": "Registered years"
+    },
     "years": "Academic years",
     "terms": "Terms",
     "courses": "Courses",
@@ -160,6 +196,14 @@
   },
   "venues": {
     "title": "Venues",
+    "stats": {
+      "total": "Total venues",
+      "labs": "Labs",
+      "lectureHalls": "Lecture halls",
+      "classrooms": "Classrooms",
+      "share": "{{percent}} of total",
+      "places": "Registered venues"
+    },
     "newVenue": "New venue",
     "editVenue": "Edit venue",
     "name": "Name",
@@ -180,6 +224,19 @@
   },
   "sections": {
     "title": "Sections",
+    "stats": {
+      "total": "Total sessions",
+      "share": "{{percent}} of total",
+      "sessions": "Registered sessions"
+    },
+    "listStats": {
+      "total": "Total sections",
+      "capacity": "Total capacity",
+      "enrolled": "Enrolled students",
+      "sections": "Registered sections",
+      "seats": "Available seats",
+      "fill": "{{percent}} of capacity"
+    },
     "newSection": "New section",
     "editSection": "Edit section",
     "allOfferings": "All term courses",
@@ -203,22 +260,6 @@
     "newSession": "New session",
     "makeup": "Makeup session",
     "reschedule": "Edit / move",
-    "substitute": "Substitute TA",
-    "substituteTA": "Substitute TA",
-    "effectiveTA": "Conducting TA",
-    "week": "Week",
-    "reason": "Reason",
-    "optional": "optional",
-    "scheduled": "Scheduled",
-    "rescheduled": "Rescheduled",
-    "cancelled": "Cancelled",
-    "completed": "Completed",
-    "teachingLoad": "Teaching load",
-    "teachingLoadHint": "Actual sessions and weeks per TA — by effective TA, excluding cancelled",
-    "ta": "TA",
-    "teachingSessions": "Sessions",
-    "teachingWeeks": "Weeks",
-    "teachingEmpty": "No attendance",
     "schedule": "My schedule",
     "scheduleHint": "Your fixed weekly slots in enrolled sections",
     "listView": "List view",
@@ -272,6 +313,13 @@
   },
   "curriculum": {
     "title": "Weekly curriculum",
+    "stats": {
+      "total": "Total weeks",
+      "published": "Published",
+      "draft": "Draft",
+      "share": "{{percent}} of total",
+      "weeks": "Registered weeks"
+    },
     "selectOffering": "Select a term course first",
     "newWeek": "New week",
     "editWeek": "Edit week",
@@ -300,6 +348,12 @@
   },
   "attendance": {
     "title": "Attendance",
+    "stats": {
+      "total": "Total students",
+      "unmarked": "Unmarked",
+      "share": "{{percent}} of total",
+      "students": "Registered students"
+    },
     "status": "Status",
     "present": "Present",
     "absent": "Absent",
@@ -319,6 +373,14 @@
   },
   "grading": {
     "gradebook": "Gradebook",
+    "stats": {
+      "students": "Students",
+      "average": "Average",
+      "highest": "Highest",
+      "lowest": "Lowest",
+      "enrolled": "Registered students",
+      "ofMax": "of {{max}}"
+    },
     "items": "Assessment items",
     "newItem": "New item",
     "editItem": "Edit item",
@@ -343,6 +405,16 @@
   },
   "roles": {
     "title": "Roles",
+    "stats": {
+      "total": "Total permissions",
+      "view": "View",
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "other": "Other",
+      "share": "{{percent}} of total",
+      "items": "Registered permissions"
+    },
     "newRole": "New role",
     "editRole": "Edit role",
     "name": "Name",
@@ -355,8 +427,33 @@
     "displayName": "Display name",
     "codeName": "Code name",
     "resource": "Resource",
+    "resources": {
+      "users": "Users",
+      "roles": "Roles",
+      "permissions": "Permissions",
+      "notifications": "Notifications",
+      "academic-years": "Academic years",
+      "terms": "Terms",
+      "courses": "Courses",
+      "offerings": "Term courses",
+      "venues": "Venues",
+      "sections": "Sections",
+      "timetable": "Timetable",
+      "schedule-slots": "Schedule slots",
+      "sessions": "Sessions",
+      "curriculum-weeks": "Curriculum weeks",
+      "curriculum-resources": "Curriculum resources",
+      "section-notices": "Section notices",
+      "enrollments": "Enrollments",
+      "attendance": "Attendance",
+      "assessment-items": "Assessment items",
+      "grade-records": "Grade records",
+      "bonus": "Bonus",
+      "student-profiles": "Student profiles"
+    },
     "action": "Action",
     "allResources": "All resources",
+    "allActions": "All actions",
     "editPermission": "Edit permission"
   },
   "users": {

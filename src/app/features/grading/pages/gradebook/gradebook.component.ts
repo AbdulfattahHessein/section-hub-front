@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import {
@@ -6,6 +6,7 @@ import {
   OfferingOption,
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import {
   BonusFormValue,
@@ -27,6 +28,7 @@ import { GradebookService } from '../../services/gradebook.service';
   imports: [
     TranslatePipe,
     ViewSwitchComponent,
+    StatCardComponent,
     GradebookFiltersComponent,
     GradebookTableComponent,
     GradebookCardsComponent,
@@ -78,6 +80,21 @@ export class GradebookComponent {
   offeringLabel(o: OfferingOption) {
     return `${o.courseCode} ${o.courseTitle}`;
   }
+
+  /** ملخص الشيت محسوب محلياً من الصفوف — بيتحدث مع كل حفظ درجة. */
+  readonly summary = computed(() => {
+    const rows = this.book()?.rows ?? [];
+    if (!rows.length) return { students: 0, average: 0, highest: 0, lowest: 0, max: 0 };
+    const totals = rows.map((r) => r.cappedTotal);
+    const sum = totals.reduce((a, v) => a + v, 0);
+    return {
+      students: rows.length,
+      average: Math.round((sum / rows.length) * 10) / 10,
+      highest: Math.max(...totals),
+      lowest: Math.min(...totals),
+      max: this.book()?.yearWorkMaxScore ?? 0,
+    };
+  });
 
   load() {
     const oid = this.filterOfferingId();

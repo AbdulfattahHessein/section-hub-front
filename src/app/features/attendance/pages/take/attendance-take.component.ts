@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -10,6 +10,7 @@ import {
   LookupService,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { Session } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
@@ -31,6 +32,7 @@ import { AttendanceService } from '../../services/attendance.service';
     DisableWhenArchivedDirective,
     HasPermissionDirective,
     ViewSwitchComponent,
+    StatCardComponent,
     AttendanceTableComponent,
     AttendanceCardsComponent,
     GuestModalComponent,
@@ -75,7 +77,39 @@ export class AttendanceTakeComponent {
   }
 
   get presentCount() {
-    return this.rows().filter((r) => r.status === AttendanceStatus.Present).length;
+    return this.counts().present;
+  }
+
+  /** عدّادات الجلسة محسوبة محلياً من الصفوف — بتتحدث مع كل تعليم. */
+  readonly counts = computed(() => {
+    let present = 0;
+    let absent = 0;
+    let late = 0;
+    let excused = 0;
+    for (const r of this.rows()) {
+      switch (r.status) {
+        case AttendanceStatus.Present:
+          present++;
+          break;
+        case AttendanceStatus.Absent:
+          absent++;
+          break;
+        case AttendanceStatus.Late:
+          late++;
+          break;
+        case AttendanceStatus.Excused:
+          excused++;
+          break;
+      }
+    }
+    const total = this.rows().length;
+    return { total, present, absent, late, excused, unmarked: total - present - absent - late - excused };
+  });
+
+  share(part: number) {
+    const total = this.counts().total;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
   }
 
   load() {

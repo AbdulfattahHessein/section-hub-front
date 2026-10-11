@@ -14,20 +14,22 @@
         <p class="page-subtitle">{{ s.venueName }} • {{ presentCount }}/{{ rows().length }}</p>
       }
     </div>
-    <div class="flex gap-2" *appHasPermission="P.attendanceCreate">
+    <div class="flex gap-2">
       <app-view-switch [(mode)]="view" />
-      <button type="button" appDisableWhenArchived (click)="openGuest()" class="btn btn-ghost btn-sm">
-        {{ 'attendance.addGuest' | translate }}
-      </button>
-      <button
-        type="button"
-        appDisableWhenArchived
-        (click)="markAll()"
-        [disabled]="markingAll()"
-        class="btn btn-primary btn-sm"
-      >
-        {{ 'attendance.markAll' | translate }}
-      </button>
+      <ng-container *appHasPermission="P.attendanceCreate">
+        <button type="button" appDisableWhenArchived (click)="openGuest()" class="btn btn-ghost btn-sm">
+          {{ 'attendance.addGuest' | translate }}
+        </button>
+        <button
+          type="button"
+          appDisableWhenArchived
+          (click)="markAll()"
+          [disabled]="markingAll()"
+          class="btn btn-primary btn-sm"
+        >
+          {{ 'attendance.markAll' | translate }}
+        </button>
+      </ng-container>
     </div>
   </div>
 
@@ -41,6 +43,50 @@
       {{ 'common.empty' | translate }}
     </p>
   } @else {
+    @let c = counts();
+    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <app-stat-card
+        [labelKey]="'attendance.stats.total'"
+        [value]="c.total"
+        tone="primary"
+        [hintKey]="'attendance.stats.students'"
+      />
+      <app-stat-card
+        [labelKey]="'attendance.present'"
+        [value]="c.present"
+        tone="success"
+        [hintKey]="'attendance.stats.share'"
+        [hintParams]="{ percent: share(c.present) }"
+      />
+      <app-stat-card
+        [labelKey]="'attendance.absent'"
+        [value]="c.absent"
+        tone="error"
+        [hintKey]="'attendance.stats.share'"
+        [hintParams]="{ percent: share(c.absent) }"
+      />
+      <app-stat-card
+        [labelKey]="'attendance.late'"
+        [value]="c.late"
+        tone="warning"
+        [hintKey]="'attendance.stats.share'"
+        [hintParams]="{ percent: share(c.late) }"
+      />
+      <app-stat-card
+        [labelKey]="'attendance.excused'"
+        [value]="c.excused"
+        tone="accent"
+        [hintKey]="'attendance.stats.share'"
+        [hintParams]="{ percent: share(c.excused) }"
+      />
+      <app-stat-card
+        [labelKey]="'attendance.stats.unmarked'"
+        [value]="c.unmarked"
+        tone="neutral"
+        [hintKey]="'attendance.stats.share'"
+        [hintParams]="{ percent: share(c.unmarked) }"
+      />
+    </div>
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
       <app-attendance-table
         [rows]="rows()"

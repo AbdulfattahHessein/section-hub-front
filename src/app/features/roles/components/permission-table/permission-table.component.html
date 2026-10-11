@@ -18,7 +18,7 @@
           }}</code>
         </td>
         <td>
-          <span class="badge badge-soft badge-primary">{{ row.resource }}</span>
+          <span class="badge badge-soft badge-primary">{{ row.resource | permissionResource | translate }}</span>
         </td>
         <td>{{ row.action }}</td>
         <td>

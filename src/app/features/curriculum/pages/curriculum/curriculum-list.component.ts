@@ -11,6 +11,7 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import {
   NoticeFormModalComponent,
   NoticeFormValue,
@@ -24,7 +25,12 @@ import {
   WeekFormValue,
 } from '../../components/week-form-modal/week-form-modal.component';
 import { WeekListComponent } from '../../components/week-list/week-list.component';
-import { CurriculumWeek, SectionNotice, WeekResource } from '../../models/curriculum.models';
+import {
+  CurriculumStats,
+  CurriculumWeek,
+  SectionNotice,
+  WeekResource,
+} from '../../models/curriculum.models';
 import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
 import { CurriculumWeeksService } from '../../services/curriculum-weeks.service';
 import { SectionNoticesService } from '../../services/section-notices.service';
@@ -39,6 +45,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     SelectComponent,
+    StatCardComponent,
     WeekListComponent,
     WeekFormModalComponent,
     ResourceFormModalComponent,
@@ -61,6 +68,9 @@ export class CurriculumListComponent {
   readonly notices = signal<SectionNotice[]>([]);
   readonly loading = signal(false);
   readonly filterOfferingId = signal<string | null>(null);
+  readonly filterPublished = signal<boolean | null>(null);
+  readonly stats = signal<CurriculumStats | null>(null);
+  readonly statsLoading = signal(false);
   readonly expandedWeekId = signal<string | null>(null);
 
   readonly modal = signal<ModalKind>(null);
@@ -85,8 +95,14 @@ export class CurriculumListComponent {
     // أي تغيير في الفلتر = تصفير المفتوح + reload (ويغطي أول تحميل).
     effect(() => {
       this.filterOfferingId();
+      this.filterPublished();
       this.expandedWeekId.set(null);
       untracked(() => this.load());
+    });
+    // العدّادات على مستوى المقرر المختار، فبتتحدث معه بس.
+    effect(() => {
+      this.filterOfferingId();
+      untracked(() => this.loadStats());
     });
   }
 
@@ -100,16 +116,18 @@ export class CurriculumListComponent {
 
   load() {
     this.loading.set(true);
-    this.weeksApi.list(this.filterOfferingId() || undefined).subscribe({
-      next: (rows) => {
-        this.weeks.set(rows);
-        this.loading.set(false);
-        this.loadSectionsAndNotices();
-      },
-      error: (err) => {
-        this.loading.set(false);
-      },
-    });
+    this.weeksApi
+      .list(this.filterOfferingId() || undefined, this.filterPublished() ?? undefined)
+      .subscribe({
+        next: (rows) => {
+          this.weeks.set(rows);
+          this.loading.set(false);
+          this.loadSectionsAndNotices();
+        },
+        error: (err) => {
+          this.loading.set(false);
+        },
+      });
   }
 
   loadSectionsAndNotices() {
@@ -134,6 +152,43 @@ export class CurriculumListComponent {
 
   toggleWeek(id: string) {
     this.expandedWeekId.update((cur) => (cur === id ? null : id));
+  }
+
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
+
+  /** العدّادات على مستوى المقرر المختار — مخفية قبل اختياره. */
+  loadStats() {
+    const oid = this.filterOfferingId();
+    if (!oid) {
+      this.stats.set(null);
+      this.statsLoading.set(false);
+      return;
+    }
+    this.statsLoading.set(true);
+    this.weeksApi.stats(oid).subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
+      },
+      error: () => {
+        this.statsLoading.set(false);
+      },
+    });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد تعديل يغيّر عدد الأسابيع). */
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  /** الضغط على بطاقة = تطبيق/إلغاء فلتر النشر. */
+  togglePublishedFilter(published: boolean) {
+    this.filterPublished.update((v) => (v === published ? null : published));
   }
 
   nextWeekNumber() {
@@ -172,7 +227,7 @@ export class CurriculumListComponent {
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.load();
+        this.refresh();
       },
       error: (err) => {
         this.saving.set(false);
@@ -183,13 +238,13 @@ export class CurriculumListComponent {
   togglePublish(row: CurriculumWeek) {
     const call = row.isPublished ? this.weeksApi.unpublish(row.id) : this.weeksApi.publish(row.id);
     call.subscribe({
-      next: () => this.load(),
+      next: () => this.refresh(),
     });
   }
 
   deleteWeek(row: CurriculumWeek) {
     this.weeksApi.delete(row.id).subscribe({
-      next: () => this.load(),
+      next: () => this.refresh(),
     });
   }
 

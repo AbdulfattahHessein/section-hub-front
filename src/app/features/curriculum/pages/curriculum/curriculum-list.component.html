@@ -23,6 +23,46 @@
     [placeholder]="'curriculum.selectOffering' | translate"
   />
 
+  @if (filterOfferingId()) {
+    @if (statsLoading()) {
+      <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="skeleton h-19 rounded-box"></div>
+        }
+      </div>
+    } @else if (stats()) {
+      @let s = stats()!;
+      <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <app-stat-card
+          [labelKey]="'curriculum.stats.total'"
+          [value]="s.total"
+          tone="primary"
+          [hintKey]="'curriculum.stats.weeks'"
+        />
+        <app-stat-card
+          [labelKey]="'curriculum.stats.published'"
+          [value]="s.publishedCount"
+          tone="success"
+          [hintKey]="'curriculum.stats.share'"
+          [hintParams]="{ percent: share(s.publishedCount) }"
+          [interactive]="true"
+          [active]="filterPublished() === true"
+          (select)="togglePublishedFilter(true)"
+        />
+        <app-stat-card
+          [labelKey]="'curriculum.stats.draft'"
+          [value]="s.draftCount"
+          tone="warning"
+          [hintKey]="'curriculum.stats.share'"
+          [hintParams]="{ percent: share(s.draftCount) }"
+          [interactive]="true"
+          [active]="filterPublished() === false"
+          (select)="togglePublishedFilter(false)"
+        />
+      </div>
+    }
+  }
+
   @if (loading()) {
     <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
       <span class="loading loading-spinner loading-sm"></span

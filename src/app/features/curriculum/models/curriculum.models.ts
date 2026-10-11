@@ -31,6 +31,12 @@ export interface WeekPayload {
   objectives?: string | null;
 }
 
+export interface CurriculumStats {
+  total: number;
+  publishedCount: number;
+  draftCount: number;
+}
+
 export interface ResourcePayload {
   curriculumWeekId: string;
   title: string;

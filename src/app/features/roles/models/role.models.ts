@@ -31,3 +31,12 @@ export interface Permission {
   resource: string;
   action: string;
 }
+
+export interface PermissionStats {
+  total: number;
+  viewCount: number;
+  createCount: number;
+  updateCount: number;
+  deleteCount: number;
+  otherCount: number;
+}

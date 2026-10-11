@@ -30,6 +30,36 @@
         {{ 'common.empty' | translate }}
       </p>
     } @else {
+      @let t = summary();
+      <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <app-stat-card
+          [labelKey]="'grading.stats.students'"
+          [value]="t.students"
+          tone="primary"
+          [hintKey]="'grading.stats.enrolled'"
+        />
+        <app-stat-card
+          [labelKey]="'grading.stats.average'"
+          [value]="t.average"
+          tone="accent"
+          [hintKey]="'grading.stats.ofMax'"
+          [hintParams]="{ max: t.max }"
+        />
+        <app-stat-card
+          [labelKey]="'grading.stats.highest'"
+          [value]="t.highest"
+          tone="success"
+          [hintKey]="'grading.stats.ofMax'"
+          [hintParams]="{ max: t.max }"
+        />
+        <app-stat-card
+          [labelKey]="'grading.stats.lowest'"
+          [value]="t.lowest"
+          tone="neutral"
+          [hintKey]="'grading.stats.ofMax'"
+          [hintParams]="{ max: t.max }"
+        />
+      </div>
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
         <app-gradebook-table
           [book]="b"

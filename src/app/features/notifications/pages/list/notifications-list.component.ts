@@ -4,14 +4,21 @@ import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { PagerComponent } from '../../../../shared/pager/pager.component';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
-import { NotificationItem } from '../../models/notification.models';
+import { NotificationItem, NotificationStats } from '../../models/notification.models';
 import { NotificationsService } from '../../services/notifications.service';
 
 @Component({
   selector: 'app-notifications-list',
 
-  imports: [TranslatePipe, HasPermissionDirective, NotificationListComponent, PagerComponent],
+  imports: [
+    TranslatePipe,
+    HasPermissionDirective,
+    StatCardComponent,
+    NotificationListComponent,
+    PagerComponent,
+  ],
   templateUrl: './notifications-list.component.html',
 })
 export class NotificationsListComponent {
@@ -21,31 +28,69 @@ export class NotificationsListComponent {
   readonly items = signal<NotificationItem[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
+  readonly filterRead = signal<boolean | null>(null);
+  readonly stats = signal<NotificationStats | null>(null);
+  readonly statsLoading = signal(false);
   readonly page = signal(1);
   readonly totalPages = signal(1);
   readonly totalCount = signal(0);
 
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
+
   constructor() {
+    this.loadStats();
     effect(() => {
       this.search();
+      this.filterRead();
       this.page.set(1);
       untracked(() => this.load());
     });
   }
 
-  load() {
-    this.loading.set(true);
-    this.api.list(this.search() || undefined, this.page()).subscribe({
-      next: (paged) => {
-        this.items.set(paged.items);
-        this.totalCount.set(paged.pagination.totalCount);
-        this.totalPages.set(Math.max(paged.pagination.totalPages, 1));
-        this.loading.set(false);
+  /** العدّادات خاصة بالمستخدم الحالي، فمش بتتأثر بالبحث — بتتحدث لوحدها. */
+  loadStats() {
+    this.statsLoading.set(true);
+    this.api.stats().subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
       },
-      error: (err) => {
-        this.loading.set(false);
+      error: () => {
+        this.statsLoading.set(false);
       },
     });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد تعليم مقروء). */
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  /** الضغط على بطاقة = تطبيق/إلغاء فلتر القراءة. */
+  toggleReadFilter(read: boolean) {
+    this.filterRead.update((v) => (v === read ? null : read));
+  }
+
+  load() {
+    this.loading.set(true);
+    this.api
+      .list(this.search() || undefined, this.page(), 20, this.filterRead() ?? undefined)
+      .subscribe({
+        next: (paged) => {
+          this.items.set(paged.items);
+          this.totalCount.set(paged.pagination.totalCount);
+          this.totalPages.set(Math.max(paged.pagination.totalPages, 1));
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+        },
+      });
   }
 
   prevPage() {
@@ -65,16 +110,13 @@ export class NotificationsListComponent {
   markRead(row: NotificationItem) {
     if (row.isRead || !this.auth.has(AppPermissions.notificationsUpdate)) return;
     this.api.markRead(row.id).subscribe({
-      next: () =>
-        this.items.update((rows) =>
-          rows.map((r) => (r.id === row.id ? { ...r, isRead: true } : r)),
-        ),
+      next: () => this.refresh(),
     });
   }
 
   markAll() {
     this.api.markAllRead().subscribe({
-      next: () => this.items.update((rows) => rows.map((r) => ({ ...r, isRead: true }))),
+      next: () => this.refresh(),
     });
   }
 }

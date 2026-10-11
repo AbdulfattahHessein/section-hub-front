@@ -9,3 +9,9 @@ export interface NotificationItem {
   isRead: boolean;
   createdAtUtc: string;
 }
+
+export interface NotificationStats {
+  total: number;
+  unreadCount: number;
+  readCount: number;
+}

@@ -18,24 +18,34 @@
           }
         </td>
         <td>
-          <div class="flex flex-wrap items-center gap-1.5">
-            @for (st of statuses(); track st) {
-              <button
-                type="button"
-                appDisableWhenArchived
-                (click)="setStatus(row, st)"
-                [disabled]="savingId() === row.studentId || !canMark()"
-                class="btn btn-sm"
-                [class.btn-primary]="row.status === st"
-                [class.btn-ghost]="row.status !== st"
-              >
-                {{ st | attendanceStatus | translate }}
-              </button>
-            }
-            @if (savingId() === row.studentId) {
-              <span class="text-xs opacity-60">…</span>
-            }
-          </div>
+          @if (canMark()) {
+            <div class="flex flex-wrap items-center gap-1.5">
+              @for (st of statuses(); track st) {
+                <button
+                  type="button"
+                  appDisableWhenArchived
+                  (click)="setStatus(row, st)"
+                  [disabled]="savingId() === row.studentId"
+                  class="btn btn-sm"
+                  [class.btn-primary]="row.status === st"
+                  [class.btn-ghost]="row.status !== st"
+                >
+                  {{ st | attendanceStatus | translate }}
+                </button>
+              }
+              @if (savingId() === row.studentId) {
+                <span class="text-xs opacity-60">…</span>
+              }
+            </div>
+          } @else if (row.status) {
+            <span class="badge" [class]="row.status | attendanceBadgeClass">{{
+              row.status | attendanceStatus | translate
+            }}</span>
+          } @else {
+            <span class="badge badge-soft badge-neutral">{{
+              'attendance.stats.unmarked' | translate
+            }}</span>
+          }
           @if (excuseTargetId() === row.studentId) {
             <form [formRoot]="excuseForm" class="mt-2 flex gap-2">
               <input

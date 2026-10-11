@@ -27,6 +27,13 @@
   },
   "notifications": {
     "title": "الإشعارات",
+    "stats": {
+      "total": "إجمالي الإشعارات",
+      "unread": "غير مقروء",
+      "read": "مقروء",
+      "share": "{{percent}} من الإجمالي",
+      "items": "إشعار مسجّل"
+    },
     "markAll": "تعليم الكل كمقروء"
   },
   "dashboard": {
@@ -39,6 +46,28 @@
     "goCurriculum": "الأسابيع والماتريال والملاحظات",
     "goGrading": "بنود التقييم وشيت الدرجات والبونص",
     "goVenues": "المعامل والمدرجات والقاعات",
+    "goTimetable": "البحث في الجدول والأماكن المتاحة",
+    "staff": {
+      "sections": "سكاشني",
+      "sectionsHint": "سكشن مسند إليك",
+      "thisWeek": "مواعيد الأسبوع",
+      "thisWeekHint": "مواعيد متوقعة خلال 7 أيام",
+      "unread": "غير مقروء",
+      "unreadHint": "إشعار بانتظار القراءة",
+      "upcoming": "الجلسات القادمة",
+      "upcomingHint": "محسوبة من المواعيد الأسبوعية الثابتة",
+      "emptyUpcoming": "لا جلسات قادمة"
+    },
+    "student": {
+      "sections": "سكاشني",
+      "sectionsHint": "سكشن مسكن فيه",
+      "unread": "غير مقروء",
+      "unreadHint": "إشعار بانتظار القراءة",
+      "upcoming": "الجلسات القادمة",
+      "upcomingHint": "محسوبة من المواعيد الأسبوعية الثابتة",
+      "emptyUpcoming": "لا جلسات قادمة",
+      "mySections": "سكاشني"
+    },
     "goUsers": "المعيدون والأساتذة والطلاب"
   },
   "lang": {
@@ -106,6 +135,13 @@
   },
   "academic": {
     "title": "الشؤون الأكاديمية",
+    "stats": {
+      "total": "إجمالي السنوات",
+      "active": "نشطة",
+      "archived": "مؤرشفة",
+      "share": "{{percent}} من الإجمالي",
+      "years": "سنة مسجّلة"
+    },
     "years": "السنوات الأكاديمية",
     "terms": "الفصول الدراسية",
     "courses": "المقررات",
@@ -160,6 +196,14 @@
   },
   "venues": {
     "title": "الأماكن والقاعات",
+    "stats": {
+      "total": "إجمالي الأماكن",
+      "labs": "معامل",
+      "lectureHalls": "مدرجات",
+      "classrooms": "فصول",
+      "share": "{{percent}} من الإجمالي",
+      "places": "مكان مسجّل"
+    },
     "newVenue": "مكان جديد",
     "editVenue": "تعديل المكان",
     "name": "الاسم",
@@ -180,6 +224,19 @@
   },
   "sections": {
     "title": "السكاشن",
+    "stats": {
+      "total": "إجمالي الجلسات",
+      "share": "{{percent}} من الإجمالي",
+      "sessions": "جلسة مسجّلة"
+    },
+    "listStats": {
+      "total": "إجمالي السكاشن",
+      "capacity": "السعة الكلية",
+      "enrolled": "طلاب مسكنون",
+      "sections": "سكشن مسجّل",
+      "seats": "مقعد متاح",
+      "fill": "{{percent}} من السعة"
+    },
     "newSection": "سكشن جديد",
     "editSection": "تعديل السكشن",
     "allOfferings": "كل مقررات الترم",
@@ -203,22 +260,6 @@
     "newSession": "جلسة جديدة",
     "makeup": "سكشن تعويضي",
     "reschedule": "تعديل / نقل",
-    "substitute": "معيد بديل",
-    "substituteTA": "المعيد البديل",
-    "effectiveTA": "المعيد المنفذ",
-    "week": "الأسبوع",
-    "reason": "السبب",
-    "optional": "اختياري",
-    "scheduled": "مجدول",
-    "rescheduled": "معدل",
-    "cancelled": "ملغي",
-    "completed": "مكتمل",
-    "teachingLoad": "متابعة التدريس",
-    "teachingLoadHint": "الجلسات والأسابيع الفعلية لكل معيد — المحسوب بالمعيد الفعلي وبدون الملغي",
-    "ta": "المعيد",
-    "teachingSessions": "جلسات",
-    "teachingWeeks": "أسابيع",
-    "teachingEmpty": "بلا حضور",
     "schedule": "الجدول الأسبوعي",
     "scheduleHint": "مواعيدك الأسبوعية الثابتة في السكاشن المسكن فيها",
     "listView": "عرض القائمة",
@@ -273,6 +314,13 @@
   },
   "curriculum": {
     "title": "المحتوى الأسبوعي",
+    "stats": {
+      "total": "إجمالي الأسابيع",
+      "published": "منشور",
+      "draft": "مسودة",
+      "share": "{{percent}} من الإجمالي",
+      "weeks": "أسبوع مسجّل"
+    },
     "selectOffering": "اختر مقرر الترم أولاً",
     "newWeek": "أسبوع جديد",
     "editWeek": "تعديل الأسبوع",
@@ -301,6 +349,12 @@
   },
   "attendance": {
     "title": "الحضور",
+    "stats": {
+      "total": "إجمالي الطلاب",
+      "unmarked": "بدون تحديد",
+      "share": "{{percent}} من الإجمالي",
+      "students": "طالب مسجّل"
+    },
     "status": "الحالة",
     "present": "حاضر",
     "absent": "غائب",
@@ -320,6 +374,14 @@
   },
   "grading": {
     "gradebook": "شيت الدرجات",
+    "stats": {
+      "students": "الطلاب",
+      "average": "المتوسط",
+      "highest": "الأعلى",
+      "lowest": "الأدنى",
+      "enrolled": "طالب مسجّل",
+      "ofMax": "من {{max}}"
+    },
     "items": "بنود التقييم",
     "newItem": "بند جديد",
     "editItem": "تعديل البند",
@@ -344,6 +406,16 @@
   },
   "roles": {
     "title": "الأدوار",
+    "stats": {
+      "total": "إجمالي الصلاحيات",
+      "view": "عرض",
+      "create": "إنشاء",
+      "update": "تعديل",
+      "delete": "حذف",
+      "other": "أخرى",
+      "share": "{{percent}} من الإجمالي",
+      "items": "صلاحية مسجّلة"
+    },
     "newRole": "دور جديد",
     "editRole": "تعديل الدور",
     "name": "الاسم",
@@ -356,8 +428,33 @@
     "displayName": "الاسم المعروض",
     "codeName": "الاسم الكودي",
     "resource": "المورد",
+    "resources": {
+      "users": "المستخدمون",
+      "roles": "الأدوار",
+      "permissions": "الصلاحيات",
+      "notifications": "الإشعارات",
+      "academic-years": "السنوات الأكاديمية",
+      "terms": "الفصول الدراسية",
+      "courses": "المقررات",
+      "offerings": "مقررات الترم",
+      "venues": "الأماكن والقاعات",
+      "sections": "السكاشن",
+      "timetable": "الجدول",
+      "schedule-slots": "المواعيد الأسبوعية",
+      "sessions": "الجلسات الفعلية",
+      "curriculum-weeks": "المحتوى الأسبوعي",
+      "curriculum-resources": "الماتريال",
+      "section-notices": "ملاحظات السكاشن",
+      "enrollments": "التسكين",
+      "attendance": "الحضور",
+      "assessment-items": "بنود التقييم",
+      "grade-records": "الدرجات",
+      "bonus": "البونص",
+      "student-profiles": "ملفات الطلاب"
+    },
     "action": "الإجراء",
     "allResources": "كل الموارد",
+    "allActions": "كل الإجراءات",
     "editPermission": "تعديل الصلاحية"
   },
   "users": {

@@ -1,4 +1,4 @@
-<div class="mb-4 grid gap-2 sm:grid-cols-2">
+<div class="mb-4 grid gap-2 sm:grid-cols-3">
   <input
     type="search"
     [value]="search()"
@@ -11,5 +11,11 @@
     [multiple]="false"
     [(value)]="filterResource"
     [placeholder]="'roles.allResources' | translate"
+  />
+  <app-select
+    [options]="actionOptions"
+    [multiple]="false"
+    [(value)]="filterAction"
+    [placeholder]="'roles.allActions' | translate"
   />
 </div>

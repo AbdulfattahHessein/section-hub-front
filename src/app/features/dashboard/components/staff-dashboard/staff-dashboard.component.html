@@ -1,0 +1,63 @@
+@if (loading()) {
+  <section class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+    @for (_ of [1, 2, 3]; track $index) {
+      <div class="skeleton h-19 rounded-box"></div>
+    }
+  </section>
+} @else if (data(); as d) {
+  <section class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+    <app-stat-card
+      [labelKey]="'dashboard.staff.sections'"
+      [value]="d.sectionsCount"
+      tone="primary"
+      [hintKey]="'dashboard.staff.sectionsHint'"
+    />
+    <app-stat-card
+      [labelKey]="'dashboard.staff.thisWeek'"
+      [value]="thisWeek()"
+      tone="success"
+      [hintKey]="'dashboard.staff.thisWeekHint'"
+    />
+    <app-stat-card
+      [labelKey]="'dashboard.staff.unread'"
+      [value]="d.unreadNotificationsCount"
+      tone="accent"
+      [hintKey]="'dashboard.staff.unreadHint'"
+    />
+  </section>
+
+  <section class="card bg-base-100 mb-4 shadow-sm">
+    <div class="card-body gap-3 p-5">
+      <div>
+        <h3 class="font-extrabold">{{ 'dashboard.staff.upcoming' | translate }}</h3>
+        <p class="text-xs opacity-60">{{ 'dashboard.staff.upcomingHint' | translate }}</p>
+      </div>
+      @if (upcoming().length === 0) {
+        <p class="text-sm opacity-60">{{ 'dashboard.staff.emptyUpcoming' | translate }}</p>
+      } @else {
+        <ul class="flex flex-col gap-2">
+          @for (s of upcoming(); track s.sectionId + s.date + s.startTime) {
+            <li
+              class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-200 px-3 py-2"
+            >
+              <div class="min-w-0">
+                <div class="font-bold">{{ s.courseCode }} — {{ s.sectionNumber }}</div>
+                <div class="text-xs opacity-60">
+                  {{ s.courseTitle }} • {{ s.dayOfWeek | weekday | translate }} {{ s.date }} •
+                  {{ s.startTime | shortTime }}–{{ s.endTime | shortTime }} • {{ s.venueName }}
+                </div>
+              </div>
+              <a
+                *appHasPermission="P.sectionsView"
+                [routerLink]="['/sections', s.sectionId]"
+                class="btn btn-ghost btn-sm"
+              >
+                {{ 'sections.manage' | translate }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+}

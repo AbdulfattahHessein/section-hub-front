@@ -2,7 +2,7 @@
   <article class="m-card">
     <div class="m-card-head">
       <span>{{ row.displayName }}</span>
-      <span class="badge badge-soft badge-primary">{{ row.resource }}</span>
+      <span class="badge badge-soft badge-primary">{{ row.resource | permissionResource | translate }}</span>
     </div>
     <div class="m-card-row">
       <span class="m-card-label">{{ 'roles.codeName' | translate }}</span>

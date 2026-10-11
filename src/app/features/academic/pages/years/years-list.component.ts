@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { YearCardsComponent } from '../../components/year-cards/year-cards.component';
 import {
@@ -11,7 +12,7 @@ import {
   YearFormValue,
 } from '../../components/year-form-modal/year-form-modal.component';
 import { YearTableComponent } from '../../components/year-table/year-table.component';
-import { AcademicYear } from '../../models/academic.models';
+import { AcademicYear, AcademicYearStats } from '../../models/academic.models';
 import { AcademicYearsService } from '../../services/academic-years.service';
 
 @Component({
@@ -21,6 +22,7 @@ import { AcademicYearsService } from '../../services/academic-years.service';
     TranslatePipe,
     HasPermissionDirective,
     ViewSwitchComponent,
+    StatCardComponent,
     YearTableComponent,
     YearCardsComponent,
     YearFormModalComponent,
@@ -36,28 +38,75 @@ export class YearsListComponent {
   readonly items = signal<AcademicYear[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
+  readonly filterActive = signal<boolean | null>(null);
+  readonly filterArchived = signal<boolean | null>(null);
+  readonly stats = signal<AcademicYearStats | null>(null);
+  readonly statsLoading = signal(false);
   readonly showModal = signal(false);
   readonly editing = signal<AcademicYear | null>(null);
   readonly saving = signal(false);
 
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
+
   constructor() {
+    this.loadStats();
     effect(() => {
       this.search();
+      this.filterActive();
+      this.filterArchived();
       untracked(() => this.load());
     });
   }
 
-  load() {
-    this.loading.set(true);
-    this.api.list(this.search() || undefined).subscribe({
-      next: (rows) => {
-        this.items.set(rows);
-        this.loading.set(false);
+  /** العدّادات عامة على كل السنوات، فمش بتتأثر بالفلاتر — بتتحدث لوحدها. */
+  loadStats() {
+    this.statsLoading.set(true);
+    this.api.stats().subscribe({
+      next: (s) => {
+        this.stats.set(s);
+        this.statsLoading.set(false);
       },
       error: () => {
-        this.loading.set(false);
+        this.statsLoading.set(false);
       },
     });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
+  private refresh() {
+    this.load();
+    this.loadStats();
+  }
+
+  /** الضغط على بطاقة = تطبيق/إلغاء الفلتر المنقول عليها. */
+  toggleActiveFilter() {
+    this.filterActive.update((v) => (v === true ? null : true));
+  }
+
+  toggleArchivedFilter() {
+    this.filterArchived.update((v) => (v === true ? null : true));
+  }
+
+  load() {
+    this.loading.set(true);
+    this.api
+      .list(this.search() || undefined, {
+        isActive: this.filterActive() ?? undefined,
+        isArchived: this.filterArchived() ?? undefined,
+      })
+      .subscribe({
+        next: (rows) => {
+          this.items.set(rows);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+        },
+      });
   }
 
   openCreate() {
@@ -89,7 +138,7 @@ export class YearsListComponent {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.load();
+        this.refresh();
         this.academic.reload();
       },
       error: () => {
@@ -101,7 +150,7 @@ export class YearsListComponent {
   setActive(row: AcademicYear) {
     this.api.setActive(row.id).subscribe({
       next: () => {
-        this.load();
+        this.refresh();
         this.academic.reload();
       },
     });
@@ -111,7 +160,7 @@ export class YearsListComponent {
     const call = row.isArchived ? this.api.unarchive(row.id) : this.api.archive(row.id);
     call.subscribe({
       next: () => {
-        this.load();
+        this.refresh();
         this.academic.reload();
       },
     });

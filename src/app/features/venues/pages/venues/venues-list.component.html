@@ -16,6 +16,54 @@
     </div>
   </div>
 
+  @if (statsLoading()) {
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="skeleton h-19 rounded-box"></div>
+      }
+    </div>
+  } @else if (stats()) {
+    @let s = stats()!;
+    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <app-stat-card
+        [labelKey]="'venues.stats.total'"
+        [value]="s.total"
+        tone="primary"
+        [hintKey]="'venues.stats.places'"
+      />
+      <app-stat-card
+        [labelKey]="'venues.stats.labs'"
+        [value]="s.labsCount"
+        tone="accent"
+        [hintKey]="'venues.stats.share'"
+        [hintParams]="{ percent: share(s.labsCount) }"
+        [interactive]="true"
+        [active]="filterType() === VenueType.Lab"
+        (select)="toggleTypeFilter(VenueType.Lab)"
+      />
+      <app-stat-card
+        [labelKey]="'venues.stats.lectureHalls'"
+        [value]="s.lectureHallsCount"
+        tone="secondary"
+        [hintKey]="'venues.stats.share'"
+        [hintParams]="{ percent: share(s.lectureHallsCount) }"
+        [interactive]="true"
+        [active]="filterType() === VenueType.LectureHall"
+        (select)="toggleTypeFilter(VenueType.LectureHall)"
+      />
+      <app-stat-card
+        [labelKey]="'venues.stats.classrooms'"
+        [value]="s.classroomsCount"
+        tone="success"
+        [hintKey]="'venues.stats.share'"
+        [hintParams]="{ percent: share(s.classroomsCount) }"
+        [interactive]="true"
+        [active]="filterType() === VenueType.Classroom"
+        (select)="toggleTypeFilter(VenueType.Classroom)"
+      />
+    </div>
+  }
+
   <app-venue-filters
     [search]="search()"
     [(filterType)]="filterType"

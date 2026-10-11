@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, HostListener, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
@@ -11,6 +11,7 @@ import {
   VenueOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { EnrollModalComponent } from '../../components/enroll-modal/enroll-modal.component';
 import {
@@ -39,7 +40,7 @@ import {
   UpdateSessionFormValue,
   UpdateSessionModalComponent,
 } from '../../components/update-session-modal/update-session-modal.component';
-import { RosterEntry, Section, Session, Slot } from '../../models/section.models';
+import { RosterEntry, Section, Session, SessionStats, SessionStatus, Slot } from '../../models/section.models';
 import { EnrollmentsService } from '../../services/enrollments.service';
 import { SectionsService } from '../../services/sections.service';
 import { SessionsService } from '../../services/sessions.service';
@@ -56,6 +57,7 @@ type ModalKind = null | 'slot' | 'enroll' | 'session' | 'makeup' | 'update' | 's
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     ViewSwitchComponent,
+    StatCardComponent,
     SlotTableComponent,
     SlotCardsComponent,
     SlotFormModalComponent,
@@ -82,12 +84,16 @@ export class SectionDetailsComponent {
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly tab = signal<'slots' | 'roster' | 'sessions'>('slots');
   readonly P = AppPermissions;
+  readonly SessionStatus = SessionStatus;
 
   readonly sectionId = signal('');
   readonly section = signal<Section | null>(null);
   readonly slots = signal<Slot[]>([]);
   readonly roster = signal<RosterEntry[]>([]);
   readonly sessions = signal<Session[]>([]);
+  readonly filterStatus = signal<SessionStatus | null>(null);
+  readonly sessionStats = signal<SessionStats | null>(null);
+  readonly sessionStatsLoading = signal(false);
   readonly venues = signal<VenueOption[]>([]);
   readonly tas = signal<LookupPerson[]>([]);
   readonly students = signal<LookupPerson[]>([]);
@@ -125,6 +131,12 @@ export class SectionDetailsComponent {
       .people({ userType: UserType.Student })
       .subscribe({ next: (s) => this.students.set(s) });
     this.loadAll();
+    // فلتر الحالة بيعيد تحميل الجلسات بس (العدّادات على مستوى السكشن).
+    effect(() => {
+      this.filterStatus();
+      if (!this.section()) return;
+      untracked(() => this.loadSessions());
+    });
   }
 
   loadAll() {
@@ -137,6 +149,7 @@ export class SectionDetailsComponent {
         this.loadSlots();
         this.loadRoster();
         this.loadSessions();
+        this.loadSessionStats();
       },
       error: (err) => {
         this.loading.set(false);
@@ -153,7 +166,7 @@ export class SectionDetailsComponent {
   }
 
   loadSessions() {
-    this.sessionsApi.list(this.sectionId()).subscribe({
+    this.sessionsApi.list(this.sectionId(), undefined, this.filterStatus() ?? undefined).subscribe({
       next: (r) => {
         this.sessions.set(r);
         this.loading.set(false);
@@ -162,6 +175,43 @@ export class SectionDetailsComponent {
         this.loading.set(false);
       },
     });
+  }
+
+  share(part: number) {
+    const total = this.sessionStats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
+  }
+
+  /** عدّادات الجلسات على مستوى السكشن — مخفية لو فشل التحميل. */
+  loadSessionStats() {
+    const id = this.sectionId();
+    if (!id) {
+      this.sessionStats.set(null);
+      this.sessionStatsLoading.set(false);
+      return;
+    }
+    this.sessionStatsLoading.set(true);
+    this.sessionsApi.stats(id).subscribe({
+      next: (s) => {
+        this.sessionStats.set(s);
+        this.sessionStatsLoading.set(false);
+      },
+      error: () => {
+        this.sessionStatsLoading.set(false);
+      },
+    });
+  }
+
+  /** إعادة تحميل الجلسات وعدّاداتها (بعد أي تعديل على الجلسات). */
+  private refreshSessions() {
+    this.loadSessions();
+    this.loadSessionStats();
+  }
+
+  /** الضغط على بطاقة = تطبيق/إلغاء فلتر الحالة. */
+  toggleStatusFilter(status: SessionStatus) {
+    this.filterStatus.update((v) => (v === status ? null : status));
   }
 
   // ---------- slots ----------
@@ -204,7 +254,7 @@ export class SectionDetailsComponent {
   deleteSession(row: Session) {
     this.openMenuId.set(null);
     this.sessionsApi.delete(row.id).subscribe({
-      next: () => this.loadSessions(),
+      next: () => this.refreshSessions(),
     });
   }
 
@@ -246,7 +296,7 @@ export class SectionDetailsComponent {
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.loadSessions();
+        this.refreshSessions();
       },
       error: (err) => {
         this.saving.set(false);
@@ -265,7 +315,7 @@ export class SectionDetailsComponent {
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.loadSessions();
+        this.refreshSessions();
       },
       error: (err) => {
         this.saving.set(false);
@@ -289,7 +339,7 @@ export class SectionDetailsComponent {
         next: () => {
           this.saving.set(false);
           this.modal.set(null);
-          this.loadSessions();
+          this.refreshSessions();
         },
         error: (err) => {
           this.saving.set(false);
@@ -311,7 +361,7 @@ export class SectionDetailsComponent {
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.loadSessions();
+        this.refreshSessions();
       },
       error: (err) => {
         this.saving.set(false);

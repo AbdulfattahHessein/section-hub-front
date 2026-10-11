@@ -45,6 +45,12 @@ export interface SectionPayload {
   maxCapacity: number;
 }
 
+export interface SectionStats {
+  total: number;
+  capacity: number;
+  enrolled: number;
+}
+
 export interface Slot {
   id: string;
   sectionId: string;
@@ -66,18 +72,6 @@ export interface SlotPayload {
   endTime: string;
 }
 
-export interface TeachingLoadRow {
-  taId: string;
-  taName: string;
-  taEmail: string;
-  courseOfferingId: string;
-  courseCode: string;
-  courseTitle: string;
-  sessionsCount: number;
-  weeksCount: number;
-  emptySessionsCount: number;
-}
-
 export interface Session {
   id: string;
   sectionId: string;
@@ -94,6 +88,15 @@ export interface Session {
   effectiveTA_Name: string;
   status: SessionStatus;
   changeReason?: string | null;
+}
+
+export interface SessionStats {
+  total: number;
+  scheduledCount: number;
+  rescheduledCount: number;
+  cancelledCount: number;
+  makeupCount: number;
+  completedCount: number;
 }
 
 export interface TaScheduleRow {

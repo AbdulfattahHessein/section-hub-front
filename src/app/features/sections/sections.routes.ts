@@ -18,16 +18,9 @@ export const sectionsRoutes: Routes = [
       import('./pages/schedule/schedule-list.component').then((m) => m.ScheduleListComponent),
   },
   {
-    path: 'teaching-load',
-    canActivate: [permissionGuard],
-    data: { permission: AppPermissions.teachingLoadView },
-    loadComponent: () =>
-      import('./pages/teaching-load/teaching-load.component').then((m) => m.TeachingLoadComponent),
-  },
-  {
     path: 'timetable',
     canActivate: [permissionGuard],
-    data: { permission: AppPermissions.slotsView },
+    data: { permission: AppPermissions.timetableView },
     loadComponent: () =>
       import('./pages/timetable/timetable.component').then((m) => m.TimetableComponent),
   },

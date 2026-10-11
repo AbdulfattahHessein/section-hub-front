@@ -3,7 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { Session, SessionStatus } from '../models/section.models';
+import { Session, SessionStats, SessionStatus } from '../models/section.models';
 
 export interface CreateSessionPayload {
   sectionId: string;
@@ -31,6 +31,14 @@ export class SessionsService {
 
   get(id: string) {
     return this.http.get<ApiResponse<Session>>(`${this.base}/${id}`).pipe(map((res) => res.data));
+  }
+
+  stats(sectionId?: string) {
+    let params = new HttpParams();
+    if (sectionId) params = params.set('sectionId', sectionId);
+    return this.http
+      .get<ApiResponse<SessionStats>>(`${this.base}/stats`, { params })
+      .pipe(map((res) => res.data));
   }
 
   list(

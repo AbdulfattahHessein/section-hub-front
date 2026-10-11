@@ -12,7 +12,7 @@
               [checked]="resourceChecked(group[0])"
               (change)="toggleResource(group[0], $any($event.target).checked)"
             />
-            {{ group[0] }}
+            {{ group[0] | permissionResource | translate }}
             <span class="badge badge-soft badge-neutral">{{ group[1].length }}</span>
           </label>
           <div class="grid gap-1.5 sm:grid-cols-2">

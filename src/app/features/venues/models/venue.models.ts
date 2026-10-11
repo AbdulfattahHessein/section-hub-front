@@ -35,3 +35,10 @@ export interface VenuesFilter {
   venueType?: VenueType;
   minCapacity?: number;
 }
+
+export interface VenueStats {
+  total: number;
+  labsCount: number;
+  lectureHallsCount: number;
+  classroomsCount: number;
+}
