@@ -57,6 +57,9 @@
         tone="success"
         [hintKey]="'attendance.stats.share'"
         [hintParams]="{ percent: share(c.present) }"
+        [interactive]="true"
+        [active]="filterStatus() === AttendanceStatus.Present"
+        (select)="toggleStatusFilter(AttendanceStatus.Present)"
       />
       <app-stat-card
         [labelKey]="'attendance.absent'"
@@ -64,6 +67,9 @@
         tone="error"
         [hintKey]="'attendance.stats.share'"
         [hintParams]="{ percent: share(c.absent) }"
+        [interactive]="true"
+        [active]="filterStatus() === AttendanceStatus.Absent"
+        (select)="toggleStatusFilter(AttendanceStatus.Absent)"
       />
       <app-stat-card
         [labelKey]="'attendance.late'"
@@ -71,6 +77,9 @@
         tone="warning"
         [hintKey]="'attendance.stats.share'"
         [hintParams]="{ percent: share(c.late) }"
+        [interactive]="true"
+        [active]="filterStatus() === AttendanceStatus.Late"
+        (select)="toggleStatusFilter(AttendanceStatus.Late)"
       />
       <app-stat-card
         [labelKey]="'attendance.excused'"
@@ -78,6 +87,9 @@
         tone="accent"
         [hintKey]="'attendance.stats.share'"
         [hintParams]="{ percent: share(c.excused) }"
+        [interactive]="true"
+        [active]="filterStatus() === AttendanceStatus.Excused"
+        (select)="toggleStatusFilter(AttendanceStatus.Excused)"
       />
       <app-stat-card
         [labelKey]="'attendance.stats.unmarked'"
@@ -85,11 +97,19 @@
         tone="neutral"
         [hintKey]="'attendance.stats.share'"
         [hintParams]="{ percent: share(c.unmarked) }"
+        [interactive]="true"
+        [active]="filterStatus() === 'unmarked'"
+        (select)="toggleStatusFilter('unmarked')"
       />
     </div>
+    @if (filteredRows().length === 0) {
+      <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+        {{ 'common.empty' | translate }}
+      </p>
+    } @else {
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
       <app-attendance-table
-        [rows]="rows()"
+        [rows]="filteredRows()"
         [statuses]="statuses"
         [savingId]="savingId()"
         [canMark]="auth.has(P.attendanceCreate)"
@@ -98,12 +118,13 @@
     </div>
     <app-attendance-cards
       class="m-cards sm:hidden"
-      [rows]="rows()"
+      [rows]="filteredRows()"
       [statuses]="statuses"
       [savingId]="savingId()"
       [canMark]="auth.has(P.attendanceCreate)"
       (mark)="onMark($event)"
     />
+    }
   }
 </section>
 

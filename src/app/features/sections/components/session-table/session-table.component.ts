@@ -1,6 +1,7 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -28,10 +29,18 @@ import { Session } from '../../models/section.models';
   templateUrl: './session-table.component.html',
 })
 export class SessionTableComponent {
+  private readonly auth = inject(AuthStore);
   readonly sessions = input.required<Session[]>();
   readonly openMenuId = input<string | null>(null);
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
+
+  /** Hide the trigger when no menu item would be visible (existing permissions only). */
+  protected readonly menuVisible = computed(
+    () =>
+      this.auth.has(AppPermissions.sessionsUpdate) ||
+      this.auth.has(AppPermissions.sessionsDelete),
+  );
 
   readonly menuToggled = output<string>();
   readonly reschedule = output<Session>();

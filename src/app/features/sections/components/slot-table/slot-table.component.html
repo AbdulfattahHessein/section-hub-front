@@ -16,10 +16,11 @@
         <td dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</td>
         <td>{{ row.venueName }}</td>
         <td>
-          <app-row-actions
-            [opened]="openMenuId() === row.id"
-            (toggled)="menuToggled.emit(row.id)"
-          >
+          @if (menuVisible()) {
+            <app-row-actions
+              [opened]="openMenuId() === row.id"
+              (toggled)="menuToggled.emit(row.id)"
+            >
             <li *appHasPermission="P.slotsUpdate">
               <button type="button" appDisableWhenArchived (click)="edit.emit(row)" role="menuitem">
                 {{ 'common.edit' | translate }}
@@ -41,6 +42,7 @@
               </button>
             </li>
           </app-row-actions>
+          }
         </td>
       </tr>
     }

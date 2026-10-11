@@ -1,5 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -48,6 +47,7 @@ export class AttendanceTakeComponent {
   readonly auth = inject(AuthStore);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
+  readonly AttendanceStatus = AttendanceStatus;
 
   readonly statuses = [
     AttendanceStatus.Present,
@@ -59,6 +59,7 @@ export class AttendanceTakeComponent {
   readonly sessionId = signal('');
   readonly session = signal<Session | null>(null);
   readonly rows = signal<AttendanceRow[]>([]);
+  readonly filterStatus = signal<AttendanceStatus | 'unmarked' | null>(null);
   readonly students = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
   readonly savingId = signal<string | null>(null);
@@ -110,6 +111,19 @@ export class AttendanceTakeComponent {
     const total = this.counts().total;
     if (!total) return '0%';
     return `${Math.round((part / total) * 100)}%`;
+  }
+
+  /** الصفوف المعروضة حسب فلتر البطاقات — العدّادات دائماً على الكل. */
+  readonly filteredRows = computed(() => {
+    const f = this.filterStatus();
+    if (f === null) return this.rows();
+    if (f === 'unmarked') return this.rows().filter((r) => r.status == null);
+    return this.rows().filter((r) => r.status === f);
+  });
+
+  /** الضغط على بطاقة = تطبيق/إلغاء الفلتر المنقول عليها. */
+  toggleStatusFilter(status: AttendanceStatus | 'unmarked') {
+    this.filterStatus.update((v) => (v === status ? null : status));
   }
 
   load() {

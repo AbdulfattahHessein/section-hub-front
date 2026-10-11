@@ -72,10 +72,11 @@
             <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
               {{ 'sections.manage' | translate }}
             </a>
-            <app-row-actions
-              [opened]="openMenuId() === row.id"
-              (toggled)="menuToggled.emit(row.id)"
-            >
+            @if (menuVisible()) {
+              <app-row-actions
+                [opened]="openMenuId() === row.id"
+                (toggled)="menuToggled.emit(row.id)"
+              >
               <li *appHasPermission="P.sectionsUpdate">
                 <button type="button" appDisableWhenArchived (click)="edit.emit(row)" role="menuitem">
                   {{ 'common.edit' | translate }}
@@ -102,6 +103,7 @@
                 </button>
               </li>
             </app-row-actions>
+            }
           </div>
         </td>
       </tr>

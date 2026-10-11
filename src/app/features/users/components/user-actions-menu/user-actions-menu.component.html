@@ -1,4 +1,5 @@
-<app-row-actions [opened]="opened()" (toggled)="toggled.emit()">
+@if (menuVisible()) {
+  <app-row-actions [opened]="opened()" (toggled)="toggled.emit()">
   @if (isEnrollable()) {
     <li>
       <a
@@ -34,4 +35,5 @@
       </button>
     </li>
   </ng-container>
-</app-row-actions>
+  </app-row-actions>
+}
