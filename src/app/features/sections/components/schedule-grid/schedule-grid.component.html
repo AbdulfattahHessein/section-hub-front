@@ -50,7 +50,8 @@
                 b.slot.courseTitle +
                 ' (' +
                 b.slot.sectionNumber +
-                ')'
+                ')' +
+                (b.slot.taName ? ' — ' + b.slot.taName : '')
               "
 
             >
@@ -61,6 +62,9 @@
                 {{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}
               </div>
               <div class="truncate opacity-70">{{ b.slot.venueName }}</div>
+              @if (b.slot.taName) {
+                <div class="truncate opacity-70">{{ b.slot.taName }}</div>
+              }
             </div>
           }
           </div>

@@ -59,6 +59,7 @@ export interface Slot {
   courseTitle: string;
   venueId: string;
   venueName: string;
+  taName: string;
   dayOfWeek: number;
   startTime: string;
   endTime: string;
