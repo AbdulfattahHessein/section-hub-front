@@ -3,7 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { RosterEntry } from '../models/section.models';
+import { EnrollImportResult, RosterEntry } from '../models/section.models';
 
 @Service()
 export class EnrollmentsService {
@@ -30,5 +30,19 @@ export class EnrollmentsService {
 
   unenroll(sectionId: string, studentId: string) {
     return this.http.delete<void>(`${this.base}/${sectionId}/enrollments/${studentId}`);
+  }
+
+  importEnrollments(sectionId: string, file: File) {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http
+      .post<ApiResponse<EnrollImportResult>>(`${this.base}/${sectionId}/enrollments/import`, form)
+      .pipe(map((res) => res.data));
+  }
+
+  downloadImportTemplate(sectionId: string) {
+    return this.http.get(`${this.base}/${sectionId}/enrollments/import/template`, {
+      responseType: 'blob',
+    });
   }
 }

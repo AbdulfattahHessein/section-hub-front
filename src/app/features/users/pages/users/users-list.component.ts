@@ -12,6 +12,7 @@ import {
   UserFormValue,
 } from '../../components/user-form-modal/user-form-modal.component';
 import { UserPasswordModalComponent } from '../../components/user-password-modal/user-password-modal.component';
+import { UsersImportModalComponent } from '../../components/users-import-modal/users-import-modal.component';
 import { UserRolesModalComponent } from '../../components/user-roles-modal/user-roles-modal.component';
 import { UsersCardsComponent } from '../../components/users-cards/users-cards.component';
 import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
@@ -35,6 +36,7 @@ import { UsersService } from '../../services/users.service';
     UserFormModalComponent,
     UserRolesModalComponent,
     UserPasswordModalComponent,
+    UsersImportModalComponent,
   ],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.css',
@@ -71,6 +73,7 @@ export class UsersListComponent {
   readonly showPasswordModal = signal(false);
   readonly passwordTarget = signal<User | null>(null);
   readonly passwordSaving = signal(false);
+  readonly showImportModal = signal(false);
 
   readonly openMenuId = signal<string | null>(null);
 
@@ -120,7 +123,7 @@ export class UsersListComponent {
     });
   }
 
-  private refresh() {
+  refresh() {
     this.load();
     this.loadStats();
   }
@@ -174,6 +177,10 @@ export class UsersListComponent {
   openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
+  }
+
+  openImport() {
+    this.showImportModal.set(true);
   }
 
   openEdit(row: User) {

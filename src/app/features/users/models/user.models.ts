@@ -60,3 +60,17 @@ export interface UserStats {
   assistantsCount: number;
   studentsCount: number;
 }
+
+export interface UserImportRowError {
+  row: number;
+  name?: string | null;
+  universityCode?: string | null;
+  reason: string;
+}
+
+export interface UserImportResult {
+  total: number;
+  created: number;
+  skipped: number;
+  errors: UserImportRowError[];
+}

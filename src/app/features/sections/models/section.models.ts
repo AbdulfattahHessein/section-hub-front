@@ -185,6 +185,21 @@ export interface RosterEntry {
   universityCode?: string | null;
 }
 
+export interface EnrollImportRowError {
+  row: number;
+  name?: string | null;
+  universityCode?: string | null;
+  reason: string;
+}
+
+export interface EnrollImportResult {
+  total: number;
+  createdUsers: number;
+  enrolled: number;
+  skipped: number;
+  errors: EnrollImportRowError[];
+}
+
 export interface PersonOption {
   id: string;
   name: string;

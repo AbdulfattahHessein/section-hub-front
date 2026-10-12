@@ -8,6 +8,14 @@
       <button
         *appHasPermission="P.usersCreate"
         type="button"
+        (click)="openImport()"
+        class="btn btn-outline"
+      >
+        {{ 'users.import.title' | translate }}
+      </button>
+      <button
+        *appHasPermission="P.usersCreate"
+        type="button"
         (click)="openCreate()"
         class="btn btn-primary"
       >
@@ -158,5 +166,12 @@
     [saving]="passwordSaving()"
     (closed)="showPasswordModal.set(false)"
     (saved)="savePassword($event)"
+  />
+}
+
+@if (showImportModal()) {
+  <app-users-import-modal
+    (closed)="showImportModal.set(false)"
+    (imported)="refresh()"
   />
 }

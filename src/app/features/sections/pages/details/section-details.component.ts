@@ -14,6 +14,7 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { EnrollModalComponent } from '../../components/enroll-modal/enroll-modal.component';
+import { EnrollImportModalComponent } from '../../components/enroll-import-modal/enroll-import-modal.component';
 import {
   MakeupFormValue,
   MakeupModalComponent,
@@ -46,7 +47,7 @@ import { SectionsService } from '../../services/sections.service';
 import { SessionsService } from '../../services/sessions.service';
 import { SlotsService } from '../../services/slots.service';
 
-type ModalKind = null | 'slot' | 'enroll' | 'session' | 'makeup' | 'update' | 'substitute';
+type ModalKind = null | 'slot' | 'enroll' | 'enroll-import' | 'session' | 'makeup' | 'update' | 'substitute';
 
 @Component({
   selector: 'app-section-details',
@@ -64,6 +65,7 @@ type ModalKind = null | 'slot' | 'enroll' | 'session' | 'makeup' | 'update' | 's
     RosterTableComponent,
     RosterCardsComponent,
     EnrollModalComponent,
+    EnrollImportModalComponent,
     SessionTableComponent,
     SessionCardsComponent,
     SessionFormModalComponent,
@@ -261,6 +263,10 @@ export class SectionDetailsComponent {
   // ---------- roster ----------
   openEnroll() {
     this.modal.set('enroll');
+  }
+
+  openEnrollImport() {
+    this.modal.set('enroll-import');
   }
 
   submitEnroll(studentId: string) {

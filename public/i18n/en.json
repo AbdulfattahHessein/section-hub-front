@@ -252,6 +252,15 @@
     "roster": "Roster",
     "enroll": "Enroll student",
     "unenroll": "Remove",
+    "enrollImport": {
+      "title": "Import from Excel",
+      "hint": "An xlsx file with two columns: name and university code. New codes get a student account automatically (initial password is the generated email) and are enrolled in the section. If the count exceeds available seats the whole operation is rejected.",
+      "downloadTemplate": "Download template",
+      "upload": "Upload and enroll",
+      "summary": "Total: {{total}} — Enrolled: {{enrolled}} — New accounts: {{created}} — Skipped: {{skipped}}",
+      "row": "Row",
+      "reason": "Reason"
+    },
     "sessions": "Actual sessions",
     "newSession": "New session",
     "makeup": "Makeup session",
@@ -499,6 +508,15 @@
     "manageRoles": "Manage roles",
     "resetPassword": "Reset password",
     "activate": "Activate",
-    "deactivate": "Deactivate"
+    "deactivate": "Deactivate",
+    "import": {
+      "title": "Import from Excel",
+      "hint": "An xlsx file with two columns: name and university code. The email is generated from the code and the initial password equals the email; the student changes it after login.",
+      "downloadTemplate": "Download template",
+      "upload": "Upload and import",
+      "summary": "Total: {{total}} — Created: {{created}} — Skipped: {{skipped}}",
+      "row": "Row",
+      "reason": "Reason"
+    }
   }
 }

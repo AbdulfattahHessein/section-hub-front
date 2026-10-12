@@ -7,6 +7,7 @@ import {
   CreateUserPayload,
   UpdateUserPayload,
   User,
+  UserImportResult,
   UserStats,
   UsersFilter,
 } from '../models/user.models';
@@ -56,5 +57,17 @@ export class UsersService {
 
   resetPassword(id: string, newPassword: string) {
     return this.http.put<void>(`${this.base}/${id}/password`, { id, newPassword });
+  }
+
+  import(file: File) {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http
+      .post<ApiResponse<UserImportResult>>(`${this.base}/import`, form)
+      .pipe(map((res) => res.data));
+  }
+
+  downloadTemplate() {
+    return this.http.get(`${this.base}/import/template`, { responseType: 'blob' });
   }
 }

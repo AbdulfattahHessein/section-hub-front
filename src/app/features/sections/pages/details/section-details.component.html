@@ -116,6 +116,15 @@
           *appHasPermission="P.enrollmentsCreate"
           appDisableWhenArchived
           type="button"
+          (click)="openEnrollImport()"
+          class="btn btn-outline btn-sm"
+        >
+          {{ 'sections.enrollImport.title' | translate }}
+        </button>
+        <button
+          *appHasPermission="P.enrollmentsCreate"
+          appDisableWhenArchived
+          type="button"
           (click)="openEnroll()"
           class="btn btn-primary btn-sm"
         >
@@ -262,6 +271,14 @@
     [saving]="saving()"
     (closed)="closeModal()"
     (submitted)="submitEnroll($event)"
+  />
+}
+
+@if (modal() === 'enroll-import') {
+  <app-enroll-import-modal
+    [sectionId]="sectionId()"
+    (closed)="closeModal()"
+    (imported)="loadRoster()"
   />
 }
 
