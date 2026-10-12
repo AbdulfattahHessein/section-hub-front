@@ -13,24 +13,37 @@ export interface ProfileStudent {
   isActive: boolean;
 }
 
-export interface ProfileSection {
+export interface ProfileSectionStat {
   sectionId: string;
   sectionNumber: string;
   courseCode: string;
   courseTitle: string;
+  taName?: string | null;
+  marked: number;
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  rate: number;
+  totalSessions: number;
+  unmarked: number;
 }
 
-export interface ProfileScheduleItem {
-  sessionId: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  venueName: string;
-  courseCode: string;
-  courseTitle: string;
-  sectionNumber: string;
-  taName: string;
-  status: number;
+export interface ProfileStats {
+  marked: number;
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  rate: number;
+  totalSessions: number;
+  unmarked: number;
+}
+
+export interface ProfileSummary {
+  student: ProfileStudent;
+  stats: ProfileStats;
+  sections: ProfileSectionStat[];
 }
 
 export interface ProfileAttendanceItem {
@@ -45,32 +58,29 @@ export interface ProfileAttendanceItem {
   excusedReason?: string | null;
 }
 
-export interface ProfileSectionStat {
+export interface ProfileScheduleSlot {
+  id: string;
   sectionId: string;
   sectionNumber: string;
   courseCode: string;
   courseTitle: string;
-  present: number;
-  absent: number;
-  late: number;
-  excused: number;
-  rate: number;
+  venueId: string;
+  venueName: string;
+  taName?: string | null;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
 }
 
-export interface ProfileStats {
-  marked: number;
-  present: number;
-  absent: number;
-  late: number;
-  excused: number;
-  rate: number;
-}
-
-export interface StudentProfile {
-  student: ProfileStudent;
-  sections: ProfileSection[];
-  schedule: ProfileScheduleItem[];
-  attendance: ProfileAttendanceItem[];
-  stats: ProfileStats;
-  bySection: ProfileSectionStat[];
+export interface ProfileGradeRow {
+  courseOfferingId: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionNumbers: string[];
+  earned: number;
+  bonus: number;
+  rawTotal: number;
+  cappedTotal: number;
+  maxScore: number;
+  isCapped: boolean;
 }

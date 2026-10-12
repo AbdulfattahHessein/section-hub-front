@@ -392,8 +392,25 @@
     "title": "Student profile",
     "hint": "Schedule, attendance and stats for the current term",
     "sections": "Enrolled sections",
+    "sectionsCount": "{{count}} sections",
     "attendanceRate": "Attendance rate",
-    "attendanceHistory": "Attendance history"
+    "attendanceHistory": "Attendance history",
+    "markedSessions": "Marked sessions",
+    "sessionsOf": "{{marked}} / {{total}}",
+    "unmarked": "Unmarked",
+    "taName": "TA",
+    "tabs": {
+      "sections": "Sections",
+      "schedule": "Weekly schedule",
+      "attendance": "Attendance",
+      "grades": "Grades"
+    },
+    "grades": {
+      "earned": "Earned",
+      "bonus": "Bonus",
+      "total": "Total",
+      "capped": "Capped"
+    }
   },
   "grading": {
     "gradebook": "Gradebook",

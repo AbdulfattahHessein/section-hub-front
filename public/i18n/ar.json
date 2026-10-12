@@ -393,8 +393,25 @@
     "title": "ملف الطالب",
     "hint": "جدول الطالب وسجل حضوره وإحصائياته في الترم الحالي",
     "sections": "السكاشن المسكن فيها",
+    "sectionsCount": "{{count}} سكاشن",
     "attendanceRate": "نسبة الحضور",
-    "attendanceHistory": "سجل الحضور والغياب"
+    "attendanceHistory": "سجل الحضور والغياب",
+    "markedSessions": "جلسات معلمة",
+    "sessionsOf": "{{marked}} / {{total}}",
+    "unmarked": "غير معلم",
+    "taName": "المعيد",
+    "tabs": {
+      "sections": "السكاشن",
+      "schedule": "الجدول الأسبوعي",
+      "attendance": "الحضور",
+      "grades": "الدرجات"
+    },
+    "grades": {
+      "earned": "درجات البنود",
+      "bonus": "البونص",
+      "total": "الإجمالي",
+      "capped": "بسقف"
+    }
   },
   "grading": {
     "gradebook": "شيت الدرجات",

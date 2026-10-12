@@ -1,16 +1,27 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
+import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { userInitial } from '../../../users/utils/user-display';
+import { ProfileGradesCardsComponent } from '../../components/profile-grades-cards/profile-grades-cards.component';
+import { ProfileGradesTableComponent } from '../../components/profile-grades-table/profile-grades-table.component';
 import { ProfileHistoryCardsComponent } from '../../components/profile-history-cards/profile-history-cards.component';
 import { ProfileHistoryTableComponent } from '../../components/profile-history-table/profile-history-table.component';
-import { ProfileScheduleDayComponent } from '../../components/profile-schedule-day/profile-schedule-day.component';
 import { ProfileSectionsCardsComponent } from '../../components/profile-sections-cards/profile-sections-cards.component';
 import { ProfileSectionsTableComponent } from '../../components/profile-sections-table/profile-sections-table.component';
-import { ProfileStatsComponent } from '../../components/profile-stats/profile-stats.component';
-import { StudentProfile } from '../../models/student-profile.models';
+import {
+  ProfileAttendanceItem,
+  ProfileGradeRow,
+  ProfileScheduleSlot,
+  ProfileSummary,
+} from '../../models/student-profile.models';
 import { StudentProfileService } from '../../services/student-profile.service';
+
+type ProfileTab = 'sections' | 'schedule' | 'attendance' | 'grades';
 
 @Component({
   selector: 'app-student-profile',
@@ -18,10 +29,13 @@ import { StudentProfileService } from '../../services/student-profile.service';
   imports: [
     TranslatePipe,
     ViewSwitchComponent,
-    ProfileStatsComponent,
+    StatCardComponent,
+    ShortTimePipe,
+    WeekdayPipe,
     ProfileSectionsTableComponent,
     ProfileSectionsCardsComponent,
-    ProfileScheduleDayComponent,
+    ProfileGradesTableComponent,
+    ProfileGradesCardsComponent,
     ProfileHistoryTableComponent,
     ProfileHistoryCardsComponent,
   ],
@@ -31,30 +45,45 @@ export class StudentProfileComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(StudentProfileService);
   private readonly academic = inject(AcademicContextService);
-  private readonly translate = inject(TranslateService);
+
+  readonly tab = signal<ProfileTab>('sections');
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
 
-  readonly profile = signal<StudentProfile | null>(null);
-  readonly loading = signal(false);
-  private lastKey = '';
+  readonly summary = signal<ProfileSummary | null>(null);
+  readonly schedule = signal<ProfileScheduleSlot[] | null>(null);
+  readonly attendance = signal<ProfileAttendanceItem[] | null>(null);
+  readonly grades = signal<ProfileGradeRow[] | null>(null);
+  readonly loadingSummary = signal(false);
+  readonly loadingTab = signal(false);
+  private loadedKey = '';
 
+  readonly initials = computed(() => userInitial(this.summary()?.student.name ?? '?'));
+
+  /** Official weekly slots, grouped Sunday-first. */
   readonly scheduleDays = computed(() => {
-    const groups = new Map<string, NonNullable<StudentProfile>['schedule']>();
-    for (const s of this.profile()?.schedule ?? []) {
-      const list = groups.get(s.date);
-      if (list) list.push(s);
-      else groups.set(s.date, [s]);
+    const groups = new Map<number, ProfileScheduleSlot[]>();
+    for (const row of this.schedule() ?? []) {
+      const list = groups.get(row.dayOfWeek);
+      if (list) list.push(row);
+      else groups.set(row.dayOfWeek, [row]);
     }
-    return [...groups.entries()];
+    return [...groups.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([day, rows]) => ({
+        day,
+        rows: rows.sort((x, y) => x.startTime.localeCompare(y.startTime)),
+      }));
   });
+
+  readonly scheduleCount = computed(() =>
+    this.scheduleDays().reduce((n, d) => n + d.rows.length, 0),
+  );
 
   constructor() {
     this.route.paramMap.subscribe((p) => {
       const id = p.get('studentId');
       if (id) this.load(id);
-      else {
-        this.profile.set(null);
-      }
+      else this.summary.set(null);
     });
     effect(() => {
       this.academic.termId();
@@ -63,20 +92,76 @@ export class StudentProfileComponent {
     });
   }
 
-  load(id: string) {
+  selectTab(tab: ProfileTab) {
+    this.tab.set(tab);
+    const id = this.route.snapshot.paramMap.get('studentId');
+    if (id) this.ensureTab(id, tab);
+  }
+
+  private load(id: string) {
     const term = this.academic.termId() || '';
     const key = `${id}|${term}`;
-    if (key === this.lastKey) return;
-    this.lastKey = key;
-    this.loading.set(true);
-    this.api.get(id, this.academic.termId() || undefined).subscribe({
-      next: (p) => {
-        this.profile.set(p);
-        this.loading.set(false);
+    if (key === this.loadedKey) return;
+    this.loadedKey = key;
+    this.summary.set(null);
+    this.schedule.set(null);
+    this.attendance.set(null);
+    this.grades.set(null);
+    this.loadingSummary.set(true);
+    this.api.summary(id, this.academic.termId() || undefined).subscribe({
+      next: (s) => {
+        this.summary.set(s);
+        this.loadingSummary.set(false);
+        this.ensureTab(id, this.tab());
       },
-      error: (err) => {
-        this.loading.set(false);
+      error: () => {
+        this.loadingSummary.set(false);
       },
     });
+  }
+
+  private ensureTab(id: string, tab: ProfileTab) {
+    const term = this.academic.termId() || undefined;
+    if (tab === 'schedule') {
+      if (this.schedule() !== null || this.loadingTab()) return;
+      this.loadingTab.set(true);
+      this.api.schedule(id, term).subscribe({
+        next: (rows) => {
+          this.schedule.set(rows);
+          this.loadingTab.set(false);
+        },
+        error: () => {
+          this.loadingTab.set(false);
+        },
+      });
+      return;
+    }
+    if (tab === 'attendance') {
+      if (this.attendance() !== null || this.loadingTab()) return;
+      this.loadingTab.set(true);
+      this.api.attendance(id, term).subscribe({
+        next: (rows) => {
+          this.attendance.set(rows);
+          this.loadingTab.set(false);
+        },
+        error: () => {
+          this.loadingTab.set(false);
+        },
+      });
+      return;
+    }
+    if (tab === 'grades') {
+      if (this.grades() !== null || this.loadingTab()) return;
+      this.loadingTab.set(true);
+      this.api.grades(id, term).subscribe({
+        next: (rows) => {
+          this.grades.set(rows);
+          this.loadingTab.set(false);
+        },
+        error: () => {
+          this.loadingTab.set(false);
+        },
+      });
+    }
   }
 }

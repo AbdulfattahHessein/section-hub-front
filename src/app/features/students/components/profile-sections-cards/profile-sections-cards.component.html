@@ -18,6 +18,16 @@
         <span class="m-card-label">{{ 'sections.number' | translate }}</span>
         <span>{{ s.sectionNumber }}</span>
       </div>
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'profile.taName' | translate }}</span>
+        <span>{{ s.taName ?? '—' }}</span>
+      </div>
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'profile.markedSessions' | translate }}</span>
+        <span>{{
+          'profile.sessionsOf' | translate: { marked: s.marked, total: s.totalSessions }
+        }}</span>
+      </div>
     </div>
   </article>
 }

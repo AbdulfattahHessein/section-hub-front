@@ -1,0 +1,30 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th>{{ 'academic.courses' | translate }}</th>
+      <th>{{ 'profile.grades.earned' | translate }}</th>
+      <th>{{ 'profile.grades.bonus' | translate }}</th>
+      <th>{{ 'profile.grades.total' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (r of rows(); track r.courseOfferingId) {
+      <tr>
+        <td>
+          <span class="font-medium">{{ r.courseCode }} — {{ r.courseTitle }}</span>
+          <span class="block text-xs opacity-60">{{ r.sectionNumbers.join('، ') }}</span>
+        </td>
+        <td>{{ r.earned }}</td>
+        <td>{{ r.bonus }}</td>
+        <td>
+          <span class="font-bold">{{ r.cappedTotal }} / {{ r.maxScore }}</span>
+          @if (r.isCapped) {
+            <span class="badge badge-soft badge-warning badge-xs ms-1">{{
+              'profile.grades.capped' | translate
+            }}</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

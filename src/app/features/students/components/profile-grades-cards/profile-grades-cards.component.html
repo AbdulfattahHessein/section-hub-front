@@ -1,0 +1,31 @@
+@for (r of rows(); track r.courseOfferingId) {
+  <article class="m-card">
+    <div class="m-card-top">
+      <span class="m-card-avatar" aria-hidden="true">{{ r.courseCode.charAt(0) }}</span>
+      <div class="m-card-id">
+        <span class="m-card-name">{{ r.courseCode }} — {{ r.courseTitle }}</span>
+        <span class="m-card-sub">{{ r.sectionNumbers.join('، ') }}</span>
+      </div>
+      <div class="m-card-side">
+        <span class="badge badge-soft badge-primary">{{ r.cappedTotal }} / {{ r.maxScore }}</span>
+      </div>
+    </div>
+    <div class="m-card-meta">
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'profile.grades.earned' | translate }}</span>
+        <span>{{ r.earned }}</span>
+      </div>
+      <div class="m-card-row">
+        <span class="m-card-label">{{ 'profile.grades.bonus' | translate }}</span>
+        <span>{{ r.bonus }}</span>
+      </div>
+      @if (r.isCapped) {
+        <div class="m-card-row">
+          <span class="badge badge-soft badge-warning badge-xs">{{
+            'profile.grades.capped' | translate
+          }}</span>
+        </div>
+      }
+    </div>
+  </article>
+}
