@@ -23,7 +23,16 @@
     "required": "This field is required",
     "invalidEmail": "Invalid email format",
     "failed": "Invalid credentials or inactive account",
-    "welcome": "Welcome"
+    "welcome": "Welcome",
+    "changePassword": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "mismatch": "New passwords do not match",
+      "wrongCurrent": "Current password is incorrect",
+      "success": "Password changed successfully"
+    }
   },
   "notifications": {
     "title": "Notifications",

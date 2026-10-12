@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
 import { AcademicContextService } from '../academic/academic-context.service';
@@ -9,6 +9,7 @@ import { AppPermissions } from '../auth/permissions';
 import { LanguageService } from '../i18n/language.service';
 import { SelectComponent } from '../../shared/select/select.component';
 import { ThemeService } from '../theme/theme.service';
+import { UserMenuComponent } from './user-menu/user-menu.component';
 import { academicYearSelectOption, termSelectOption } from '../../features/academic/utils/academic-options';
 
 interface NavItem {
@@ -34,6 +35,7 @@ interface NavGroup {
     TranslatePipe,
     HasPermissionDirective,
     SelectComponent,
+    UserMenuComponent,
   ],
   templateUrl: './main-layout.component.html',
 })
@@ -44,9 +46,7 @@ export class MainLayoutComponent {
   readonly notifications = inject(NotificationsService);
   readonly academic = inject(AcademicContextService);
   readonly P = AppPermissions;
-  private readonly router = inject(Router);
   readonly sidebarOpen = signal(false);
-  readonly confirmLogout = signal(false);
 
   readonly navGroups: NavGroup[] = [
     {
@@ -159,10 +159,5 @@ export class MainLayoutComponent {
 
   closeSidebar() {
     this.sidebarOpen.set(false);
-  }
-
-  logout() {
-    this.store.logout();
-    this.router.navigateByUrl('/login');
   }
 }
