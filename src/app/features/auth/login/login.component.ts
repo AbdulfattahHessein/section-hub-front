@@ -3,7 +3,6 @@ import { FormField, FormRoot, email, form, required } from '@angular/forms/signa
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { ThemePickerComponent } from '../../../core/theme/theme-picker.component';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { DynamicValidatorMessage } from '../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 
@@ -20,7 +19,6 @@ interface LoginFormModel {
     FormRoot,
     TranslatePipe,
     DynamicValidatorMessage,
-    ThemePickerComponent,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',

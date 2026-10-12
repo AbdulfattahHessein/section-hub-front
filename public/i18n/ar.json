@@ -75,11 +75,7 @@
   },
   "theme": {
     "toggle": "المظهر الداكن / الفاتح",
-    "title": "المظهر",
-    "search": "ابحث عن ثيم…",
-    "noResults": "لا توجد ثيمات مطابقة لبحثك",
-    "sectionBrand": "سيكشن هَب",
-    "sectionDaisy": "ثيمات DaisyUI"
+    "title": "المظهر"
   },
   "view": {
     "table": "عرض جدول",

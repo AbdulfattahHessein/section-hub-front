@@ -9,8 +9,8 @@ export const DARK_THEME = 'sectionhub-dark';
 
 /**
  * App theme system:
- * - Any registered DaisyUI theme (stock or SectionHub's own)
- *   can be active; the choice persists in localStorage.
+ * - SectionHub's own pair (sectionhub / sectionhub-dark);
+ *   the choice persists in localStorage.
  * - First run falls back to the OS preference.
  * - Keeps the `dark` class on <html> in sync (Tailwind
  *   class-based dark mode).
@@ -49,11 +49,7 @@ export class ThemeService {
 
   /** Quick light/dark switch (used by the sun/moon button). */
   toggle() {
-    const name = this.currentTheme();
-    if (name === LIGHT_THEME) return this.setTheme(DARK_THEME);
-    if (name === DARK_THEME) return this.setTheme(LIGHT_THEME);
-    // Stock theme: jump to a generic theme of the opposite scheme.
-    this.setTheme(findTheme(name)?.dark ? 'light' : 'dark');
+    this.setTheme(this.currentTheme() === LIGHT_THEME ? DARK_THEME : LIGHT_THEME);
   }
 
   private applyToDom() {

@@ -75,11 +75,7 @@
   },
   "theme": {
     "toggle": "Dark / light mode",
-    "title": "Theme",
-    "search": "Search themes…",
-    "noResults": "No themes match your search",
-    "sectionBrand": "SectionHub",
-    "sectionDaisy": "DaisyUI themes"
+    "title": "Theme"
   },
   "view": {
     "table": "Table view",
