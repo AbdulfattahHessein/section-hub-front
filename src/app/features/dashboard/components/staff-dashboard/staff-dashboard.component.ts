@@ -7,12 +7,13 @@ import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-st
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
-import {
-  SessionStatus,
-} from '../../../sections/models/section.models';
+import { WeekDetailComponent } from '../week-detail/week-detail.component';
+import { StatCardComponent, StatTone } from '../../../../shared/stat-card/stat-card.component';
+import { SessionStatus } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
 import {
   DashboardService,
+  StaffInsights,
   TaAgendaRow,
 } from '../../services/dashboard.service';
 
@@ -23,6 +24,8 @@ import {
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
+    StatCardComponent,
+    WeekDetailComponent,
     SessionStatusPipe,
     SessionStatusBadgeClassPipe,
     WeekdayPipe,
@@ -37,6 +40,9 @@ export class StaffDashboardComponent {
   readonly P = AppPermissions;
   readonly SessionStatus = SessionStatus;
 
+  /** كاردات الشغل اليومي — بتحتمل null لحد ما الـ endpoint يرجع. */
+  readonly insights = signal<StaffInsights | null>(null);
+
   private readonly today = new Date();
   readonly todayDay: number = this.today.getDay();
   readonly days = [0, 1, 2, 3, 4, 5, 6];
@@ -47,6 +53,13 @@ export class StaffDashboardComponent {
   readonly agenda = signal<TaAgendaRow[]>([]);
   readonly agendaLoading = signal(false);
   readonly savingKey = signal<string | null>(null);
+
+  /** الصف المفتوح حالياً (accordion) — مفsurvey مرة واحدة وبيفض مكشف. */
+  readonly expandedKey = signal<string | null>(null);
+
+  toggleRow(key: string) {
+    this.expandedKey.set(this.expandedKey() === key ? null : key);
+  }
 
   /** أجندة النهاردة بشكل دائم — أساس كروت "الحالي/الجاي". */
   readonly todayAgenda = signal<TaAgendaRow[]>([]);
@@ -68,8 +81,36 @@ export class StaffDashboardComponent {
   });
 
   constructor() {
+    this.api.staff().subscribe({
+      next: (i) => this.insights.set(i),
+      error: () => this.insights.set(null),
+    });
     this.reloadAgendas();
   }
+
+  // ================= كاردات الشغل اليومي =================
+
+  /** امشي على أول جلسة بانتظار التحضير مباشرة (لو فيه واحدة). */
+  openPending() {
+    const id = this.insights()?.pendingAttendanceSessionId;
+    if (id) this.router.navigate(['/attendance', id]);
+  }
+
+  /** لون كارت الغياب: فيه غياب = أحمر، مفيش = أخضر. */
+  readonly lastAbsentTone = computed<StatTone>(() =>
+    (this.insights()?.lastSession?.absentCount ?? 0) > 0 ? 'error' : 'success',
+  );
+
+  /** لون كارت الطلبة تحت الخطر. */
+  readonly riskTone = computed<StatTone>(() =>
+    (this.insights()?.riskStudentsCount ?? 0) > 0 ? 'error' : 'success',
+  );
+
+  /** توصيف آخر جلسة داخل الـ hint: كود المقرر + رقم السكشن + التاريخ. */
+  readonly lastSessionLabel = computed(() => {
+    const s = this.insights()?.lastSession;
+    return s ? `${s.courseCode} — #${s.sectionNumber} • ${s.date}` : '';
+  });
 
   // ================= أجندة الأيام =================
 

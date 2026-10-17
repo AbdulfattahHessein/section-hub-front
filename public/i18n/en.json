@@ -56,7 +56,19 @@
     "goGrading": "Assessment items, gradebook and bonus",
     "goVenues": "Labs, halls and classrooms",
     "goTimetable": "Timetable search and free venues",
+    "week": {
+      "published": "Published",
+      "draft": "Draft",
+      "noContent": "No content defined for this week yet"
+    },
     "staff": {
+      "pending": "Awaiting attendance",
+      "pendingHint": "Click to open the first session of this week without records",
+      "lastAbsent": "Last session absences",
+      "lastAbsentHint": "Latest marked session: {{label}}",
+      "lastAbsentNone": "No attendance marked yet",
+      "risk": "Students at risk",
+      "riskHint": "Attendance rate below {{percent}}%",
       "agenda": "My sections by day",
       "agendaHint": "Pick a day to see your sessions and take attendance",
       "today": "Today",
@@ -70,14 +82,19 @@
       "viewAttendance": "Attendance"
     },
     "student": {
-      "sections": "My sections",
-      "sectionsHint": "Sections you are enrolled in",
-      "unread": "Unread",
-      "unreadHint": "Notifications awaiting reading",
-      "upcoming": "Upcoming sessions",
-      "upcomingHint": "Derived from fixed weekly slots",
-      "emptyUpcoming": "No upcoming sessions",
-      "mySections": "My sections"
+      "myRate": "My attendance rate",
+      "rateHint": "Of {{marked}} marked sessions (late & excused count as attended)",
+      "myAbsences": "My absences",
+      "absencesHint": "Only 'absent' records",
+      "termSessions": "Session records",
+      "sessionsHint": "{{unmarked}} of them not marked yet",
+      "agenda": "My schedule by day",
+      "agendaHint": "Your sections, their sessions and your own attendance",
+      "today": "Today",
+      "current": "Running now",
+      "noAgenda": "No slots for you on this day",
+      "week": "Week {{num}}",
+      "notMarked": "Not marked yet"
     },
     "goUsers": "TAs, instructors and students"
   },
