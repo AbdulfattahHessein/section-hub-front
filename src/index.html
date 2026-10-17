@@ -16,8 +16,7 @@
     /* Apply the saved theme before first paint (no flash). */
     (function () {
       try {
-        var darkThemes = ['abyss','aqua','black','business','coffee','dark','dim','dracula','forest','halloween','luxury','night','sectionhub-dark','sunset','synthwave'];
-        var t = localStorage.getItem('sectionhub.theme');
+        var darkThemes = ['sectionhub-dark'];        var t = localStorage.getItem('sectionhub.theme');
         if (t) {
           document.documentElement.setAttribute('data-theme', t);
           if (darkThemes.indexOf(t) !== -1) {

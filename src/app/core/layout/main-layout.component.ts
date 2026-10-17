@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationsService } from '../../features/notifications/services/notifications.service';
+import { NotificationsLiveService } from '../../features/notifications/services/notifications-live.service';
 import { AcademicContextService } from '../academic/academic-context.service';
 import { AuthStore } from '../auth/auth.store';
 import { HasPermissionDirective } from '../auth/has-permission.directive';
@@ -44,6 +45,7 @@ export class MainLayoutComponent {
   readonly lang = inject(LanguageService);
   readonly theme = inject(ThemeService);
   readonly notifications = inject(NotificationsService);
+  readonly notificationsLive = inject(NotificationsLiveService);
   readonly academic = inject(AcademicContextService);
   readonly P = AppPermissions;
   readonly sidebarOpen = signal(false);
@@ -117,6 +119,10 @@ export class MainLayoutComponent {
   constructor() {
     this.academic.init();
     this.notifications.refreshUnread();
+
+    // Push notifications land live over SignalR; stopped on destroy (logout).
+    this.notificationsLive.start();
+    inject(DestroyRef).onDestroy(() => this.notificationsLive.stop());
   }
 
   readonly yearOptions = computed(() =>

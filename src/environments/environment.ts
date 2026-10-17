@@ -1,4 +1,9 @@
+/**
+ * Production build (default for `ng build`).
+ * apiBaseUrl stays relative so the SPA talks to the API on the same origin
+ * (behind the same reverse proxy that serves the static bundle).
+ */
 export const environment = {
-  production: false,
-  apiBaseUrl: 'http://localhost:5000',
+  production: true,
+  apiBaseUrl: '',
 };

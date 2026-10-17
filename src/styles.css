@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@ngxpert/hot-toast/styles.css';
+@import './fonts.css';
 @import './sectionhub.theme.css';
 
 /* `dark:` utilities follow the .dark class the ThemeService
@@ -9,42 +10,7 @@
 @plugin "daisyui" {
   themes:
     sectionhub --default,
-    sectionhub-dark --prefersdark,
-    abyss,
-    acid,
-    aqua,
-    autumn,
-    black,
-    bumblebee,
-    business,
-    caramellatte,
-    cmyk,
-    coffee,
-    corporate,
-    cupcake,
-    cyberpunk,
-    dark,
-    dim,
-    dracula,
-    emerald,
-    fantasy,
-    forest,
-    garden,
-    halloween,
-    lemonade,
-    light,
-    lofi,
-    luxury,
-    night,
-    nord,
-    pastel,
-    retro,
-    silk,
-    sunset,
-    synthwave,
-    valentine,
-    winter,
-    wireframe;
+    sectionhub-dark --prefersdark;
 }
 
 @theme {
