@@ -15,16 +15,6 @@ export class SectionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sections`;
 
-  /** سرد بدون باجينيشن — مستخدم في الداشبورد/الجدول الزمني، متغيرش. */
-  list(courseOfferingId?: string, termId?: string) {
-    let params = new HttpParams();
-    if (courseOfferingId) params = params.set('courseOfferingId', courseOfferingId);
-    if (termId) params = params.set('termId', termId);
-    return this.http
-      .get<ApiResponse<Section[]>>(this.base, { params })
-      .pipe(map((res) => res.data));
-  }
-
   /** سرد مُصفّح ومُفلتر — صفحة عرض السكاشن. */
   paged(filter: SectionsFilter) {
     let params = new HttpParams().set('page', filter.page).set('pageSize', filter.pageSize);

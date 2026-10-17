@@ -1,15 +1,20 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
+import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-status-class.pipe';
+import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { Section } from '../../../sections/models/section.models';
-import { SectionsService } from '../../../sections/services/sections.service';
-import { nextSlotOccurrences } from '../../../sections/utils/upcoming-slots';
-import { DashboardService, StaffDashboard } from '../../services/dashboard.service';
+import {
+  SessionStatus,
+} from '../../../sections/models/section.models';
+import { SessionsService } from '../../../sections/services/sessions.service';
+import {
+  DashboardService,
+  TaAgendaRow,
+} from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-staff-dashboard',
@@ -18,7 +23,8 @@ import { DashboardService, StaffDashboard } from '../../services/dashboard.servi
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
-    StatCardComponent,
+    SessionStatusPipe,
+    SessionStatusBadgeClassPipe,
     WeekdayPipe,
     ShortTimePipe,
   ],
@@ -26,35 +32,132 @@ import { DashboardService, StaffDashboard } from '../../services/dashboard.servi
 })
 export class StaffDashboardComponent {
   private readonly api = inject(DashboardService);
-  private readonly sectionsApi = inject(SectionsService);
+  private readonly stubsApi = inject(SessionsService);
+  private readonly router = inject(Router);
   readonly P = AppPermissions;
+  readonly SessionStatus = SessionStatus;
 
-  readonly data = signal<StaffDashboard | null>(null);
-  readonly loading = signal(true);
-  readonly sections = signal<Section[]>([]);
+  private readonly today = new Date();
+  readonly todayDay: number = this.today.getDay();
+  readonly days = [0, 1, 2, 3, 4, 5, 6];
 
-  /** المواعيد القادمة مشتقة من الـ slots الثابتة (بتوقيت الجهاز). */
-  readonly upcoming = computed(() => nextSlotOccurrences(this.sections(), 5));
+  /** اليوم المختار في الشبار (0..6) — افتراضياً النهاردة. */
+  readonly day = signal(this.todayDay);
+  readonly agendaDate = signal<string>(this.isoOf(this.todayDay));
+  readonly agenda = signal<TaAgendaRow[]>([]);
+  readonly agendaLoading = signal(false);
+  readonly savingKey = signal<string | null>(null);
 
-  /** عدد المواعيد المتوقعة خلال 7 أيام من النهاردة. */
-  readonly thisWeek = computed(() => {
-    const now = new Date();
-    const limit = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
-    const iso = (d: Date) =>
-      `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
-    return this.upcoming().filter((o) => o.date <= iso(limit)).length;
+  /** أجندة النهاردة بشكل دائم — أساس كروت "الحالي/الجاي". */
+  readonly todayAgenda = signal<TaAgendaRow[]>([]);
+
+  /** السكن اللي وقته جاي دلوقتي (من أجندة النهاردة). */
+  readonly currentRow = computed(() => {
+    const now = this.nowMinutes();
+    return this.todayAgenda().find(
+      (r) => this.minutes(r.startTime) <= now && now < this.minutes(r.endTime),
+    );
+  });
+
+  /** أول سكن جاي بعد دلوقتي. */
+  readonly nextRow = computed(() => {
+    const now = this.nowMinutes();
+    return this.todayAgenda()
+      .filter((r) => this.minutes(r.startTime) > now)
+      .at(0);
   });
 
   constructor() {
-    this.api.staff().subscribe({
-      next: (d) => {
-        this.data.set(d);
-        this.loading.set(false);
+    this.reloadAgendas();
+  }
+
+  // ================= أجندة الأيام =================
+
+  /** تاريخ ميلادي لليوم المختار ضمن الأسبوع الجاي (تطلعي: النهاردة = النهاردة). */
+  private isoOf(day: number): string {
+    const now = new Date();
+    const delta = (day - now.getDay() + 7) % 7;
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta);
+    return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+  }
+
+  selectDay(day: number) {
+    if (this.day() === day) return;
+    this.day.set(day);
+    this.agendaDate.set(this.isoOf(day));
+    this.loadAgenda();
+  }
+
+  private loadAgenda() {
+    this.agendaLoading.set(true);
+    this.api.agenda(this.agendaDate()).subscribe({
+      next: (rows) => {
+        this.agenda.set(rows);
+        this.agendaLoading.set(false);
+        if (this.day() === this.todayDay) this.todayAgenda.set(rows);
       },
       error: () => {
-        this.loading.set(false);
+        this.agendaLoading.set(false);
       },
     });
-    this.sectionsApi.list().subscribe({ next: (rows) => this.sections.set(rows) });
+  }
+
+  /** تحميل الأجندة المختارة + أجندة النهاردة. */
+  private reloadAgendas() {
+    this.loadAgenda();
+    if (this.day() !== this.todayDay) {
+      this.api.agenda(this.isoOf(this.todayDay)).subscribe({
+        next: (rows) => this.todayAgenda.set(rows),
+      });
+    }
+  }
+
+  // ================= أزرار الجلسة والحضور =================
+
+  rowKey(row: TaAgendaRow): string {
+    return `${row.sectionId}|${row.startTime}`;
+  }
+
+  /** جلسة فعالة = موجودة ومش ملغاة. */
+  hasActiveSession(row: TaAgendaRow): boolean {
+    return !!row.session && row.session.status !== SessionStatus.Cancelled;
+  }
+
+  /** One-click: إنشاء جلسة حضور بمواعيد/قاعة الميعاد الثابت — وبعدها دخول مباشر على الحضور. */
+  createSession(row: TaAgendaRow) {
+    if (this.savingKey()) return;
+    this.savingKey.set(this.rowKey(row));
+    this.stubsApi
+      .create({
+        sectionId: row.sectionId,
+        weekNumber: row.weekNumber,
+        venueId: row.venueId,
+        date: this.agendaDate(),
+        startTime: row.startTime,
+        endTime: row.endTime,
+      })
+      .subscribe({
+        next: (sessionId) => {
+          // أسرع وصول: ندخل على الحضور على طول، والأجندة تتحدث في الخلفية.
+          this.savingKey.set(null);
+          this.router.navigate(['/attendance', sessionId]);
+          this.reloadAgendas();
+        },
+        error: () => {
+          this.savingKey.set(null);
+        },
+      });
+  }
+
+  // ================= مساعدات الوقت =================
+
+  private minutes(time: string): number {
+    const [h, m] = time.split(':').map(Number);
+    return h * 60 + (m || 0);
+  }
+
+  private nowMinutes(): number {
+    const n = new Date();
+    return n.getHours() * 60 + n.getMinutes();
   }
 }

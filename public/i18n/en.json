@@ -57,15 +57,17 @@
     "goVenues": "Labs, halls and classrooms",
     "goTimetable": "Timetable search and free venues",
     "staff": {
-      "sections": "My sections",
-      "sectionsHint": "Sections assigned to you",
-      "thisWeek": "This week",
-      "thisWeekHint": "Planned occurrences within 7 days",
-      "unread": "Unread",
-      "unreadHint": "Notifications awaiting reading",
-      "upcoming": "Upcoming sessions",
-      "upcomingHint": "Derived from fixed weekly slots",
-      "emptyUpcoming": "No upcoming sessions"
+      "agenda": "My sections by day",
+      "agendaHint": "Pick a day to see your sessions and take attendance",
+      "today": "Today",
+      "current": "Current",
+      "next": "Next",
+      "noCurrent": "No session running right now",
+      "noNext": "No upcoming session today",
+      "noAgenda": "No sections on this day",
+      "week": "Week {{num}}",
+      "createSession": "New attendance session",
+      "viewAttendance": "Attendance"
     },
     "student": {
       "sections": "My sections",

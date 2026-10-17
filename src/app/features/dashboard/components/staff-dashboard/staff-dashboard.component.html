@@ -1,63 +1,160 @@
-@if (loading()) {
-  <section class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-    @for (_ of [1, 2, 3]; track $index) {
-      <div class="skeleton h-19 rounded-box"></div>
-    }
-  </section>
-} @else if (data(); as d) {
-  <section class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
-    <app-stat-card
-      [labelKey]="'dashboard.staff.sections'"
-      [value]="d.sectionsCount"
-      tone="primary"
-      [hintKey]="'dashboard.staff.sectionsHint'"
-    />
-    <app-stat-card
-      [labelKey]="'dashboard.staff.thisWeek'"
-      [value]="thisWeek()"
-      tone="success"
-      [hintKey]="'dashboard.staff.thisWeekHint'"
-    />
-    <app-stat-card
-      [labelKey]="'dashboard.staff.unread'"
-      [value]="d.unreadNotificationsCount"
-      tone="accent"
-      [hintKey]="'dashboard.staff.unreadHint'"
-    />
+<!-- السكن الحالي والجاي (من اتفاقية النهاردة) -->
+<section class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="card border border-base-200 bg-primary/5 p-4 shadow-sm">
+      <div class="mb-2 flex items-center gap-2">
+        <span class="badge badge-soft badge-success">{{ 'dashboard.staff.current' | translate }}</span>
+        @if (currentRow(); as row) {
+          <span class="text-xs opacity-60">
+            {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+          </span>
+        }
+      </div>
+      @if (currentRow(); as row) {
+        <div class="min-w-0">
+          <div class="font-bold" dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</div>
+          <div class="truncate text-xs opacity-60">
+            {{ row.courseTitle }} • {{ row.venueName }} •
+            {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+          </div>
+        </div>
+      } @else {
+        <p class="text-sm opacity-60">{{ 'dashboard.staff.noCurrent' | translate }}</p>
+      }
+    </div>
+    <div class="card border border-base-200 bg-base-100 p-4 shadow-sm">
+      <div class="mb-2 flex items-center gap-2">
+        <span class="badge badge-soft badge-primary">{{ 'dashboard.staff.next' | translate }}</span>
+        @if (nextRow(); as row) {
+          <span class="text-xs opacity-60">
+            {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+          </span>
+        }
+      </div>
+      @if (nextRow(); as row) {
+        <div class="min-w-0">
+          <div class="font-bold" dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</div>
+          <div class="truncate text-xs opacity-60">
+            {{ row.courseTitle }} • {{ row.venueName }} •
+            {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+          </div>
+        </div>
+      } @else {
+        <p class="text-sm opacity-60">{{ 'dashboard.staff.noNext' | translate }}</p>
+      }
+    </div>
   </section>
 
+  <!-- أجندة الأيام -->
   <section class="card bg-base-100 mb-4 shadow-sm">
     <div class="card-body gap-3 p-5">
       <div>
-        <h3 class="font-extrabold">{{ 'dashboard.staff.upcoming' | translate }}</h3>
-        <p class="text-xs opacity-60">{{ 'dashboard.staff.upcomingHint' | translate }}</p>
+        <h3 class="font-extrabold">{{ 'dashboard.staff.agenda' | translate }}</h3>
+        <p class="text-xs opacity-60">{{ 'dashboard.staff.agendaHint' | translate }}</p>
       </div>
-      @if (upcoming().length === 0) {
-        <p class="text-sm opacity-60">{{ 'dashboard.staff.emptyUpcoming' | translate }}</p>
+
+      <!-- شبار أيام الأسبوع -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        @for (d of days; track d) {
+          <button
+            type="button"
+            (click)="selectDay(d)"
+            class="btn btn-sm rounded-full"
+            [class.btn-primary]="day() === d"
+            [class.btn-soft]="day() !== d"
+          >
+            <span [class.opacity-60]="d === todayDay && day() !== d">
+              {{ d | weekday | translate }}
+            </span>
+            @if (d === todayDay) {
+              <span class="badge badge-xs badge-accent">
+                {{ 'dashboard.staff.today' | translate }}
+              </span>
+            }
+          </button>
+        }
+      </div>
+
+      @if (agendaLoading()) {
+        <div class="flex items-center justify-center gap-2 py-6 text-sm opacity-60">
+          <span class="loading loading-spinner loading-sm"></span>
+          <span>{{ 'common.loading' | translate }}</span>
+        </div>
+      } @else if (agenda().length === 0) {
+        <p class="py-6 text-center text-sm opacity-60">
+          {{ 'dashboard.staff.noAgenda' | translate }}
+        </p>
       } @else {
         <ul class="flex flex-col gap-2">
-          @for (s of upcoming(); track s.sectionId + s.date + s.startTime) {
+          @for (row of agenda(); track row.sectionId + row.startTime) {
             <li
               class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-200 px-3 py-2"
+              [class.border-success]="day() === todayDay && currentRow()?.sectionId === row.sectionId && currentRow()?.startTime === row.startTime"
             >
               <div class="min-w-0">
-                <div class="font-bold">{{ s.courseCode }} — {{ s.sectionNumber }}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold" dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</span>
+                  <span class="badge badge-soft badge-primary badge-sm">
+                    {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+                  </span>
+                  @if (day() === todayDay) {
+                    @if (currentRow()?.sectionId === row.sectionId && currentRow()?.startTime === row.startTime) {
+                      <span class="badge badge-sm badge-success">
+                        {{ 'dashboard.staff.current' | translate }}
+                      </span>
+                    } @else if (nextRow()?.sectionId === row.sectionId && nextRow()?.startTime === row.startTime) {
+                      <span class="badge badge-sm badge-primary">
+                        {{ 'dashboard.staff.next' | translate }}
+                      </span>
+                    }
+                  }
+                </div>
                 <div class="text-xs opacity-60">
-                  {{ s.courseTitle }} • {{ s.dayOfWeek | weekday | translate }} {{ s.date }} •
-                  {{ s.startTime | shortTime }}–{{ s.endTime | shortTime }} • {{ s.venueName }}
+                  {{ row.courseTitle }} • {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }} •
+                  {{ row.venueName }}
                 </div>
               </div>
-              <a
-                *appHasPermission="P.sectionsView"
-                [routerLink]="['/sections', s.sectionId]"
-                class="btn btn-ghost btn-sm"
-              >
-                {{ 'sections.manage' | translate }}
-              </a>
+              <div class="flex items-center gap-1.5">
+                @if (hasActiveSession(row)) {
+                  <span
+                    class="badge badge-sm whitespace-nowrap"
+                    [class]="row.session!.status | sessionStatusBadgeClass"
+                  >
+                    {{ row.session!.status | sessionStatus | translate }}
+                  </span>
+                }
+                @if (row.session && hasActiveSession(row)) {
+                  <a
+                    *appHasPermission="P.attendanceView"
+                    [routerLink]="['/attendance', row.session!.id]"
+                    class="btn btn-neutral btn-sm"
+                  >
+                    {{ 'dashboard.staff.viewAttendance' | translate }}
+                  </a>
+                } @else {
+                  <button
+                    *appHasPermission="P.sessionsCreate"
+                    type="button"
+                    (click)="createSession(row)"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="savingKey() === rowKey(row)"
+                  >
+                    @if (savingKey() === rowKey(row)) {
+                      <span class="loading loading-spinner loading-xs"></span>
+                    }
+                    {{ 'dashboard.staff.createSession' | translate }}
+                  </button>
+                }
+                <a
+                  *appHasPermission="P.sectionsView"
+                  [routerLink]="['/sections', row.sectionId]"
+                  class="btn btn-ghost btn-sm"
+                >
+                  {{ 'sections.manage' | translate }}
+                </a>
+              </div>
             </li>
           }
         </ul>
       }
     </div>
   </section>
-}
