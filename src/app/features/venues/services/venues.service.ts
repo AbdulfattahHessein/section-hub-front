@@ -10,7 +10,7 @@ export class VenuesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/venues`;
 
-  /** عدّادات الكروت — بتتبع نفس فلاتر السرد. */
+  /** Stat-card counters — follow the same filters as the list. */
   stats(filter: Omit<VenuesFilter, 'page' | 'pageSize'> = {}) {
     let params = new HttpParams();
     if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());

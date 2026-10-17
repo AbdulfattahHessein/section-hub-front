@@ -92,14 +92,14 @@ export class CurriculumListComponent {
         },
       });
     });
-    // أي تغيير في الفلتر = تصفير المفتوح + reload (ويغطي أول تحميل).
+    // Any filter change resets the open item + reload (covers first load).
     effect(() => {
       this.filterOfferingId();
       this.filterPublished();
       this.expandedWeekId.set(null);
       untracked(() => this.load());
     });
-    // العدّادات على مستوى المقرر المختار، فبتتحدث معه بس.
+    // Counters belong to the selected offering, so they refresh with it only.
     effect(() => {
       this.filterOfferingId();
       untracked(() => this.loadStats());
@@ -160,7 +160,7 @@ export class CurriculumListComponent {
     return `${Math.round((part / total) * 100)}%`;
   }
 
-  /** العدّادات على مستوى المقرر المختار — مخفية قبل اختياره. */
+  /** Offering-level counters — hidden until an offering is selected. */
   loadStats() {
     const oid = this.filterOfferingId();
     if (!oid) {
@@ -180,13 +180,13 @@ export class CurriculumListComponent {
     });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد تعديل يغيّر عدد الأسابيع). */
+  /** Reload the list and counters (after a change that alters week counts). */
   private refresh() {
     this.load();
     this.loadStats();
   }
 
-  /** الضغط على بطاقة = تطبيق/إلغاء فلتر النشر. */
+  /** Clicking a card toggles its publish filter. */
   togglePublishedFilter(published: boolean) {
     this.filterPublished.update((v) => (v === published ? null : published));
   }

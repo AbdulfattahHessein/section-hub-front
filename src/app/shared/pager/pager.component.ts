@@ -12,7 +12,7 @@ export class PagerComponent {
   readonly page = input.required<number>();
   readonly totalPages = input.required<number>();
 
-  /** لو متوفر بيظهر دروبداون حجم الصفحة (10/20/50) — اختياري للصفحات القديمة. */
+  /** Optional page-size dropdown (10/20/50) — omitted by legacy pages. */
   readonly pageSize = input<number | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 20, 50]);
 
@@ -21,7 +21,7 @@ export class PagerComponent {
   readonly goTo = output<number>();
   readonly pageSizeChange = output<number>();
 
-  /** أرقام الصفحات مع "…" بالمرايا لما يزيدوا عن 7 — عشان الشريط يتظبّط. */
+  /** Numbered pages with mirrored "…" when exceeding 7 — keeps the strip compact. */
   readonly pageNumbers = computed<(number | '…')[]>(() => {
     const total = this.totalPages();
     const current = this.page();

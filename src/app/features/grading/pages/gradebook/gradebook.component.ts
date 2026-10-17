@@ -81,7 +81,7 @@ export class GradebookComponent {
     return `${o.courseCode} ${o.courseTitle}`;
   }
 
-  /** ملخص الشيت محسوب محلياً من الصفوف — بيتحدث مع كل حفظ درجة. */
+  /** Sheet summary computed locally from rows — updates on every saved grade. */
   readonly summary = computed(() => {
     const rows = this.book()?.rows ?? [];
     if (!rows.length) return { students: 0, average: 0, highest: 0, lowest: 0, max: 0 };

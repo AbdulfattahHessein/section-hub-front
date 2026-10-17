@@ -51,7 +51,7 @@ export class NotificationsListComponent {
     });
   }
 
-  /** العدّادات خاصة بالمستخدم الحالي، فمش بتتأثر بالبحث — بتتحدث لوحدها. */
+  /** Counters are per-user, so search never affects them — they refresh on their own. */
   loadStats() {
     this.statsLoading.set(true);
     this.api.stats().subscribe({
@@ -65,13 +65,13 @@ export class NotificationsListComponent {
     });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد تعليم مقروء). */
+  /** Reload the list and counters (after marking as read). */
   private refresh() {
     this.load();
     this.loadStats();
   }
 
-  /** الضغط على بطاقة = تطبيق/إلغاء فلتر القراءة. */
+  /** Clicking a card toggles the read filter. */
   toggleReadFilter(read: boolean) {
     this.filterRead.update((v) => (v === read ? null : read));
   }

@@ -62,7 +62,7 @@ export class VenuesListComponent {
 
   constructor() {
     this.loadStats();
-    // أي فلتر يتغيّر → صفحة أولى + تحميل السرد والعدّادات.
+    // Any filter change → first page + reload list and counters.
     effect(() => {
       this.search();
       this.filterType();
@@ -75,7 +75,7 @@ export class VenuesListComponent {
     });
   }
 
-  /** العدّادات بتتبع نفس فلاتر السرد دلوقتي. */
+  /** Counters now follow the same list filters. */
   loadStats() {
     this.statsLoading.set(true);
     this.api
@@ -95,13 +95,13 @@ export class VenuesListComponent {
       });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
+  /** Reload the list and counters (after any mutation). */
   private refresh() {
     this.load();
     this.loadStats();
   }
 
-  /** الضغط على بطاقة = تطبيق/إلغاء الفلتر المنقول عليها. */
+  /** Clicking a card toggles its filter. */
   toggleTypeFilter(type: VenueType) {
     this.filterType.update((v) => (v === type ? null : type));
   }
@@ -118,7 +118,7 @@ export class VenuesListComponent {
       })
       .subscribe({
         next: (paged) => {
-          // حذف آخر عنصر في آخر صفحة → مبنقعدش في صفحة فاضية.
+          // Deleting the last row of the last page → avoid an empty page.
           if (paged.items.length === 0 && this.page() > 1) {
             this.page.update((p) => p - 1);
             this.load();

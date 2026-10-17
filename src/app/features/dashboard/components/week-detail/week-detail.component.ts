@@ -3,9 +3,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DashboardService, WeekDetailDto } from '../../services/dashboard.service';
 
 /**
- * محتوى أسبوع سكشن — يُعرض كمقصّ inside accordion داخل صف الأجندة.
- * بيتحمل مرة واحدة عند الإنشاء (الركن بيفتح بعد بيتعمل منه panel جديد).
- * staff=true يعرض شارة منشور/مسودة (للمعيد) — الطالب مش بيشوفها.
+ * Section week content — rendered inside an accordion within agenda rows.
+ * Loaded once on creation (the row mounts a fresh panel each time it opens).
+ * staff=true shows the published/draft badge (TA only) — students never see it.
  */
 @Component({
   selector: 'app-week-detail',
@@ -34,7 +34,7 @@ export class WeekDetailComponent implements OnInit {
     });
   }
 
-  /** مفاتيح ترجمة نوع المورد — نفس مفاتيح صفحة المحتوى. */
+  /** Resource-type translation keys — same keys as the curriculum page. */
   resourceTypeKey(t: number): string {
     switch (t) {
       case 1: return 'curriculum.pdf';

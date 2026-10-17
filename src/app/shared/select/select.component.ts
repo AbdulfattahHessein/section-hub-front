@@ -26,17 +26,17 @@ import { DisabledReason, FormValueControl, WithOptionalFieldTree } from '@angula
 export interface SelectOption<T> {
   value: T;
   label: string;
-  /** مفتاح ترجمة اختياري — لو موجود بيتعرض بدل label (وبيبقى reactive مع تغيير اللغة). */
+  /** Optional i18n key — rendered instead of the label when present (reacts to language change). */
   labelKey?: string;
-  /** params بتتبعت مع labelKey للـ translate pipe (e.g. أسماء dynamic). */
+  /** Params forwarded to labelKey through the translate pipe (e.g. dynamic names). */
   labelParams?: Record<string, string | number>;
   disabled?: boolean;
 }
 
-/** القيمة حسب وضع الاختيار: مفرد `T | null` أو متعدد `T[]`. */
+/** Value shape: single `T | null`, or `T[]` in multiple mode. */
 export type SelectValue<T, M extends boolean = false> = M extends true ? T[] : T | null;
 
-/** مقاس الـ select (افتراضي md). */
+/** Select size (defaults to md). */
 export type SelectSize = 'xs' | 'sm' | 'md';
 
 let nextSelectId = 0;
@@ -57,7 +57,7 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   private readonly document = inject(DOCUMENT);
   private readonly searchSubject = new Subject<string>();
 
-  /** يمنع mouseenter من تصفير activeIndex أثناء التنقل بالأسهم */
+  /** Prevents mouseenter from clearing activeIndex during arrow-key navigation */
   private isKeyboardNavigating = false;
 
   /** Unique id prefix for aria relationships (label / listbox / options). */
@@ -78,8 +78,8 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   // Signal Forms
   // ============================================================
 
-  // M يُستنتج من `multiple` فقط (NoInfer يمنع الاستنتاج من `value`).
-  // اكتب `[multiple]="false"` صريحاً عشان الـ value تبقى `T | null`.
+  // M is inferred from `multiple` only (NoInfer stops inference from `value`).
+  // Write [multiple]="false" explicitly so value stays `T | null`.
   readonly value = model<SelectValue<T, NoInfer<M>>>(null as SelectValue<T, M>);
   readonly disabled = input(false);
   readonly readonly = input(false);
@@ -153,7 +153,7 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
 
   private readonly overlayScrollStrategy = inject(Overlay).scrollStrategies.reposition();
 
-  /** تحت وفوق (CDK بيقلب تلقائياً حسب المساحة). */
+  /** Below or above (CDK flips automatically by available space). */
   readonly overlayPositions: ConnectedPosition[] = [
     {
       originX: 'end',
@@ -190,8 +190,8 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   });
 
   constructor() {
-    // Capture phase: الـ modal-box بيعمل stopPropagation للـ clicks جواه،
-    // فـ document listener العادي (bubble) مبيشوفهاش. الـ capture بيتنفذ قبلها.
+    // Capture phase: the modal-box stops propagation of its inner clicks,
+    // so a regular document (bubble) listener never sees them. Capture runs first.
     const onDocumentClickCapture = (event: MouseEvent) => this.onDocumentClick(event);
     this.document.addEventListener('click', onDocumentClickCapture, true);
     this.destroyRef.onDestroy(() =>
@@ -256,7 +256,7 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
 
     return this.selectedValues().map((value) => {
       const found = known.find((option) => this.isEqual(option.value, value));
-      // Fallback في حال تم تعيين القيمة مسبقاً قبل وصول الخيارات من الـ API
+      // Fallback when the value was set before options arrive from the API
       return found ?? { value, label: String(value) };
     });
   });
@@ -326,11 +326,11 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
     );
   }
 
-  /** Overlay اتركب — ثبّت عرضه على عرض الحقل وركز/focus جوه البانل بعد الرندر. */
+  /** Overlay attached — pin its width to the field width and focus inside the panel after render. */
   onOverlayAttached(): void {
     const width = this.triggerBtn()?.nativeElement.offsetWidth ?? 0;
     this.overlayWidth.set(width);
-    // مباشرة على الـ pane: أضمن من width input لوحده.
+    // Directly on the pane: more reliable than the width input alone.
     const pane = this.overlayDir()?.overlayRef?.overlayElement as HTMLElement | undefined;
     if (pane) {
       pane.style.width = `${width}px`;
@@ -629,7 +629,7 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
       return;
     }
 
-    // البانل مترندرة في CDK overlay بره الـ host — الدوسة جواها مش inside بالـ composedPath.
+    // Panel renders in a CDK overlay outside the host — clicks inside are invisible to composedPath.
     const target = event.target instanceof Node ? event.target : null;
     const inOverlay = !!target && !!this.overlayDir()?.overlayRef?.overlayElement.contains(target);
     if (!event.composedPath().includes(this.elementRef.nativeElement) && !inOverlay) {

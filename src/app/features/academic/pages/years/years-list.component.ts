@@ -62,7 +62,7 @@ export class YearsListComponent {
     });
   }
 
-  /** العدّادات عامة على كل السنوات، فمش بتتأثر بالفلاتر — بتتحدث لوحدها. */
+  /** Counters cover all years, so filters never affect them — they refresh on their own. */
   loadStats() {
     this.statsLoading.set(true);
     this.api.stats().subscribe({
@@ -76,13 +76,13 @@ export class YearsListComponent {
     });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
+  /** Reload the list and counters (after any mutation). */
   private refresh() {
     this.load();
     this.loadStats();
   }
 
-  /** الضغط على بطاقة = تطبيق/إلغاء الفلتر المنقول عليها. */
+  /** Clicking a card toggles its filter. */
   toggleActiveFilter() {
     this.filterActive.update((v) => (v === true ? null : true));
   }

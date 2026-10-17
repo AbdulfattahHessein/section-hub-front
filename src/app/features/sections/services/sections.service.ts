@@ -15,7 +15,7 @@ export class SectionsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/sections`;
 
-  /** سرد مُصفّح ومُفلتر — صفحة عرض السكاشن. */
+  /** Paged and filtered listing — the sections page. */
   paged(filter: SectionsFilter) {
     let params = new HttpParams().set('page', filter.page).set('pageSize', filter.pageSize);
     if (filter.courseOfferingId) params = params.set('courseOfferingId', filter.courseOfferingId);
@@ -29,7 +29,7 @@ export class SectionsService {
       .pipe(map((res) => res.data));
   }
 
-  /** عدّادات الكروت — نفس فلاتر السرد عشان التفاصيل متتفرقش. */
+  /** Card counters — same filters as the list so they never diverge. */
   stats(filter: Omit<SectionsFilter, 'page' | 'pageSize'>) {
     let params = new HttpParams();
     if (filter.courseOfferingId) params = params.set('courseOfferingId', filter.courseOfferingId);

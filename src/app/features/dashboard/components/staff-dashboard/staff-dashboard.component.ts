@@ -40,31 +40,31 @@ export class StaffDashboardComponent {
   readonly P = AppPermissions;
   readonly SessionStatus = SessionStatus;
 
-  /** كاردات الشغل اليومي — بتحتمل null لحد ما الـ endpoint يرجع. */
+  /** Daily-work cards — null until the endpoint responds. */
   readonly insights = signal<StaffInsights | null>(null);
 
   private readonly today = new Date();
   readonly todayDay: number = this.today.getDay();
   readonly days = [0, 1, 2, 3, 4, 5, 6];
 
-  /** اليوم المختار في الشبار (0..6) — افتراضياً النهاردة. */
+  /** Selected day chip (0..6) — defaults to today. */
   readonly day = signal(this.todayDay);
   readonly agendaDate = signal<string>(this.isoOf(this.todayDay));
   readonly agenda = signal<TaAgendaRow[]>([]);
   readonly agendaLoading = signal(false);
   readonly savingKey = signal<string | null>(null);
 
-  /** الصف المفتوح حالياً (accordion) — مفsurvey مرة واحدة وبيفض مكشف. */
+  /** Currently open row (accordion) — loads once and stays open. */
   readonly expandedKey = signal<string | null>(null);
 
   toggleRow(key: string) {
     this.expandedKey.set(this.expandedKey() === key ? null : key);
   }
 
-  /** أجندة النهاردة بشكل دائم — أساس كروت "الحالي/الجاي". */
+  /** Today's agenda kept permanently — basis for the current/next cards. */
   readonly todayAgenda = signal<TaAgendaRow[]>([]);
 
-  /** السكن اللي وقته جاي دلوقتي (من أجندة النهاردة). */
+  /** The slot running right now (from today's agenda). */
   readonly currentRow = computed(() => {
     const now = this.nowMinutes();
     return this.todayAgenda().find(
@@ -72,7 +72,7 @@ export class StaffDashboardComponent {
     );
   });
 
-  /** أول سكن جاي بعد دلوقتي. */
+  /** First upcoming slot after now. */
   readonly nextRow = computed(() => {
     const now = this.nowMinutes();
     return this.todayAgenda()
@@ -88,33 +88,33 @@ export class StaffDashboardComponent {
     this.reloadAgendas();
   }
 
-  // ================= كاردات الشغل اليومي =================
+  // ================= Daily-work cards =================
 
-  /** امشي على أول جلسة بانتظار التحضير مباشرة (لو فيه واحدة). */
+  /** Jump straight to the first session awaiting attendance (when one exists). */
   openPending() {
     const id = this.insights()?.pendingAttendanceSessionId;
     if (id) this.router.navigate(['/attendance', id]);
   }
 
-  /** لون كارت الغياب: فيه غياب = أحمر، مفيش = أخضر. */
+  /** Absences card tone: any absence = red, none = green. */
   readonly lastAbsentTone = computed<StatTone>(() =>
     (this.insights()?.lastSession?.absentCount ?? 0) > 0 ? 'error' : 'success',
   );
 
-  /** لون كارت الطلبة تحت الخطر. */
+  /** Tone of the at-risk students card. */
   readonly riskTone = computed<StatTone>(() =>
     (this.insights()?.riskStudentsCount ?? 0) > 0 ? 'error' : 'success',
   );
 
-  /** توصيف آخر جلسة داخل الـ hint: كود المقرر + رقم السكشن + التاريخ. */
+  /** Last-session description inside the hint: course code + section number + date. */
   readonly lastSessionLabel = computed(() => {
     const s = this.insights()?.lastSession;
     return s ? `${s.courseCode} — #${s.sectionNumber} • ${s.date}` : '';
   });
 
-  // ================= أجندة الأيام =================
+  // ================= Day agenda =================
 
-  /** تاريخ ميلادي لليوم المختار ضمن الأسبوع الجاي (تطلعي: النهاردة = النهاردة). */
+  /** Gregorian date of the selected day within the coming week (forward: today = today). */
   private isoOf(day: number): string {
     const now = new Date();
     const delta = (day - now.getDay() + 7) % 7;
@@ -143,7 +143,7 @@ export class StaffDashboardComponent {
     });
   }
 
-  /** تحميل الأجندة المختارة + أجندة النهاردة. */
+  /** Load the selected agenda + today's agenda. */
   private reloadAgendas() {
     this.loadAgenda();
     if (this.day() !== this.todayDay) {
@@ -153,18 +153,18 @@ export class StaffDashboardComponent {
     }
   }
 
-  // ================= أزرار الجلسة والحضور =================
+  // ================= Session and attendance actions =================
 
   rowKey(row: TaAgendaRow): string {
     return `${row.sectionId}|${row.startTime}`;
   }
 
-  /** جلسة فعالة = موجودة ومش ملغاة. */
+  /** Active session = exists and not cancelled. */
   hasActiveSession(row: TaAgendaRow): boolean {
     return !!row.session && row.session.status !== SessionStatus.Cancelled;
   }
 
-  /** One-click: إنشاء جلسة حضور بمواعيد/قاعة الميعاد الثابت — وبعدها دخول مباشر على الحضور. */
+  /** One-click: create an attendance session from the fixed slot — then jump into attendance. */
   createSession(row: TaAgendaRow) {
     if (this.savingKey()) return;
     this.savingKey.set(this.rowKey(row));
@@ -179,7 +179,7 @@ export class StaffDashboardComponent {
       })
       .subscribe({
         next: (sessionId) => {
-          // أسرع وصول: ندخل على الحضور على طول، والأجندة تتحدث في الخلفية.
+          // Fastest path: go straight to attendance; agenda refreshes in the background.
           this.savingKey.set(null);
           this.router.navigate(['/attendance', sessionId]);
           this.reloadAgendas();
@@ -190,7 +190,7 @@ export class StaffDashboardComponent {
       });
   }
 
-  // ================= مساعدات الوقت =================
+  // ================= Time helpers =================
 
   private minutes(time: string): number {
     const [h, m] = time.split(':').map(Number);

@@ -1,4 +1,4 @@
-<!-- كاردات الشغل اليومي (من /api/dashboard/staff) -->
+<!-- Daily-work cards (from /api/dashboard/staff) -->
 @if (insights(); as i) {
   <section class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
     <app-stat-card
@@ -26,7 +26,7 @@
   </section>
 }
 
-<!-- السكن الحالي والجاي (من اتفاقية النهاردة) -->
+<!-- Current and next section (from today's agenda) -->
 <section class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
     <div class="card border border-base-200 bg-primary/5 p-4 shadow-sm">
       <div class="mb-2 flex items-center gap-2">
@@ -72,7 +72,7 @@
     </div>
   </section>
 
-  <!-- أجندة الأيام -->
+  <!-- Day agenda -->
   <section class="card bg-base-100 mb-4 shadow-sm">
     <div class="card-body gap-3 p-5">
       <div>
@@ -80,7 +80,7 @@
         <p class="text-xs opacity-60">{{ 'dashboard.staff.agendaHint' | translate }}</p>
       </div>
 
-      <!-- شبار أيام الأسبوع -->
+      <!-- Weekday chips -->
       <div class="flex flex-wrap items-center gap-1.5">
         @for (d of days; track d) {
           <button
@@ -118,7 +118,7 @@
               class="rounded-xl border border-base-200 bg-base-100 px-3 py-2 transition-colors"
               [class.border-success]="day() === todayDay && currentRow()?.sectionId === row.sectionId && currentRow()?.startTime === row.startTime"
             >
-              <!-- المحتوى الرئيسي كليك يفتح تفاصيل الأسبوع -->
+              <!-- Click the row body to expand week details -->
               <div
                 class="flex cursor-pointer flex-wrap items-center justify-between gap-2 select-none"
                 (click)="toggleRow(rowKey(row))"

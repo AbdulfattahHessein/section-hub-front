@@ -33,30 +33,30 @@ export class StudentDashboardComponent {
   readonly todayDay: number = this.today.getDay();
   readonly days = [0, 1, 2, 3, 4, 5, 6];
 
-  /** اليوم المختار في الشبار (0..6) — افتراضياً النهاردة. */
+  /** Selected day chip (0..6) — defaults to today. */
   readonly day = signal(this.todayDay);
   readonly agendaDate = signal<string>(this.isoOf(this.todayDay));
   readonly agenda = signal<TaAgendaRow[]>([]);
   readonly agendaLoading = signal(false);
 
-  /** الصف المفتوح حالياً (accordion). */
+  /** Currently open row (accordion). */
   readonly expandedKey = signal<string | null>(null);
 
   toggleRow(key: string) {
     this.expandedKey.set(this.expandedKey() === key ? null : key);
   }
 
-  // ================= كاردات الحضور =================
+  // ================= Attendance cards =================
 
   readonly attendance = computed(() => this.data()?.attendance);
 
-  /** لون نسبة الحضور: تحت حد 75% يبقى أحمر. */
+  /** Attendance-rate tone: below 75% turns red. */
   readonly rateTone = computed<StatTone>(() => {
     const rate = this.attendance()?.rate ?? 0;
     return rate >= 75 ? 'success' : rate === 0 ? 'neutral' : 'error';
   });
 
-  /** لون كارت الغياب. */
+  /** Absences card tone. */
   readonly absentTone = computed<StatTone>(() =>
     (this.attendance()?.absent ?? 0) > 0 ? 'error' : 'success',
   );
@@ -69,13 +69,13 @@ export class StudentDashboardComponent {
     this.loadAgenda();
   }
 
-  // ================= أجندة الأيام =================
+  // ================= Day agenda =================
 
   rowKey(row: TaAgendaRow): string {
     return `${row.sectionId}|${row.startTime}`;
   }
 
-  /** تاريخ ميلادي لليوم المختار ضمن الأسبوع الجاي (تطلعي: النهاردة = النهاردة). */
+  /** Gregorian date of the selected day within the coming week (forward: today = today). */
   private isoOf(day: number): string {
     const now = new Date();
     const delta = (day - now.getDay() + 7) % 7;
@@ -103,19 +103,19 @@ export class StudentDashboardComponent {
     });
   }
 
-  /** جلسة فعالة = موجودة ومش ملغاة. */
+  /** Active session = exists and not cancelled. */
   hasActiveSession(row: TaAgendaRow): boolean {
     return !!row.session && row.session.status !== SessionStatus.Cancelled;
   }
 
-  /** السكن اللي وقته جاي دلوقتي — شارة جوار الصف في أجندة النهاردة. */
+  /** The slot running now — badge next to the row in today's agenda. */
   isCurrent(row: TaAgendaRow): boolean {
     if (this.day() !== this.todayDay) return false;
     const now = this.nowMinutes();
     return this.minutes(row.startTime) <= now && now < this.minutes(row.endTime);
   }
 
-  // ================= مساعدات الوقت =================
+  // ================= Time helpers =================
 
   private minutes(time: string): number {
     const [h, m] = time.split(':').map(Number);

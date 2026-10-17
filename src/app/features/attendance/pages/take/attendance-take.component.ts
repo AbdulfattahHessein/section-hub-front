@@ -81,7 +81,7 @@ export class AttendanceTakeComponent {
     return this.counts().present;
   }
 
-  /** عدّادات الجلسة محسوبة محلياً من الصفوف — بتتحدث مع كل تعليم. */
+  /** Session counters computed locally from rows — update on every marking. */
   readonly counts = computed(() => {
     let present = 0;
     let absent = 0;
@@ -113,7 +113,7 @@ export class AttendanceTakeComponent {
     return `${Math.round((part / total) * 100)}%`;
   }
 
-  /** الصفوف المعروضة حسب فلتر البطاقات — العدّادات دائماً على الكل. */
+  /** Rows shown follow the card filter — counters always cover everything. */
   readonly filteredRows = computed(() => {
     const f = this.filterStatus();
     if (f === null) return this.rows();
@@ -121,7 +121,7 @@ export class AttendanceTakeComponent {
     return this.rows().filter((r) => r.status === f);
   });
 
-  /** الضغط على بطاقة = تطبيق/إلغاء الفلتر المنقول عليها. */
+  /** Clicking a card toggles its filter. */
   toggleStatusFilter(status: AttendanceStatus | 'unmarked') {
     this.filterStatus.update((v) => (v === status ? null : status));
   }

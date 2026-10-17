@@ -40,7 +40,7 @@ export interface Section {
   scheduleSlotsCount: number;
 }
 
-/** فلاتر سرد السكاشن المُصفّح (كل الفلاتر اختيارية عدا الترقيم). */
+/** Paged section listing filters (all optional except paging). */
 export interface SectionsFilter {
   courseOfferingId?: string | null;
   termId?: string;

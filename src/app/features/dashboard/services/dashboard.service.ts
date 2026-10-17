@@ -4,7 +4,7 @@ import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 
-/** آخر جلسة أتحضرت — للكارت بط لازمه. */
+/** Last marked session — for the absences card. */
 export interface StaffLastSession {
   courseCode: string;
   sectionNumber: string;
@@ -12,7 +12,7 @@ export interface StaffLastSession {
   absentCount: number;
 }
 
-/** كاردات الداشبورد (TA/أستاذ) — على مستوى سكاشن التدريس. */
+/** Staff dashboard cards (TA/professor) — scoped to teaching sections. */
 export interface StaffInsights {
   pendingAttendanceCount: number;
   pendingAttendanceSessionId: string | null;
@@ -20,7 +20,7 @@ export interface StaffInsights {
   riskStudentsCount: number;
 }
 
-/** صف أجندة بيوم محدد — موعد ثابت + الجلسة الفعلية لو منشأة. */
+/** Agenda row for a specific day — fixed slot plus its actual session when created. */
 export interface TaAgendaSession {
   id: string;
   status: number;
@@ -46,7 +46,7 @@ export interface TaAgendaRow {
   venueName: string;
   weekNumber: number;
   session: TaAgendaSession | null;
-  /** سجل حضري قائي (للطلبة في أجندة الطالب) — null لو لسه مفيش. */
+  /** The student's own attendance record (student agenda) — null when not marked. */
   attendanceStatus: number | null;
 }
 
@@ -57,7 +57,7 @@ export interface StudentEnrolledSection {
   courseTitle: string;
 }
 
-/** محتوى أسبوع سكشن لفتح الصف في الأجندة — null يعني مش متجهز. */
+/** Section week content for agenda-row expansion — null means not prepared yet. */
 export interface WeekResourceDto {
   id: string;
   title: string;
@@ -81,7 +81,7 @@ export interface WeekDetailDto {
   notices: WeekNoticeDto[];
 }
 
-/** ملخص حضور الطالب — كاردات داشبورده. */
+/** Student attendance summary — their dashboard cards. */
 export interface StudentAttendanceStats {
   marked: number;
   present: number;
@@ -104,14 +104,14 @@ export class DashboardService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/dashboard`;
 
-  /** جل الداشبورد للكاردات (تحضيرات ناقصة/غيبات/طلبة تحت الخطر). */
+  /** Dashboard payload for cards (pending marking / absences / at-risk students). */
   staff() {
     return this.http
       .get<ApiResponse<StaffInsights>>(`${this.base}/staff`)
       .pipe(map((res) => res.data));
   }
 
-  /** أجندة اليوم لسكاشني (موعد ثابت + جلسة معدنية لو موجودة). */
+  /** Day agenda for my teaching sections (fixed slot plus created session). */
   agenda(date: string) {
     let params = new HttpParams().set('date', date);
     return this.http
@@ -119,7 +119,7 @@ export class DashboardService {
       .pipe(map((res) => res.data));
   }
 
-  /** أجندة اليوم لسُكنات الطالب + سجل حضرته (بيانات المستخدم نفسه). */
+  /** Day agenda for the student's enrolled sections with their attendance record (own data). */
   studentAgenda(date: string) {
     let params = new HttpParams().set('date', date);
     return this.http
@@ -127,7 +127,7 @@ export class DashboardService {
       .pipe(map((res) => res.data));
   }
 
-  /** محتوى أسبوع سكشن (توسيع صف الأجندة) — week = null يعني مش متجهز. */
+  /** Section week content (agenda-row expansion) — week = null means still empty. */
   weekContent(sectionId: string, weekNumber: number) {
     let params = new HttpParams()
       .set('sectionId', sectionId)

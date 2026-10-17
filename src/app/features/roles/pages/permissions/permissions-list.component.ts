@@ -63,7 +63,7 @@ export class PermissionsListComponent {
     return `${Math.round((part / total) * 100)}%`;
   }
 
-  /** العدّادات عامة على كل الصلاحيات، فمش بتتأثر بالفلاتر — بتتحدث لوحدها. */
+  /** Counters cover all permissions, so filters never affect them — they refresh on their own. */
   loadStats() {
     this.statsLoading.set(true);
     this.api.stats().subscribe({
@@ -77,13 +77,13 @@ export class PermissionsListComponent {
     });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
+  /** Reload the list and counters (after any mutation). */
   private refresh() {
     this.load();
     this.loadStats();
   }
 
-  /** الضغط على بطاقة = تطبيق/إلغاء فلتر الإجراء. */
+  /** Clicking a card toggles its action filter. */
   toggleActionFilter(action: string) {
     this.filterAction.update((v) => (v === action ? null : action));
   }

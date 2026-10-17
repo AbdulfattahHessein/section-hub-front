@@ -93,7 +93,7 @@ export class AdminDashboardComponent {
 
   constructor() {
     this.notifications.refreshUnread();
-    // نظرة عامة من endpoints الإحصائيات الموجودة — الفاشل منها مخفي.
+    // Overview composed from the existing stats endpoints — failures are hidden.
     forkJoin({
       users: this.usersApi.stats().pipe(catchError(() => of(null))),
       venues: this.venuesApi.stats().pipe(catchError(() => of(null))),

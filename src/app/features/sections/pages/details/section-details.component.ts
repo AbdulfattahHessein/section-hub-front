@@ -133,7 +133,7 @@ export class SectionDetailsComponent {
       .people({ userType: UserType.Student })
       .subscribe({ next: (s) => this.students.set(s) });
     this.loadAll();
-    // فلتر الحالة بيعيد تحميل الجلسات بس (العدّادات على مستوى السكشن).
+    // Status filter reloads sessions only (counters are section-level).
     effect(() => {
       this.filterStatus();
       if (!this.section()) return;
@@ -185,7 +185,7 @@ export class SectionDetailsComponent {
     return `${Math.round((part / total) * 100)}%`;
   }
 
-  /** عدّادات الجلسات على مستوى السكشن — مخفية لو فشل التحميل. */
+  /** Section-level session counters — hidden when loading fails. */
   loadSessionStats() {
     const id = this.sectionId();
     if (!id) {
@@ -205,13 +205,13 @@ export class SectionDetailsComponent {
     });
   }
 
-  /** إعادة تحميل الجلسات وعدّاداتها (بعد أي تعديل على الجلسات). */
+  /** Reload sessions and their counters (after any session mutation). */
   private refreshSessions() {
     this.loadSessions();
     this.loadSessionStats();
   }
 
-  /** الضغط على بطاقة = تطبيق/إلغاء فلتر الحالة. */
+  /** Clicking a card toggles its status filter. */
   toggleStatusFilter(status: SessionStatus) {
     this.filterStatus.update((v) => (v === status ? null : status));
   }

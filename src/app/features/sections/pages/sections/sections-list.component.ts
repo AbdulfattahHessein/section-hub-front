@@ -58,14 +58,14 @@ export class SectionsListComponent {
   readonly venues = signal<VenueOption[]>([]);
   readonly loading = signal(false);
 
-  // الفلاتر — أي تغيير يرجّع المستخدم للصفحة الأولى (effect في الـ constructor).
+  // Filters — any change returns the user to page one (effect in the constructor).
   readonly search = signal('');
   readonly filterOfferingId = signal<string | null>(null);
   readonly filterVenueId = signal<string | null>(null);
   readonly filterTAId = signal<string | null>(null);
   readonly filterFull = signal<boolean | null>(null);
 
-  // الباجينيشن.
+  // Pagination.
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
@@ -117,7 +117,7 @@ export class SectionsListComponent {
       .subscribe({ next: (t) => this.tas.set(t) });
     this.lookup.venues().subscribe({ next: (v) => this.venues.set(v) });
 
-    // دروبداون المقررات بيتبع مصطلح النظام العام؛ مش هو اللي بيشغّل التحميل.
+    // Course dropdown follows the global term; it does not trigger loading itself.
     effect(() => {
       const t = this.academic.termId();
       this.lookup
@@ -125,7 +125,7 @@ export class SectionsListComponent {
         .subscribe({
           next: (o) => {
             this.offerings.set(o);
-            // اختيار قديم من ترم سابق ينمسح — نفس إيفتكت الفلاتر يتكفل بالتحميل.
+            // A stale selection from an old term gets cleared — the filter effect handles loading.
             untracked(() => {
               if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
                 this.filterOfferingId.set('');
@@ -135,7 +135,7 @@ export class SectionsListComponent {
         });
     });
 
-    // أي فلتر (أو تريم) يتغيّر → صفحة أولى + تحميل السرد والعدّادات.
+    // Any filter (or term) change → first page + reload list and counters.
     effect(() => {
       this.academic.termId();
       this.search();
@@ -178,7 +178,7 @@ export class SectionsListComponent {
       })
       .subscribe({
         next: (paged) => {
-          // حذف آخر عنصر في آخر صفحة → حل نقعد في صفحة فاضية.
+          // Deleting the last row of the last page → avoid an empty page.
           if (paged.items.length === 0 && this.page() > 1) {
             this.page.update((p) => p - 1);
             this.load();
@@ -195,14 +195,14 @@ export class SectionsListComponent {
       });
   }
 
-  /** نسبة الإشغال = المسكنون من السعة الكلية. */
+  /** Fill ratio = enrolled count over total capacity. */
   fillRate() {
     const s = this.stats();
     if (!s || !s.capacity) return '0%';
     return `${Math.round((s.enrolled / s.capacity) * 100)}%`;
   }
 
-  /** العدّادات بتتبع نفس فلاتر السرد — بتتحدث مع كل تغيير فلتر. */
+  /** Counters follow the same list filters — refresh on every filter change. */
   loadStats() {
     this.statsLoading.set(true);
     const { courseOfferingId, termId, searchTerm, venueId, tAUserId, isFull } = this.buildFilter();
@@ -288,7 +288,7 @@ export class SectionsListComponent {
     });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد إنشاء/تعديل/حذف سكشن). */
+  /** Reload the list and counters (after creating/updating/deleting a section). */
   private reloadAll() {
     this.load();
     this.loadStats();
