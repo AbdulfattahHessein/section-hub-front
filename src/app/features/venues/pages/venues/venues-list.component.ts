@@ -3,6 +3,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { PagerComponent } from '../../../../shared/pager/pager.component';
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { VenueCardsComponent } from '../../components/venue-cards/venue-cards.component';
@@ -23,6 +24,7 @@ import { VenuesService } from '../../services/venues.service';
     HasPermissionDirective,
     ViewSwitchComponent,
     StatCardComponent,
+    PagerComponent,
     VenueFiltersComponent,
     VenueTableComponent,
     VenueCardsComponent,
@@ -41,6 +43,11 @@ export class VenuesListComponent {
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterType = signal<VenueType | null>(null);
+  readonly filterMinCapacity = signal<number | null>(null);
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
+  readonly totalPages = signal(1);
   readonly stats = signal<VenueStats | null>(null);
   readonly statsLoading = signal(false);
   readonly showModal = signal(false);
@@ -55,25 +62,37 @@ export class VenuesListComponent {
 
   constructor() {
     this.loadStats();
+    // أي فلتر يتغيّر → صفحة أولى + تحميل السرد والعدّادات.
     effect(() => {
       this.search();
       this.filterType();
-      untracked(() => this.load());
+      this.filterMinCapacity();
+      untracked(() => {
+        this.page.set(1);
+        this.load();
+        this.loadStats();
+      });
     });
   }
 
-  /** العدّادات عامة على كل الأماكن، فمش بتتأثر بالفلاتر — بتتحدث لوحدها. */
+  /** العدّادات بتتبع نفس فلاتر السرد دلوقتي. */
   loadStats() {
     this.statsLoading.set(true);
-    this.api.stats().subscribe({
-      next: (s) => {
-        this.stats.set(s);
-        this.statsLoading.set(false);
-      },
-      error: () => {
-        this.statsLoading.set(false);
-      },
-    });
+    this.api
+      .stats({
+        searchTerm: this.search() || undefined,
+        venueType: this.filterType() ?? undefined,
+        minCapacity: this.filterMinCapacity() ?? undefined,
+      })
+      .subscribe({
+        next: (s) => {
+          this.stats.set(s);
+          this.statsLoading.set(false);
+        },
+        error: () => {
+          this.statsLoading.set(false);
+        },
+      });
   }
 
   /** إعادة تحميل القائمة والعدّادات (بعد أي تعديل). */
@@ -93,16 +112,54 @@ export class VenuesListComponent {
       .list({
         searchTerm: this.search() || undefined,
         venueType: this.filterType() ?? undefined,
+        minCapacity: this.filterMinCapacity() ?? undefined,
+        page: this.page(),
+        pageSize: this.pageSize(),
       })
       .subscribe({
-        next: (rows) => {
-          this.items.set(rows);
+        next: (paged) => {
+          // حذف آخر عنصر في آخر صفحة → مبنقعدش في صفحة فاضية.
+          if (paged.items.length === 0 && this.page() > 1) {
+            this.page.update((p) => p - 1);
+            this.load();
+            return;
+          }
+          this.totalCount.set(paged.pagination.totalCount);
+          this.totalPages.set(Math.max(paged.pagination.totalPages, 1));
+          this.items.set(paged.items);
           this.loading.set(false);
         },
         error: (err) => {
           this.loading.set(false);
         },
       });
+  }
+
+  prevPage() {
+    if (this.page() > 1) {
+      this.page.update((p) => p - 1);
+      this.load();
+    }
+  }
+
+  nextPage() {
+    if (this.page() < this.totalPages()) {
+      this.page.update((p) => p + 1);
+      this.load();
+    }
+  }
+
+  goToPage(p: number) {
+    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
+      this.page.set(p);
+      this.load();
+    }
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize.set(size);
+    this.page.set(1);
+    this.load();
   }
 
   openCreate() {

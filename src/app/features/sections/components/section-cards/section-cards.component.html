@@ -38,7 +38,22 @@
       }
       <div class="m-card-row">
         <span class="m-card-label">{{ 'sections.capacity' | translate }}</span>
-        <span>{{ row.maxCapacity }}</span>
+        <span class="flex items-center gap-1.5">
+          <span dir="ltr" class="font-semibold">{{ row.enrolled }} / {{ row.maxCapacity }}</span>
+          @if (row.maxCapacity > 0) {
+            <span
+              class="badge badge-soft badge-sm"
+              [class.badge-error]="row.enrolled >= row.maxCapacity"
+              [class.badge-success]="row.enrolled < row.maxCapacity"
+            >
+              @if (row.enrolled >= row.maxCapacity) {
+                {{ 'sections.fullness.full' | translate }}
+              } @else {
+                {{ 'sections.fullness.open' | translate }}
+              }
+            </span>
+          }
+        </span>
       </div>
       @if (row.staff.length > 0) {
         <div class="flex flex-wrap gap-1">

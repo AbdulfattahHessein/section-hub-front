@@ -34,9 +34,22 @@ export interface Section {
   academicYearName: string;
   sectionNumber: string;
   maxCapacity: number;
+  enrolled: number;
   staff: SectionStaffMember[];
   slots: SectionSlotBrief[];
   scheduleSlotsCount: number;
+}
+
+/** فلاتر سرد السكاشن المُصفّح (كل الفلاتر اختيارية عدا الترقيم). */
+export interface SectionsFilter {
+  courseOfferingId?: string | null;
+  termId?: string;
+  searchTerm?: string;
+  venueId?: string | null;
+  tAUserId?: string | null;
+  isFull?: boolean | null;
+  page: number;
+  pageSize: number;
 }
 
 export interface SectionPayload {

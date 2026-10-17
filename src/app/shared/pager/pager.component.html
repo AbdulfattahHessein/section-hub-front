@@ -1,12 +1,58 @@
-<div class="mt-4 flex items-center justify-between gap-2">
-  <span class="text-sm opacity-70">{{ 'common.total' | translate }}: {{ totalCount() }}</span>
+<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="text-sm whitespace-nowrap opacity-70"
+      >{{ 'common.total' | translate }}: {{ totalCount() }}</span
+    >
+    <span class="h-5 w-px bg-base-content opacity-20" aria-hidden="true"></span>
+    @if (pageSize() !== null) {
+      <label class="flex items-center gap-1.5 text-sm whitespace-nowrap opacity-70">
+        {{ 'common.perPage' | translate }}
+        <select
+          class="select select-sm"
+          [value]="pageSize()"
+          (change)="onSizeChange($event)"
+        >
+          @for (size of pageSizeOptions(); track size) {
+            <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+  <!-- dir=ltr عشان ترتيب الأرقام والأسهم يفضل ثابت في العربي والإنجليزي -->
   <div class="join">
-    <button type="button" (click)="prev.emit()" [disabled]="page() <= 1" class="btn join-item btn-sm">
-      <span aria-hidden="true">‹</span>
+    <button
+      type="button"
+      (click)="prev.emit()"
+      [disabled]="page() <= 1"
+      class="btn join-item btn-sm"
+      aria-label="previous page"
+    >
+      ‹
     </button>
-    <span class="btn join-item btn-sm pointer-events-none">{{ page() }} / {{ totalPages() }}</span>
-    <button type="button" (click)="next.emit()" [disabled]="page() >= totalPages()" class="btn join-item btn-sm">
-      <span aria-hidden="true">›</span>
+    @for (p of pageNumbers(); track p) {
+      @if (p === '…') {
+        <span class="btn join-item btn-sm pointer-events-none">…</span>
+      } @else {
+        <button
+          type="button"
+          (click)="goTo.emit(p)"
+          [disabled]="p === page()"
+          class="btn join-item btn-sm font-normal"
+          [class.btn-primary]="p === page()"
+        >
+          {{ p }}
+        </button>
+      }
+    }
+    <button
+      type="button"
+      (click)="next.emit()"
+      [disabled]="page() >= totalPages()"
+      class="btn join-item btn-sm"
+      aria-label="next page"
+    >
+      ›
     </button>
   </div>
 </div>

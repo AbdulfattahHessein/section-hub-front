@@ -174,6 +174,13 @@ export class UsersListComponent {
     }
   }
 
+  goToPage(p: number) {
+    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
+      this.page.set(p);
+      this.load();
+    }
+  }
+
   openCreate() {
     this.editing.set(null);
     this.showModal.set(true);

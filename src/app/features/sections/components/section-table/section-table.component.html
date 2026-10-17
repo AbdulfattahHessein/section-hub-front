@@ -2,7 +2,6 @@
   <thead>
     <tr>
       <th>{{ 'academic.course' | translate }}</th>
-      <th>{{ 'academic.term' | translate }}</th>
       <th>{{ 'sections.number' | translate }}</th>
       <th>{{ 'sections.slots' | translate }}</th>
       <th>{{ 'sections.capacity' | translate }}</th>
@@ -18,15 +17,6 @@
         <td>
           <div class="font-medium" dir="ltr">{{ row.courseCode }}</div>
           <div class="text-xs opacity-60">{{ row.courseTitle }}</div>
-        </td>
-        <td>
-          <span class="badge badge-soft badge-neutral whitespace-nowrap">
-            @if (row.termId) {
-              {{ row.academicYearName }} — {{ row.termType | termType | translate }}
-            } @else {
-              —
-            }
-          </span>
         </td>
         <td>
           <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
@@ -50,7 +40,28 @@
             </span>
           }
         </td>
-        <td>{{ row.maxCapacity }}</td>
+        <td>
+          <div class="flex flex-col items-start gap-1">
+            <span dir="ltr" class="text-sm font-semibold"
+              >{{ row.enrolled }} / {{ row.maxCapacity }}</span
+            >
+            @if (row.maxCapacity > 0) {
+              <span
+                class="badge badge-soft badge-sm"
+                [class.badge-error]="row.enrolled >= row.maxCapacity"
+                [class.badge-success]="row.enrolled < row.maxCapacity"
+              >
+                @if (row.enrolled >= row.maxCapacity) {
+                  {{ 'sections.fullness.full' | translate }}
+                } @else {
+                  {{ 'sections.fullness.open' | translate }}
+                }
+              </span>
+            } @else {
+              <span class="text-xs opacity-60">—</span>
+            }
+          </div>
+        </td>
         <td>
           <span class="flex flex-wrap gap-1">
             @for (s of row.staff; track s.tA_UserId) {

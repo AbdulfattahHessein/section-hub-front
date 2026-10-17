@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -9,9 +9,11 @@ import {
   PersonOption as LookupPerson,
   LookupService,
   OfferingOption,
+  VenueOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
+import { PagerComponent } from '../../../../shared/pager/pager.component';
+import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
@@ -34,6 +36,7 @@ import { SectionsService } from '../../services/sections.service';
     SelectComponent,
     StatCardComponent,
     ViewSwitchComponent,
+    PagerComponent,
     SectionTableComponent,
     SectionCardsComponent,
     SectionFormModalComponent,
@@ -52,8 +55,22 @@ export class SectionsListComponent {
   readonly items = signal<Section[]>([]);
   readonly offerings = signal<OfferingOption[]>([]);
   readonly tas = signal<LookupPerson[]>([]);
+  readonly venues = signal<VenueOption[]>([]);
   readonly loading = signal(false);
+
+  // الفلاتر — أي تغيير يرجّع المستخدم للصفحة الأولى (effect في الـ constructor).
+  readonly search = signal('');
   readonly filterOfferingId = signal<string | null>(null);
+  readonly filterVenueId = signal<string | null>(null);
+  readonly filterTAId = signal<string | null>(null);
+  readonly filterFull = signal<boolean | null>(null);
+
+  // الباجينيشن.
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
+  readonly totalPages = signal(1);
+
   readonly stats = signal<SectionStats | null>(null);
   readonly statsLoading = signal(false);
   readonly showModal = signal(false);
@@ -64,6 +81,21 @@ export class SectionsListComponent {
   readonly staffTarget = signal<Section | null>(null);
 
   readonly openMenuId = signal<string | null>(null);
+
+  readonly fullnessOptions: SelectOption<boolean>[] = [
+    { value: true, label: 'Full', labelKey: 'sections.fullness.full' },
+    { value: false, label: 'Has seats', labelKey: 'sections.fullness.open' },
+  ];
+
+  readonly offeringOptions = computed(() =>
+    this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} ${o.courseTitle}` })),
+  );
+
+  readonly venueOptions = computed(() =>
+    this.venues().map((v) => ({ value: v.id, label: v.name })),
+  );
+
+  readonly taOptions = computed(() => this.tas().map((t) => ({ value: t.id, label: t.name })));
 
   @HostListener('document:click')
   closeMenu() {
@@ -83,38 +115,84 @@ export class SectionsListComponent {
     this.lookup
       .people({ userType: UserType.TeachingAssistant })
       .subscribe({ next: (t) => this.tas.set(t) });
-    // Offerings dropdown follows the global term; stale selection resets.
+    this.lookup.venues().subscribe({ next: (v) => this.venues.set(v) });
+
+    // دروبداون المقررات بيتبع مصطلح النظام العام؛ مش هو اللي بيشغّل التحميل.
     effect(() => {
       const t = this.academic.termId();
-      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
-        next: (o) => {
-          this.offerings.set(o);
-          if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
-            this.filterOfferingId.set('');
-          }
-          this.load();
-          this.loadStats();
-        },
+      this.lookup
+        .offerings(t ? { termId: t } : undefined)
+        .subscribe({
+          next: (o) => {
+            this.offerings.set(o);
+            // اختيار قديم من ترم سابق ينمسح — نفس إيفتكت الفلاتر يتكفل بالتحميل.
+            untracked(() => {
+              if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
+                this.filterOfferingId.set('');
+              }
+            });
+          },
+        });
+    });
+
+    // أي فلتر (أو تريم) يتغيّر → صفحة أولى + تحميل السرد والعدّادات.
+    effect(() => {
+      this.academic.termId();
+      this.search();
+      this.filterOfferingId();
+      this.filterVenueId();
+      this.filterTAId();
+      this.filterFull();
+      untracked(() => {
+        this.page.set(1);
+        this.load();
+        this.loadStats();
       });
     });
   }
 
-  readonly offeringOptions = computed(() =>
-    this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} ${o.courseTitle}` })),
-  );
+  buildFilter() {
+    return {
+      courseOfferingId: this.filterOfferingId() || undefined,
+      termId: this.academic.termId() || undefined,
+      searchTerm: this.search() || undefined,
+      venueId: this.filterVenueId() || undefined,
+      tAUserId: this.filterTAId() || undefined,
+      isFull: this.filterFull(),
+    };
+  }
 
   load() {
     this.loading.set(true);
-    const termId = this.academic.termId() || undefined;
-    this.api.list(this.filterOfferingId() || undefined, termId).subscribe({
-      next: (rows) => {
-        this.items.set(rows);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.loading.set(false);
-      },
-    });
+    const { courseOfferingId, termId, searchTerm, venueId, tAUserId, isFull } = this.buildFilter();
+    this.api
+      .paged({
+        courseOfferingId,
+        termId,
+        searchTerm,
+        venueId,
+        tAUserId,
+        isFull,
+        page: this.page(),
+        pageSize: this.pageSize(),
+      })
+      .subscribe({
+        next: (paged) => {
+          // حذف آخر عنصر في آخر صفحة → حل نقعد في صفحة فاضية.
+          if (paged.items.length === 0 && this.page() > 1) {
+            this.page.update((p) => p - 1);
+            this.load();
+            return;
+          }
+          this.totalCount.set(paged.pagination.totalCount);
+          this.totalPages.set(Math.max(paged.pagination.totalPages, 1));
+          this.items.set(paged.items);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.loading.set(false);
+        },
+      });
   }
 
   /** نسبة الإشغال = المسكنون من السعة الكلية. */
@@ -124,11 +202,11 @@ export class SectionsListComponent {
     return `${Math.round((s.enrolled / s.capacity) * 100)}%`;
   }
 
-  /** العدّادات على مستوى المقرر/الترم المختار — بتتحدث معهما. */
+  /** العدّادات بتتبع نفس فلاتر السرد — بتتحدث مع كل تغيير فلتر. */
   loadStats() {
     this.statsLoading.set(true);
-    const termId = this.academic.termId() || undefined;
-    this.api.stats(this.filterOfferingId() || undefined, termId).subscribe({
+    const { courseOfferingId, termId, searchTerm, venueId, tAUserId, isFull } = this.buildFilter();
+    this.api.stats({ courseOfferingId, termId, searchTerm, venueId, tAUserId, isFull }).subscribe({
       next: (s) => {
         this.stats.set(s);
         this.statsLoading.set(false);
@@ -139,15 +217,31 @@ export class SectionsListComponent {
     });
   }
 
-  /** إعادة تحميل القائمة والعدّادات (بعد إنشاء/تعديل/حذف سكشن). */
-  private refresh() {
-    this.load();
-    this.loadStats();
+  prevPage() {
+    if (this.page() > 1) {
+      this.page.update((p) => p - 1);
+      this.load();
+    }
   }
 
-  onFilterOffering() {
+  nextPage() {
+    if (this.page() < this.totalPages()) {
+      this.page.update((p) => p + 1);
+      this.load();
+    }
+  }
+
+  goToPage(p: number) {
+    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
+      this.page.set(p);
+      this.load();
+    }
+  }
+
+  onPageSizeChange(size: number) {
+    this.pageSize.set(size);
+    this.page.set(1);
     this.load();
-    this.loadStats();
   }
 
   openCreate() {
@@ -179,7 +273,7 @@ export class SectionsListComponent {
       next: () => {
         this.saving.set(false);
         this.showModal.set(false);
-        this.refresh();
+        this.reloadAll();
       },
       error: (err) => {
         this.saving.set(false);
@@ -190,8 +284,14 @@ export class SectionsListComponent {
   delete(row: Section) {
     this.openMenuId.set(null);
     this.api.delete(row.id).subscribe({
-      next: () => this.refresh(),
+      next: () => this.reloadAll(),
     });
+  }
+
+  /** إعادة تحميل القائمة والعدّادات (بعد إنشاء/تعديل/حذف سكشن). */
+  private reloadAll() {
+    this.load();
+    this.loadStats();
   }
 
   openStaff(row: Section) {

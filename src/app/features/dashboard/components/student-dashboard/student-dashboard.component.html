@@ -47,19 +47,4 @@
       }
     </div>
   </section>
-
-  @if ((d.mySections ?? []).length > 0) {
-    <section class="card bg-base-100 mb-4 shadow-sm">
-      <div class="card-body gap-3 p-5">
-        <h3 class="font-extrabold">{{ 'dashboard.student.mySections' | translate }}</h3>
-        <div class="flex flex-wrap gap-2">
-          @for (s of d.mySections ?? []; track s.sectionId) {
-            <span class="badge badge-soft badge-primary badge-lg">
-              {{ s.courseCode }} — {{ s.sectionNumber }}
-            </span>
-          }
-        </div>
-      </div>
-    </section>
-  }
 }

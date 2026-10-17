@@ -34,6 +34,8 @@ export interface VenuesFilter {
   searchTerm?: string;
   venueType?: VenueType;
   minCapacity?: number;
+  page?: number;
+  pageSize?: number;
 }
 
 export interface VenueStats {

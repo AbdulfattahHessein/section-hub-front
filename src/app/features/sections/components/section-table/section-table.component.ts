@@ -6,7 +6,6 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
-import { TermTypePipe } from '../../../../shared/pipes/term-type.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
 import { Section } from '../../models/section.models';
@@ -21,7 +20,6 @@ import { Section } from '../../models/section.models';
     RowActionsComponent,
     DisableWhenArchivedDirective,
     ShortTimePipe,
-    TermTypePipe,
     WeekdayPipe,
   ],
   templateUrl: './section-table.component.html',

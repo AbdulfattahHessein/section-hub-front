@@ -17,14 +17,39 @@
     </div>
   </div>
 
-  <app-select
-    class="mb-4 w-full max-w-sm"
-    [options]="offeringOptions()"
-    [multiple]="false"
-    [(value)]="filterOfferingId"
-    (valueChange)="onFilterOffering()"
-    [placeholder]="'sections.allOfferings' | translate"
-  />
+  <div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <input
+      type="search"
+      [value]="search()"
+      (input.debounce400)="search.set($any($event.target).value)"
+      [placeholder]="'common.search' | translate"
+      class="input w-full"
+    />
+    <app-select
+      [options]="offeringOptions()"
+      [multiple]="false"
+      [(value)]="filterOfferingId"
+      [placeholder]="'sections.allOfferings' | translate"
+    />
+    <app-select
+      [options]="venueOptions()"
+      [multiple]="false"
+      [(value)]="filterVenueId"
+      [placeholder]="'sections.allVenues' | translate"
+    />
+    <app-select
+      [options]="taOptions()"
+      [multiple]="false"
+      [(value)]="filterTAId"
+      [placeholder]="'sections.allStaff' | translate"
+    />
+    <app-select
+      [options]="fullnessOptions"
+      [multiple]="false"
+      [(value)]="filterFull"
+      [placeholder]="'sections.allFullness' | translate"
+    />
+  </div>
 
   @if (statsLoading()) {
     <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -83,6 +108,17 @@
       (edit)="openEdit($event)"
       (staff)="openStaff($event)"
       (delete)="delete($event)"
+    />
+    <app-pager
+      [totalCount]="totalCount()"
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (prev)="prevPage()"
+      (next)="nextPage()"
+      (goTo)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
     />
   }
 </section>

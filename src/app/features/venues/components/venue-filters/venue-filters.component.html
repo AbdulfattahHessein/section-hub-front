@@ -1,4 +1,4 @@
-<div class="mb-4 grid gap-2 sm:grid-cols-2">
+<div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
   <input
     type="search"
     [value]="search()"
@@ -12,5 +12,14 @@
     [(value)]="filterType"
     [searchable]="false"
     [placeholder]="'venues.allTypes' | translate"
+  />
+  <input
+    type="number"
+    min="0"
+    dir="ltr"
+    [value]="minCapacity() ?? ''"
+    (input.debounce400)="onMinCapacityInput($any($event.target).value)"
+    [placeholder]="'venues.minCapacity' | translate"
+    class="input w-full"
   />
 </div>

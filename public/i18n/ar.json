@@ -132,6 +132,7 @@
     "confirmDelete": "تأكيد الحذف؟",
     "confirmYes": "نعم، احذف",
     "total": "الإجمالي",
+    "perPage": "في الصفحة",
     "select": "اختر...",
     "noResults": "لا توجد نتائج",
     "selectAll": "تحديد الكل",
@@ -209,6 +210,7 @@
       "share": "{{percent}} من الإجمالي",
       "places": "مكان مسجّل"
     },
+    "minCapacity": "أقل سعة",
     "newVenue": "مكان جديد",
     "editVenue": "تعديل المكان",
     "name": "الاسم",
@@ -245,6 +247,13 @@
     "newSection": "سكشن جديد",
     "editSection": "تعديل السكشن",
     "allOfferings": "كل مقررات الترم",
+    "allVenues": "كل القاعات",
+    "allStaff": "كل المعيدين",
+    "allFullness": "كل الحالات",
+    "fullness": {
+      "full": "كامل",
+      "open": "فيه مقاعد"
+    },
     "number": "الرقم",
     "capacity": "السعة",
     "staff": "المعيدون",

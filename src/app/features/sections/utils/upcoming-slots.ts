@@ -1,4 +1,4 @@
-import type { Section } from '../models/section.models';
+import type { Section, Slot } from '../models/section.models';
 
 export interface PlannedOccurrence {
   sectionId: string;
@@ -29,29 +29,76 @@ export function nextSlotOccurrences(
   count = 5,
   now = new Date(),
 ): PlannedOccurrence[] {
-  const out: PlannedOccurrence[] = [];
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-
-  for (const s of sections) {
-    for (const slot of s.slots ?? []) {
-      const delta = (slot.dayOfWeek - now.getDay() + 7) % 7;
-      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta);
-      if (delta === 0) {
-        const [h, m] = slot.startTime.split(':').map(Number);
-        if (h * 60 + (m || 0) <= nowMinutes) date.setDate(date.getDate() + 7);
-      }
-      out.push({
+  return buildOccurrences(
+    sections.flatMap((s) =>
+      (s.slots ?? []).map((slot) => ({
         sectionId: s.id,
         sectionNumber: s.sectionNumber,
         courseCode: s.courseCode,
         courseTitle: s.courseTitle,
         venueName: slot.venueName,
         dayOfWeek: slot.dayOfWeek,
-        date: toISODate(date),
         startTime: slot.startTime,
         endTime: slot.endTime,
-      });
+      })),
+    ),
+    count,
+    now,
+  );
+}
+
+/** Same derivation directly from flat schedule slots (no sections permission needed). */
+export function nextSlotOccurrencesFromSlots(
+  slots: Pick<
+    Slot,
+    | 'sectionId'
+    | 'sectionNumber'
+    | 'courseCode'
+    | 'courseTitle'
+    | 'venueName'
+    | 'dayOfWeek'
+    | 'startTime'
+    | 'endTime'
+  >[],
+  count = 5,
+  now = new Date(),
+): PlannedOccurrence[] {
+  return buildOccurrences(slots, count, now);
+}
+
+interface SlotLike {
+  sectionId: string;
+  sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
+  venueName: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}
+
+function buildOccurrences(items: SlotLike[], count: number, now: Date): PlannedOccurrence[] {
+  const out: PlannedOccurrence[] = [];
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  for (const slot of items) {
+    const delta = (slot.dayOfWeek - now.getDay() + 7) % 7;
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta);
+    if (delta === 0) {
+      const [h, m] = slot.startTime.split(':').map(Number);
+      if (h * 60 + (m || 0) <= nowMinutes) date.setDate(date.getDate() + 7);
     }
+    out.push({
+      sectionId: slot.sectionId,
+      sectionNumber: slot.sectionNumber,
+      courseCode: slot.courseCode,
+      courseTitle: slot.courseTitle,
+      venueName: slot.venueName,
+      dayOfWeek: slot.dayOfWeek,
+      date: toISODate(date),
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+    });
   }
 
   return out

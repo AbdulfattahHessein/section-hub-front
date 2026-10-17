@@ -107,6 +107,13 @@ export class NotificationsListComponent {
     }
   }
 
+  goToPage(p: number) {
+    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
+      this.page.set(p);
+      this.load();
+    }
+  }
+
   markRead(row: NotificationItem) {
     if (row.isRead || !this.auth.has(AppPermissions.notificationsUpdate)) return;
     this.api.markRead(row.id).subscribe({

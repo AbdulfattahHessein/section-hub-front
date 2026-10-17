@@ -132,6 +132,7 @@
     "confirmDelete": "Confirm delete?",
     "confirmYes": "Yes, delete",
     "total": "Total",
+    "perPage": "Per page",
     "select": "Select...",
     "noResults": "No results found",
     "selectAll": "Select all",
@@ -209,6 +210,7 @@
       "share": "{{percent}} of total",
       "places": "Registered venues"
     },
+    "minCapacity": "Min capacity",
     "newVenue": "New venue",
     "editVenue": "Edit venue",
     "name": "Name",
@@ -245,6 +247,13 @@
     "newSection": "New section",
     "editSection": "Edit section",
     "allOfferings": "All term courses",
+    "allVenues": "All venues",
+    "allStaff": "All teaching assistants",
+    "allFullness": "All statuses",
+    "fullness": {
+      "full": "Full",
+      "open": "Has seats"
+    },
     "number": "Number",
     "capacity": "Capacity",
     "staff": "Staff",

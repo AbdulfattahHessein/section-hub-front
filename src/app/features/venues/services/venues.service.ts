@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { ApiResponse } from '../../../core/api/api-models';
+import { ApiResponse, PagedList } from '../../../core/api/api-models';
 import { Venue, VenuePayload, VenueStats, VenuesFilter } from '../models/venue.models';
 
 @Service()
@@ -10,9 +10,14 @@ export class VenuesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/venues`;
 
-  stats() {
+  /** عدّادات الكروت — بتتبع نفس فلاتر السرد. */
+  stats(filter: Omit<VenuesFilter, 'page' | 'pageSize'> = {}) {
+    let params = new HttpParams();
+    if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
+    if (filter.venueType) params = params.set('venueType', filter.venueType);
+    if (filter.minCapacity) params = params.set('minCapacity', filter.minCapacity);
     return this.http
-      .get<ApiResponse<VenueStats>>(`${this.base}/stats`)
+      .get<ApiResponse<VenueStats>>(`${this.base}/stats`, { params })
       .pipe(map((res) => res.data));
   }
 
@@ -21,7 +26,11 @@ export class VenuesService {
     if (filter.searchTerm?.trim()) params = params.set('searchTerm', filter.searchTerm.trim());
     if (filter.venueType) params = params.set('venueType', filter.venueType);
     if (filter.minCapacity) params = params.set('minCapacity', filter.minCapacity);
-    return this.http.get<ApiResponse<Venue[]>>(this.base, { params }).pipe(map((res) => res.data));
+    if (filter.page) params = params.set('page', filter.page);
+    if (filter.pageSize) params = params.set('pageSize', filter.pageSize);
+    return this.http
+      .get<ApiResponse<PagedList<Venue>>>(this.base, { params })
+      .pipe(map((res) => res.data));
   }
 
   create(payload: VenuePayload) {

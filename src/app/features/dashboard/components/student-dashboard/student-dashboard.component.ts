@@ -1,11 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { Section } from '../../../sections/models/section.models';
-import { SectionsService } from '../../../sections/services/sections.service';
-import { nextSlotOccurrences } from '../../../sections/utils/upcoming-slots';
+import { Slot } from '../../../sections/models/section.models';
+import { SlotsService } from '../../../sections/services/slots.service';
+import { nextSlotOccurrencesFromSlots } from '../../../sections/utils/upcoming-slots';
 import { DashboardService, StudentDashboard } from '../../services/dashboard.service';
 
 @Component({
@@ -17,14 +18,15 @@ import { DashboardService, StudentDashboard } from '../../services/dashboard.ser
 export class StudentDashboardComponent {
   readonly data = signal<StudentDashboard | null>(null);
   readonly loading = signal(true);
-  readonly sections = signal<Section[]>([]);
+  readonly slots = signal<Slot[]>([]);
 
   /** المواعيد القادمة مشتقة من الـ slots الثابتة (بتوقيت الجهاز). */
-  readonly upcoming = computed(() => nextSlotOccurrences(this.sections(), 5));
+  readonly upcoming = computed(() => nextSlotOccurrencesFromSlots(this.slots(), 5));
 
   constructor(
     private readonly api: DashboardService,
-    private readonly sectionsApi: SectionsService,
+    private readonly slotsApi: SlotsService,
+    private readonly academic: AcademicContextService,
   ) {
     this.api.student().subscribe({
       next: (d) => {
@@ -35,6 +37,15 @@ export class StudentDashboardComponent {
         this.loading.set(false);
       },
     });
-    this.sectionsApi.list().subscribe({ next: (rows) => this.sections.set(rows) });
+    effect(() => {
+      this.academic.termId();
+      this.loadSlots();
+    });
+  }
+
+  private loadSlots() {
+    this.slotsApi.list(undefined, this.academic.termId() || undefined).subscribe({
+      next: (rows) => this.slots.set(rows),
+    });
   }
 }

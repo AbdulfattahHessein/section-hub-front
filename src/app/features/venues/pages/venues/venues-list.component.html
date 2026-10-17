@@ -67,6 +67,7 @@
   <app-venue-filters
     [search]="search()"
     [(filterType)]="filterType"
+    [(minCapacity)]="filterMinCapacity"
     (searchChange)="search.set($event)"
   />
 
@@ -88,6 +89,17 @@
       [venues]="items()"
       (edit)="openEdit($event)"
       (delete)="delete($event)"
+    />
+    <app-pager
+      [totalCount]="totalCount()"
+      [page]="page()"
+      [totalPages]="totalPages()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (prev)="prevPage()"
+      (next)="nextPage()"
+      (goTo)="goToPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
     />
   }
 </section>

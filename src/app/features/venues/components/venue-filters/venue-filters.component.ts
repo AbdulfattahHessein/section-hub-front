@@ -11,8 +11,14 @@ import { VenueType } from '../../models/venue.models';
 export class VenueFiltersComponent {
   readonly search = input<string>('');
   readonly filterType = model<VenueType | null>(null);
+  readonly minCapacity = model<number | null>(null);
 
   readonly searchChange = output<string>();
+
+  onMinCapacityInput(raw: string) {
+    const trimmed = raw.trim();
+    this.minCapacity.set(trimmed === '' ? null : Math.max(Number(trimmed) || 0, 0));
+  }
 
   protected readonly venueTypeOptions: readonly SelectOption<VenueType>[] = [
     { value: VenueType.Lab, label: 'Lab', labelKey: 'venues.lab' },
