@@ -257,11 +257,11 @@
                 [id]="optionId(index)"
                 [class.bg-base-200]="activeIndex() === index"
                 [class.opacity-50]="option.disabled"
-                [disabled]="option.disabled || disabled() || readonly()"
+                [attr.aria-disabled]="option.disabled || disabled() || readonly()"
                 [attr.aria-selected]="isSelected(option.value)"
                 (mousedown)="$event.preventDefault()"
                 (mouseenter)="onOptionMouseEnter(index)"
-                (click)="selectOption(option)"
+                (click)="option.disabled || disabled() || readonly() ? null : selectOption(option)"
               >
                 <!-- Multi Checkbox -->
                 @if (multiple()) {
