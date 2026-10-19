@@ -83,38 +83,10 @@
             <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
               {{ 'sections.manage' | translate }}
             </a>
-            @if (menuVisible()) {
-              <app-row-actions
-                [opened]="openMenuId() === row.id"
-                (toggled)="menuToggled.emit(row.id)"
-              >
-              <li *appHasPermission="P.sectionsUpdate">
-                <button type="button" appDisableWhenArchived (click)="edit.emit(row)" role="menuitem">
-                  {{ 'common.edit' | translate }}
-                </button>
-              </li>
-              <li *appHasPermission="P.sectionsUpdate">
-                <button type="button" appDisableWhenArchived (click)="staff.emit(row)" role="menuitem">
-                  {{ 'sections.staff' | translate }}
-                </button>
-              </li>
-              <li *appHasPermission="P.sectionsDelete">
-                <button
-                  type="button"
-                  appDisableWhenArchived
-                  (click)="confirmDelete(row)"
-                  role="menuitem"
-                  class="text-error"
-                >
-                  {{
-                    pendingDeleteId() === row.id
-                      ? ('common.confirmYes' | translate)
-                      : ('common.delete' | translate)
-                  }}
-                </button>
-              </li>
-            </app-row-actions>
-            }
+            <app-row-actions
+              [items]="pendingDeleteId() === row.id ? confirmActions() : actions()"
+              (picked)="pick($event, row)"
+            />
           </div>
         </td>
       </tr>

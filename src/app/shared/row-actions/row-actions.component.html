@@ -1,22 +1,39 @@
-<div
-  class="dropdown dropdown-end"
-  [class.dropdown-open]="opened()"
-  (click)="$event.stopPropagation()"
->
-  <button
-    type="button"
-    (click)="$event.stopPropagation(); toggled.emit()"
-    class="btn btn-square btn-ghost btn-sm"
-    aria-haspopup="menu"
-    [attr.aria-expanded]="opened()"
-    [attr.aria-label]="'common.actions' | translate"
-    [attr.title]="'common.actions' | translate"
-  >
-    <span aria-hidden="true" class="text-base leading-none font-black">⋮</span>
-  </button>
-  @if (opened()) {
-    <ul class="menu dropdown-content bg-base-100 rounded-box z-40 w-52 p-2 shadow-sm" role="menu">
-      <ng-content />
+@if (available().length) {
+  <div class="relative inline-block">
+    <button
+      type="button"
+      ngMenuTrigger
+      [menu]="menu"
+      class="btn btn-square btn-ghost btn-sm"
+      [attr.aria-label]="'common.actions' | translate"
+      [attr.title]="'common.actions' | translate"
+    >
+      <span aria-hidden="true" class="text-base leading-none font-black">⋮</span>
+    </button>
+
+    <ul
+      ngMenu
+      #menu="ngMenu"
+      (itemSelected)="picked.emit($event)"
+      [style.display]="menu.visible() ? null : 'none'"
+      class="menu absolute end-0 top-full z-40 mt-2 w-52 gap-0.5 rounded-box border border-base-300 bg-base-100 p-2 shadow-md"
+    >
+      <ng-template ngMenuContent>
+        @for (item of available(); track item.value) {
+          <li role="none">
+            <button
+              type="button"
+              ngMenuItem
+              [value]="item.value"
+              [disabled]="!!item.disabled"
+              [class.text-error]="item.danger"
+              [class.opacity-50]="item.disabled"
+            >
+              {{ item.labelKey | translate }}
+            </button>
+          </li>
+        }
+      </ng-template>
     </ul>
-  }
-</div>
+  </div>
+}

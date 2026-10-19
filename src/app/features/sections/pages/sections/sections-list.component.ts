@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -80,8 +80,6 @@ export class SectionsListComponent {
   readonly showStaffModal = signal(false);
   readonly staffTarget = signal<Section | null>(null);
 
-  readonly openMenuId = signal<string | null>(null);
-
   readonly fullnessOptions: SelectOption<boolean>[] = [
     { value: true, label: 'Full', labelKey: 'sections.fullness.full' },
     { value: false, label: 'Has seats', labelKey: 'sections.fullness.open' },
@@ -97,20 +95,6 @@ export class SectionsListComponent {
 
   readonly taOptions = computed(() => this.tas().map((t) => ({ value: t.id, label: t.name })));
 
-  @HostListener('document:click')
-  closeMenu() {
-    this.openMenuId.set(null);
-  }
-
-  @HostListener('document:keydown.escape')
-  closeMenuOnEscape() {
-    this.openMenuId.set(null);
-  }
-
-  toggleMenu(id: string) {
-    this.openMenuId.update((v) => (v === id ? null : id));
-  }
-
   constructor() {
     this.lookup
       .people({ userType: UserType.TeachingAssistant })
@@ -120,19 +104,17 @@ export class SectionsListComponent {
     // Course dropdown follows the global term; it does not trigger loading itself.
     effect(() => {
       const t = this.academic.termId();
-      this.lookup
-        .offerings(t ? { termId: t } : undefined)
-        .subscribe({
-          next: (o) => {
-            this.offerings.set(o);
-            // A stale selection from an old term gets cleared — the filter effect handles loading.
-            untracked(() => {
-              if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
-                this.filterOfferingId.set('');
-              }
-            });
-          },
-        });
+      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
+        next: (o) => {
+          this.offerings.set(o);
+          // A stale selection from an old term gets cleared — the filter effect handles loading.
+          untracked(() => {
+            if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
+              this.filterOfferingId.set('');
+            }
+          });
+        },
+      });
     });
 
     // Any filter (or term) change → first page + reload list and counters.
@@ -250,7 +232,6 @@ export class SectionsListComponent {
   }
 
   openEdit(row: Section) {
-    this.openMenuId.set(null);
     this.editing.set(row);
     this.showModal.set(true);
   }
@@ -282,7 +263,6 @@ export class SectionsListComponent {
   }
 
   delete(row: Section) {
-    this.openMenuId.set(null);
     this.api.delete(row.id).subscribe({
       next: () => this.reloadAll(),
     });
@@ -295,7 +275,6 @@ export class SectionsListComponent {
   }
 
   openStaff(row: Section) {
-    this.openMenuId.set(null);
     this.staffTarget.set(row);
     this.showStaffModal.set(true);
   }

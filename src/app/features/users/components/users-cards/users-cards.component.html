@@ -14,8 +14,6 @@
         }
         <app-user-actions-menu
           [user]="row"
-          [opened]="openMenuId() === row.id"
-          (toggled)="menuToggled.emit(row.id)"
           (edit)="edit.emit(row)"
           (roles)="roles.emit(row)"
           (password)="password.emit(row)"

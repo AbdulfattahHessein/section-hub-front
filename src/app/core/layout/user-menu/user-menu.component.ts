@@ -1,4 +1,5 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@angular/aria/menu';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
@@ -11,7 +12,17 @@ import { userInitial } from '../../../shared/utils/user-display';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [TranslatePipe, FormField, FormRoot, DynamicValidatorMessage, ModalComponent],
+  imports: [
+    TranslatePipe,
+    FormField,
+    FormRoot,
+    DynamicValidatorMessage,
+    ModalComponent,
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuTrigger,
+  ],
   templateUrl: './user-menu.component.html',
 })
 export class UserMenuComponent {
@@ -20,7 +31,6 @@ export class UserMenuComponent {
   private readonly toast = inject(HotToastService);
   private readonly translate = inject(TranslateService);
 
-  readonly opened = signal(false);
   readonly showPassword = signal(false);
   readonly saving = signal(false);
   readonly passwordError = signal<string | null>(null);
@@ -66,23 +76,19 @@ export class UserMenuComponent {
     },
   );
 
-  @HostListener('document:click')
-  closeOnOutsideClick() {
-    this.opened.set(false);
-  }
-
-  @HostListener('document:keydown.escape')
-  closeOnEscape() {
-    this.opened.set(false);
-    this.showPassword.set(false);
-  }
-
-  toggle() {
-    this.opened.update((v) => !v);
+  /** Menu items report their `value`; the menu has already closed itself. */
+  protected pick(action: string) {
+    switch (action) {
+      case 'password':
+        this.openPassword();
+        break;
+      case 'logout':
+        this.logout();
+        break;
+    }
   }
 
   openPassword() {
-    this.opened.set(false);
     this.passwordError.set(null);
     this.passwordModel.set({ currentPassword: '', newPassword: '', confirmPassword: '' });
     this.showPassword.set(true);
@@ -95,7 +101,6 @@ export class UserMenuComponent {
   }
 
   logout() {
-    this.opened.set(false);
     this.store.logout();
   }
 

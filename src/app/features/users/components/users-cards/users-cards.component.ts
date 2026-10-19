@@ -13,9 +13,7 @@ import { UserActionsMenuComponent } from '../user-actions-menu/user-actions-menu
 })
 export class UsersCardsComponent {
   readonly users = input.required<User[]>();
-  readonly openMenuId = input<string | null>(null);
 
-  readonly menuToggled = output<string>();
   readonly edit = output<User>();
   readonly roles = output<User>();
   readonly password = output<User>();

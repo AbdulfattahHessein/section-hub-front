@@ -1,4 +1,4 @@
-import { Component, HostListener, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -75,26 +75,10 @@ export class UsersListComponent {
   readonly passwordSaving = signal(false);
   readonly showImportModal = signal(false);
 
-  readonly openMenuId = signal<string | null>(null);
-
   share(part: number) {
     const total = this.stats()?.total ?? 0;
     if (!total) return '0%';
     return `${Math.round((part / total) * 100)}%`;
-  }
-
-  @HostListener('document:click')
-  closeMenu() {
-    this.openMenuId.set(null);
-  }
-
-  @HostListener('document:keydown.escape')
-  closeMenuOnEscape() {
-    this.openMenuId.set(null);
-  }
-
-  toggleMenu(id: string) {
-    this.openMenuId.update((v) => (v === id ? null : id));
   }
 
   constructor() {
@@ -191,7 +175,6 @@ export class UsersListComponent {
   }
 
   openEdit(row: User) {
-    this.openMenuId.set(null);
     this.editing.set(row);
     this.showModal.set(true);
   }
@@ -231,7 +214,6 @@ export class UsersListComponent {
   }
 
   openRoles(row: User) {
-    this.openMenuId.set(null);
     this.rolesTarget.set(row);
     this.selectedRoles.set([...row.roles]);
     this.showRolesModal.set(true);
@@ -254,7 +236,6 @@ export class UsersListComponent {
   }
 
   openPassword(row: User) {
-    this.openMenuId.set(null);
     this.passwordTarget.set(row);
     this.showPasswordModal.set(true);
   }
@@ -275,7 +256,6 @@ export class UsersListComponent {
   }
 
   toggleActive(row: User) {
-    this.openMenuId.set(null);
     const call = row.isActive ? this.api.deactivate(row.id) : this.api.activate(row.id);
     call.subscribe({
       next: () => this.refresh(),

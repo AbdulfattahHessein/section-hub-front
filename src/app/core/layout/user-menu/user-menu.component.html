@@ -1,59 +1,53 @@
 @if (store.user(); as user) {
-  <div
-    class="dropdown dropdown-end"
-    [class.dropdown-open]="opened()"
-    (click)="$event.stopPropagation()"
-  >
+  <div class="relative">
     <button
       type="button"
-      (click)="toggle()"
+      ngMenuTrigger
+      [menu]="menu"
       class="btn btn-circle btn-sm bg-primary text-primary-content font-extrabold transition hover:ring-2 hover:ring-primary/40"
-      aria-haspopup="menu"
-      [attr.aria-expanded]="opened()"
       [attr.aria-label]="user.name"
       [attr.title]="user.name"
     >
       {{ initials() }}
     </button>
-    @if (opened()) {
-      <div
-        class="dropdown-content bg-base-100 rounded-box z-40 mt-2 w-60 border border-base-300 shadow-md"
-        role="menu"
-      >
-        <span
-          aria-hidden="true"
-          class="absolute -top-1.5 end-[10px] h-3 w-3 rotate-45 border-t border-l border-base-300 bg-base-100"
-        ></span>
-        <div class="flex items-center gap-2.5 px-3 py-3">
-          <span class="m-card-avatar h-9 w-9 shrink-0 text-sm">{{ initials() }}</span>
-          <div class="min-w-0 flex-1" style="text-align: start">
-            <div class="truncate text-[13px] font-extrabold leading-snug" style="text-align: start">
-              {{ user.name }}
-            </div>
-            <div class="truncate text-[11px] text-base-content/70" style="text-align: start">
-              <span dir="ltr">{{ user.email }}</span>
-            </div>
-            <div class="mt-1.5 flex flex-wrap gap-1" style="justify-content: flex-start">
-              @if (userTypeKey(); as typeKey) {
-                <span class="badge badge-soft badge-primary badge-xs">{{
-                  typeKey | translate
-                }}</span>
-              }
-              @if (user.universityCode) {
-                <span class="badge badge-ghost badge-xs"
-                  ><span dir="ltr">{{ user.universityCode }}</span></span
-                >
-              }
-            </div>
+
+    <div
+      class="absolute end-0 z-40 mt-2 w-60 rounded-box border border-base-300 bg-base-100 shadow-md"
+      [style.display]="menu.visible() ? null : 'none'"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute -top-1.5 end-[10px] h-3 w-3 rotate-45 border-t border-l border-base-300 bg-base-100"
+      ></span>
+      <div class="flex items-center gap-2.5 px-3 py-3">
+        <span class="m-card-avatar h-9 w-9 shrink-0 text-sm">{{ initials() }}</span>
+        <div class="min-w-0 flex-1" style="text-align: start">
+          <div class="truncate text-[13px] font-extrabold leading-snug" style="text-align: start">
+            {{ user.name }}
+          </div>
+          <div class="truncate text-[11px] text-base-content/70" style="text-align: start">
+            <span dir="ltr">{{ user.email }}</span>
+          </div>
+          <div class="mt-1.5 flex flex-wrap gap-1" style="justify-content: flex-start">
+            @if (userTypeKey(); as typeKey) {
+              <span class="badge badge-soft badge-primary badge-xs">{{ typeKey | translate }}</span>
+            }
+            @if (user.universityCode) {
+              <span class="badge badge-ghost badge-xs"
+                ><span dir="ltr">{{ user.universityCode }}</span></span
+              >
+            }
           </div>
         </div>
-        <div class="border-t border-base-300"></div>
-        <ul class="menu w-full gap-0.5 p-1.5">
-          <li>
+      </div>
+      <div class="border-t border-base-300"></div>
+      <ul ngMenu #menu="ngMenu" (itemSelected)="pick($event)" class="menu w-full gap-0.5 p-1.5">
+        <ng-template ngMenuContent>
+          <li role="none">
             <button
               type="button"
-              (click)="openPassword()"
-              role="menuitem"
+              ngMenuItem
+              value="password"
               class="flex items-center gap-2 px-2.5 py-2 text-xs font-semibold"
             >
               <svg
@@ -75,11 +69,11 @@
               {{ 'auth.changePassword.title' | translate }}
             </button>
           </li>
-          <li>
+          <li role="none">
             <button
               type="button"
-              (click)="logout()"
-              role="menuitem"
+              ngMenuItem
+              value="logout"
               class="flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-error hover:bg-error/10"
             >
               <svg
@@ -100,9 +94,9 @@
               {{ 'nav.logout' | translate }}
             </button>
           </li>
-        </ul>
-      </div>
-    }
+        </ng-template>
+      </ul>
+    </div>
   </div>
 
   @if (showPassword()) {

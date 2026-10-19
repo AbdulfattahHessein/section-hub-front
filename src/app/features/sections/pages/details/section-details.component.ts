@@ -1,4 +1,4 @@
-import { Component, HostListener, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
@@ -108,22 +108,6 @@ export class SectionDetailsComponent {
   readonly targetSession = signal<Session | null>(null);
   readonly saving = signal(false);
 
-  readonly openMenuId = signal<string | null>(null);
-
-  @HostListener('document:click')
-  closeMenu() {
-    this.openMenuId.set(null);
-  }
-
-  @HostListener('document:keydown.escape')
-  closeMenuOnEscape() {
-    this.openMenuId.set(null);
-  }
-
-  toggleMenu(id: string) {
-    this.openMenuId.update((v) => (v === id ? null : id));
-  }
-
   constructor() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.sectionId.set(id);
@@ -225,7 +209,6 @@ export class SectionDetailsComponent {
   }
 
   openSlotEdit(row: Slot) {
-    this.openMenuId.set(null);
     this.editingSlot.set(row);
     this.modal.set('slot');
   }
@@ -249,14 +232,12 @@ export class SectionDetailsComponent {
   }
 
   deleteSlot(row: Slot) {
-    this.openMenuId.set(null);
     this.slotsApi.delete(row.id).subscribe({
       next: () => this.loadSlots(),
     });
   }
 
   deleteSession(row: Session) {
-    this.openMenuId.set(null);
     this.sessionsApi.delete(row.id).subscribe({
       next: () => this.refreshSessions(),
     });
@@ -332,7 +313,6 @@ export class SectionDetailsComponent {
   }
 
   openUpdate(row: Session) {
-    this.openMenuId.set(null);
     this.targetSession.set(row);
     this.modal.set('update');
   }
@@ -356,7 +336,6 @@ export class SectionDetailsComponent {
   }
 
   openSubstitute(row: Session) {
-    this.openMenuId.set(null);
     this.targetSession.set(row);
     this.modal.set('substitute');
   }

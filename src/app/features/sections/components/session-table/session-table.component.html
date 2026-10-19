@@ -39,48 +39,10 @@
             >
               {{ 'attendance.title' | translate }}
             </a>
-            @if (menuVisible()) {
-              <app-row-actions
-                [opened]="openMenuId() === row.id"
-                (toggled)="menuToggled.emit(row.id)"
-              >
-                <li *appHasPermission="P.sessionsUpdate">
-                <button
-                  type="button"
-                  appDisableWhenArchived
-                  (click)="reschedule.emit(row)"
-                  role="menuitem"
-                >
-                  {{ 'sections.reschedule' | translate }}
-                </button>
-              </li>
-              <li *appHasPermission="P.sessionsUpdate">
-                <button
-                  type="button"
-                  appDisableWhenArchived
-                  (click)="substitute.emit(row)"
-                  role="menuitem"
-                >
-                  {{ 'sections.substitute' | translate }}
-                </button>
-              </li>
-              <li *appHasPermission="P.sessionsDelete">
-                <button
-                  type="button"
-                  appDisableWhenArchived
-                  (click)="confirmDelete(row)"
-                  role="menuitem"
-                  class="text-error"
-                >
-                  {{
-                    pendingDeleteId() === row.id
-                      ? ('common.confirmYes' | translate)
-                      : ('common.delete' | translate)
-                  }}
-                </button>
-              </li>
-            </app-row-actions>
-            }
+            <app-row-actions
+              [items]="pendingDeleteId() === row.id ? confirmActions() : actions()"
+              (picked)="pick($event, row)"
+            />
           </div>
         </td>
       </tr>

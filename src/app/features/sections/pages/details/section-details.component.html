@@ -91,8 +91,6 @@
         <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
           <app-slot-table
             [slots]="slots()"
-            [openMenuId]="openMenuId()"
-            (menuToggled)="toggleMenu($event)"
             (edit)="openSlotEdit($event)"
             (delete)="deleteSlot($event)"
           />
@@ -249,8 +247,6 @@
         <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
           <app-session-table
             [sessions]="sessions()"
-            [openMenuId]="openMenuId()"
-            (menuToggled)="toggleMenu($event)"
             (reschedule)="openUpdate($event)"
             (substitute)="openSubstitute($event)"
             (delete)="deleteSession($event)"

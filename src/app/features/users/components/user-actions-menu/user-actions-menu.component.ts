@@ -1,37 +1,74 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
-import { AuthStore } from '../../../../core/auth/auth.store';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
+import { Router } from '@angular/router';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
-import { RowActionsComponent } from '../../../../shared/row-actions/row-actions.component';
+import {
+  RowAction,
+  RowActionsComponent,
+} from '../../../../shared/row-actions/row-actions.component';
 import { User } from '../../models/user.models';
 
 @Component({
   selector: 'app-user-actions-menu',
 
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, RowActionsComponent],
+  imports: [RowActionsComponent],
   templateUrl: './user-actions-menu.component.html',
 })
 export class UserActionsMenuComponent {
-  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
   readonly user = input.required<User>();
-  readonly opened = input<boolean>(false);
 
-  readonly toggled = output<void>();
   readonly edit = output<void>();
   readonly roles = output<void>();
   readonly password = output<void>();
   readonly toggleActive = output<void>();
 
-  protected readonly P = AppPermissions;
-  protected readonly isEnrollable = computed(() => this.user().userType === UserType.Student);
+  protected readonly actions = computed<RowAction[]>(() => {
+    const user = this.user();
+    const actions: RowAction[] = [];
+    if (user.userType === UserType.Student) {
+      actions.push({
+        value: 'profile',
+        labelKey: 'profile.title',
+        permission: AppPermissions.studentProfilesView,
+      });
+    }
+    actions.push(
+      { value: 'edit', labelKey: 'common.edit', permission: AppPermissions.usersUpdate },
+      { value: 'roles', labelKey: 'users.manageRoles', permission: AppPermissions.usersUpdate },
+      {
+        value: 'password',
+        labelKey: 'users.resetPassword',
+        permission: AppPermissions.usersUpdate,
+      },
+      {
+        value: 'toggleActive',
+        labelKey: user.isActive ? 'users.deactivate' : 'users.activate',
+        permission: AppPermissions.usersUpdate,
+        danger: true,
+      },
+    );
+    return actions;
+  });
 
-  /** Hide the trigger when no menu item would be visible (existing permissions only). */
-  protected readonly menuVisible = computed(
-    () =>
-      this.auth.has(AppPermissions.usersUpdate) ||
-      (this.isEnrollable() && this.auth.has(AppPermissions.studentProfilesView)),
-  );
+  /** Menu items report their `value`; the menu has already closed itself. */
+  protected pick(action: string) {
+    switch (action) {
+      case 'profile':
+        void this.router.navigate(['/students', this.user().id, 'profile']);
+        break;
+      case 'edit':
+        this.edit.emit();
+        break;
+      case 'roles':
+        this.roles.emit();
+        break;
+      case 'password':
+        this.password.emit();
+        break;
+      case 'toggleActive':
+        this.toggleActive.emit();
+        break;
+    }
+  }
 }

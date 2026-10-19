@@ -111,8 +111,6 @@
     <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
       <app-users-table
         [users]="items()"
-        [openMenuId]="openMenuId()"
-        (menuToggled)="toggleMenu($event)"
         (edit)="openEdit($event)"
         (roles)="openRoles($event)"
         (password)="openPassword($event)"
@@ -122,8 +120,6 @@
     <app-users-cards
       class="m-cards users-cards sm:hidden"
       [users]="items()"
-      [openMenuId]="openMenuId()"
-      (menuToggled)="toggleMenu($event)"
       (edit)="openEdit($event)"
       (roles)="openRoles($event)"
       (password)="openPassword($event)"
