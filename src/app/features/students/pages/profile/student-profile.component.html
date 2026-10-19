@@ -54,175 +54,188 @@
     </div>
   </section>
 
-  <div
-    class="tabs tabs-box border border-base-200 shadow-sm mb-4 max-w-full overflow-x-auto p-1.5 w-fit"
-    role="tablist"
-  >
-    <button
-      type="button"
-      role="tab"
-      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-      [class.tab-active]="tab() === 'sections'"
-      [attr.aria-selected]="tab() === 'sections'"
-      (click)="selectTab('sections')"
+  <div ngTabs>
+    <div
+      ngTabList
+      [selectedTab]="tab()"
+      (selectedTabChange)="selectTab($any($event))"
+      class="tabs tabs-box border border-base-200 shadow-sm mb-4 max-w-full overflow-x-auto p-1.5 w-fit"
     >
-      {{ 'profile.tabs.sections' | translate }}
-      <span class="badge badge-sm">{{ s.sections.length }}</span>
-    </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-      [class.tab-active]="tab() === 'schedule'"
-      [attr.aria-selected]="tab() === 'schedule'"
-      (click)="selectTab('schedule')"
-    >
-      {{ 'profile.tabs.schedule' | translate }}
-      <span class="badge badge-sm">{{ scheduleCount() }}</span>
-    </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-      [class.tab-active]="tab() === 'attendance'"
-      [attr.aria-selected]="tab() === 'attendance'"
-      (click)="selectTab('attendance')"
-    >
-      {{ 'profile.tabs.attendance' | translate }}
-      <span class="badge badge-sm">{{ attendance()?.length ?? s.stats.marked }}</span>
-    </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-      [class.tab-active]="tab() === 'grades'"
-      [attr.aria-selected]="tab() === 'grades'"
-      (click)="selectTab('grades')"
-    >
-      {{ 'profile.tabs.grades' | translate }}
-      <span class="badge badge-sm">{{ grades()?.length ?? '—' }}</span>
-    </button>
-  </div>
+      <button
+        type="button"
+        ngTab
+        value="sections"
+        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
+        [class.tab-active]="tab() === 'sections'"
+      >
+        {{ 'profile.tabs.sections' | translate }}
+        <span class="badge badge-sm">{{ s.sections.length }}</span>
+      </button>
+      <button
+        type="button"
+        ngTab
+        value="schedule"
+        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
+        [class.tab-active]="tab() === 'schedule'"
+      >
+        {{ 'profile.tabs.schedule' | translate }}
+        <span class="badge badge-sm">{{ scheduleCount() }}</span>
+      </button>
+      <button
+        type="button"
+        ngTab
+        value="attendance"
+        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
+        [class.tab-active]="tab() === 'attendance'"
+      >
+        {{ 'profile.tabs.attendance' | translate }}
+        <span class="badge badge-sm">{{ attendance()?.length ?? s.stats.marked }}</span>
+      </button>
+      <button
+        type="button"
+        ngTab
+        value="grades"
+        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
+        [class.tab-active]="tab() === 'grades'"
+      >
+        {{ 'profile.tabs.grades' | translate }}
+        <span class="badge badge-sm">{{ grades()?.length ?? '—' }}</span>
+      </button>
+    </div>
 
-  <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-    @if (tab() === 'sections') {
-      @if (s.sections.length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-          {{ 'common.empty' | translate }}
-        </p>
-      } @else {
-        <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-          <app-profile-sections-table [sections]="s.sections" />
-        </div>
-        <app-profile-sections-cards class="m-cards sm:hidden" [sections]="s.sections" />
-      }
-    } @else if (tab() === 'schedule') {
-      @if (loadingTab() && schedule() === null) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-          <span class="loading loading-spinner loading-sm"></span
-          ><span>{{ 'common.loading' | translate }}</span>
-        </p>
-      } @else if (scheduleDays().length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-          {{ 'common.empty' | translate }}
-        </p>
-      } @else {
-        @for (day of scheduleDays(); track day.day) {
-          <article class="mb-4 last:mb-0">
-            <h2 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-              <span class="badge badge-soft badge-primary">{{
-                day.day | weekday | translate
-              }}</span>
-              <span class="badge badge-ghost badge-sm">{{ day.rows.length }}</span>
-            </h2>
+    <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
+      <div ngTabPanel value="sections">
+        <ng-template ngTabContent>
+          @if (s.sections.length === 0) {
+            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
+              {{ 'common.empty' | translate }}
+            </p>
+          } @else {
             <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-              <table class="table min-w-160">
-                <thead>
-                  <tr>
-                    <th>{{ 'sections.time' | translate }}</th>
-                    <th>{{ 'academic.courses' | translate }}</th>
-                    <th>{{ 'sections.number' | translate }}</th>
-                    <th>{{ 'venues.title' | translate }}</th>
-                    <th>{{ 'profile.taName' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <app-profile-sections-table [sections]="s.sections" />
+            </div>
+            <app-profile-sections-cards class="m-cards sm:hidden" [sections]="s.sections" />
+          }
+        </ng-template>
+      </div>
+      <div ngTabPanel value="schedule">
+        <ng-template ngTabContent>
+          @if (loadingTab() && schedule() === null) {
+            <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
+              <span class="loading loading-spinner loading-sm"></span
+              ><span>{{ 'common.loading' | translate }}</span>
+            </p>
+          } @else if (scheduleDays().length === 0) {
+            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
+              {{ 'common.empty' | translate }}
+            </p>
+          } @else {
+            @for (day of scheduleDays(); track day.day) {
+              <article class="mb-4 last:mb-0">
+                <h2 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
+                  <span class="badge badge-soft badge-primary">{{
+                    day.day | weekday | translate
+                  }}</span>
+                  <span class="badge badge-ghost badge-sm">{{ day.rows.length }}</span>
+                </h2>
+                <div
+                  class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block"
+                >
+                  <table class="table min-w-160">
+                    <thead>
+                      <tr>
+                        <th>{{ 'sections.time' | translate }}</th>
+                        <th>{{ 'academic.courses' | translate }}</th>
+                        <th>{{ 'sections.number' | translate }}</th>
+                        <th>{{ 'venues.title' | translate }}</th>
+                        <th>{{ 'profile.taName' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of day.rows; track row.id) {
+                        <tr>
+                          <td dir="ltr" class="whitespace-nowrap">
+                            {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
+                          </td>
+                          <td>
+                            <span class="font-medium"
+                              >{{ row.courseCode }} — {{ row.courseTitle }}</span
+                            >
+                          </td>
+                          <td>{{ row.sectionNumber }}</td>
+                          <td>{{ row.venueName }}</td>
+                          <td>{{ row.taName || '—' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <div class="m-cards sm:hidden">
                   @for (row of day.rows; track row.id) {
-                    <tr>
-                      <td dir="ltr" class="whitespace-nowrap">
-                        {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
-                      </td>
-                      <td>
-                        <span class="font-medium"
-                          >{{ row.courseCode }} — {{ row.courseTitle }}</span
+                    <article class="m-card">
+                      <div class="m-card-head">
+                        <span dir="ltr"
+                          >{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span
                         >
-                      </td>
-                      <td>{{ row.sectionNumber }}</td>
-                      <td>{{ row.venueName }}</td>
-                      <td>{{ row.taName || '—' }}</td>
-                    </tr>
+                        <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
+                      </div>
+                      <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
+                      <div class="m-card-row">
+                        <span class="m-card-label">{{ 'venues.title' | translate }}</span>
+                        <span>{{ row.venueName }}</span>
+                      </div>
+                      <div class="m-card-row">
+                        <span class="m-card-label">{{ 'profile.taName' | translate }}</span>
+                        <span>{{ row.taName || '—' }}</span>
+                      </div>
+                    </article>
                   }
-                </tbody>
-              </table>
+                </div>
+              </article>
+            }
+          }
+        </ng-template>
+      </div>
+      <div ngTabPanel value="attendance">
+        <ng-template ngTabContent>
+          @if (loadingTab() && attendance() === null) {
+            <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
+              <span class="loading loading-spinner loading-sm"></span
+              ><span>{{ 'common.loading' | translate }}</span>
+            </p>
+          } @else if ((attendance() ?? []).length === 0) {
+            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
+              {{ 'common.empty' | translate }}
+            </p>
+          } @else {
+            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+              <app-profile-history-table [rows]="attendance() ?? []" />
             </div>
-            <div class="m-cards sm:hidden">
-              @for (row of day.rows; track row.id) {
-                <article class="m-card">
-                  <div class="m-card-head">
-                    <span dir="ltr"
-                      >{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span
-                    >
-                    <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-                  </div>
-                  <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-                  <div class="m-card-row">
-                    <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-                    <span>{{ row.venueName }}</span>
-                  </div>
-                  <div class="m-card-row">
-                    <span class="m-card-label">{{ 'profile.taName' | translate }}</span>
-                    <span>{{ row.taName || '—' }}</span>
-                  </div>
-                </article>
-              }
+            <app-profile-history-cards class="m-cards sm:hidden" [rows]="attendance() ?? []" />
+          }
+        </ng-template>
+      </div>
+      <div ngTabPanel value="grades">
+        <ng-template ngTabContent>
+          @if (loadingTab() && grades() === null) {
+            <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
+              <span class="loading loading-spinner loading-sm"></span
+              ><span>{{ 'common.loading' | translate }}</span>
+            </p>
+          } @else if ((grades() ?? []).length === 0) {
+            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
+              {{ 'common.empty' | translate }}
+            </p>
+          } @else {
+            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+              <app-profile-grades-table [rows]="grades() ?? []" />
             </div>
-          </article>
-        }
-      }
-    } @else if (tab() === 'attendance') {
-      @if (loadingTab() && attendance() === null) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-          <span class="loading loading-spinner loading-sm"></span
-          ><span>{{ 'common.loading' | translate }}</span>
-        </p>
-      } @else if ((attendance() ?? []).length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-          {{ 'common.empty' | translate }}
-        </p>
-      } @else {
-        <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-          <app-profile-history-table [rows]="attendance() ?? []" />
-        </div>
-        <app-profile-history-cards class="m-cards sm:hidden" [rows]="attendance() ?? []" />
-      }
-    } @else {
-      @if (loadingTab() && grades() === null) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-          <span class="loading loading-spinner loading-sm"></span
-          ><span>{{ 'common.loading' | translate }}</span>
-        </p>
-      } @else if ((grades() ?? []).length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-          {{ 'common.empty' | translate }}
-        </p>
-      } @else {
-        <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-          <app-profile-grades-table [rows]="grades() ?? []" />
-        </div>
-        <app-profile-grades-cards class="m-cards sm:hidden" [rows]="grades() ?? []" />
-      }
-    }
-  </section>
+            <app-profile-grades-cards class="m-cards sm:hidden" [rows]="grades() ?? []" />
+          }
+        </ng-template>
+      </div>
+    </section>
+  </div>
 } @else {
   <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
     {{ 'common.empty' | translate }}

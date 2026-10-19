@@ -1,3 +1,4 @@
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -28,6 +29,11 @@ type ProfileTab = 'sections' | 'schedule' | 'attendance' | 'grades';
 
   imports: [
     TranslatePipe,
+    Tab,
+    TabContent,
+    TabList,
+    TabPanel,
+    Tabs,
     ViewSwitchComponent,
     StatCardComponent,
     ShortTimePipe,

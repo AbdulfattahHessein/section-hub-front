@@ -1,4 +1,5 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
@@ -59,6 +60,11 @@ type ModalKind =
     TranslatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
+    Tab,
+    TabContent,
+    TabList,
+    TabPanel,
+    Tabs,
     ViewSwitchComponent,
     StatCardComponent,
     SlotTableComponent,
@@ -86,7 +92,7 @@ export class SectionDetailsComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
-  readonly tab = signal<'slots' | 'roster' | 'sessions'>('slots');
+  readonly tab = signal<string>('slots');
   readonly P = AppPermissions;
   readonly SessionStatus = SessionStatus;
 
