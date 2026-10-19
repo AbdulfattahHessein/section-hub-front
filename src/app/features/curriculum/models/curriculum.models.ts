@@ -49,8 +49,10 @@ export interface SectionNotice {
   id: string;
   sectionId: string;
   sectionNumber: string;
-  curriculumWeekId: string;
-  weekNumber: number;
+  /** Null for a general section announcement not tied to a week. */
+  curriculumWeekId: string | null;
+  /** Null for a general section announcement not tied to a week. */
+  weekNumber: number | null;
   tA_Id: string;
   tA_Name: string;
   content: string;

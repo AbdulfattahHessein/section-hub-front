@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@ngxpert/hot-toast/styles.css';
-@import './fonts.css';
 @import './sectionhub.theme.css';
 
 /* `dark:` utilities follow the .dark class the ThemeService
@@ -88,6 +87,12 @@ body {
   /* Retry buttons inside DaisyUI alerts (old pages render plain <button>) */
   .alert button {
     @apply btn btn-sm;
+  }
+
+  /* ---------- toggle pills (day/type pickers): soft off-state keeps a
+     visible theme border instead of dissolving into the page ---------- */
+  .pill.btn-soft {
+    border-color: var(--color-base-300);
   }
 
   /* ---------- responsive cards grid (users-cards pattern, shared) ----------

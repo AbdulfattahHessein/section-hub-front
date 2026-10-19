@@ -1,4 +1,2 @@
-/* Unselected toggle pills keep their soft look, with a visible border. */
-.pill.btn-soft {
-  border-color: var(--color-base-300);
-}
+/* The pill rule lives in src/styles.css (@layer components) so any page's
+   day/type pickers get the same theme-bordered soft chips. */

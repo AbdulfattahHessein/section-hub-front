@@ -80,6 +80,15 @@ export class StaffDashboardComponent {
       .at(0);
   });
 
+  /** True when the given agenda slot is currently running (today only). */
+  isCurrentRow(row: TaAgendaRow): boolean {
+    return (
+      this.day() === this.todayDay &&
+      this.currentRow()?.sectionId === row.sectionId &&
+      this.currentRow()?.startTime === row.startTime
+    );
+  }
+
   constructor() {
     this.api.staff().subscribe({
       next: (i) => this.insights.set(i),
