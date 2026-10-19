@@ -61,6 +61,16 @@ body {
   .sidebar-overlay {
     @apply fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[1px] lg:hidden;
   }
+  /* Closed on narrow screens: slide out past the edge it is anchored to. The
+     anchor is logical (inset-inline-start), so the offset has to flip with the
+     direction too — a physical `translate-x-full` pushes the English sidebar
+     back *into* the viewport instead of off it. */
+  [dir='ltr'] .sidebar.sidebar-closed {
+    translate: -100% 0;
+  }
+  [dir='rtl'] .sidebar.sidebar-closed {
+    translate: 100% 0;
+  }
   .content-col {
     @apply flex min-w-0 flex-1 flex-col;
   }

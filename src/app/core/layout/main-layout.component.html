@@ -3,7 +3,7 @@
     <div class="sidebar-overlay" (click)="closeSidebar()"></div>
   }
 
-  <aside class="sidebar" [class.translate-x-full]="!sidebarOpen()">
+  <aside class="sidebar" [class.sidebar-closed]="!sidebarOpen()">
     <a routerLink="/" class="flex flex-col px-5 pb-3 pt-5 leading-tight" (click)="closeSidebar()">
       <span class="text-lg font-extrabold tracking-tight">{{ 'app.name' | translate }}</span>
       <span class="text-xs text-base-content/60">{{ 'app.tagline' | translate }}</span>
@@ -96,11 +96,7 @@
         }
 
         <li *appHasPermission="P.venuesView">
-          <a
-            routerLink="/venues"
-            routerLinkActive="menu-active"
-            (click)="closeSidebar()"
-          >
+          <a routerLink="/venues" routerLinkActive="menu-active" (click)="closeSidebar()">
             {{ 'venues.title' | translate }}
           </a>
         </li>
