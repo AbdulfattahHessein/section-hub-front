@@ -1,7 +1,7 @@
 <div class="w-full">
   <!-- Label -->
   @if (label()) {
-    <label [id]="labelId" [for]="controlId" class="mb-1.5 block text-sm font-medium">
+    <label [id]="labelId" [for]="labelId" class="mb-1.5 block text-sm font-medium">
       {{ label() }}
 
       @if (required()) {
@@ -12,20 +12,14 @@
 
   <!-- Select Container -->
   <div class="relative w-full">
-    <!-- Trigger (combobox: aria owns expanded / controls / haspopup / activedescendant) -->
+    <!-- Trigger -->
     <div
       #triggerBtn
-      ngCombobox
-      #combobox="ngCombobox"
       cdkOverlayOrigin
       #origin="cdkOverlayOrigin"
-      [id]="controlId"
-      [expanded]="opened()"
-      (expandedChange)="setOpen($event)"
-      [disabled]="disabled()"
-      [readonly]="readonly()"
-      [tabindex]="disabled() ? -1 : 0"
+      role="combobox"
       class="input flex h-auto w-full items-center justify-between gap-2 text-start"
+      [id]="labelId"
       [class]="
         size() === 'xs'
           ? 'min-h-6 px-2 text-xs'
@@ -37,10 +31,18 @@
       [class.cursor-not-allowed]="disabled()"
       [class.input-error]="invalid() && touched()"
       [class.opacity-70]="disabled()"
+      [attr.tabindex]="disabled() ? -1 : 0"
+      [attr.aria-expanded]="opened()"
+      [attr.aria-haspopup]="'listbox'"
+      [attr.aria-controls]="opened() ? listboxId : null"
+      [attr.aria-activedescendant]="searchable() ? null : activeOptionId()"
       [attr.aria-labelledby]="label() ? labelId : null"
       [attr.aria-label]="label() ? null : (placeholder() ?? ('common.select' | translate))"
       [attr.aria-required]="required()"
+      [attr.aria-disabled]="disabled()"
       [attr.aria-invalid]="invalid()"
+      (click)="toggle()"
+      (keydown)="onTriggerKeydown($event)"
     >
       <!-- Selected Value -->
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
@@ -152,176 +154,167 @@
       [cdkConnectedOverlayScrollStrategy]="overlayScrollStrategy"
       [cdkConnectedOverlayPush]="false"
       (attach)="onOverlayAttached()"
-      (detach)="onOverlayDetached()"
     >
-      <ng-template ngComboboxPopup [combobox]="combobox">
-        <div
-          class="w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
-          [style.width.px]="overlayWidth()"
-        >
-          <!-- Search -->
-          @if (searchable()) {
-            <div class="mb-2">
-              <label
-                class="input flex w-full items-center gap-2"
-                [class.input-xs]="size() === 'xs'"
+      <div
+        class="w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+        [style.width.px]="overlayWidth()"
+        tabindex="-1"
+        (mousemove)="onMouseMove()"
+        (keydown)="onPanelKeydown($event)"
+      >
+        <!-- Search -->
+        @if (searchable()) {
+          <div class="mb-2">
+            <label class="input flex w-full items-center gap-2" [class.input-xs]="size() === 'xs'">
+              <svg
+                class="h-4 w-4 opacity-50"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
               >
-                <svg
-                  class="h-4 w-4 opacity-50"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
 
-                <input
-                  #searchInput
-                  type="text"
-                  class="grow"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  [attr.aria-expanded]="true"
-                  [attr.aria-controls]="listboxId"
-                  [attr.aria-activedescendant]="listbox()?.activeDescendant() ?? null"
-                  [placeholder]="searchPlaceholder() ?? ('common.search' | translate)"
-                  [attr.aria-label]="searchPlaceholder() ?? ('common.search' | translate)"
-                  [value]="searchTerm()"
-                  (input)="onSearch($any($event.target).value)"
-                  (keydown)="onSearchKeydown($event)"
-                />
+              <input
+                #searchInput
+                type="text"
+                class="grow"
+                role="combobox"
+                aria-autocomplete="list"
+                [attr.aria-expanded]="true"
+                [attr.aria-controls]="listboxId"
+                [attr.aria-activedescendant]="activeOptionId()"
+                [placeholder]="searchPlaceholder() ?? ('common.search' | translate)"
+                [attr.aria-label]="searchPlaceholder() ?? ('common.search' | translate)"
+                [value]="searchTerm()"
+                (input)="onSearch($any($event.target).value)"
+                (keydown)="onSearchKeydown($event)"
+              />
 
-                @if (loading() && remoteSearch()) {
-                  <span
-                    class="loading loading-spinner loading-xs text-primary"
+              @if (loading() && remoteSearch()) {
+                <span class="loading loading-spinner loading-xs text-primary"></span>
+              }
+            </label>
+          </div>
+        }
+
+        <!-- Actions -->
+        @if (multiple() && (selectAllEnabled() || clearable())) {
+          <div class="mb-1 flex items-center justify-between border-b border-base-300 pb-2">
+            @if (selectAllEnabled()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs disabled:cursor-not-allowed"
+                [disabled]="allSelected() || disabled() || readonly()"
+                (mousedown)="$event.preventDefault()"
+                (click)="selectAll()"
+              >
+                {{ selectAllText() ?? ('common.selectAll' | translate) }}
+              </button>
+            }
+
+            @if (clearable()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-error disabled:cursor-not-allowed disabled:text-base-content/30"
+                [disabled]="!hasValue() || disabled() || readonly()"
+                (mousedown)="$event.preventDefault()"
+                (click)="clear()"
+              >
+                {{ clearText() ?? ('common.clear' | translate) }}
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Loading State -->
+        @if (loading() && (!remoteSearch() || filteredOptions().length === 0)) {
+          <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm" role="status">
+            <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+            <span>{{ loadingText() ?? ('common.loading' | translate) }}</span>
+          </div>
+        }
+
+        <!-- Options -->
+        @else {
+          <div
+            #optionsList
+            class="max-h-64 overflow-y-auto"
+            role="listbox"
+            [id]="listboxId"
+            [attr.aria-multiselectable]="multiple()"
+            [attr.aria-busy]="loading()"
+          >
+            @for (option of filteredOptions(); track option.value; let index = $index) {
+              <button
+                type="button"
+                role="option"
+                tabindex="-1"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 text-start transition-colors hover:bg-base-200"
+                [class]="size() === 'xs' ? 'py-1 text-xs' : 'py-2 text-sm'"
+                [id]="optionId(index)"
+                [class.bg-base-200]="activeIndex() === index"
+                [class.opacity-50]="option.disabled"
+                [attr.aria-disabled]="option.disabled || disabled() || readonly()"
+                [attr.aria-selected]="isSelected(option.value)"
+                (mousedown)="$event.preventDefault()"
+                (mouseenter)="onOptionMouseEnter(index)"
+                (click)="option.disabled || disabled() || readonly() ? null : selectOption(option)"
+              >
+                <!-- Multi Checkbox -->
+                @if (multiple()) {
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-primary checkbox-sm pointer-events-none"
+                    [checked]="isSelected(option.value)"
+                    tabindex="-1"
                     aria-hidden="true"
-                  ></span>
+                  />
                 }
-              </label>
-            </div>
-          }
 
-          <!-- Actions -->
-          @if (multiple() && (selectAllEnabled() || clearable())) {
-            <div class="mb-1 flex items-center justify-between border-b border-base-300 pb-2">
-              @if (selectAllEnabled()) {
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-xs disabled:cursor-not-allowed"
-                  [disabled]="allSelected() || disabled() || readonly()"
-                  (mousedown)="$event.preventDefault()"
-                  (click)="selectAll()"
-                >
-                  {{ selectAllText() ?? ('common.selectAll' | translate) }}
-                </button>
-              }
-
-              @if (clearable()) {
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-xs text-error disabled:cursor-not-allowed disabled:text-base-content/30"
-                  [disabled]="!hasValue() || disabled() || readonly()"
-                  (mousedown)="$event.preventDefault()"
-                  (click)="clear()"
-                >
-                  {{ clearText() ?? ('common.clear' | translate) }}
-                </button>
-              }
-            </div>
-          }
-
-          <!-- Loading State -->
-          @if (loading() && (!remoteSearch() || filteredOptions().length === 0)) {
-            <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm" role="status">
-              <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
-              <span>{{ loadingText() ?? ('common.loading' | translate) }}</span>
-            </div>
-          }
-
-          <!-- Options -->
-          @else {
-            <div
-              ngComboboxWidget
-              ngListbox
-              #listbox="ngListbox"
-              [id]="listboxId"
-              [multi]="multiple()"
-              selectionMode="explicit"
-              focusMode="activedescendant"
-              [value]="selectedValues()"
-              (valueChange)="onListboxValue($any($event))"
-              [activeDescendant]="listbox.activeDescendant()"
-              [disabled]="disabled()"
-              [readonly]="readonly()"
-              [attr.aria-busy]="loading()"
-              class="max-h-64 overflow-y-auto"
-            >
-              @for (option of filteredOptions(); track option.value; let index = $index) {
-                <div
-                  ngOption
-                  [id]="optionId(index)"
-                  [value]="option.value"
-                  [disabled]="option.disabled || disabled() || readonly()"
-                  class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 text-start transition-colors hover:bg-base-200 data-[active=true]:bg-base-200"
-                  [class]="size() === 'xs' ? 'py-1 text-xs' : 'py-2 text-sm'"
-                  [class.opacity-50]="option.disabled"
-                  (mousedown)="$event.preventDefault()"
-                >
-                  <!-- Multi Checkbox -->
-                  @if (multiple()) {
-                    <input
-                      type="checkbox"
-                      class="checkbox checkbox-primary checkbox-sm pointer-events-none"
-                      [checked]="isSelected(option.value)"
-                      tabindex="-1"
-                      aria-hidden="true"
-                    />
-                  }
-
-                  <!-- Single Check -->
-                  @else {
-                    <span class="flex h-5 w-5 shrink-0 items-center justify-center">
-                      @if (isSelected(option.value)) {
-                        <svg
-                          class="h-5 w-5 text-primary"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path
-                            fill-rule="evenodd"
-                            d="M16.704 4.153a.75.75 0 01.143 1.052l-7.5 9a.75.75 0 01-1.127.075l-4-4.5a.75.75 0 011.12-1l3.42 3.847 6.98-8.374a.75.75 0 011.052-.1z"
-                            clip-rule="evenodd"
-                          />
-                        </svg>
-                      }
-                    </span>
-                  }
-
-                  <!-- Option Label -->
-                  <span class="min-w-0 flex-1 truncate">
-                    {{
-                      option.labelKey
-                        ? (option.labelKey | translate: option.labelParams)
-                        : option.label
-                    }}
+                <!-- Single Check -->
+                @else {
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center">
+                    @if (isSelected(option.value)) {
+                      <svg
+                        class="h-5 w-5 text-primary"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M16.704 4.153a.75.75 0 01.143 1.052l-7.5 9a.75.75 0 01-1.127.075l-4-4.5a.75.75 0 011.12-1l3.42 3.847 6.98-8.374a.75.75 0 011.052-.1z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    }
                   </span>
-                </div>
-              }
-            </div>
+                }
+
+                <!-- Option Label -->
+                <span class="min-w-0 flex-1 truncate">
+                  {{
+                    option.labelKey
+                      ? (option.labelKey | translate: option.labelParams)
+                      : option.label
+                  }}
+                </span>
+              </button>
+            }
 
             <!-- Empty -->
             @if (filteredOptions().length === 0) {
-              <div class="px-3 py-8 text-center text-sm text-base-content/70" role="status">
+              <div class="px-3 py-8 text-center text-sm text-base-content/70">
                 {{ noResultsText() ?? ('common.noResults' | translate) }}
               </div>
             }
-          }
-        </div>
-      </ng-template>
+          </div>
+        }
+      </div>
     </ng-template>
   </div>
 

@@ -1,7 +1,5 @@
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { CdkConnectedOverlay, Overlay, OverlayModule } from '@angular/cdk/overlay';
-import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
-import { Listbox, Option } from '@angular/aria/listbox';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +7,7 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
@@ -42,16 +41,10 @@ export type SelectSize = 'xs' | 'sm' | 'md';
 
 let nextSelectId = 0;
 
-/**
- * Select built on `@angular/aria` primitives: `ngCombobox` owns the trigger and the
- * expanded state, `ngListbox`/`ngOption` own navigation, selection, typeahead and
- * `aria-activedescendant`. The panel itself is still rendered through a CDK overlay so
- * it can escape the clipping of a modal body.
- */
 @Component({
   selector: 'app-select',
   standalone: true,
-  imports: [TranslatePipe, OverlayModule, Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option],
+  imports: [TranslatePipe, OverlayModule],
   templateUrl: './select.component.html',
   styles: ':host { display: block; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,10 +57,12 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   private readonly document = inject(DOCUMENT);
   private readonly searchSubject = new Subject<string>();
 
-  /** Unique id prefix for aria relationships (label / control / listbox / options). */
+  /** Prevents mouseenter from clearing activeIndex during arrow-key navigation */
+  private isKeyboardNavigating = false;
+
+  /** Unique id prefix for aria relationships (label / listbox / options). */
   private readonly uid = `app-select-${nextSelectId++}`;
   readonly labelId = `${this.uid}-label`;
-  readonly controlId = `${this.uid}-control`;
   readonly listboxId = `${this.uid}-listbox`;
 
   // ============================================================
@@ -76,9 +71,8 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
 
   readonly triggerBtn = viewChild<ElementRef<HTMLElement>>('triggerBtn');
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  readonly optionsList = viewChild<ElementRef<HTMLDivElement>>('optionsList');
   readonly overlayDir = viewChild(CdkConnectedOverlay);
-  /** The aria listbox, needed only to bridge keys typed in the search field. */
-  readonly listbox = viewChild<Listbox<T>>(Listbox);
 
   // ============================================================
   // Signal Forms
@@ -114,6 +108,7 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
 
     this.value.set(nextVal);
     this.searchTerm.set('');
+    this.activeIndex.set(-1);
 
     if (this.opened()) {
       this.close();
@@ -151,13 +146,10 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   // Internal State
   // ============================================================
 
-  /** Set when the panel is closed on purpose, so focus returns after the overlay is gone. */
-  private restoreFocusAfterDetach = false;
-
-  /** Owned by `ngCombobox` through `[expanded]` / `(expandedChange)`. */
   readonly opened = signal(false);
   readonly overlayWidth = signal(0);
   readonly searchTerm = signal('');
+  readonly activeIndex = signal(-1);
 
   private readonly overlayScrollStrategy = inject(Overlay).scrollStrategies.reposition();
 
@@ -198,8 +190,8 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   });
 
   constructor() {
-    // Capture phase: the modal box stops propagation of its inner clicks, so a
-    // bubble-phase listener never sees them. Capture runs first.
+    // Capture phase: the modal-box stops propagation of its inner clicks,
+    // so a regular document (bubble) listener never sees them. Capture runs first.
     const onDocumentClickCapture = (event: MouseEvent) => this.onDocumentClick(event);
     this.document.addEventListener('click', onDocumentClickCapture, true);
     this.destroyRef.onDestroy(() =>
@@ -215,6 +207,17 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
       .subscribe((term) => {
         this.searchChange.emit(term);
       });
+
+    effect(() => {
+      const opts = this.filteredOptions();
+      const currentIdx = this.activeIndex();
+
+      if (opts.length === 0) {
+        this.activeIndex.set(-1);
+      } else if (currentIdx >= opts.length) {
+        this.activeIndex.set(this.findNextEnabledIndex(-1, 1));
+      }
+    });
   }
 
   // ============================================================
@@ -289,6 +292,10 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
     return selectable.every((option) => this.isSelected(option.value));
   });
 
+  readonly activeOptionId = computed(() =>
+    this.opened() && this.activeIndex() >= 0 ? this.optionId(this.activeIndex()) : null,
+  );
+
   optionId(index: number): string {
     return `${this.uid}-option-${index}`;
   }
@@ -297,22 +304,26 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   // Dropdown Lifecycle
   // ============================================================
 
-  /** `(expandedChange)` from the combobox: Escape, outside click and trigger clicks all land here. */
-  setOpen(open: boolean): void {
-    if (open) {
-      this.open();
-    } else {
-      this.close();
-    }
-  }
-
   open(): void {
-    if (this.disabled() || this.readonly() || this.opened()) {
+    if (this.disabled() || this.readonly()) {
       return;
     }
 
     this.opened.set(true);
     this.overlayWidth.set(this.triggerBtn()?.nativeElement.offsetWidth ?? 0);
+
+    const initialIndex =
+      !this.multiple() && this.hasValue()
+        ? this.filteredOptions().findIndex((opt) =>
+            this.isEqual(opt.value, this.selectedValues()[0]),
+          )
+        : -1;
+
+    this.activeIndex.set(
+      initialIndex !== -1 && !this.filteredOptions()[initialIndex]?.disabled
+        ? initialIndex
+        : this.findNextEnabledIndex(-1, 1),
+    );
   }
 
   /** Overlay attached — pin its width to the field width and focus inside the panel after render. */
@@ -328,20 +339,20 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
       if (this.searchable()) {
         this.searchInput()?.nativeElement.focus();
       }
-      this.activateFirstEnabledOption();
+      this.scrollToActive();
     });
   }
 
-  close(): void {
+  close(restoreFocus = true): void {
     if (!this.opened()) {
       return;
     }
 
-    const focusIsOurs = this.focusIsInside();
     const hadSearchTerm = this.searchTerm() !== '';
 
     this.opened.set(false);
     this.searchTerm.set('');
+    this.activeIndex.set(-1);
 
     if (this.remoteSearch() && hadSearchTerm) {
       this.searchSubject.next('');
@@ -349,54 +360,22 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
 
     this.touch.emit();
 
-    // Only pull focus back when it was ours (option click, Escape, tag removal);
-    // an outside click must keep focus where the user put it.
-    if (focusIsOurs) {
+    if (restoreFocus) {
       this.triggerBtn()?.nativeElement.focus();
-      this.restoreFocusAfterDetach = true;
     }
   }
 
-  /**
-   * The overlay tears down after this; inside a native `<dialog>` the focus trap then
-   * jumps to the first field, so return focus to the trigger once the panel is gone.
-   */
-  onOverlayDetached(): void {
-    if (!this.restoreFocusAfterDetach) {
-      return;
+  toggle(): void {
+    if (this.opened()) {
+      this.close();
+    } else {
+      this.open();
     }
-
-    this.restoreFocusAfterDetach = false;
-    const trigger = this.triggerBtn()?.nativeElement;
-    if (!trigger) {
-      return;
-    }
-
-    trigger.focus();
   }
 
   // ============================================================
   // Selection
   // ============================================================
-
-  /** Single click path coming from the listbox; `value` stays the source of truth. */
-  onListboxValue(values: T[]): void {
-    if (this.multiple()) {
-      this.value.set(values as SelectValue<T, M>);
-      this.touch.emit();
-      return;
-    }
-
-    // Single mode: aria may report an empty array when the selected row is re-activated.
-    if (!values.length) {
-      this.close();
-      return;
-    }
-
-    this.value.set(values[values.length - 1] as SelectValue<T, M>);
-    this.touch.emit();
-    this.close();
-  }
 
   selectOption(option: SelectOption<T>): void {
     if (option.disabled || this.disabled() || this.readonly()) {
@@ -474,40 +453,74 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
   }
 
   // ============================================================
-  // Search
+  // Search & Navigation
   // ============================================================
+
+  onOptionMouseEnter(index: number): void {
+    if (!this.isKeyboardNavigating) {
+      this.activeIndex.set(index);
+    }
+  }
+
+  onMouseMove(): void {
+    this.isKeyboardNavigating = false;
+  }
 
   onSearch(value: string): void {
     this.searchTerm.set(value);
+    this.activeIndex.set(this.findNextEnabledIndex(-1, 1));
 
     if (this.remoteSearch()) {
       this.searchSubject.next(value);
     }
-
-    // Keep the first match active so screen readers announce it while typing.
-    queueMicrotask(() => this.activateFirstEnabledOption());
   }
 
-  /**
-   * The search field lives inside the popup but outside the listbox, so the listbox
-   * never sees those keys. Only the keys that move or commit the active option are
-   * forwarded; Home/End keep their native caret behaviour inside the input.
-   */
+  onTriggerKeydown(event: KeyboardEvent): void {
+    if (this.opened()) {
+      this.onPanelKeydown(event);
+      return;
+    }
+
+    switch (event.key) {
+      case 'Enter':
+      case ' ':
+      case 'ArrowDown':
+      case 'ArrowUp':
+        event.preventDefault();
+        this.open();
+        break;
+    }
+  }
+
   onSearchKeydown(event: KeyboardEvent): void {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        this.moveActiveOption(1);
+        this.moveActive(1);
         break;
 
       case 'ArrowUp':
         event.preventDefault();
-        this.moveActiveOption(-1);
+        this.moveActive(-1);
+        break;
+
+      case 'Home':
+        event.preventDefault();
+        this.isKeyboardNavigating = true;
+        this.activeIndex.set(this.findNextEnabledIndex(-1, 1));
+        this.scrollToActive();
+        break;
+
+      case 'End':
+        event.preventDefault();
+        this.isKeyboardNavigating = true;
+        this.activeIndex.set(this.findNextEnabledIndex(this.filteredOptions().length, -1));
+        this.scrollToActive();
         break;
 
       case 'Enter':
         event.preventDefault();
-        this.pickActiveOption();
+        this.selectActive();
         break;
 
       case 'Escape':
@@ -517,110 +530,111 @@ export class SelectComponent<T, M extends boolean = false> implements FormValueC
     }
   }
 
-  private activateFirstEnabledOption(): void {
-    const first = this.filteredOptions().findIndex((option) => !option.disabled);
-    if (first >= 0) {
-      this.listbox()?.gotoIndex(first);
-    }
-  }
-
-  /** Index of the option the listbox currently reports as active (ids are ours). */
-  private activeOptionIndex(): number {
-    const activeId = this.listbox()?.activeDescendant();
-    if (!activeId) {
-      return -1;
-    }
-
-    const options = this.filteredOptions();
-    for (let index = 0; index < options.length; index++) {
-      if (this.optionId(index) === activeId) {
-        return index;
-      }
-    }
-
-    return -1;
-  }
-
-  private moveActiveOption(direction: 1 | -1): void {
-    const options = this.filteredOptions();
-    if (!options.length) {
+  onPanelKeydown(event: KeyboardEvent): void {
+    if (event.target === this.searchInput()?.nativeElement) {
       return;
     }
 
-    const current = this.activeOptionIndex();
-    let next = -1;
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.moveActive(1);
+        break;
 
-    if (direction === 1) {
-      for (let index = current + 1; index < options.length; index++) {
-        if (!options[index].disabled) {
-          next = index;
-          break;
-        }
-      }
-    } else {
-      for (let index = (current < 0 ? options.length : current) - 1; index >= 0; index--) {
-        if (!options[index].disabled) {
-          next = index;
-          break;
-        }
-      }
-    }
+      case 'ArrowUp':
+        event.preventDefault();
+        this.moveActive(-1);
+        break;
 
-    if (next >= 0) {
-      this.listbox()?.gotoIndex(next);
+      case 'Home':
+        event.preventDefault();
+        this.isKeyboardNavigating = true;
+        this.activeIndex.set(this.findNextEnabledIndex(-1, 1));
+        this.scrollToActive();
+        break;
+
+      case 'End':
+        event.preventDefault();
+        this.isKeyboardNavigating = true;
+        this.activeIndex.set(this.findNextEnabledIndex(this.filteredOptions().length, -1));
+        this.scrollToActive();
+        break;
+
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        this.selectActive();
+        break;
+
+      case 'Escape':
+        event.preventDefault();
+        this.close();
+        break;
     }
   }
 
-  private pickActiveOption(): void {
-    const index = this.activeOptionIndex();
-    if (index < 0) {
-      return;
-    }
-
-    const option = this.filteredOptions()[index];
-    if (option) {
+  private selectActive(): void {
+    const option = this.filteredOptions()[this.activeIndex()];
+    if (option && !option.disabled) {
       this.selectOption(option);
     }
   }
 
+  private moveActive(direction: 1 | -1): void {
+    this.isKeyboardNavigating = true;
+    this.activeIndex.set(this.findNextEnabledIndex(this.activeIndex(), direction));
+    this.scrollToActive();
+  }
+
+  private findNextEnabledIndex(start: number, direction: 1 | -1): number {
+    const options = this.filteredOptions();
+    let index = start + direction;
+
+    while (index >= 0 && index < options.length) {
+      if (!options[index].disabled) {
+        return index;
+      }
+      index += direction;
+    }
+
+    return start >= 0 && start < options.length && !options[start].disabled ? start : -1;
+  }
+
+  private scrollToActive(): void {
+    const container = this.optionsList()?.nativeElement;
+    if (!container) return;
+
+    const activeEl =
+      this.activeIndex() >= 0
+        ? (container.querySelector(`#${this.optionId(this.activeIndex())}`) as HTMLElement | null)
+        : null;
+    if (!activeEl) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const elRect = activeEl.getBoundingClientRect();
+
+    if (elRect.top < containerRect.top) {
+      container.scrollTop -= containerRect.top - elRect.top;
+    } else if (elRect.bottom > containerRect.bottom) {
+      container.scrollTop += elRect.bottom - containerRect.bottom;
+    }
+  }
+
   // ============================================================
-  // Helpers
+  // Outside Click & Comparison
   // ============================================================
 
-  /**
-   * The panel lives in a CDK overlay outside the host, so clicks outside the component
-   * and outside the pane close it. aria cannot see the pane as part of the popup.
-   */
-  private onDocumentClick(event: MouseEvent): void {
+  onDocumentClick(event: MouseEvent): void {
     if (!this.opened()) {
       return;
     }
 
+    // Panel renders in a CDK overlay outside the host — clicks inside are invisible to composedPath.
     const target = event.target instanceof Node ? event.target : null;
-    if (!target) {
-      return;
+    const inOverlay = !!target && !!this.overlayDir()?.overlayRef?.overlayElement.contains(target);
+    if (!event.composedPath().includes(this.elementRef.nativeElement) && !inOverlay) {
+      this.close(false);
     }
-
-    const pane = this.overlayDir()?.overlayRef?.overlayElement as HTMLElement | undefined;
-    if (this.elementRef.nativeElement.contains(target) || pane?.contains(target)) {
-      return;
-    }
-
-    this.close();
-  }
-
-  private focusIsInside(): boolean {
-    const active = this.document.activeElement;
-    if (!active) {
-      return false;
-    }
-
-    const pane = this.overlayDir()?.overlayRef?.overlayElement as HTMLElement | undefined;
-    return (
-      this.elementRef.nativeElement.contains(active) ||
-      (!!pane && pane.contains(active)) ||
-      active === this.document.body
-    );
   }
 
   private isEqual(a: T, b: T): boolean {
