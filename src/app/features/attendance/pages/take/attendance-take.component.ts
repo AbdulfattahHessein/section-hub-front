@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HotToastService } from '@ngxpert/hot-toast';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -46,6 +47,7 @@ export class AttendanceTakeComponent {
   private readonly sessionsApi = inject(SessionsService);
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
+  private readonly toast = inject(HotToastService);
   readonly auth = inject(AuthStore);
   readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
@@ -174,8 +176,15 @@ export class AttendanceTakeComponent {
   markAll() {
     this.markingAll.set(true);
     this.api.markAllPresent(this.sessionId()).subscribe({
-      next: () => {
+      next: (markedCount) => {
         this.markingAll.set(false);
+        // It only records the students who had no record yet, so the count is
+        // the answer to "what did that button just do?" — including zero.
+        this.toast.success(
+          markedCount > 0
+            ? this.translate.instant('attendance.markedAll', { count: markedCount })
+            : this.translate.instant('attendance.markedNone'),
+        );
         this.load();
       },
       error: (err) => {

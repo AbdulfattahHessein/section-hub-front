@@ -1,6 +1,7 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HotToastService } from '@ngxpert/hot-toast';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -30,6 +31,8 @@ import { NotificationsLiveService } from '../../../../core/notifications/notific
 export class NotificationsListComponent {
   readonly api = inject(NotificationsService);
   readonly live = inject(NotificationsLiveService);
+  private readonly toast = inject(HotToastService);
+  private readonly translate = inject(TranslateService);
   private readonly auth = inject(AuthStore);
   readonly P = AppPermissions;
   readonly items = signal<NotificationItem[]>([]);
@@ -130,7 +133,10 @@ export class NotificationsListComponent {
 
   markAll() {
     this.api.markAllRead().subscribe({
-      next: () => this.refresh(),
+      next: () => {
+        this.toast.success(this.translate.instant('notifications.markedAll'));
+        this.refresh();
+      },
     });
   }
 }
