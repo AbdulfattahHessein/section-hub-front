@@ -13,7 +13,7 @@
       </div>
     </div>
     @if (isExcusedWithReason(row)) {
-      <div class="text-xs opacity-60">{{ row.excusedReason }}</div>
+      <div class="text-xs opacity-70">{{ row.excusedReason }}</div>
     }
     @if (canMark()) {
       <div class="flex flex-wrap items-center gap-1.5">
@@ -31,7 +31,7 @@
           </button>
         }
         @if (savingId() === row.studentId) {
-          <span class="text-xs opacity-60">…</span>
+          <span class="text-xs opacity-70">…</span>
         }
       </div>
     } @else if (row.status) {

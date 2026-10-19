@@ -16,17 +16,17 @@
   />
 
   @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
       <span class="loading loading-spinner loading-sm"></span
       ><span>{{ 'common.loading' | translate }}</span>
     </p>
   } @else if (!filterOfferingId()) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
       {{ 'curriculum.selectOffering' | translate }}
     </p>
   } @else if (book(); as b) {
     @if (b.rows.length === 0) {
-      <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
         {{ 'common.empty' | translate }}
       </p>
     } @else {
@@ -79,7 +79,7 @@
       />
     }
   } @else {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
       {{ 'common.empty' | translate }}
     </p>
   }

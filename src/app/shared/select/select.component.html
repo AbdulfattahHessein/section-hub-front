@@ -30,7 +30,7 @@
       [class.cursor-pointer]="!disabled()"
       [class.cursor-not-allowed]="disabled()"
       [class.input-error]="invalid() && touched()"
-      [class.opacity-60]="disabled()"
+      [class.opacity-70]="disabled()"
       [attr.tabindex]="disabled() ? -1 : 0"
       [attr.aria-expanded]="opened()"
       [attr.aria-haspopup]="'listbox'"
@@ -48,7 +48,7 @@
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1">
         <!-- Empty -->
         @if (!hasValue()) {
-          <span class="text-base-content/50">
+          <span class="text-base-content/70">
             {{ placeholder() ?? ('common.select' | translate) }}
           </span>
         }
@@ -116,7 +116,7 @@
           (keydown)="$event.stopPropagation()"
         >
           <svg
-            class="h-3.5 w-3.5 opacity-60"
+            class="h-3.5 w-3.5 opacity-70"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
@@ -307,7 +307,7 @@
 
             <!-- Empty -->
             @if (filteredOptions().length === 0) {
-              <div class="px-3 py-8 text-center text-sm text-base-content/50">
+              <div class="px-3 py-8 text-center text-sm text-base-content/70">
                 {{ noResultsText() ?? ('common.noResults' | translate) }}
               </div>
             }
@@ -321,7 +321,7 @@
   @if (disabled() && disabledReasons().length > 0) {
     <div class="mt-1">
       @for (reason of disabledReasons!(); track $index) {
-        <p class="text-xs text-base-content/60">
+        <p class="text-xs text-base-content/70">
           {{ reason.message }}
         </p>
       }

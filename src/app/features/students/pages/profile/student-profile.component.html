@@ -1,5 +1,5 @@
 @if (loadingSummary() && !summary()) {
-  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
     <span class="loading loading-spinner loading-sm"></span
     ><span>{{ 'common.loading' | translate }}</span>
   </p>
@@ -111,7 +111,7 @@
   <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
     @if (tab() === 'sections') {
       @if (s.sections.length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
           {{ 'common.empty' | translate }}
         </p>
       } @else {
@@ -122,12 +122,12 @@
       }
     } @else if (tab() === 'schedule') {
       @if (loadingTab() && schedule() === null) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
           <span class="loading loading-spinner loading-sm"></span
           ><span>{{ 'common.loading' | translate }}</span>
         </p>
       } @else if (scheduleDays().length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
           {{ 'common.empty' | translate }}
         </p>
       } @else {
@@ -191,12 +191,12 @@
       }
     } @else if (tab() === 'attendance') {
       @if (loadingTab() && attendance() === null) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
           <span class="loading loading-spinner loading-sm"></span
           ><span>{{ 'common.loading' | translate }}</span>
         </p>
       } @else if ((attendance() ?? []).length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
           {{ 'common.empty' | translate }}
         </p>
       } @else {
@@ -207,12 +207,12 @@
       }
     } @else {
       @if (loadingTab() && grades() === null) {
-        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+        <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
           <span class="loading loading-spinner loading-sm"></span
           ><span>{{ 'common.loading' | translate }}</span>
         </p>
       } @else if ((grades() ?? []).length === 0) {
-        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+        <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
           {{ 'common.empty' | translate }}
         </p>
       } @else {
@@ -224,7 +224,7 @@
     }
   </section>
 } @else {
-  <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+  <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
     {{ 'common.empty' | translate }}
   </p>
 }

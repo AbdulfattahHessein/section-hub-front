@@ -16,6 +16,25 @@
   --font-sans: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 
+/* ---------- readable tone steps ----------
+   Each tone colour doubles as a *fill* (buttons, solid badges) and as *text*
+   (soft badges, menu items, stat values). As text on its own 5–12% tint the
+   fills miss WCAG AA on the light theme (primary 4.1:1, success 2.8:1, accent
+   2.5:1), so text picks a step of the same hue mixed toward the theme's own
+   base-content: darker on light themes, lighter on dark ones — which keeps
+   any registered theme correct without per-theme overrides. The ratios differ
+   per tone: light hues (accent, warning, info) need a bigger push than dark
+   ones (primary, error). */
+:root {
+  --tone-primary-text: color-mix(in oklab, var(--color-primary) 78%, var(--color-base-content));
+  --tone-secondary-text: color-mix(in oklab, var(--color-secondary) 78%, var(--color-base-content));
+  --tone-accent-text: color-mix(in oklab, var(--color-accent) 55%, var(--color-base-content));
+  --tone-info-text: color-mix(in oklab, var(--color-info) 60%, var(--color-base-content));
+  --tone-success-text: color-mix(in oklab, var(--color-success) 60%, var(--color-base-content));
+  --tone-warning-text: color-mix(in oklab, var(--color-warning) 40%, var(--color-base-content));
+  --tone-error-text: color-mix(in oklab, var(--color-error) 85%, var(--color-base-content));
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -91,7 +110,7 @@ body {
     @apply text-xl font-extrabold tracking-tight text-base-content;
   }
   .page-subtitle {
-    @apply mt-0.5 text-sm text-base-content/60;
+    @apply mt-0.5 text-sm text-base-content/70;
   }
 
   /* Retry buttons inside DaisyUI alerts (old pages render plain <button>) */
@@ -149,7 +168,7 @@ body {
     height: 2.5rem;
     border-radius: 9999px;
     background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
+    color: var(--tone-primary-text);
     font-size: 1rem;
     font-weight: 800;
   }
@@ -173,7 +192,7 @@ body {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.75rem;
-    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
   }
   .m-card-side {
     display: flex;
@@ -196,7 +215,7 @@ body {
     @apply flex items-center justify-between gap-3 text-sm;
   }
   .m-card-label {
-    @apply shrink-0 text-xs font-bold opacity-60;
+    @apply shrink-0 text-xs font-bold opacity-70;
   }
   .m-card-actions {
     @apply flex flex-wrap gap-1.5 pt-1;
@@ -230,15 +249,69 @@ body {
 /* Unlayered: beats every cascade layer (including DaisyUI's).
    Generic, theme-adaptive polish (driven by each theme's own vars).
    DaisyUI badge-soft neutral is unreadable on dark themes (dark-on-dark),
-   so drive it from base-content. */
+   so drive it from base-content. Every other soft badge drives its colour
+   from the tone itself, which is only readable as a fill — text uses the
+   readable step instead (see --tone-*-text). */
 .badge-soft.badge-neutral {
   --badge-color: var(--color-base-content);
 }
+.badge-soft.badge-primary {
+  --badge-color: var(--tone-primary-text);
+}
+.badge-soft.badge-secondary {
+  --badge-color: var(--tone-secondary-text);
+}
+.badge-soft.badge-accent {
+  --badge-color: var(--tone-accent-text);
+}
+.badge-soft.badge-info {
+  --badge-color: var(--tone-info-text);
+}
+.badge-soft.badge-success {
+  --badge-color: var(--tone-success-text);
+}
+.badge-soft.badge-warning {
+  --badge-color: var(--tone-warning-text);
+}
+.badge-soft.badge-error {
+  --badge-color: var(--tone-error-text);
+}
 
-/* Unlayered table polish (theme-adaptive): tinted header + row hover. */
+/* Unlayered table polish (theme-adaptive): tinted header + row hover.
+   Header text sits on that tint, so it needs a heavier step than the 60%
+   muted text used on plain surfaces. */
 .table thead th {
   background: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
-  color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+}
+
+/* Unlayered: DaisyUI's own muted steps are lighter than AA on our surfaces —
+   stat labels/descriptions default to 60% (4.29:1 on white), inactive tabs
+   to 50% (3.15:1 light / 4.36:1 dark) and field labels (`.label`) to 60%
+   (4.30:1 on white). All move to the 70% step the rest of the app uses. */
+.stat-title,
+.stat-desc,
+.label {
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+.tabs .tab:not(.tab-active) {
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+
+/* Unlayered: DaisyUI's disabled step (content at 20%) is invisible on our
+   themes (1.02–1.49:1) — a disabled control is exempt from AA, but it still
+   has to be readable, so it uses a 50% step (≈3:1 light, ≈3.9:1 dark). */
+.btn:disabled,
+.btn[disabled],
+.btn-disabled {
+  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+}
+
+/* Unlayered: hot-toast paints its surface with the theme tokens (passed in the
+   toast config) but keeps its own default text step (#363636), which is
+   unreadable on the dark surface. Drive the text from the same theme token. */
+.hot-toast-bar-base {
+  --hot-toast-color: var(--color-base-content);
 }
 .table tbody tr {
   transition: background-color 0.15s ease;
@@ -261,10 +334,12 @@ body {
   outline: none;
 }
 
-/* Unlayered: brand the DaisyUI menu active item (default is solid neutral). */
+/* Unlayered: brand the DaisyUI menu active item (default is solid neutral).
+   Primary as text needs the readable step (the fill tone misses AA on the
+   item's own 12% tint). */
 .menu :where(li > .menu-active) {
   background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  color: var(--tone-primary-text);
   font-weight: 700;
   box-shadow: none;
 }
@@ -280,7 +355,7 @@ body {
    keeps coming from .menu-active above, this only softens the click flash). */
 .menu :where(li > a:active) {
   background: color-mix(in oklab, var(--color-primary) 18%, transparent);
-  color: var(--color-primary);
+  color: var(--tone-primary-text);
 }
 
 /* Unlayered: an open row-actions menu must escape the table's

@@ -1,7 +1,7 @@
 <section class="card bg-base-100 mb-4 shadow-sm">
   <div class="card-body">
     <h2 class="card-title">{{ 'dashboard.welcome' | translate }}، {{ store.user()?.name }}</h2>
-    <p class="text-sm opacity-60">
+    <p class="text-sm opacity-70">
       {{ store.user()?.email }} •
       {{ store.user()?.roles?.join('، ') }}
       @if (notifications.unreadCount() > 0) {
@@ -76,7 +76,7 @@
         <span class="block font-extrabold group-hover:text-primary">
           {{ link.titleKey | translate }}
         </span>
-        <span class="block text-sm opacity-60">{{ link.descKey | translate }}</span>
+        <span class="block text-sm opacity-70">{{ link.descKey | translate }}</span>
       </span>
     </a>
   }

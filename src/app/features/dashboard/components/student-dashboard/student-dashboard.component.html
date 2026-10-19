@@ -29,7 +29,7 @@
   <div class="card-body gap-3 p-5">
     <div>
       <h3 class="font-extrabold">{{ 'dashboard.student.agenda' | translate }}</h3>
-      <p class="text-xs opacity-60">{{ 'dashboard.student.agendaHint' | translate }}</p>
+      <p class="text-xs opacity-70">{{ 'dashboard.student.agendaHint' | translate }}</p>
     </div>
 
     <!-- Weekday chips -->
@@ -42,7 +42,7 @@
           [class.btn-primary]="day() === d"
           [class.btn-soft]="day() !== d"
         >
-          <span [class.opacity-60]="d === todayDay && day() !== d">
+          <span [class.opacity-70]="d === todayDay && day() !== d">
             {{ d | weekday | translate }}
           </span>
           @if (d === todayDay) {
@@ -58,12 +58,12 @@
     </div>
 
     @if (agendaLoading()) {
-      <div class="flex items-center justify-center gap-2 py-6 text-sm opacity-60">
+      <div class="flex items-center justify-center gap-2 py-6 text-sm opacity-70">
         <span class="loading loading-spinner loading-sm"></span>
         <span>{{ 'common.loading' | translate }}</span>
       </div>
     } @else if (agenda().length === 0) {
-      <p class="py-6 text-center text-sm opacity-60">
+      <p class="py-6 text-center text-sm opacity-70">
         {{ 'dashboard.student.noAgenda' | translate }}
       </p>
     } @else {
@@ -95,7 +95,7 @@
                     </span>
                   }
                 </div>
-                <div class="text-xs opacity-60">
+                <div class="text-xs opacity-70">
                   <span dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</span> •
                   {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }} •
                   {{ row.venueName }}

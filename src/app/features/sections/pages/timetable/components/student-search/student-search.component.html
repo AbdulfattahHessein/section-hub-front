@@ -9,7 +9,7 @@
         (click)="clearPickedStudent()"
       >
         <svg
-          class="h-3.5 w-3.5 opacity-60"
+          class="h-3.5 w-3.5 opacity-70"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -51,13 +51,13 @@
                 (click)="pickStudent(s)"
               >
                 <span class="min-w-0 flex-1 truncate">{{ s.name }}</span>
-                <span class="shrink-0 text-xs opacity-60">{{
+                <span class="shrink-0 text-xs opacity-70">{{
                   s.universityCode || s.email
                 }}</span>
               </button>
             }
             @if (students().length === 0) {
-              <div class="px-3 py-8 text-center text-sm text-base-content/50">
+              <div class="px-3 py-8 text-center text-sm text-base-content/70">
                 {{ 'common.noResults' | translate }}
               </div>
             }

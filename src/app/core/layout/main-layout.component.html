@@ -6,7 +6,7 @@
   <aside class="sidebar" [class.sidebar-closed]="!sidebarOpen()">
     <a routerLink="/" class="flex flex-col px-5 pb-3 pt-5 leading-tight" (click)="closeSidebar()">
       <span class="text-lg font-extrabold tracking-tight">{{ 'app.name' | translate }}</span>
-      <span class="text-xs text-base-content/60">{{ 'app.tagline' | translate }}</span>
+      <span class="text-xs text-base-content/70">{{ 'app.tagline' | translate }}</span>
     </a>
     <div class="sidebar-context">
       <label class="flex flex-col gap-1 font-semibold text-base-content/70">
@@ -69,7 +69,7 @@
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  class="shrink-0 opacity-60 transition-transform"
+                  class="shrink-0 opacity-70 transition-transform"
                   [class.rotate-180]="isGroupOpen(group.key)"
                 >
                   <path d="m6 9 6 6 6-6" />
@@ -107,7 +107,7 @@
       <div class="truncate text-xs font-semibold text-base-content">
         {{ store.user()?.name }}
       </div>
-      <div class="truncate text-[11px] text-base-content/60" dir="ltr">
+      <div class="truncate text-[11px] text-base-content/70" dir="ltr">
         {{ store.user()?.email }}
       </div>
     </div>

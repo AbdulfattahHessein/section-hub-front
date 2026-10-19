@@ -2,12 +2,12 @@
   <div class="modal-box" (click)="$event.stopPropagation()">
     <h3 class="text-lg font-bold">{{ 'grading.transcript' | translate }}</h3>
     @if (loading()) {
-      <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
         <span class="loading loading-spinner loading-sm"></span
         ><span>{{ 'common.loading' | translate }}</span>
       </p>
     } @else if (!transcript()) {
-      <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-60">
+      <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
         {{ 'common.empty' | translate }}
       </p>
     } @else if (transcript(); as t) {
@@ -48,11 +48,11 @@
           </article>
         }
       </div>
-      <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/50">
+      <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/70">
         {{ 'grading.bonus' | translate }} ({{ t.bonusTotal }})
       </h4>
       @if (t.bonuses.length === 0) {
-        <p class="text-xs opacity-60 mb-3">{{ 'common.empty' | translate }}</p>
+        <p class="text-xs opacity-70 mb-3">{{ 'common.empty' | translate }}</p>
       } @else {
         <div class="mb-3 flex flex-col gap-2">
           @for (bonus of t.bonuses; track bonus.id) {
@@ -86,7 +86,7 @@
           ><span class="font-bold">{{ t.cappedTotal }}</span>
         </div>
         @if (t.isCapped) {
-          <p class="text-xs opacity-60 mt-1">{{ 'grading.cappedNote' | translate }}</p>
+          <p class="text-xs opacity-70 mt-1">{{ 'grading.cappedNote' | translate }}</p>
         }
       </div>
     }

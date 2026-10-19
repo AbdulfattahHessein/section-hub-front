@@ -13,6 +13,10 @@
   background: var(--color-base-100);
   text-align: start;
   --tile-accent: var(--color-base-content);
+  /* The tone drives the tile's border/tint, but its *value text* needs the
+     readable step of the same hue (tones are fills, and as text they miss
+     AA on the light theme). */
+  --tile-accent-text: var(--color-base-content);
 }
 
 .stat-tile[data-tone='neutral'] {
@@ -20,24 +24,31 @@
 }
 .stat-tile[data-tone='primary'] {
   --tile-accent: var(--color-primary);
+  --tile-accent-text: var(--tone-primary-text);
 }
 .stat-tile[data-tone='secondary'] {
   --tile-accent: var(--color-secondary);
+  --tile-accent-text: var(--tone-secondary-text);
 }
 .stat-tile[data-tone='accent'] {
   --tile-accent: var(--color-accent);
+  --tile-accent-text: var(--tone-accent-text);
 }
 .stat-tile[data-tone='info'] {
   --tile-accent: var(--color-info);
+  --tile-accent-text: var(--tone-info-text);
 }
 .stat-tile[data-tone='success'] {
   --tile-accent: var(--color-success);
+  --tile-accent-text: var(--tone-success-text);
 }
 .stat-tile[data-tone='warning'] {
   --tile-accent: var(--color-warning);
+  --tile-accent-text: var(--tone-warning-text);
 }
 .stat-tile[data-tone='error'] {
   --tile-accent: var(--color-error);
+  --tile-accent-text: var(--tone-error-text);
 }
 
 /* Compact strip: daisyUI .stat gives the title/value/desc rhythm, but its
@@ -58,7 +69,7 @@
 }
 
 .stat-tile .stat-value {
-  color: var(--tile-accent);
+  color: var(--tile-accent-text);
   font-size: 1.5rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -98,5 +109,5 @@ button.stat-tile[data-active='true']::after {
   inset-inline-end: 0.3rem;
   font-size: 0.65rem;
   font-weight: 700;
-  color: var(--tile-accent);
+  color: var(--tile-accent-text);
 }

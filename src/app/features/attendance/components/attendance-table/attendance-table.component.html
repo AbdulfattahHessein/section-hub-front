@@ -14,7 +14,7 @@
             <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
           }
           @if (isExcusedWithReason(row)) {
-            <div class="text-xs opacity-60 mt-0.5">{{ row.excusedReason }}</div>
+            <div class="text-xs opacity-70 mt-0.5">{{ row.excusedReason }}</div>
           }
         </td>
         <td>
@@ -34,7 +34,7 @@
                 </button>
               }
               @if (savingId() === row.studentId) {
-                <span class="text-xs opacity-60">…</span>
+                <span class="text-xs opacity-70">…</span>
               }
             </div>
           } @else if (row.status) {

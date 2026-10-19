@@ -3,7 +3,7 @@
 </div>
 
 @if (loading() && !section()) {
-  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
     <span class="loading loading-spinner loading-sm"></span
     ><span>{{ 'common.loading' | translate }}</span>
   </p>
@@ -83,7 +83,7 @@
       </div>
     </div>
     @if (slots().length === 0) {
-      <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
+      <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
         <app-slot-table
@@ -133,7 +133,7 @@
       </div>
     </div>
     @if (roster().length === 0) {
-      <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
+      <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
         <app-roster-table [roster]="roster()" (unenroll)="unenroll($event)" />
@@ -231,7 +231,7 @@
       </div>
     }
     @if (sessions().length === 0) {
-      <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
+      <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
     } @else {
       <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
         <app-session-table

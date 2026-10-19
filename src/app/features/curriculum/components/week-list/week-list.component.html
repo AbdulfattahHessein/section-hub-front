@@ -17,7 +17,7 @@
             <span class="badge badge-soft badge-neutral">{{ 'curriculum.draft' | translate }}</span>
           }
         </span>
-        <span class="text-base-content/50">{{ expandedWeekId() === w.id ? '▾' : '▸' }}</span>
+        <span class="text-base-content/70">{{ expandedWeekId() === w.id ? '▾' : '▸' }}</span>
       </button>
 
       @if (expandedWeekId() === w.id) {
@@ -84,11 +84,11 @@
             </button>
           </div>
 
-          <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/50">
+          <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/70">
             {{ 'curriculum.resources' | translate }}
           </h4>
           @if (w.resources.length === 0) {
-            <p class="text-xs opacity-60 mb-3">{{ 'common.empty' | translate }}</p>
+            <p class="text-xs opacity-70 mb-3">{{ 'common.empty' | translate }}</p>
           } @else {
             <div class="mb-3 flex flex-col gap-2">
               @for (r of w.resources; track r.id) {
@@ -147,17 +147,17 @@
             </div>
           }
 
-          <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/50">
+          <h4 class="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/70">
             {{ 'curriculum.notices' | translate }}
           </h4>
           @if (weekNotices(w.id).length === 0) {
-            <p class="text-xs opacity-60">{{ 'common.empty' | translate }}</p>
+            <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
           } @else {
             <div class="flex flex-col gap-2">
               @for (n of weekNotices(w.id); track n.id) {
                 <div class="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
                   <div
-                    class="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-base-content/60"
+                    class="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-base-content/70"
                   >
                     <span class="badge badge-soft badge-warning">{{ n.sectionNumber }}</span>
                     <span>{{ n.tA_Name }}</span>

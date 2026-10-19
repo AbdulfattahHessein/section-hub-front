@@ -16,14 +16,14 @@
       <tr>
         <td>
           <div class="font-medium" dir="ltr">{{ row.courseCode }}</div>
-          <div class="text-xs opacity-60">{{ row.courseTitle }}</div>
+          <div class="text-xs opacity-70">{{ row.courseTitle }}</div>
         </td>
         <td>
           <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
         </td>
         <td>
           @if (row.slots.length === 0) {
-            <span class="text-xs opacity-60">—</span>
+            <span class="text-xs opacity-70">—</span>
           } @else {
             <span class="flex flex-col gap-1.5">
               @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
@@ -34,7 +34,7 @@
                   <span dir="ltr" class="font-semibold"
                     >{{ sl.startTime | shortTime }} - {{ sl.endTime | shortTime }}</span
                   >
-                  <span class="text-xs opacity-60">• {{ sl.venueName }}</span>
+                  <span class="text-xs opacity-70">• {{ sl.venueName }}</span>
                 </span>
               }
             </span>
@@ -58,7 +58,7 @@
                 }
               </span>
             } @else {
-              <span class="text-xs opacity-60">—</span>
+              <span class="text-xs opacity-70">—</span>
             }
           </div>
         </td>
@@ -74,7 +74,7 @@
               </span>
             }
             @if (row.staff.length === 0) {
-              <span class="text-xs opacity-60">—</span>
+              <span class="text-xs opacity-70">—</span>
             }
           </span>
         </td>
