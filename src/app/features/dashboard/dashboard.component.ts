@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../core/auth/auth.store';
 import { UserType } from '../../core/auth/user-type';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard.component';
@@ -11,7 +12,12 @@ import { StudentDashboardComponent } from './components/student-dashboard/studen
 @Component({
   selector: 'app-dashboard',
 
-  imports: [AdminDashboardComponent, StaffDashboardComponent, StudentDashboardComponent],
+  imports: [
+    AdminDashboardComponent,
+    StaffDashboardComponent,
+    StudentDashboardComponent,
+    TranslatePipe,
+  ],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {

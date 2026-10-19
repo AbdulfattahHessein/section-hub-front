@@ -12,7 +12,7 @@
         }}</span>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="page-title">{{ s.student.name }}</h2>
+            <h1 class="page-title">{{ s.student.name }}</h1>
             @if (s.student.isActive) {
               <span class="badge badge-soft badge-success badge-sm">{{
                 'users.active' | translate
@@ -49,11 +49,7 @@
         [hintKey]="'profile.sessionsOf'"
         [hintParams]="{ marked: s.stats.marked, total: s.stats.totalSessions }"
       />
-      <app-stat-card
-        [labelKey]="'profile.sections'"
-        [value]="s.sections.length"
-        tone="accent"
-      />
+      <app-stat-card [labelKey]="'profile.sections'" [value]="s.sections.length" tone="accent" />
       <app-stat-card [labelKey]="'profile.unmarked'" [value]="s.stats.unmarked" tone="warning" />
     </div>
   </section>
@@ -133,10 +129,12 @@
       } @else {
         @for (day of scheduleDays(); track day.day) {
           <article class="mb-4 last:mb-0">
-            <h4 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-              <span class="badge badge-soft badge-primary">{{ day.day | weekday | translate }}</span>
+            <h2 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
+              <span class="badge badge-soft badge-primary">{{
+                day.day | weekday | translate
+              }}</span>
               <span class="badge badge-ghost badge-sm">{{ day.rows.length }}</span>
-            </h4>
+            </h2>
             <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
               <table class="table min-w-160">
                 <thead>
@@ -155,7 +153,9 @@
                         {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
                       </td>
                       <td>
-                        <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
+                        <span class="font-medium"
+                          >{{ row.courseCode }} — {{ row.courseTitle }}</span
+                        >
                       </td>
                       <td>{{ row.sectionNumber }}</td>
                       <td>{{ row.venueName }}</td>

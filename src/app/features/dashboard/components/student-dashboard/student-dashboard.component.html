@@ -28,7 +28,7 @@
 <section class="card bg-base-100 mb-4 shadow-sm">
   <div class="card-body gap-3 p-5">
     <div>
-      <h3 class="font-extrabold">{{ 'dashboard.student.agenda' | translate }}</h3>
+      <h2 class="font-extrabold">{{ 'dashboard.student.agenda' | translate }}</h2>
       <p class="text-xs opacity-70">{{ 'dashboard.student.agendaHint' | translate }}</p>
     </div>
 
@@ -103,7 +103,10 @@
               </div>
               <div class="flex items-center gap-1.5">
                 @if (row.attendanceStatus !== null) {
-                  <span class="badge badge-sm" [class]="row.attendanceStatus | attendanceBadgeClass">
+                  <span
+                    class="badge badge-sm"
+                    [class]="row.attendanceStatus | attendanceBadgeClass"
+                  >
                     {{ row.attendanceStatus | attendanceStatus | translate }}
                   </span>
                 } @else if (hasActiveSession(row)) {
@@ -115,7 +118,11 @@
             </div>
             @if (expandedKey() === rowKey(row)) {
               <div class="mt-2">
-                <app-week-detail [sectionId]="row.sectionId" [weekNumber]="row.weekNumber" [staff]="false" />
+                <app-week-detail
+                  [sectionId]="row.sectionId"
+                  [weekNumber]="row.weekNumber"
+                  [staff]="false"
+                />
               </div>
             }
           </li>
