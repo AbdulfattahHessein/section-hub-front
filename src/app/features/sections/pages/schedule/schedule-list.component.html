@@ -5,21 +5,21 @@
       <p class="page-subtitle">{{ 'sections.scheduleHint' | translate }}</p>
     </div>
     <div class="flex items-center gap-2">
-      <div class="tabs tabs-box tabs-xs" role="tablist">
+      <div class="tabs tabs-box tabs-xs">
         <button
           type="button"
-          role="tab"
           class="tab"
           [class.tab-active]="display() === 'grid'"
+          [attr.aria-pressed]="display() === 'grid'"
           (click)="display.set('grid')"
         >
           {{ 'sections.gridView' | translate }}
         </button>
         <button
           type="button"
-          role="tab"
           class="tab"
           [class.tab-active]="display() === 'list'"
+          [attr.aria-pressed]="display() === 'list'"
           (click)="display.set('list')"
         >
           {{ 'sections.listView' | translate }}
