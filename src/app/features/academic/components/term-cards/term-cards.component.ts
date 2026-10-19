@@ -4,7 +4,8 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { Term, TermType } from '../../models/academic.models';
+import { Term } from '../../models/academic.models';
+import { TermType } from '../../../../shared/models/academic.enums';
 
 @Component({
   selector: 'app-term-cards',

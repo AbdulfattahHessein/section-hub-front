@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { User } from '../../models/user.models';
-import { userInitial } from '../../utils/user-display';
+import { userInitial } from '../../../../shared/utils/user-display';
 import { UserActionsMenuComponent } from '../user-actions-menu/user-actions-menu.component';
 
 @Component({

@@ -6,7 +6,7 @@ import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { StatCardComponent, StatTone } from '../../../../shared/stat-card/stat-card.component';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
-import { SessionStatus } from '../../../sections/models/section.models';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
 
 @Component({

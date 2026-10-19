@@ -7,8 +7,11 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import { PagerComponent } from '../../../../shared/pager/pager.component';
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
-import { NotificationItem, NotificationStats } from '../../models/notification.models';
-import { NotificationsService } from '../../services/notifications.service';
+import {
+  NotificationItem,
+  NotificationStats,
+} from '../../../../core/notifications/notification.models';
+import { NotificationsService } from '../../../../core/notifications/notifications.service';
 
 @Component({
   selector: 'app-notifications-list',

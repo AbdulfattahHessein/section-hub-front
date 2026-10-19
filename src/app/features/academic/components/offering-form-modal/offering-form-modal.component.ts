@@ -7,7 +7,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering } from '../../models/academic.models';
-import { termSelectOption } from '../../utils/academic-options';
+import { termSelectOption } from '../../../../shared/utils/academic-options';
 
 export interface OfferingFormValue {
   courseId: string;
@@ -110,5 +110,4 @@ export class OfferingFormModalComponent implements OnInit {
       this.model.update((m) => ({ ...m, termId: this.defaultTermId() || null }));
     }
   }
-
 }

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 // dynamic import() below, so @microsoft/signalr stays out of the initial
 // bundle and loads only when a signed-in layout starts the hub.
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr';
-import { environment } from '../../../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { NotificationsService } from './notifications.service';
 
 /**

@@ -1,8 +1,8 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NotificationsService } from '../../features/notifications/services/notifications.service';
-import { NotificationsLiveService } from '../../features/notifications/services/notifications-live.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationsLiveService } from '../notifications/notifications-live.service';
 import { AcademicContextService } from '../academic/academic-context.service';
 import { AuthStore } from '../auth/auth.store';
 import { HasPermissionDirective } from '../auth/has-permission.directive';
@@ -11,7 +11,7 @@ import { LanguageService } from '../i18n/language.service';
 import { SelectComponent } from '../../shared/select/select.component';
 import { ThemeService } from '../theme/theme.service';
 import { UserMenuComponent } from './user-menu/user-menu.component';
-import { academicYearSelectOption, termSelectOption } from '../../features/academic/utils/academic-options';
+import { academicYearSelectOption, termSelectOption } from '../../shared/utils/academic-options';
 
 interface NavItem {
   labelKey: string;
@@ -125,9 +125,7 @@ export class MainLayoutComponent {
     inject(DestroyRef).onDestroy(() => this.notificationsLive.stop());
   }
 
-  readonly yearOptions = computed(() =>
-    this.academic.years().map(academicYearSelectOption),
-  );
+  readonly yearOptions = computed(() => this.academic.years().map(academicYearSelectOption));
 
   readonly termOptions = computed(() => this.academic.yearTerms().map(termSelectOption));
 

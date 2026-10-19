@@ -1,5 +1,5 @@
 import { Pipe } from '@angular/core';
-import { AttendanceStatus } from '../../features/attendance/models/attendance.models';
+import { AttendanceStatus } from '../models/attendance.enums';
 
 /**
  * Maps AttendanceStatus to Tailwind badge classes.

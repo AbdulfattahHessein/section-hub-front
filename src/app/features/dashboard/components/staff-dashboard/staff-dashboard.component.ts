@@ -9,13 +9,9 @@ import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import { StatCardComponent, StatTone } from '../../../../shared/stat-card/stat-card.component';
-import { SessionStatus } from '../../../sections/models/section.models';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { SessionsService } from '../../../sections/services/sessions.service';
-import {
-  DashboardService,
-  StaffInsights,
-  TaAgendaRow,
-} from '../../services/dashboard.service';
+import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-staff-dashboard',

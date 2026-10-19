@@ -4,8 +4,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { NotificationSettings } from '../../models/notification.models';
-import { NotificationsService } from '../../services/notifications.service';
+import { NotificationSettings } from '../../../../core/notifications/notification.models';
+import { NotificationsService } from '../../../../core/notifications/notifications.service';
 
 /**
  * The switches this page owns. sendViaEmail / sendViaSms are deliberately absent: nothing

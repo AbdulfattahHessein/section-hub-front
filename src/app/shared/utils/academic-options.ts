@@ -1,5 +1,5 @@
-import type { SelectOption } from '../../../shared/select/select.component';
-import { TermType } from '../models/academic.models';
+import type { SelectOption } from '../select/select.component';
+import { TermType } from '../models/academic.enums';
 
 const TERM_KEYS: Record<number, string> = {
   [TermType.Fall]: 'academic.termFall',

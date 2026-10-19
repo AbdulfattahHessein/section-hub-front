@@ -5,8 +5,9 @@ import { YearOption } from '../../../../core/lookup/lookup.service';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { dateRange } from '../../../../shared/signal-forms/date-range';
-import { academicYearSelectOption } from '../../utils/academic-options';
-import { Term, TermType } from '../../models/academic.models';
+import { academicYearSelectOption } from '../../../../shared/utils/academic-options';
+import { Term } from '../../models/academic.models';
+import { TermType } from '../../../../shared/models/academic.enums';
 
 export interface TermFormValue {
   academicYearId: string;
@@ -37,9 +38,7 @@ export class TermFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<TermFormValue>();
 
-  protected readonly yearOptions = computed(() =>
-    this.years().map(academicYearSelectOption),
-  );
+  protected readonly yearOptions = computed(() => this.years().map(academicYearSelectOption));
 
   protected readonly termTypeOptions: readonly SelectOption<TermType>[] = [
     { value: TermType.Fall, label: 'Fall', labelKey: 'academic.fall' },

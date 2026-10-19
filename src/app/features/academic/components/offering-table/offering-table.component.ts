@@ -3,7 +3,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { Offering, TermType } from '../../models/academic.models';
+import { Offering } from '../../models/academic.models';
+import { TermType } from '../../../../shared/models/academic.enums';
 
 @Component({
   selector: 'app-offering-table',

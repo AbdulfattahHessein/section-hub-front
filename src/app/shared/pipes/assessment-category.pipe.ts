@@ -1,5 +1,5 @@
 import { Pipe } from '@angular/core';
-import { AssessmentCategory } from '../../features/grading/models/grading.models';
+import { AssessmentCategory } from '../models/grading.enums';
 
 /**
  * Maps AssessmentCategory to its translation key.

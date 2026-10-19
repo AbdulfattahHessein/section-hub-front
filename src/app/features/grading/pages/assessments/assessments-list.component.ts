@@ -8,7 +8,7 @@ import { LookupService, OfferingOption, WeekOption } from '../../../../core/look
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { TermType } from '../../../academic/models/academic.models';
+import { TermType } from '../../../../shared/models/academic.enums';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
 import {
   ItemFormModalComponent,

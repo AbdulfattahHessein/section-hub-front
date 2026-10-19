@@ -1,13 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { map, tap } from 'rxjs';
-import { environment } from '../../../../environments/environment';
-import { ApiResponse, PagedList } from '../../../core/api/api-models';
-import {
-  NotificationItem,
-  NotificationSettings,
-  NotificationStats,
-} from '../models/notification.models';
+import { environment } from '../../../environments/environment';
+import { ApiResponse, PagedList } from '../api/api-models';
+import { NotificationItem, NotificationSettings, NotificationStats } from './notification.models';
 
 @Service()
 export class NotificationsService {

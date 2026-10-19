@@ -3,7 +3,8 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { Term, TermPayload, TermType } from '../models/academic.models';
+import { Term, TermPayload } from '../models/academic.models';
+import { TermType } from '../../../shared/models/academic.enums';
 
 @Service()
 export class TermsService {

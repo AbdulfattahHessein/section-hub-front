@@ -6,7 +6,7 @@ import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
-import { userInitial } from '../../../users/utils/user-display';
+import { userInitial } from '../../../../shared/utils/user-display';
 import { ProfileGradesCardsComponent } from '../../components/profile-grades-cards/profile-grades-cards.component';
 import { ProfileGradesTableComponent } from '../../components/profile-grades-table/profile-grades-table.component';
 import { ProfileHistoryCardsComponent } from '../../components/profile-history-cards/profile-history-cards.component';

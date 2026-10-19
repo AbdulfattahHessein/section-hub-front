@@ -4,12 +4,8 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import {
-  CurriculumWeek,
-  ResourceType,
-  SectionNotice,
-  WeekResource,
-} from '../../models/curriculum.models';
+import { CurriculumWeek, SectionNotice, WeekResource } from '../../models/curriculum.models';
+import { ResourceType } from '../../../../shared/models/curriculum.enums';
 
 @Component({
   selector: 'app-week-list',

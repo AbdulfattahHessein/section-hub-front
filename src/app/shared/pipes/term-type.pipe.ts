@@ -1,5 +1,5 @@
 import { Pipe } from '@angular/core';
-import { TermType } from '../../features/academic/models/academic.models';
+import { TermType } from '../models/academic.enums';
 
 /**
  * Maps TermType to its translation key.

@@ -1,10 +1,6 @@
-export enum SessionStatus {
-  Scheduled = 1,
-  Rescheduled = 2,
-  Cancelled = 3,
-  Makeup = 5,
-  Completed = 6,
-}
+// Shared enum: the dashboards and the shared session-status pipes read it too, so it
+// cannot live here.
+import { SessionStatus } from '../../../shared/models/sections.enums';
 
 /** System.DayOfWeek: Sunday=0 .. Saturday=6 */
 export const WeekDays = [0, 1, 2, 3, 4, 5, 6] as const;

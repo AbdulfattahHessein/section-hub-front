@@ -3,7 +3,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
+import { AssessmentItem } from '../../models/grading.models';
+import { AssessmentCategory } from '../../../../shared/models/grading.enums';
 
 @Component({
   selector: 'app-item-table',

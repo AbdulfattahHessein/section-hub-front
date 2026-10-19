@@ -6,7 +6,8 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
-import { Session, SessionStatus } from '../../models/section.models';
+import { Session } from '../../models/section.models';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
 
 export interface UpdateSessionFormValue {
   venueId: string;
@@ -109,8 +110,7 @@ export class UpdateSessionModalComponent implements OnInit {
       date: target.date,
       startTime: target.startTime.slice(0, 5),
       endTime: target.endTime.slice(0, 5),
-      status:
-        target.status === SessionStatus.Scheduled ? SessionStatus.Rescheduled : target.status,
+      status: target.status === SessionStatus.Scheduled ? SessionStatus.Rescheduled : target.status,
       changeReason: target.changeReason ?? '',
     });
   }

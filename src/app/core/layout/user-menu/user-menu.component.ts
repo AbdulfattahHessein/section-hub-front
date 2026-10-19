@@ -6,7 +6,7 @@ import { AuthService } from '../../auth/auth.service';
 import { AuthStore } from '../../auth/auth.store';
 import { UserType } from '../../auth/user-type';
 import { DynamicValidatorMessage } from '../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { userInitial } from '../../../features/users/utils/user-display';
+import { userInitial } from '../../../shared/utils/user-display';
 
 @Component({
   selector: 'app-user-menu',
@@ -38,7 +38,11 @@ export class UserMenuComponent {
     }
   });
 
-  private readonly passwordModel = signal({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  private readonly passwordModel = signal({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
 
   protected readonly passwordForm = form(
     this.passwordModel,
@@ -94,7 +98,11 @@ export class UserMenuComponent {
     this.store.logout();
   }
 
-  private savePassword(value: { currentPassword: string; newPassword: string; confirmPassword: string }) {
+  private savePassword(value: {
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }) {
     if (this.saving()) return;
     if (value.newPassword !== value.confirmPassword) {
       this.passwordError.set('auth.changePassword.mismatch');

@@ -4,7 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
-import { ResourceType, WeekResource } from '../../models/curriculum.models';
+import { WeekResource } from '../../models/curriculum.models';
+import { ResourceType } from '../../../../shared/models/curriculum.enums';
 
 export interface ResourceFormValue {
   title: string;

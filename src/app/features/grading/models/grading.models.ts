@@ -1,9 +1,5 @@
-export enum AssessmentCategory {
-  Quiz = 1,
-  LabTask = 2,
-  Project = 3,
-  Oral = 4,
-}
+// Shared enum: the display pipes read it too, so it cannot live here.
+import { AssessmentCategory } from '../../../shared/models/grading.enums';
 
 export interface AssessmentItem {
   id: string;

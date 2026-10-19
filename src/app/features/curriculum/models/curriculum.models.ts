@@ -1,10 +1,5 @@
-export enum ResourceType {
-  Pdf = 1,
-  Slides = 2,
-  Video = 3,
-  Link = 4,
-  Other = 5,
-}
+// Shared enum: the display pipes read it too, so it cannot live here.
+import { ResourceType } from '../../../shared/models/curriculum.enums';
 
 export interface WeekResource {
   id: string;

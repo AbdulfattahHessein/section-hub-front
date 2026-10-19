@@ -12,12 +12,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { WeekOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import {
-  SelectComponent,
-  type SelectOption,
-} from '../../../../shared/select/select.component';
+import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
-import { AssessmentCategory, AssessmentItem } from '../../models/grading.models';
+import { AssessmentItem } from '../../models/grading.models';
+import { AssessmentCategory } from '../../../../shared/models/grading.enums';
 
 export interface ItemFormValue {
   courseOfferingId: string;

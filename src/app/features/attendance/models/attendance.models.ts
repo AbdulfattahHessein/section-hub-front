@@ -1,9 +1,5 @@
-export enum AttendanceStatus {
-  Present = 1,
-  Absent = 2,
-  Late = 3,
-  Excused = 4,
-}
+// Shared enum: the app shell and the display pipes read it too, so it cannot live here.
+import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
 export interface AttendanceRow {
   studentId: string;

@@ -5,7 +5,8 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { AttendanceBadgeClassPipe } from '../../../../shared/pipes/attendance-badge-class.pipe';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
-import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
+import { AttendanceRow } from '../../models/attendance.models';
+import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { AttendanceMark } from '../attendance-table/attendance-table.component';
 
 @Component({

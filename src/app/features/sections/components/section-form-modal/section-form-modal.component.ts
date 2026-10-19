@@ -5,7 +5,7 @@ import { OfferingOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
-import { offeringSelectOption } from '../../../academic/utils/academic-options';
+import { offeringSelectOption } from '../../../../shared/utils/academic-options';
 import { Section } from '../../models/section.models';
 
 export interface SectionFormValue {
@@ -82,5 +82,4 @@ export class SectionFormModalComponent implements OnInit {
       this.model.update((m) => ({ ...m, courseOfferingId: this.defaultOfferingId() || null }));
     }
   }
-
 }

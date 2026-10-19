@@ -1,5 +1,5 @@
 import { Pipe } from '@angular/core';
-import { SessionStatus } from '../../features/sections/models/section.models';
+import { SessionStatus } from '../models/sections.enums';
 
 /**
  * Maps SessionStatus to its translation key.

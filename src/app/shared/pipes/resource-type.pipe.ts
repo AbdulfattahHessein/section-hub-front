@@ -1,5 +1,5 @@
 import { Pipe } from '@angular/core';
-import { ResourceType } from '../../features/curriculum/models/curriculum.models';
+import { ResourceType } from '../models/curriculum.enums';
 
 /**
  * Maps ResourceType to its translation key.

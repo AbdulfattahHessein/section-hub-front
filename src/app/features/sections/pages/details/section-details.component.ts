@@ -41,13 +41,15 @@ import {
   UpdateSessionFormValue,
   UpdateSessionModalComponent,
 } from '../../components/update-session-modal/update-session-modal.component';
-import { RosterEntry, Section, Session, SessionStats, SessionStatus, Slot } from '../../models/section.models';
+import { RosterEntry, Section, Session, SessionStats, Slot } from '../../models/section.models';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { EnrollmentsService } from '../../services/enrollments.service';
 import { SectionsService } from '../../services/sections.service';
 import { SessionsService } from '../../services/sessions.service';
 import { SlotsService } from '../../services/slots.service';
 
-type ModalKind = null | 'slot' | 'enroll' | 'enroll-import' | 'session' | 'makeup' | 'update' | 'substitute';
+type ModalKind =
+  null | 'slot' | 'enroll' | 'enroll-import' | 'session' | 'makeup' | 'update' | 'substitute';
 
 @Component({
   selector: 'app-section-details',

@@ -5,6 +5,12 @@ import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
 import { SectionNotice } from '../models/curriculum.models';
 
+/**
+ * Section notices: one announcement per section, optionally tied to a curriculum week.
+ * The API serves them from its Sections module, but the screen that creates and shows
+ * them is the curriculum week list, so the client lives with that screen instead of in
+ * features/sections — moving it there would make curriculum import another feature.
+ */
 @Service()
 export class SectionNoticesService {
   private readonly http = inject(HttpClient);

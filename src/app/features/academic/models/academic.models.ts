@@ -1,3 +1,7 @@
+// Shared enum: the app shell's term picker and the display pipes read it too, so it
+// cannot live here.
+import { TermType } from '../../../shared/models/academic.enums';
+
 export interface AcademicYear {
   id: string;
   name: string;
@@ -18,12 +22,6 @@ export interface AcademicYearStats {
   total: number;
   activeCount: number;
   archivedCount: number;
-}
-
-export enum TermType {
-  Fall = 1,
-  Spring = 2,
-  Summer = 3,
 }
 
 export interface Term {

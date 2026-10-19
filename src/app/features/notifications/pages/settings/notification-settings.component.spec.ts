@@ -5,7 +5,7 @@ import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { AuthStore } from '../../../../core/auth/auth.store';
-import { NotificationSettings } from '../../models/notification.models';
+import { NotificationSettings } from '../../../../core/notifications/notification.models';
 import { NotificationSettingsComponent } from './notification-settings.component';
 
 const stored: NotificationSettings = {

@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -19,7 +20,8 @@ import {
   AttendanceTableComponent,
 } from '../../components/attendance-table/attendance-table.component';
 import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
-import { AttendanceRow, AttendanceStatus } from '../../models/attendance.models';
+import { AttendanceRow } from '../../models/attendance.models';
+import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { AttendanceService } from '../../services/attendance.service';
 
 @Component({
@@ -104,7 +106,14 @@ export class AttendanceTakeComponent {
       }
     }
     const total = this.rows().length;
-    return { total, present, absent, late, excused, unmarked: total - present - absent - late - excused };
+    return {
+      total,
+      present,
+      absent,
+      late,
+      excused,
+      unmarked: total - present - absent - late - excused,
+    };
   });
 
   share(part: number) {

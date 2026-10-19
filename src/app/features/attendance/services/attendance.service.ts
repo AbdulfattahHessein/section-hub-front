@@ -3,7 +3,8 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { AttendanceRow, AttendanceStatus } from '../models/attendance.models';
+import { AttendanceRow } from '../models/attendance.models';
+import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
 @Service()
 export class AttendanceService {

@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { NotificationItem } from '../../models/notification.models';
+import { NotificationItem } from '../../../../core/notifications/notification.models';
 
 @Component({
   selector: 'app-notification-list',

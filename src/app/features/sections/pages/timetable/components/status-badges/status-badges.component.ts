@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SessionStatusPipe } from '../../../../../../shared/pipes/session-status.pipe';
-import type { SessionStatus } from '../../../../models/section.models';
+import type { SessionStatus } from '../../../../../../shared/models/sections.enums';
 
 /** Primary / actual-or-scheduled badges for a timetable row. */
 @Component({

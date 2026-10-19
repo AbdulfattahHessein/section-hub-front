@@ -8,7 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import { AcademicYearsService } from '../../../academic/services/academic-years.service';
 import { AcademicYearStats } from '../../../academic/models/academic.models';
-import { NotificationsService } from '../../../notifications/services/notifications.service';
+import { NotificationsService } from '../../../../core/notifications/notifications.service';
 import { PermissionStats } from '../../../roles/models/role.models';
 import { PermissionsService } from '../../../roles/services/permissions.service';
 import { UserStats } from '../../../users/models/user.models';
