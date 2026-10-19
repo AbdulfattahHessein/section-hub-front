@@ -1,14 +1,21 @@
-<div class="overflow-x-auto rounded-box border border-base-300">
-  <div class="min-w-250" >
+<div
+  class="overflow-x-auto rounded-box border border-base-300"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="'sections.schedule' | translate"
+>
+  <div class="min-w-250">
     <div class="grid" style="grid-template-columns: 6.5rem 1fr">
       <div class="border-e border-base-300"></div>
       <div class="min-w-0">
         <div
           class="grid pe-2"
-          [style.grid-template-columns]="'repeat(' + (cols / 2) + ', minmax(0, 1fr))'"
+          [style.grid-template-columns]="'repeat(' + cols / 2 + ', minmax(0, 1fr))'"
         >
           @for (h of hours; track h) {
-            <div class="border-s border-base-300 px-1 py-1.5 text-center text-[11px] font-bold whitespace-nowrap opacity-70 first:border-s-0">
+            <div
+              class="border-s border-base-300 px-1 py-1.5 text-center text-[11px] font-bold whitespace-nowrap opacity-70 first:border-s-0"
+            >
               {{ h }}:00
             </div>
           }
@@ -16,13 +23,9 @@
       </div>
     </div>
     @for (row of rows(); track row.day) {
-      <div
-        class="grid border-t border-base-300"
-        style="grid-template-columns: 6.5rem 1fr"
-      >
+      <div class="grid border-t border-base-300" style="grid-template-columns: 6.5rem 1fr">
         <div
           class="flex items-center justify-center border-e border-base-300 px-3 py-2 text-center text-xs font-extrabold"
-
         >
           {{ row.day | weekday | translate }}
         </div>
@@ -30,7 +33,7 @@
           <div
             aria-hidden="true"
             class="absolute inset-0 grid pe-2"
-            [style.grid-template-columns]="'repeat(' + (cols / 2) + ', minmax(0, 1fr))'"
+            [style.grid-template-columns]="'repeat(' + cols / 2 + ', minmax(0, 1fr))'"
           >
             @for (h of hours; track h) {
               <div class="border-s border-base-300 first:border-s-0"></div>
@@ -40,33 +43,32 @@
             class="relative grid gap-y-1 gap-x-0 py-1.5 pe-2"
             [style.grid-template-columns]="'repeat(' + cols + ', minmax(0, 1fr))'"
           >
-          @for (b of row.blocks; track b.slot.id) {
-            <div
-              class="slot-block slot-c{{ b.color }} rounded-lg px-2 py-1 text-[11px] leading-snug"
-              [style.grid-column]="b.colStart + ' / span ' + b.colSpan"
-              [title]="
-                b.slot.courseCode +
-                ' — ' +
-                b.slot.courseTitle +
-                ' (' +
-                b.slot.sectionNumber +
-                ')' +
-                (b.slot.taName ? ' — ' + b.slot.taName : '')
-              "
-
-            >
-              <div class="truncate font-bold">
-                {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
+            @for (b of row.blocks; track b.slot.id) {
+              <div
+                class="slot-block slot-c{{ b.color }} rounded-lg px-2 py-1 text-[11px] leading-snug"
+                [style.grid-column]="b.colStart + ' / span ' + b.colSpan"
+                [title]="
+                  b.slot.courseCode +
+                  ' — ' +
+                  b.slot.courseTitle +
+                  ' (' +
+                  b.slot.sectionNumber +
+                  ')' +
+                  (b.slot.taName ? ' — ' + b.slot.taName : '')
+                "
+              >
+                <div class="truncate font-bold">
+                  {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
+                </div>
+                <div class="opacity-70">
+                  {{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}
+                </div>
+                <div class="truncate opacity-70">{{ b.slot.venueName }}</div>
+                @if (b.slot.taName) {
+                  <div class="truncate opacity-70">{{ b.slot.taName }}</div>
+                }
               </div>
-              <div class="opacity-70" >
-                {{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}
-              </div>
-              <div class="truncate opacity-70">{{ b.slot.venueName }}</div>
-              @if (b.slot.taName) {
-                <div class="truncate opacity-70">{{ b.slot.taName }}</div>
-              }
-            </div>
-          }
+            }
           </div>
         </div>
       </div>

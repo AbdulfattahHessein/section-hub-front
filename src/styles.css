@@ -277,6 +277,30 @@ body {
   --badge-color: var(--tone-error-text);
 }
 
+/* Same story for soft *buttons* ("set as current"): DaisyUI paints the label
+   with the raw tone on an 8% tint of itself, which lands at 2.8:1. */
+.btn-soft.btn-primary {
+  --btn-rest-fg: var(--tone-primary-text);
+}
+.btn-soft.btn-secondary {
+  --btn-rest-fg: var(--tone-secondary-text);
+}
+.btn-soft.btn-accent {
+  --btn-rest-fg: var(--tone-accent-text);
+}
+.btn-soft.btn-info {
+  --btn-rest-fg: var(--tone-info-text);
+}
+.btn-soft.btn-success {
+  --btn-rest-fg: var(--tone-success-text);
+}
+.btn-soft.btn-warning {
+  --btn-rest-fg: var(--tone-warning-text);
+}
+.btn-soft.btn-error {
+  --btn-rest-fg: var(--tone-error-text);
+}
+
 /* Unlayered table polish (theme-adaptive): tinted header + row hover.
    Header text sits on that tint, so it needs a heavier step than the 60%
    muted text used on plain surfaces. */

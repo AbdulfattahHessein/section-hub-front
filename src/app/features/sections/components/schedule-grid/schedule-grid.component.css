@@ -4,6 +4,13 @@
   min-width: 0;
 }
 
+/* The secondary lines (time, venue, TA) carry Tailwind's muted 70% step, which
+   falls to 4.43:1 once it sits on the warning tint in dark mode. Keep them
+   quieter than the title, but readable. */
+.slot-block .opacity-70 {
+  opacity: 0.85;
+}
+
 .slot-c0 {
   background: color-mix(in oklab, var(--color-primary) 16%, transparent);
 }
