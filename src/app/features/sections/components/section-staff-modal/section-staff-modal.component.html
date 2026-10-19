@@ -1,5 +1,5 @@
-<div class="modal modal-open" (click)="closed.emit()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+<app-modal (closed)="closed.emit()">
+  <div class="modal-box">
     <h3 class="text-lg font-bold">{{ 'sections.staff' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ sectionNumber() }}</p>
     <div class="mb-4 flex flex-col gap-2">
@@ -26,7 +26,12 @@
                 {{ 'sections.setPrimary' | translate }}
               </button>
             }
-            <button type="button" appDisableWhenArchived (click)="removeStaff(s.tA_UserId)" class="btn btn-ghost btn-sm">
+            <button
+              type="button"
+              appDisableWhenArchived
+              (click)="removeStaff(s.tA_UserId)"
+              class="btn btn-ghost btn-sm"
+            >
               {{ 'common.delete' | translate }}
             </button>
           </span>
@@ -64,4 +69,4 @@
       </div>
     </form>
   </div>
-</div>
+</app-modal>

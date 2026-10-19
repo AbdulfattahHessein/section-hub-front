@@ -1,5 +1,5 @@
-<div class="modal modal-open" (click)="closed.emit()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+<app-modal (closed)="closed.emit()">
+  <div class="modal-box">
     <h3 class="text-lg font-bold">
       {{ editing() ? ('sections.editSection' | translate) : ('sections.newSection' | translate) }}
     </h3>
@@ -60,4 +60,4 @@
       </div>
     </form>
   </div>
-</div>
+</app-modal>

@@ -106,8 +106,8 @@
   </div>
 
   @if (showPassword()) {
-    <div class="modal modal-open" (click)="closePassword()">
-      <div class="modal-box" (click)="$event.stopPropagation()">
+    <app-modal (closed)="closePassword()">
+      <div class="modal-box">
         <h3 class="text-lg font-bold">{{ 'auth.changePassword.title' | translate }}</h3>
         <p class="page-subtitle mb-4">{{ user.name }}</p>
         @if (passwordError(); as err) {
@@ -167,6 +167,6 @@
           </div>
         </form>
       </div>
-    </div>
+    </app-modal>
   }
 }

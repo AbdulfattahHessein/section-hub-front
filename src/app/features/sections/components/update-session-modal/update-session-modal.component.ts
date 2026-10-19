@@ -8,6 +8,7 @@ import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { Session } from '../../models/section.models';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface UpdateSessionFormValue {
   venueId: string;
@@ -28,6 +29,7 @@ export interface UpdateSessionFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './update-session-modal.component.html',
 })

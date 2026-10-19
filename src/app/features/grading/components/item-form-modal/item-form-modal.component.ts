@@ -16,6 +16,7 @@ import { SelectComponent, type SelectOption } from '../../../../shared/select/se
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { AssessmentItem } from '../../models/grading.models';
 import { AssessmentCategory } from '../../../../shared/models/grading.enums';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface ItemFormValue {
   courseOfferingId: string;
@@ -43,6 +44,7 @@ interface ItemFormModel {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './item-form-modal.component.html',
 })

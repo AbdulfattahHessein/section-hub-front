@@ -6,6 +6,7 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface MakeupFormValue {
   weekNumber: number;
@@ -26,6 +27,7 @@ export interface MakeupFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './makeup-modal.component.html',
 })

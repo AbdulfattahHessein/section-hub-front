@@ -8,6 +8,7 @@ import { SelectComponent } from '../../../../shared/select/select.component';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering } from '../../models/academic.models';
 import { termSelectOption } from '../../../../shared/utils/academic-options';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface OfferingFormValue {
   courseId: string;
@@ -26,6 +27,7 @@ export interface OfferingFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './offering-form-modal.component.html',
 })

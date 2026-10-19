@@ -7,6 +7,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { offeringSelectOption } from '../../../../shared/utils/academic-options';
 import { Section } from '../../models/section.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SectionFormValue {
   courseOfferingId: string;
@@ -24,6 +25,7 @@ export interface SectionFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './section-form-modal.component.html',
 })

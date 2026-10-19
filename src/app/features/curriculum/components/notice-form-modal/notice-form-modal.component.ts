@@ -14,6 +14,7 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { InputErrorComponent } from '../../../../shared/dynamic-signal-error/input-error/input-error.component';
 import { SectionNotice } from '../../models/curriculum.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface NoticeFormValue {
   sectionIds: string[];
@@ -30,6 +31,7 @@ export interface NoticeFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     InputErrorComponent,
+    ModalComponent,
   ],
   templateUrl: './notice-form-modal.component.html',
 })

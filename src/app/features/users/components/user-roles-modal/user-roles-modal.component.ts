@@ -1,11 +1,12 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Role } from '../../models/user.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-user-roles-modal',
 
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ModalComponent],
   templateUrl: './user-roles-modal.component.html',
 })
 export class UserRolesModalComponent implements OnInit {

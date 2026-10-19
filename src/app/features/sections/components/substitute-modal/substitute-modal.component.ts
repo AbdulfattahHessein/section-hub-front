@@ -6,6 +6,7 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 import { Session } from '../../models/section.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SubstituteFormValue {
   taId: string;
@@ -22,6 +23,7 @@ export interface SubstituteFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './substitute-modal.component.html',
 })

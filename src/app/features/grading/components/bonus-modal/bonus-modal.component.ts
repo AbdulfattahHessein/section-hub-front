@@ -5,6 +5,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { GradebookRow } from '../../models/grading.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface BonusFormValue {
   points: number;
@@ -20,6 +21,7 @@ export interface BonusFormValue {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    ModalComponent,
   ],
   templateUrl: './bonus-modal.component.html',
 })

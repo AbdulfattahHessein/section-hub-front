@@ -6,6 +6,7 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SessionFormValue {
   weekNumber: number;
@@ -25,6 +26,7 @@ export interface SessionFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './session-form-modal.component.html',
 })

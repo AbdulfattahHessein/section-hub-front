@@ -3,10 +3,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { EnrollImportResult } from '../../models/section.models';
 import { EnrollmentsService } from '../../services/enrollments.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-enroll-import-modal',
-  imports: [TranslatePipe, DisableWhenArchivedDirective],
+  imports: [TranslatePipe, DisableWhenArchivedDirective, ModalComponent],
   templateUrl: './enroll-import-modal.component.html',
 })
 export class EnrollImportModalComponent {

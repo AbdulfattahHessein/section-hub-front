@@ -16,6 +16,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { Role, User } from '../../models/user.models';
 import { USER_TYPE_OPTIONS } from '../../utils/user-options';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface UserFormValue {
   name: string;
@@ -39,7 +40,14 @@ interface UserFormModel {
 @Component({
   selector: 'app-user-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, SelectComponent],
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    SelectComponent,
+    ModalComponent,
+  ],
   templateUrl: './user-form-modal.component.html',
 })
 export class UserFormModalComponent implements OnInit {

@@ -5,6 +5,7 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering } from '../../models/academic.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-offering-score-modal',
@@ -15,6 +16,7 @@ import { Offering } from '../../models/academic.models';
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    ModalComponent,
   ],
   templateUrl: './offering-score-modal.component.html',
 })

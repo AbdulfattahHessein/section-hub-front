@@ -6,6 +6,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { WeekResource } from '../../models/curriculum.models';
 import { ResourceType } from '../../../../shared/models/curriculum.enums';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface ResourceFormValue {
   title: string;
@@ -31,6 +32,7 @@ interface ResourceFormModel {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './resource-form-modal.component.html',
 })

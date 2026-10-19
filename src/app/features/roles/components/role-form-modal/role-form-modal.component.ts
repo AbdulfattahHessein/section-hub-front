@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/s
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Role } from '../../models/role.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface RoleFormValue {
   name: string;
@@ -12,7 +13,7 @@ export interface RoleFormValue {
 @Component({
   selector: 'app-role-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, ModalComponent],
   templateUrl: './role-form-modal.component.html',
 })
 export class RoleFormModalComponent implements OnInit {

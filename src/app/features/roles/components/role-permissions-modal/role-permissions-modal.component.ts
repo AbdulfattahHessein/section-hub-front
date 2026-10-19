@@ -4,12 +4,13 @@ import { PermissionResourcePipe } from '../../../../shared/pipes/permission-reso
 import { Permission, RoleDetails } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
 import { RolesManageService } from '../../services/roles-manage.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /** Permission matrix for one role. Loads details, owns selection + save. */
 @Component({
   selector: 'app-role-permissions-modal',
 
-  imports: [TranslatePipe, PermissionResourcePipe],
+  imports: [TranslatePipe, PermissionResourcePipe, ModalComponent],
   templateUrl: './role-permissions-modal.component.html',
 })
 export class RolePermissionsModalComponent implements OnInit {

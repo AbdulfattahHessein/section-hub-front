@@ -8,6 +8,7 @@ import { dateRange } from '../../../../shared/signal-forms/date-range';
 import { academicYearSelectOption } from '../../../../shared/utils/academic-options';
 import { Term } from '../../models/academic.models';
 import { TermType } from '../../../../shared/models/academic.enums';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface TermFormValue {
   academicYearId: string;
@@ -26,7 +27,14 @@ interface TermFormModel {
 @Component({
   selector: 'app-term-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, SelectComponent],
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    SelectComponent,
+    ModalComponent,
+  ],
   templateUrl: './term-form-modal.component.html',
 })
 export class TermFormModalComponent implements OnInit {

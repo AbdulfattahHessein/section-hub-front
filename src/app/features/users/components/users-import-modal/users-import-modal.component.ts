@@ -2,10 +2,11 @@ import { Component, inject, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserImportResult } from '../../models/user.models';
 import { UsersService } from '../../services/users.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-users-import-modal',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ModalComponent],
   templateUrl: './users-import-modal.component.html',
 })
 export class UsersImportModalComponent {

@@ -8,6 +8,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /**
  * Staff management for one section. Loads its own staff list,
@@ -23,6 +24,7 @@ import { SectionsService } from '../../services/sections.service';
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './section-staff-modal.component.html',
 })

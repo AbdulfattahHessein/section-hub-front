@@ -1,5 +1,5 @@
-<div class="modal modal-open" (click)="closed.emit()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+<app-modal (closed)="closed.emit()">
+  <div class="modal-box">
     <h3 class="text-lg font-bold">{{ 'roles.editPermission' | translate }}</h3>
     <p class="page-subtitle mb-4">
       <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs" dir="ltr">{{ editing().name }}</code>
@@ -50,4 +50,4 @@
       </div>
     </form>
   </div>
-</div>
+</app-modal>

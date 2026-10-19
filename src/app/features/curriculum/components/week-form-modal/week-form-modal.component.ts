@@ -12,6 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { CurriculumWeek } from '../../models/curriculum.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface WeekFormValue {
   courseOfferingId: string;
@@ -29,6 +30,7 @@ export interface WeekFormValue {
     TranslatePipe,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
+    ModalComponent,
   ],
   templateUrl: './week-form-modal.component.html',
 })

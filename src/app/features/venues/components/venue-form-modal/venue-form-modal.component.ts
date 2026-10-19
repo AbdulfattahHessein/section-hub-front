@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { Venue, VenueType } from '../../models/venue.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface VenueFormValue {
   name: string;
@@ -32,7 +33,14 @@ interface VenueFormModel {
 @Component({
   selector: 'app-venue-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, SelectComponent],
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    DynamicValidatorMessage,
+    SelectComponent,
+    ModalComponent,
+  ],
   templateUrl: './venue-form-modal.component.html',
 })
 export class VenueFormModalComponent implements OnInit {

@@ -6,11 +6,12 @@ import { AuthService } from '../../auth/auth.service';
 import { AuthStore } from '../../auth/auth.store';
 import { UserType } from '../../auth/user-type';
 import { DynamicValidatorMessage } from '../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { ModalComponent } from '../../../shared/modal/modal.component';
 import { userInitial } from '../../../shared/utils/user-display';
 
 @Component({
   selector: 'app-user-menu',
-  imports: [TranslatePipe, FormField, FormRoot, DynamicValidatorMessage],
+  imports: [TranslatePipe, FormField, FormRoot, DynamicValidatorMessage, ModalComponent],
   templateUrl: './user-menu.component.html',
 })
 export class UserMenuComponent {

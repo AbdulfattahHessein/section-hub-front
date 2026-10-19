@@ -1,5 +1,5 @@
-<div class="modal modal-open" (click)="closed.emit()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+<app-modal (closed)="closed.emit()">
+  <div class="modal-box">
     <h3 class="text-lg font-bold">{{ 'curriculum.addResource' | translate }}</h3>
     <form [formRoot]="resourceForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
@@ -56,4 +56,4 @@
       </div>
     </form>
   </div>
-</div>
+</app-modal>

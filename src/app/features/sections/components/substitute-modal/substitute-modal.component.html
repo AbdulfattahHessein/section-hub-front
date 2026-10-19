@@ -1,5 +1,5 @@
-<div class="modal modal-open" (click)="closed.emit()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+<app-modal (closed)="closed.emit()">
+  <div class="modal-box">
     <h3 class="text-lg font-bold">{{ 'sections.substitute' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ target().effectiveTA_Name }}</p>
     <form [formRoot]="substituteForm" class="flex flex-col gap-4">
@@ -33,4 +33,4 @@
       </div>
     </form>
   </div>
-</div>
+</app-modal>

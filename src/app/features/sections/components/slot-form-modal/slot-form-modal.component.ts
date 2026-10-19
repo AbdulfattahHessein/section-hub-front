@@ -7,6 +7,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { Slot } from '../../models/section.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SlotFormValue {
   venueId: string;
@@ -25,6 +26,7 @@ export interface SlotFormValue {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './slot-form-modal.component.html',
 })

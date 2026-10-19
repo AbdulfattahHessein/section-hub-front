@@ -5,12 +5,13 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Transcript } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /** Student transcript viewer. Loads its own data and owns bonus revokes. */
 @Component({
   selector: 'app-transcript-modal',
 
-  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective, ModalComponent],
   templateUrl: './transcript-modal.component.html',
 })
 export class TranscriptModalComponent implements OnInit {

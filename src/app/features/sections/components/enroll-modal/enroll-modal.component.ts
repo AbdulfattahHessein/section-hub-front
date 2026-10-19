@@ -5,6 +5,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-enroll-modal',
@@ -16,6 +17,7 @@ import { PersonOption } from '../../../../core/lookup/lookup.service';
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './enroll-modal.component.html',
 })

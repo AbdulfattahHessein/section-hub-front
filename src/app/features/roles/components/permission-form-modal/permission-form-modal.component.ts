@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/s
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Permission } from '../../models/role.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface PermissionFormValue {
   displayName: string;
@@ -13,7 +14,7 @@ export interface PermissionFormValue {
 @Component({
   selector: 'app-permission-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, ModalComponent],
   templateUrl: './permission-form-modal.component.html',
 })
 export class PermissionFormModalComponent implements OnInit {

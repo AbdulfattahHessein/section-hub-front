@@ -3,6 +3,7 @@ import { FormField, FormRoot, form, max, maxLength, min, required } from '@angul
 import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Course } from '../../models/academic.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface CourseFormValue {
   code: string;
@@ -14,7 +15,7 @@ export interface CourseFormValue {
 @Component({
   selector: 'app-course-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, ModalComponent],
   templateUrl: './course-form-modal.component.html',
 })
 export class CourseFormModalComponent implements OnInit {

@@ -1,5 +1,5 @@
-<div class="modal modal-open" (click)="closed.emit()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
+<app-modal (closed)="closed.emit()">
+  <div class="modal-box">
     <h3 class="text-lg font-bold">{{ 'users.manageRoles' | translate }}</h3>
     <p class="page-subtitle mb-4">{{ userName() }}</p>
     <div class="flex flex-col gap-2">
@@ -32,4 +32,4 @@
       </button>
     </div>
   </div>
-</div>
+</app-modal>

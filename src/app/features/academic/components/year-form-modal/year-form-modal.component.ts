@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { dateRange } from '../../../../shared/signal-forms/date-range';
 import { AcademicYear } from '../../models/academic.models';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface YearFormValue {
   name: string;
@@ -14,7 +15,7 @@ export interface YearFormValue {
 @Component({
   selector: 'app-year-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage],
+  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, ModalComponent],
   templateUrl: './year-form-modal.component.html',
 })
 export class YearFormModalComponent implements OnInit {

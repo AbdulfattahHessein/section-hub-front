@@ -5,6 +5,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { SelectComponent } from '../../../../shared/select/select.component';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 interface GuestFormModel {
   studentId: string | null;
@@ -20,6 +21,7 @@ interface GuestFormModel {
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     SelectComponent,
+    ModalComponent,
   ],
   templateUrl: './guest-modal.component.html',
 })
