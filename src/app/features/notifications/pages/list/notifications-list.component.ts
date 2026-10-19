@@ -12,6 +12,7 @@ import {
   NotificationStats,
 } from '../../../../core/notifications/notification.models';
 import { NotificationsService } from '../../../../core/notifications/notifications.service';
+import { NotificationsLiveService } from '../../../../core/notifications/notifications-live.service';
 
 @Component({
   selector: 'app-notifications-list',
@@ -28,6 +29,7 @@ import { NotificationsService } from '../../../../core/notifications/notificatio
 })
 export class NotificationsListComponent {
   readonly api = inject(NotificationsService);
+  readonly live = inject(NotificationsLiveService);
   private readonly auth = inject(AuthStore);
   readonly P = AppPermissions;
   readonly items = signal<NotificationItem[]>([]);

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
-import { catchError, throwError } from 'rxjs';
+import { catchError, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { extractApiErrorMessage } from '../api/api-error';
 
@@ -22,8 +22,12 @@ export const toastInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       if (err instanceof HttpErrorResponse && err.status !== 401) {
         const key = extractApiErrorMessage(err);
-        // Same id collapses simultaneous duplicates into one toast.
-        toast.error(key.startsWith('common.') ? translate.instant(key) : key, { id: key });
+        // Same id collapses simultaneous duplicates into one toast. get() rather
+        // than instant() so a failure that lands during boot — before the i18n
+        // files have loaded — still shows the message instead of the raw key.
+        (key.startsWith('common.') ? translate.get(key) : of(key)).subscribe((text) =>
+          toast.error(text, { id: key }),
+        );
       }
       return throwError(() => err);
     }),

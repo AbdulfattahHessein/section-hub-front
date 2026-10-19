@@ -36,6 +36,7 @@
   },
   "notifications": {
     "title": "Notifications",
+    "liveOffline": "Live updates are paused right now",
     "stats": {
       "total": "Total notifications",
       "unread": "Unread",
@@ -157,6 +158,8 @@
   "common": {
     "error": "An unexpected error occurred",
     "networkError": "Cannot reach the server",
+    "tooManyRequests": "Too many requests, wait a moment and try again",
+    "serverError": "Server error, please try again later",
     "retry": "Retry",
     "close": "Close",
     "cancel": "Cancel",

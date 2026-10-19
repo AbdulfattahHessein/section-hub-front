@@ -8,6 +8,12 @@ export function extractApiErrorMessage(err: unknown, fallbackKey = 'common.error
       const first = Object.values(body.errors).flat()[0];
       if (first) return first;
     }
+    // Throttling and outages answer in infrastructure English ("too many
+    // requests, please slow down"), which is not an explanation of the user's
+    // action — surface our own translated copy instead. Domain errors are 4xx
+    // and keep their server message.
+    if (err.status === 429) return 'common.tooManyRequests';
+    if (err.status >= 500) return 'common.serverError';
     if (body?.message) return body.message;
     if (err.status === 0) return 'common.networkError';
   }
