@@ -1,4 +1,4 @@
-<div class="relative w-full" id="student-search-root">
+<div class="relative w-full">
   @if (pickedStudent(); as picked) {
     <div class="input flex w-full cursor-default items-center justify-between gap-2">
       <span class="min-w-0 flex-1 truncate">{{ studentLabel(picked) }}</span>
@@ -23,16 +23,19 @@
     </div>
   } @else {
     <input
+      ngCombobox
+      #combobox="ngCombobox"
+      [(value)]="studentSearch"
+      [(expanded)]="studentMenuOpen"
       [attr.aria-label]="'timetable.studentPlaceholder' | translate"
       type="search"
       class="input w-full"
       [placeholder]="'timetable.studentPlaceholder' | translate"
-      [value]="studentSearch()"
-      (input.debounce400)="onStudentSearchInput($any($event.target).value)"
-      (keydown)="onStudentKeydown($event)"
-      (focus)="studentMenuOpen.set(studentSearch().trim().length > 0)"
+      (input.debounce400)="onQuery($any($event.target).value)"
+      (focus)="studentMenuOpen.set(students().length > 0)"
     />
-    @if (studentMenuOpen()) {
+
+    <ng-template ngComboboxPopup [combobox]="combobox">
       <div
         class="absolute inset-x-0 top-full z-30 mt-1 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
       >
@@ -42,29 +45,35 @@
             <span>{{ 'common.loading' | translate }}</span>
           </div>
         } @else {
-          <div class="max-h-64 overflow-y-auto" role="listbox">
-            @for (s of students(); track s.id; let i = $index) {
-              <button
-                type="button"
-                role="option"
-                tabindex="-1"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 py-2 text-start text-sm transition-colors hover:bg-base-200"
-                [class.bg-base-200]="activeStudentIndex() === i"
-                (mouseenter)="activeStudentIndex.set(i)"
-                (click)="pickStudent(s)"
+          <div
+            ngComboboxWidget
+            ngListbox
+            selectionMode="explicit"
+            focusMode="activedescendant"
+            #listbox="ngListbox"
+            [(value)]="selectedIds"
+            [activeDescendant]="listbox.activeDescendant()"
+            class="max-h-64 overflow-y-auto"
+            (valueChange)="onPicked($event)"
+          >
+            @for (s of students(); track s.id) {
+              <div
+                ngOption
+                [value]="s.id"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 py-2 text-start text-sm transition-colors hover:bg-base-200 data-[active=true]:bg-base-200"
               >
                 <span class="min-w-0 flex-1 truncate">{{ s.name }}</span>
                 <span class="shrink-0 text-xs opacity-70">{{ s.universityCode || s.email }}</span>
-              </button>
-            }
-            @if (students().length === 0) {
-              <div class="px-3 py-8 text-center text-sm text-base-content/70">
-                {{ 'common.noResults' | translate }}
               </div>
             }
           </div>
+          @if (students().length === 0) {
+            <div class="px-3 py-8 text-center text-sm text-base-content/70">
+              {{ 'common.noResults' | translate }}
+            </div>
+          }
         }
       </div>
-    }
+    </ng-template>
   }
 </div>

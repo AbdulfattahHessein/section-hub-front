@@ -1,10 +1,9 @@
-import { Component, DestroyRef, inject, model, signal } from '@angular/core';
+import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
+import { Listbox, Option } from '@angular/aria/listbox';
+import { Component, inject, model, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  LookupService,
-  type PersonOption,
-} from '../../../../../../core/lookup/lookup.service';
 import { UserType } from '../../../../../../core/auth/user-type';
+import { LookupService, type PersonOption } from '../../../../../../core/lookup/lookup.service';
 
 /**
  * Server-side student search (no preload — students can be thousands).
@@ -12,69 +11,43 @@ import { UserType } from '../../../../../../core/auth/user-type';
  */
 @Component({
   selector: 'app-student-search',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option],
   templateUrl: './student-search.component.html',
 })
 export class StudentSearchComponent {
   private readonly lookup = inject(LookupService);
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly selectedId = model<string | null>(null);
 
   readonly students = signal<PersonOption[]>([]);
   readonly studentsLoading = signal(false);
   readonly studentSearch = signal('');
+  /** Bound to the combobox `expanded` state, so aria owns the popup lifecycle. */
   readonly studentMenuOpen = signal(false);
-  readonly activeStudentIndex = signal(-1);
+  readonly selectedIds = signal<string[]>([]);
   readonly pickedStudent = signal<PersonOption | null>(null);
 
-  constructor() {
-    const closeMenu = (e: MouseEvent) => {
-      const root = document.getElementById('student-search-root');
-      if (root && !root.contains(e.target as Node)) this.studentMenuOpen.set(false);
-    };
-    document.addEventListener('click', closeMenu);
-    this.destroyRef.onDestroy(() => document.removeEventListener('click', closeMenu));
-  }
-
-  onStudentSearchInput(value: string) {
-    this.studentSearch.set(value);
+  /** Runs after the user stops typing; the combobox already tracks the text itself. */
+  onQuery(value: string) {
     this.pickedStudent.set(null);
     this.selectedId.set(null);
-    this.activeStudentIndex.set(-1);
-    this.studentMenuOpen.set(value.trim().length > 0);
-    if (value.trim()) {
-      this.searchStudents(value);
-    } else {
+    this.selectedIds.set([]);
+    if (!value.trim()) {
       this.students.set([]);
-    }
-  }
-
-  onStudentKeydown(e: KeyboardEvent) {
-    const n = this.students().length;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      this.studentMenuOpen.set(true);
-      if (n > 0) this.activeStudentIndex.update((i) => (i + 1) % n);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (n > 0) this.activeStudentIndex.update((i) => (i - 1 + n) % n);
-    } else if (e.key === 'Enter') {
-      const picked = this.students()[this.activeStudentIndex()];
-      if (picked) {
-        e.preventDefault();
-        this.pickStudent(picked);
-      }
-    } else if (e.key === 'Escape') {
       this.studentMenuOpen.set(false);
+      return;
     }
+    this.studentMenuOpen.set(true);
+    this.searchStudents(value);
   }
 
-  pickStudent(s: PersonOption) {
-    this.pickedStudent.set(s);
-    this.selectedId.set(s.id);
+  /** The listbox reports the selected ids; the popup closes itself. */
+  onPicked(ids: string[]) {
+    const picked = this.students().find((s) => s.id === ids[0]);
+    if (!picked) return;
+    this.pickedStudent.set(picked);
+    this.selectedId.set(picked.id);
     this.studentMenuOpen.set(false);
-    this.activeStudentIndex.set(-1);
   }
 
   clearPickedStudent() {
@@ -82,6 +55,7 @@ export class StudentSearchComponent {
     this.selectedId.set(null);
     this.studentSearch.set('');
     this.students.set([]);
+    this.selectedIds.set([]);
     this.studentMenuOpen.set(false);
   }
 
