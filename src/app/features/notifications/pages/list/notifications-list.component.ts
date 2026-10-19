@@ -1,4 +1,5 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -13,6 +14,7 @@ import { NotificationsService } from '../../services/notifications.service';
   selector: 'app-notifications-list',
 
   imports: [
+    RouterLink,
     TranslatePipe,
     HasPermissionDirective,
     StatCardComponent,

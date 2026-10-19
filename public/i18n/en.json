@@ -43,7 +43,27 @@
       "share": "{{percent}} of total",
       "items": "Registered notifications"
     },
-    "markAll": "Mark all as read"
+    "markAll": "Mark all as read",
+    "settings": {
+      "open": "Settings",
+      "title": "Notification settings",
+      "subtitle": "Pick what reaches you — everything else stays quiet",
+      "back": "Back to notifications",
+      "inSystem": "Receive notifications",
+      "inSystemHint": "Turning this off pauses everything, faster than muting each category",
+      "categories": "Categories",
+      "session": "Sessions",
+      "sessionHint": "Session created, moved, cancelled or substituted",
+      "attendance": "Attendance",
+      "attendanceHint": "Absence warnings and threshold alerts",
+      "curriculum": "Curriculum",
+      "curriculumHint": "Section notices, resources and week publications",
+      "grades": "Grades",
+      "gradesHint": "Grade entries and year-work totals",
+      "alwaysOn": "Login and system announcements always reach you and cannot be muted.",
+      "channels": "Email and SMS are not wired up yet and stay off until they are — their switches will appear here when they ship.",
+      "saved": "Notification settings saved"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -328,7 +348,8 @@
     "ta": "Teaching assistant",
     "taPlaceholder": "Select a teaching assistant",
     "student": "Student",
-    "studentPlaceholder": "Type a name, email, or university code",    "venue": "Venue",
+    "studentPlaceholder": "Type a name, email, or university code",
+    "venue": "Venue",
     "venuePlaceholder": "Select a venue",
     "day": "Day",
     "allDays": "All days",

@@ -3,7 +3,11 @@ import { Service, inject, signal } from '@angular/core';
 import { map, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
-import { NotificationItem, NotificationStats } from '../models/notification.models';
+import {
+  NotificationItem,
+  NotificationSettings,
+  NotificationStats,
+} from '../models/notification.models';
 
 @Service()
 export class NotificationsService {
@@ -41,6 +45,19 @@ export class NotificationsService {
   }
 
   markAllRead() {
-    return this.http.put<void>(`${this.base}/read-all`, {}).pipe(tap(() => this.unreadCount.set(0)));
+    return this.http
+      .put<void>(`${this.base}/read-all`, {})
+      .pipe(tap(() => this.unreadCount.set(0)));
+  }
+
+  settings() {
+    return this.http
+      .get<ApiResponse<NotificationSettings>>(`${this.base}/settings`)
+      .pipe(map((res) => res.data));
+  }
+
+  /** PUT replaces the whole preference set, so every field has to be sent back. */
+  updateSettings(settings: NotificationSettings) {
+    return this.http.put<void>(`${this.base}/settings`, settings);
   }
 }

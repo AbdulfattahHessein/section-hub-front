@@ -1,0 +1,90 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HotToastService } from '@ngxpert/hot-toast';
+import { AuthStore } from '../../../../core/auth/auth.store';
+import { AppPermissions } from '../../../../core/auth/permissions';
+import { NotificationSettings } from '../../models/notification.models';
+import { NotificationsService } from '../../services/notifications.service';
+
+/**
+ * The switches this page owns. sendViaEmail / sendViaSms are deliberately absent: nothing
+ * delivers those channels yet, so their stored values are carried through untouched.
+ */
+type PreferenceKey =
+  'sendInSystem' | 'notifySession' | 'notifyAttendance' | 'notifyCurriculum' | 'notifyGrades';
+
+interface Preference {
+  key: PreferenceKey;
+  labelKey: string;
+  hintKey: string;
+}
+
+@Component({
+  selector: 'app-notification-settings',
+  imports: [TranslatePipe, RouterLink],
+  templateUrl: './notification-settings.component.html',
+})
+export class NotificationSettingsComponent {
+  private readonly api = inject(NotificationsService);
+  private readonly auth = inject(AuthStore);
+  private readonly toast = inject(HotToastService);
+  private readonly translate = inject(TranslateService);
+
+  readonly canEdit = computed(() => this.auth.has(AppPermissions.notificationsUpdate));
+  readonly loading = signal(true);
+  readonly saving = signal(false);
+  /** Kept whole, so a save never drops the fields this page does not show. */
+  readonly settings = signal<NotificationSettings | null>(null);
+
+  readonly categories: Preference[] = [
+    {
+      key: 'notifySession',
+      labelKey: 'notifications.settings.session',
+      hintKey: 'notifications.settings.sessionHint',
+    },
+    {
+      key: 'notifyAttendance',
+      labelKey: 'notifications.settings.attendance',
+      hintKey: 'notifications.settings.attendanceHint',
+    },
+    {
+      key: 'notifyCurriculum',
+      labelKey: 'notifications.settings.curriculum',
+      hintKey: 'notifications.settings.curriculumHint',
+    },
+    {
+      key: 'notifyGrades',
+      labelKey: 'notifications.settings.grades',
+      hintKey: 'notifications.settings.gradesHint',
+    },
+  ];
+
+  constructor() {
+    this.api.settings().subscribe({
+      next: (settings) => {
+        this.settings.set(settings);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  set(key: PreferenceKey, value: boolean) {
+    this.settings.update((settings) => (settings ? { ...settings, [key]: value } : settings));
+  }
+
+  save() {
+    const settings = this.settings();
+    if (!settings || this.saving() || !this.canEdit()) return;
+
+    this.saving.set(true);
+    this.api.updateSettings(settings).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.toast.success(this.translate.instant('notifications.settings.saved'));
+      },
+      error: () => this.saving.set(false),
+    });
+  }
+}

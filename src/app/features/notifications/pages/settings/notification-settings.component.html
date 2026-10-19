@@ -1,0 +1,79 @@
+<section class="card bg-base-100 p-4 shadow-sm sm:p-6">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'notifications.settings.title' | translate }}</h2>
+      <p class="page-subtitle">{{ 'notifications.settings.subtitle' | translate }}</p>
+    </div>
+    <a routerLink="/notifications" class="btn btn-ghost btn-sm">
+      {{ 'notifications.settings.back' | translate }}
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-60">
+      <span class="loading loading-spinner loading-sm"></span
+      ><span>{{ 'common.loading' | translate }}</span>
+    </p>
+  } @else if (settings(); as s) {
+    <fieldset class="fieldset" [disabled]="!canEdit()">
+      <label class="label cursor-pointer justify-start gap-3">
+        <input
+          type="checkbox"
+          class="toggle toggle-primary"
+          [checked]="s.sendInSystem"
+          (change)="set('sendInSystem', $any($event.target).checked)"
+        />
+        <span class="min-w-0">
+          <span class="block text-sm font-semibold">{{
+            'notifications.settings.inSystem' | translate
+          }}</span>
+          <span class="block text-xs text-base-content/60">{{
+            'notifications.settings.inSystemHint' | translate
+          }}</span>
+        </span>
+      </label>
+
+      <div class="divider my-2"></div>
+
+      <h3 class="mb-1 text-sm font-extrabold">
+        {{ 'notifications.settings.categories' | translate }}
+      </h3>
+
+      @for (item of categories; track item.key) {
+        <label class="label cursor-pointer justify-start gap-3">
+          <input
+            type="checkbox"
+            class="toggle toggle-sm"
+            [checked]="s[item.key]"
+            [disabled]="!s.sendInSystem"
+            (change)="set(item.key, $any($event.target).checked)"
+          />
+          <span class="min-w-0">
+            <span class="block text-sm font-semibold">{{ item.labelKey | translate }}</span>
+            <span class="block text-xs text-base-content/60">{{ item.hintKey | translate }}</span>
+          </span>
+        </label>
+      }
+
+      <p class="mt-1 text-xs text-base-content/60">
+        {{ 'notifications.settings.alwaysOn' | translate }}
+      </p>
+
+      <p class="rounded-box mt-4 bg-base-200 p-3 text-xs text-base-content/70">
+        {{ 'notifications.settings.channels' | translate }}
+      </p>
+
+      @if (canEdit()) {
+        <div class="mt-4 flex justify-end">
+          <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
+            @if (saving()) {
+              {{ 'common.loading' | translate }}
+            } @else {
+              {{ 'common.save' | translate }}
+            }
+          </button>
+        </div>
+      }
+    </fieldset>
+  }
+</section>

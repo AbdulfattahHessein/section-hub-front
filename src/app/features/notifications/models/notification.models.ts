@@ -15,3 +15,17 @@ export interface NotificationStats {
   unreadCount: number;
   readCount: number;
 }
+
+/**
+ * The signed-in user's own preferences. Mirrors
+ * Application/Modules/Notifications/GetMySettings.Response (camelCased).
+ */
+export interface NotificationSettings {
+  notifySession: boolean;
+  notifyAttendance: boolean;
+  notifyCurriculum: boolean;
+  notifyGrades: boolean;
+  sendInSystem: boolean;
+  sendViaEmail: boolean;
+  sendViaSms: boolean;
+}

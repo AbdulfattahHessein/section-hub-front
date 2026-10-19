@@ -3,14 +3,19 @@
     <div>
       <h2 class="page-title">{{ 'notifications.title' | translate }}</h2>
     </div>
-    <button
-      *appHasPermission="P.notificationsUpdate"
-      type="button"
-      (click)="markAll()"
-      class="btn btn-ghost btn-sm"
-    >
-      {{ 'notifications.markAll' | translate }}
-    </button>
+    <div class="flex items-center gap-2">
+      <a routerLink="settings" class="btn btn-ghost btn-sm">
+        {{ 'notifications.settings.open' | translate }}
+      </a>
+      <button
+        *appHasPermission="P.notificationsUpdate"
+        type="button"
+        (click)="markAll()"
+        class="btn btn-ghost btn-sm"
+      >
+        {{ 'notifications.markAll' | translate }}
+      </button>
+    </div>
   </div>
 
   <input
