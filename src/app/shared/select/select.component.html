@@ -232,8 +232,8 @@
 
         <!-- Loading State -->
         @if (loading() && (!remoteSearch() || filteredOptions().length === 0)) {
-          <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm">
-            <span class="loading loading-spinner loading-sm"></span>
+          <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm" role="status">
+            <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
             <span>{{ loadingText() ?? ('common.loading' | translate) }}</span>
           </div>
         }
@@ -246,6 +246,7 @@
             role="listbox"
             [id]="listboxId"
             [attr.aria-multiselectable]="multiple()"
+            [attr.aria-busy]="loading()"
           >
             @for (option of filteredOptions(); track option.value; let index = $index) {
               <button
