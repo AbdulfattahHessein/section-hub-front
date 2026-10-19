@@ -1,3 +1,4 @@
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -8,12 +9,15 @@ import { StudentTabComponent } from './tabs/student-tab/student-tab.component';
 import { TaTabComponent } from './tabs/ta-tab/ta-tab.component';
 import { VenueTabComponent } from './tabs/venue-tab/venue-tab.component';
 
-type Tab = 'ta' | 'venue' | 'student' | 'live' | 'free';
-
 @Component({
   selector: 'app-timetable',
   imports: [
     TranslatePipe,
+    Tab,
+    TabContent,
+    TabList,
+    TabPanel,
+    Tabs,
     TaTabComponent,
     VenueTabComponent,
     StudentTabComponent,
@@ -25,6 +29,7 @@ type Tab = 'ta' | 'venue' | 'student' | 'live' | 'free';
 export class TimetableComponent {
   private readonly auth = inject(AuthStore);
 
-  readonly tab = signal<Tab>('ta');
+  /** Panels are created on first visit (`ngTabContent`) and kept afterwards. */
+  readonly tab = signal<string | undefined>('ta');
   readonly canViewStudents = computed(() => this.auth.has(AppPermissions.sectionsView));
 }

@@ -1,65 +1,80 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6">
+<section ngTabs class="card bg-base-100 p-4 shadow-sm sm:p-6">
   <div class="page-head">
     <div>
       <h1 class="page-title">{{ 'timetable.title' | translate }}</h1>
       <p class="page-subtitle">{{ 'timetable.hint' | translate }}</p>
     </div>
-    <div class="tabs tabs-box tabs-sm max-w-full overflow-x-auto" role="tablist">
+    <div
+      ngTabList
+      [selectedTab]="tab()"
+      (selectedTabChange)="tab.set($event)"
+      class="tabs tabs-box tabs-sm max-w-full overflow-x-auto"
+    >
       <button
         type="button"
-        role="tab"
+        ngTab
+        value="ta"
         class="tab whitespace-nowrap"
         [class.tab-active]="tab() === 'ta'"
-        (click)="tab.set('ta')"
       >
         {{ 'timetable.taTab' | translate }}
       </button>
       <button
         type="button"
-        role="tab"
+        ngTab
+        value="venue"
         class="tab whitespace-nowrap"
         [class.tab-active]="tab() === 'venue'"
-        (click)="tab.set('venue')"
       >
         {{ 'timetable.venueTab' | translate }}
       </button>
       @if (canViewStudents()) {
         <button
           type="button"
-          role="tab"
+          ngTab
+          value="student"
           class="tab whitespace-nowrap"
           [class.tab-active]="tab() === 'student'"
-          (click)="tab.set('student')"
         >
           {{ 'timetable.studentTab' | translate }}
         </button>
       }
       <button
         type="button"
-        role="tab"
+        ngTab
+        value="live"
         class="tab whitespace-nowrap"
         [class.tab-active]="tab() === 'live'"
-        (click)="tab.set('live')"
       >
         {{ 'timetable.liveTab' | translate }}
       </button>
       <button
         type="button"
-        role="tab"
+        ngTab
+        value="free"
         class="tab whitespace-nowrap"
         [class.tab-active]="tab() === 'free'"
-        (click)="tab.set('free')"
       >
         {{ 'timetable.freeTab' | translate }}
       </button>
     </div>
   </div>
 
-  <app-ta-tab [hidden]="tab() !== 'ta'" />
-  <app-venue-tab [hidden]="tab() !== 'venue'" />
+  <div ngTabPanel value="ta" [preserveContent]="true" [hidden]="tab() !== 'ta'">
+    <ng-template ngTabContent><app-ta-tab /></ng-template>
+  </div>
+  <div ngTabPanel value="venue" [preserveContent]="true" [hidden]="tab() !== 'venue'">
+    <ng-template ngTabContent><app-venue-tab /></ng-template>
+  </div>
   @if (canViewStudents()) {
-    <app-student-tab [hidden]="tab() !== 'student'" />
+    <div ngTabPanel value="student" [preserveContent]="true" [hidden]="tab() !== 'student'">
+      <ng-template ngTabContent><app-student-tab /></ng-template>
+    </div>
   }
-  <app-live-tab [hidden]="tab() !== 'live'" />
-  <app-free-tab [hidden]="tab() !== 'free'" />
+  <div ngTabPanel value="live" [preserveContent]="true" [hidden]="tab() !== 'live'">
+    <ng-template ngTabContent><app-live-tab /></ng-template>
+  </div>
+  <div ngTabPanel value="free" [preserveContent]="true" [hidden]="tab() !== 'free'">
+    <ng-template ngTabContent><app-free-tab /></ng-template>
+  </div>
 </section>
