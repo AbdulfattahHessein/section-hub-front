@@ -1,5 +1,8 @@
-import { Component, DestroyRef, computed, inject, model, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, inject, model } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
 
 export type TableViewMode = 'auto' | 'table' | 'cards';
 
@@ -66,21 +69,23 @@ export type TableViewMode = 'auto' | 'table' | 'cards';
   `,
 })
 export class ViewSwitchComponent {
+  /** Tailwind's `sm` breakpoint, so the switch agrees with the CSS. */
+  private static readonly MobileQuery = '(max-width: 639px)';
+
   readonly mode = model<TableViewMode>('auto');
 
-  private readonly isMobile = signal(
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  // The observer emits the current match immediately, so there is no flash of
+  // the wrong view on first render, and every instance shares one media query
+  // listener instead of registering its own.
+  private readonly isMobile = toSignal(
+    this.breakpoints.observe(ViewSwitchComponent.MobileQuery).pipe(map((state) => state.matches)),
+    { initialValue: false },
   );
 
   /** Effective view: forced mode, or table/cards by screen size in auto. */
   readonly effective = computed(() =>
     this.mode() === 'auto' ? (this.isMobile() ? 'cards' : 'table') : this.mode(),
   );
-
-  constructor() {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const onChange = (e: MediaQueryListEvent) => this.isMobile.set(e.matches);
-    mq.addEventListener('change', onChange);
-    inject(DestroyRef).onDestroy(() => mq.removeEventListener('change', onChange));
-  }
 }
