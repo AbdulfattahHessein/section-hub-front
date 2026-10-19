@@ -1,3 +1,9 @@
+import {
+  AccordionContent,
+  AccordionGroup,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@angular/aria/accordion';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -37,6 +43,10 @@ interface NavGroup {
     HasPermissionDirective,
     SelectComponent,
     UserMenuComponent,
+    AccordionGroup,
+    AccordionPanel,
+    AccordionTrigger,
+    AccordionContent,
   ],
   templateUrl: './main-layout.component.html',
 })
@@ -141,8 +151,9 @@ export class MainLayoutComponent {
     return this.openGroups()[key] ?? true;
   }
 
-  toggleGroup(key: string) {
-    const next = { ...this.openGroups(), [key]: !this.isGroupOpen(key) };
+  /** Reports the group's new state; each group remembers itself in storage. */
+  setGroupOpen(key: string, open: boolean) {
+    const next = { ...this.openGroups(), [key]: open };
     this.openGroups.set(next);
     try {
       localStorage.setItem('sectionhub.navGroups', JSON.stringify(next));

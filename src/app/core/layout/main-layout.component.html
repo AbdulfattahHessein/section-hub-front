@@ -38,7 +38,7 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 py-2">
-      <ul class="menu w-full gap-0.5 p-0 text-sm">
+      <ul class="menu w-full gap-0.5 p-0 text-sm" ngAccordionGroup [multiExpandable]="true">
         <li>
           <a
             routerLink="/"
@@ -55,8 +55,10 @@
             <li>
               <button
                 type="button"
-                (click)="toggleGroup(group.key)"
-                [attr.aria-expanded]="isGroupOpen(group.key)"
+                ngAccordionTrigger
+                [panel]="panel"
+                [expanded]="isGroupOpen(group.key)"
+                (expandedChange)="setGroupOpen(group.key, $event)"
                 class="font-bold"
               >
                 <span>{{ group.titleKey | translate }}</span>
@@ -75,22 +77,24 @@
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
-              @if (isGroupOpen(group.key)) {
-                <ul class="flex flex-col gap-0.5 ps-4 pt-0.5">
-                  @for (item of group.items; track item.route) {
-                    <li *appHasPermission="item.perm">
-                      <a
-                        [routerLink]="item.route"
-                        routerLinkActive="menu-active"
-                        [routerLinkActiveOptions]="{ exact: !!item.exact }"
-                        (click)="closeSidebar()"
-                      >
-                        {{ item.labelKey | translate }}
-                      </a>
-                    </li>
-                  }
-                </ul>
-              }
+              <div ngAccordionPanel #panel="ngAccordionPanel">
+                <ng-template ngAccordionContent>
+                  <ul class="flex flex-col gap-0.5 ps-4 pt-0.5">
+                    @for (item of group.items; track item.route) {
+                      <li *appHasPermission="item.perm">
+                        <a
+                          [routerLink]="item.route"
+                          routerLinkActive="menu-active"
+                          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                          (click)="closeSidebar()"
+                        >
+                          {{ item.labelKey | translate }}
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                </ng-template>
+              </div>
             </li>
           }
         }
