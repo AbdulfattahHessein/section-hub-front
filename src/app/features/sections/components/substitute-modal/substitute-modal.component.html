@@ -13,8 +13,15 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formField]="substituteForm.changeReason" class="input w-full" />
+        <label for="substitute-modal-sections-reason" class="label">
+          {{ 'sections.reason' | translate }}
+        </label>
+        <input
+          id="substitute-modal-sections-reason"
+          type="text"
+          [formField]="substituteForm.changeReason"
+          class="input w-full"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

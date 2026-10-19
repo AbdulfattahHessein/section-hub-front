@@ -24,12 +24,26 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.startDate' | translate }}</label>
-        <input type="date" [formField]="termForm.startDate" class="input w-full" />
+        <label for="term-form-modal-academic-startDate" class="label">
+          {{ 'academic.startDate' | translate }}
+        </label>
+        <input
+          id="term-form-modal-academic-startDate"
+          type="date"
+          [formField]="termForm.startDate"
+          class="input w-full"
+        />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.endDate' | translate }}</label>
-        <input type="date" [formField]="termForm.endDate" class="input w-full" />
+        <label for="term-form-modal-academic-endDate" class="label">
+          {{ 'academic.endDate' | translate }}
+        </label>
+        <input
+          id="term-form-modal-academic-endDate"
+          type="date"
+          [formField]="termForm.endDate"
+          class="input w-full"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

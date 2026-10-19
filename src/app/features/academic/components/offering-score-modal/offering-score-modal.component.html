@@ -4,8 +4,11 @@
     <p class="page-subtitle mb-4">{{ target().courseCode }} — {{ target().courseTitle }}</p>
     <form [formRoot]="scoreForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.maxScore' | translate }}</label>
+        <label for="offering-score-modal-academic-maxScore" class="label">
+          {{ 'academic.maxScore' | translate }}
+        </label>
         <input
+          id="offering-score-modal-academic-maxScore"
           type="number"
           [formField]="scoreForm.yearWorkMaxScore"
           step="0.5"

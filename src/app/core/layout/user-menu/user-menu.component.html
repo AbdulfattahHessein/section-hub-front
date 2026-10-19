@@ -35,10 +35,14 @@
             </div>
             <div class="mt-1.5 flex flex-wrap gap-1" style="justify-content: flex-start">
               @if (userTypeKey(); as typeKey) {
-                <span class="badge badge-soft badge-primary badge-xs">{{ typeKey | translate }}</span>
+                <span class="badge badge-soft badge-primary badge-xs">{{
+                  typeKey | translate
+                }}</span>
               }
               @if (user.universityCode) {
-                <span class="badge badge-ghost badge-xs"><span dir="ltr">{{ user.universityCode }}</span></span>
+                <span class="badge badge-ghost badge-xs"
+                  ><span dir="ltr">{{ user.universityCode }}</span></span
+                >
               }
             </div>
           </div>
@@ -63,7 +67,9 @@
                 stroke-linejoin="round"
                 class="shrink-0 opacity-70"
               >
-                <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+                <path
+                  d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+                />
                 <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
               </svg>
               {{ 'auth.changePassword.title' | translate }}
@@ -109,8 +115,11 @@
         }
         <form [formRoot]="passwordForm" class="flex flex-col gap-4">
           <fieldset class="fieldset">
-            <label class="label">{{ 'auth.changePassword.current' | translate }}</label>
+            <label for="user-menu-auth-changePassword-current" class="label">
+              {{ 'auth.changePassword.current' | translate }}
+            </label>
             <input
+              id="user-menu-auth-changePassword-current"
               type="password"
               autocomplete="current-password"
               [formField]="passwordForm.currentPassword"
@@ -119,8 +128,11 @@
             />
           </fieldset>
           <fieldset class="fieldset">
-            <label class="label">{{ 'auth.changePassword.new' | translate }}</label>
+            <label for="user-menu-auth-changePassword-new" class="label">
+              {{ 'auth.changePassword.new' | translate }}
+            </label>
             <input
+              id="user-menu-auth-changePassword-new"
               type="password"
               autocomplete="new-password"
               [formField]="passwordForm.newPassword"
@@ -129,8 +141,11 @@
             />
           </fieldset>
           <fieldset class="fieldset">
-            <label class="label">{{ 'auth.changePassword.confirm' | translate }}</label>
+            <label for="user-menu-auth-changePassword-confirm" class="label">
+              {{ 'auth.changePassword.confirm' | translate }}
+            </label>
             <input
+              id="user-menu-auth-changePassword-confirm"
               type="password"
               autocomplete="new-password"
               [formField]="passwordForm.confirmPassword"

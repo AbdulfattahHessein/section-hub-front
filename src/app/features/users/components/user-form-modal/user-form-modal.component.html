@@ -5,12 +5,20 @@
     </h3>
     <form [formRoot]="userForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'users.name' | translate }}</label>
-        <input type="text" [formField]="userForm.name" class="input w-full" />
+        <label for="user-form-modal-users-name" class="label">{{ 'users.name' | translate }}</label>
+        <input
+          id="user-form-modal-users-name"
+          type="text"
+          [formField]="userForm.name"
+          class="input w-full"
+        />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'users.email' | translate }}</label>
+        <label for="user-form-modal-users-email" class="label">
+          {{ 'users.email' | translate }}
+        </label>
         <input
+          id="user-form-modal-users-email"
           type="email"
           [formField]="userForm.email"
           dir="ltr"
@@ -19,8 +27,11 @@
       </fieldset>
       @if (!editing()) {
         <fieldset class="fieldset">
-          <label class="label">{{ 'users.password' | translate }}</label>
+          <label for="user-form-modal-users-password" class="label">
+            {{ 'users.password' | translate }}
+          </label>
           <input
+            id="user-form-modal-users-password"
             type="password"
             [formField]="userForm.password"
             dir="ltr"
@@ -47,8 +58,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'users.universityCode' | translate }}</label>
+        <label for="user-form-modal-users-universityCode" class="label">
+          {{ 'users.universityCode' | translate }}
+        </label>
         <input
+          id="user-form-modal-users-universityCode"
           type="text"
           [formField]="userForm.universityCode"
           dir="ltr"

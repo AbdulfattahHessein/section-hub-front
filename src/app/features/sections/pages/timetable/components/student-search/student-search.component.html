@@ -23,6 +23,7 @@
     </div>
   } @else {
     <input
+      [attr.aria-label]="'timetable.studentPlaceholder' | translate"
       type="search"
       class="input w-full"
       [placeholder]="'timetable.studentPlaceholder' | translate"
@@ -32,7 +33,9 @@
       (focus)="studentMenuOpen.set(studentSearch().trim().length > 0)"
     />
     @if (studentMenuOpen()) {
-      <div class="absolute inset-x-0 top-full z-30 mt-1 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
+      <div
+        class="absolute inset-x-0 top-full z-30 mt-1 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+      >
         @if (studentsLoading()) {
           <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm">
             <span class="loading loading-spinner loading-sm"></span>
@@ -51,9 +54,7 @@
                 (click)="pickStudent(s)"
               >
                 <span class="min-w-0 flex-1 truncate">{{ s.name }}</span>
-                <span class="shrink-0 text-xs opacity-70">{{
-                  s.universityCode || s.email
-                }}</span>
+                <span class="shrink-0 text-xs opacity-70">{{ s.universityCode || s.email }}</span>
               </button>
             }
             @if (students().length === 0) {

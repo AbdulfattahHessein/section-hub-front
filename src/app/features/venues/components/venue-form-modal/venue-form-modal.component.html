@@ -5,8 +5,11 @@
     </h3>
     <form [formRoot]="venueForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'venues.name' | translate }}</label>
+        <label for="venue-form-modal-venues-name" class="label">
+          {{ 'venues.name' | translate }}
+        </label>
         <input
+          id="venue-form-modal-venues-name"
           type="text"
           [formField]="venueForm.name"
           class="input w-full"
@@ -25,17 +28,34 @@
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
-          <label class="label">{{ 'venues.building' | translate }}</label>
-          <input type="text" [formField]="venueForm.building" class="input w-full" />
+          <label for="venue-form-modal-venues-building" class="label">
+            {{ 'venues.building' | translate }}
+          </label>
+          <input
+            id="venue-form-modal-venues-building"
+            type="text"
+            [formField]="venueForm.building"
+            class="input w-full"
+          />
         </fieldset>
         <fieldset class="fieldset">
-          <label class="label">{{ 'venues.floor' | translate }}</label>
-          <input type="text" [formField]="venueForm.floor" class="input w-full" />
+          <label for="venue-form-modal-venues-floor" class="label">
+            {{ 'venues.floor' | translate }}
+          </label>
+          <input
+            id="venue-form-modal-venues-floor"
+            type="text"
+            [formField]="venueForm.floor"
+            class="input w-full"
+          />
         </fieldset>
       </div>
       <fieldset class="fieldset">
-        <label class="label">{{ 'venues.capacity' | translate }}</label>
+        <label for="venue-form-modal-venues-capacity" class="label">
+          {{ 'venues.capacity' | translate }}
+        </label>
         <input
+          id="venue-form-modal-venues-capacity"
           type="number"
           [formField]="venueForm.capacity"
           dir="ltr"
@@ -47,8 +67,11 @@
         <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
           <legend class="fieldset-legend">{{ 'venues.labDetails' | translate }}</legend>
           <fieldset class="fieldset">
-            <label class="label">{{ 'venues.computers' | translate }}</label>
+            <label for="venue-form-modal-venues-computers" class="label">
+              {{ 'venues.computers' | translate }}
+            </label>
             <input
+              id="venue-form-modal-venues-computers"
               type="number"
               [formField]="venueForm.computersCount"
               dir="ltr"
@@ -72,8 +95,11 @@
             {{ 'venues.internet' | translate }}
           </label>
           <fieldset class="fieldset">
-            <label class="label">{{ 'venues.notes' | translate }}</label>
+            <label for="venue-form-modal-venues-notes" class="label">
+              {{ 'venues.notes' | translate }}
+            </label>
             <textarea
+              id="venue-form-modal-venues-notes"
               [formField]="venueForm.notes"
               rows="2"
               class="textarea w-full"

@@ -5,9 +5,13 @@
     >
     <span class="h-5 w-px bg-base-content opacity-20" aria-hidden="true"></span>
     @if (pageSize() !== null) {
-      <label class="flex items-center gap-1.5 text-sm whitespace-nowrap opacity-70">
+      <label
+        for="pager-common-perPage"
+        class="flex items-center gap-1.5 text-sm whitespace-nowrap opacity-70"
+      >
         {{ 'common.perPage' | translate }}
         <select
+          id="pager-common-perPage"
           class="select select-sm"
           [value]="pageSize()"
           (change)="onSizeChange($event)"

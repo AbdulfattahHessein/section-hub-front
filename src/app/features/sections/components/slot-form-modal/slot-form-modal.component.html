@@ -23,8 +23,11 @@
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.from' | translate }}</label>
+          <label for="slot-form-modal-sections-from" class="label">
+            {{ 'sections.from' | translate }}
+          </label>
           <input
+            id="slot-form-modal-sections-from"
             type="time"
             [formField]="slotForm.startTime"
             dir="ltr"
@@ -32,8 +35,11 @@
           />
         </fieldset>
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.to' | translate }}</label>
+          <label for="slot-form-modal-sections-to" class="label">
+            {{ 'sections.to' | translate }}
+          </label>
           <input
+            id="slot-form-modal-sections-to"
             type="time"
             [formField]="slotForm.endTime"
             dir="ltr"

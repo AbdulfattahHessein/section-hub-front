@@ -15,6 +15,12 @@ import { DAY_KEYS, type TimeFilterState } from '../../timetable.helpers';
   styles: ':host { display: contents; }',
 })
 export class TimeFieldsComponent {
+  /** The timetable renders this component more than once per page, so field
+   *  ids have to be unique per instance for `label[for]` to keep pointing at
+   *  its own control. */
+  private static seq = 0;
+  protected readonly uid = `time-fields-${++TimeFieldsComponent.seq}`;
+
   readonly filter = model.required<TimeFilterState>();
 
   readonly dayOptions = DAY_KEYS.map((labelKey, value) => ({ value, label: labelKey, labelKey }));

@@ -21,6 +21,7 @@
         <div class="m-card-row">
           <span class="m-card-label">{{ item.title }} ({{ item.maxScore }})</span>
           <input
+            [attr.aria-label]="('grading.score' | translate) + ': ' + item.title + ' — ' + row.name"
             type="number"
             [value]="row.scores[item.id] ?? ''"
             (change)="

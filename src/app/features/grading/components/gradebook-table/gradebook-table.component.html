@@ -26,6 +26,9 @@
         @for (item of book().items; track item.id) {
           <td>
             <input
+              [attr.aria-label]="
+                ('grading.score' | translate) + ': ' + item.title + ' — ' + row.name
+              "
               type="number"
               [value]="row.scores[item.id] ?? ''"
               (change)="

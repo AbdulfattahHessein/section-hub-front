@@ -49,6 +49,7 @@
           @if (excuseTargetId() === row.studentId) {
             <form [formRoot]="excuseForm" class="mt-2 flex gap-2">
               <input
+                [attr.aria-label]="'attendance.excuseReason' | translate"
                 type="text"
                 [formField]="excuseForm.reason"
                 [placeholder]="'attendance.excuseReason' | translate"

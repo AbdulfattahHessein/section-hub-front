@@ -3,8 +3,11 @@
     <h3 class="text-lg font-bold">{{ 'sections.newSession' | translate }}</h3>
     <form [formRoot]="sessionForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.week' | translate }}</label>
+        <label for="session-form-modal-sections-week" class="label">
+          {{ 'sections.week' | translate }}
+        </label>
         <input
+          id="session-form-modal-sections-week"
           type="number"
           [formField]="sessionForm.weekNumber"
           dir="ltr"
@@ -12,8 +15,15 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.startDate' | translate }}</label>
-        <input type="date" [formField]="sessionForm.date" class="input w-full" />
+        <label for="session-form-modal-academic-startDate" class="label">
+          {{ 'academic.startDate' | translate }}
+        </label>
+        <input
+          id="session-form-modal-academic-startDate"
+          type="date"
+          [formField]="sessionForm.date"
+          class="input w-full"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label"
@@ -28,8 +38,11 @@
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.from' | translate }}</label>
+          <label for="session-form-modal-sections-from" class="label">
+            {{ 'sections.from' | translate }}
+          </label>
           <input
+            id="session-form-modal-sections-from"
             type="time"
             [formField]="sessionForm.startTime"
             dir="ltr"
@@ -37,8 +50,11 @@
           />
         </fieldset>
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.to' | translate }}</label>
+          <label for="session-form-modal-sections-to" class="label">
+            {{ 'sections.to' | translate }}
+          </label>
           <input
+            id="session-form-modal-sections-to"
             type="time"
             [formField]="sessionForm.endTime"
             dir="ltr"

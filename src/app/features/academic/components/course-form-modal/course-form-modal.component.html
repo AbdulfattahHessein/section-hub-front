@@ -5,8 +5,11 @@
     </h3>
     <form [formRoot]="courseForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.code' | translate }}</label>
+        <label for="course-form-modal-academic-code" class="label">
+          {{ 'academic.code' | translate }}
+        </label>
         <input
+          id="course-form-modal-academic-code"
           type="text"
           [formField]="courseForm.code"
           dir="ltr"
@@ -15,16 +18,33 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.courseTitle' | translate }}</label>
-        <input type="text" [formField]="courseForm.title" class="input w-full" />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'academic.department' | translate }}</label>
-        <input type="text" [formField]="courseForm.department" class="input w-full" />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'academic.level' | translate }}</label>
+        <label for="course-form-modal-academic-courseTitle" class="label">
+          {{ 'academic.courseTitle' | translate }}
+        </label>
         <input
+          id="course-form-modal-academic-courseTitle"
+          type="text"
+          [formField]="courseForm.title"
+          class="input w-full"
+        />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label for="course-form-modal-academic-department" class="label">
+          {{ 'academic.department' | translate }}
+        </label>
+        <input
+          id="course-form-modal-academic-department"
+          type="text"
+          [formField]="courseForm.department"
+          class="input w-full"
+        />
+      </fieldset>
+      <fieldset class="fieldset">
+        <label for="course-form-modal-academic-level" class="label">
+          {{ 'academic.level' | translate }}
+        </label>
+        <input
+          id="course-form-modal-academic-level"
           type="number"
           [formField]="courseForm.academicLevel"
           dir="ltr"

@@ -5,8 +5,15 @@
     </h3>
     <form [formRoot]="itemForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'grading.itemTitle' | translate }}</label>
-        <input type="text" [formField]="itemForm.title" class="input w-full" />
+        <label for="item-form-modal-grading-itemTitle" class="label">
+          {{ 'grading.itemTitle' | translate }}
+        </label>
+        <input
+          id="item-form-modal-grading-itemTitle"
+          type="text"
+          [formField]="itemForm.title"
+          class="input w-full"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'grading.category' | translate }}</label>
@@ -32,8 +39,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'grading.maxScore' | translate }}</label>
+        <label for="item-form-modal-grading-maxScore" class="label">
+          {{ 'grading.maxScore' | translate }}
+        </label>
         <input
+          id="item-form-modal-grading-maxScore"
           type="number"
           [formField]="itemForm.maxScore"
           step="0.5"

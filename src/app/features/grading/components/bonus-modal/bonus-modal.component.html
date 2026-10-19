@@ -4,8 +4,11 @@
     <p class="page-subtitle mb-4">{{ target().name }}</p>
     <form [formRoot]="bonusForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'grading.points' | translate }}</label>
+        <label for="bonus-modal-grading-points" class="label">
+          {{ 'grading.points' | translate }}
+        </label>
         <input
+          id="bonus-modal-grading-points"
           type="number"
           [formField]="bonusForm.points"
           step="0.5"
@@ -14,8 +17,15 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formField]="bonusForm.reason" class="input w-full" />
+        <label for="bonus-modal-sections-reason" class="label">
+          {{ 'sections.reason' | translate }}
+        </label>
+        <input
+          id="bonus-modal-sections-reason"
+          type="text"
+          [formField]="bonusForm.reason"
+          class="input w-full"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

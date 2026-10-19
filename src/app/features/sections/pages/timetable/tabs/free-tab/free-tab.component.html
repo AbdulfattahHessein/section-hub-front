@@ -60,8 +60,11 @@
   </div>
   <div class="mt-2 grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
     <fieldset class="fieldset">
-      <label class="label">{{ 'timetable.start' | translate }}</label>
+      <label for="free-tab-timetable-start" class="label">
+        {{ 'timetable.start' | translate }}
+      </label>
       <input
+        id="free-tab-timetable-start"
         type="time"
         class="input w-full text-left"
         dir="ltr"
@@ -70,8 +73,9 @@
       />
     </fieldset>
     <fieldset class="fieldset">
-      <label class="label">{{ 'timetable.end' | translate }}</label>
+      <label for="free-tab-timetable-end" class="label">{{ 'timetable.end' | translate }}</label>
       <input
+        id="free-tab-timetable-end"
         type="time"
         class="input w-full text-left"
         dir="ltr"
@@ -80,8 +84,11 @@
       />
     </fieldset>
     <fieldset class="fieldset">
-      <label class="label">{{ 'timetable.minCapacity' | translate }}</label>
+      <label for="free-tab-timetable-minCapacity" class="label">
+        {{ 'timetable.minCapacity' | translate }}
+      </label>
       <input
+        id="free-tab-timetable-minCapacity"
         type="number"
         min="0"
         class="input w-full text-left"

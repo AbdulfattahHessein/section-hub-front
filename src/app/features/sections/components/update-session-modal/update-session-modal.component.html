@@ -12,13 +12,23 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.startDate' | translate }}</label>
-        <input type="date" [formField]="updateForm.date" class="input w-full" />
+        <label for="update-session-modal-academic-startDate" class="label">
+          {{ 'academic.startDate' | translate }}
+        </label>
+        <input
+          id="update-session-modal-academic-startDate"
+          type="date"
+          [formField]="updateForm.date"
+          class="input w-full"
+        />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.from' | translate }}</label>
+          <label for="update-session-modal-sections-from" class="label">
+            {{ 'sections.from' | translate }}
+          </label>
           <input
+            id="update-session-modal-sections-from"
             type="time"
             [formField]="updateForm.startTime"
             dir="ltr"
@@ -26,8 +36,11 @@
           />
         </fieldset>
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.to' | translate }}</label>
+          <label for="update-session-modal-sections-to" class="label">
+            {{ 'sections.to' | translate }}
+          </label>
           <input
+            id="update-session-modal-sections-to"
             type="time"
             [formField]="updateForm.endTime"
             dir="ltr"
@@ -46,8 +59,15 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formField]="updateForm.changeReason" class="input w-full" />
+        <label for="update-session-modal-sections-reason" class="label">
+          {{ 'sections.reason' | translate }}
+        </label>
+        <input
+          id="update-session-modal-sections-reason"
+          type="text"
+          [formField]="updateForm.changeReason"
+          class="input w-full"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

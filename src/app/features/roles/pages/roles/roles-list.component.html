@@ -17,6 +17,7 @@
   </div>
 
   <input
+    [attr.aria-label]="'common.search' | translate"
     type="search"
     [value]="search()"
     (input.debounce400)="search.set($any($event.target).value)"

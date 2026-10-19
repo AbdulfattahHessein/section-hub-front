@@ -1,5 +1,6 @@
 <div class="mb-4 grid gap-2 sm:grid-cols-3">
   <input
+    [attr.aria-label]="'common.search' | translate"
     type="search"
     [value]="search()"
     (input)="search.set($any($event.target).value)"

@@ -3,8 +3,15 @@
     <h3 class="text-lg font-bold">{{ 'curriculum.addResource' | translate }}</h3>
     <form [formRoot]="resourceForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'curriculum.resourceTitle' | translate }}</label>
-        <input type="text" [formField]="resourceForm.title" class="input w-full" />
+        <label for="resource-form-modal-curriculum-resourceTitle" class="label">
+          {{ 'curriculum.resourceTitle' | translate }}
+        </label>
+        <input
+          id="resource-form-modal-curriculum-resourceTitle"
+          type="text"
+          [formField]="resourceForm.title"
+          class="input w-full"
+        />
       </fieldset>
       <fieldset class="fieldset">
         <label class="label">{{ 'curriculum.resourceType' | translate }}</label>
@@ -17,8 +24,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'curriculum.url' | translate }}</label>
+        <label for="resource-form-modal-curriculum-url" class="label">
+          {{ 'curriculum.url' | translate }}
+        </label>
         <input
+          id="resource-form-modal-curriculum-url"
           type="url"
           [formField]="resourceForm.url"
           dir="ltr"

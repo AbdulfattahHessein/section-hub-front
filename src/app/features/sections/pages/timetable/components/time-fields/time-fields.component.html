@@ -11,8 +11,9 @@
   />
 </fieldset>
 <fieldset class="fieldset">
-  <label class="label">{{ 'timetable.date' | translate }}</label>
+  <label [attr.for]="uid + '-date'" class="label">{{ 'timetable.date' | translate }}</label>
   <input
+    [id]="uid + '-date'"
     type="date"
     class="input w-full"
     [value]="filter().date"
@@ -20,8 +21,11 @@
   />
 </fieldset>
 <fieldset class="fieldset">
-  <label class="label">{{ 'timetable.timePoint' | translate }}</label>
+  <label [attr.for]="uid + '-timePoint'" class="label">{{
+    'timetable.timePoint' | translate
+  }}</label>
   <input
+    [id]="uid + '-timePoint'"
     type="time"
     class="input w-full text-left"
     dir="ltr"
@@ -31,8 +35,9 @@
 </fieldset>
 <div class="grid grid-cols-2 gap-2">
   <fieldset class="fieldset">
-    <label class="label">{{ 'timetable.start' | translate }}</label>
+    <label [attr.for]="uid + '-start'" class="label">{{ 'timetable.start' | translate }}</label>
     <input
+      [id]="uid + '-start'"
       type="time"
       class="input w-full text-left"
       dir="ltr"
@@ -41,8 +46,9 @@
     />
   </fieldset>
   <fieldset class="fieldset">
-    <label class="label">{{ 'timetable.end' | translate }}</label>
+    <label [attr.for]="uid + '-end'" class="label">{{ 'timetable.end' | translate }}</label>
     <input
+      [id]="uid + '-end'"
       type="time"
       class="input w-full text-left"
       dir="ltr"

@@ -32,8 +32,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.maxScore' | translate }}</label>
+        <label for="offering-form-modal-academic-maxScore" class="label">
+          {{ 'academic.maxScore' | translate }}
+        </label>
         <input
+          id="offering-form-modal-academic-maxScore"
           type="number"
           [formField]="offeringForm.yearWorkMaxScore"
           step="0.5"

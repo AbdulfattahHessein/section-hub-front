@@ -5,8 +5,9 @@
     </h3>
     <form [formRoot]="roleForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'roles.name' | translate }}</label>
+        <label for="role-form-modal-roles-name" class="label">{{ 'roles.name' | translate }}</label>
         <input
+          id="role-form-modal-roles-name"
           type="text"
           [formField]="roleForm.name"
           dir="ltr"
@@ -15,8 +16,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'roles.description' | translate }}</label>
+        <label for="role-form-modal-roles-description" class="label">
+          {{ 'roles.description' | translate }}
+        </label>
         <textarea
+          id="role-form-modal-roles-description"
           [formField]="roleForm.description"
           rows="2"
           class="textarea w-full"

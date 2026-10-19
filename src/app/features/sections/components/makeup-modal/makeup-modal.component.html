@@ -3,8 +3,11 @@
     <h3 class="text-lg font-bold">{{ 'sections.makeup' | translate }}</h3>
     <form [formRoot]="makeupForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.week' | translate }}</label>
+        <label for="makeup-modal-sections-week" class="label">
+          {{ 'sections.week' | translate }}
+        </label>
         <input
+          id="makeup-modal-sections-week"
           type="number"
           [formField]="makeupForm.weekNumber"
           dir="ltr"
@@ -21,13 +24,23 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'academic.startDate' | translate }}</label>
-        <input type="date" [formField]="makeupForm.date" class="input w-full" />
+        <label for="makeup-modal-academic-startDate" class="label">
+          {{ 'academic.startDate' | translate }}
+        </label>
+        <input
+          id="makeup-modal-academic-startDate"
+          type="date"
+          [formField]="makeupForm.date"
+          class="input w-full"
+        />
       </fieldset>
       <div class="grid grid-cols-2 gap-3">
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.from' | translate }}</label>
+          <label for="makeup-modal-sections-from" class="label">
+            {{ 'sections.from' | translate }}
+          </label>
           <input
+            id="makeup-modal-sections-from"
             type="time"
             [formField]="makeupForm.startTime"
             dir="ltr"
@@ -35,8 +48,11 @@
           />
         </fieldset>
         <fieldset class="fieldset">
-          <label class="label">{{ 'sections.to' | translate }}</label>
+          <label for="makeup-modal-sections-to" class="label">
+            {{ 'sections.to' | translate }}
+          </label>
           <input
+            id="makeup-modal-sections-to"
             type="time"
             [formField]="makeupForm.endTime"
             dir="ltr"
@@ -45,8 +61,15 @@
         </fieldset>
       </div>
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.reason' | translate }}</label>
-        <input type="text" [formField]="makeupForm.changeReason" class="input w-full" />
+        <label for="makeup-modal-sections-reason" class="label">
+          {{ 'sections.reason' | translate }}
+        </label>
+        <input
+          id="makeup-modal-sections-reason"
+          type="text"
+          [formField]="makeupForm.changeReason"
+          class="input w-full"
+        />
       </fieldset>
       <div class="modal-action">
         <button type="button" (click)="closed.emit()" class="btn btn-ghost">

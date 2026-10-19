@@ -26,8 +26,11 @@
         </fieldset>
       }
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.number' | translate }}</label>
+        <label for="section-form-modal-sections-number" class="label">
+          {{ 'sections.number' | translate }}
+        </label>
         <input
+          id="section-form-modal-sections-number"
           type="text"
           [formField]="sectionForm.sectionNumber"
           dir="ltr"
@@ -36,8 +39,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'sections.capacity' | translate }}</label>
+        <label for="section-form-modal-sections-capacity" class="label">
+          {{ 'sections.capacity' | translate }}
+        </label>
         <input
+          id="section-form-modal-sections-capacity"
           type="number"
           [formField]="sectionForm.maxCapacity"
           dir="ltr"

@@ -6,12 +6,22 @@
     </p>
     <form [formRoot]="permissionForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
-        <label class="label">{{ 'roles.displayName' | translate }}</label>
-        <input type="text" [formField]="permissionForm.displayName" class="input w-full" />
+        <label for="permission-form-modal-roles-displayName" class="label">
+          {{ 'roles.displayName' | translate }}
+        </label>
+        <input
+          id="permission-form-modal-roles-displayName"
+          type="text"
+          [formField]="permissionForm.displayName"
+          class="input w-full"
+        />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'roles.resource' | translate }}</label>
+        <label for="permission-form-modal-roles-resource" class="label">
+          {{ 'roles.resource' | translate }}
+        </label>
         <input
+          id="permission-form-modal-roles-resource"
           type="text"
           [formField]="permissionForm.resource"
           dir="ltr"
@@ -19,8 +29,11 @@
         />
       </fieldset>
       <fieldset class="fieldset">
-        <label class="label">{{ 'roles.action' | translate }}</label>
+        <label for="permission-form-modal-roles-action" class="label">
+          {{ 'roles.action' | translate }}
+        </label>
         <input
+          id="permission-form-modal-roles-action"
           type="text"
           [formField]="permissionForm.action"
           dir="ltr"
