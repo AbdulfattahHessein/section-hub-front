@@ -442,7 +442,9 @@
     "markedAll": "Marked {{count}} students present",
     "markedNone": "Every student already has a record",
     "addGuest": "Add guest student",
-    "excuseReason": "Excuse reason"
+    "excuseReason": "Excuse reason",
+    "cancelledSession": "This session is cancelled — attendance cannot be recorded.",
+    "cancelledHint": "If the session did take place, reactivate it from the section details first."
   },
   "profile": {
     "title": "Student profile",

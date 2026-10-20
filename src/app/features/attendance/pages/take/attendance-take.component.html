@@ -6,6 +6,15 @@
   }
 </div>
 
+@if (cancelled()) {
+  <div role="alert" class="alert alert-warning mb-4">
+    <div>
+      <p class="font-semibold">{{ 'attendance.cancelledSession' | translate }}</p>
+      <p class="text-sm">{{ 'attendance.cancelledHint' | translate }}</p>
+    </div>
+  </div>
+}
+
 <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
   <div class="page-head">
     <div>
@@ -16,25 +25,27 @@
     </div>
     <div class="flex gap-2">
       <app-view-switch [(mode)]="view" />
-      <ng-container *appHasPermission="P.attendanceCreate">
-        <button
-          type="button"
-          appDisableWhenArchived
-          (click)="openGuest()"
-          class="btn btn-ghost btn-sm"
-        >
-          {{ 'attendance.addGuest' | translate }}
-        </button>
-        <button
-          type="button"
-          appDisableWhenArchived
-          (click)="markAll()"
-          [disabled]="markingAll()"
-          class="btn btn-primary btn-sm"
-        >
-          {{ 'attendance.markAll' | translate }}
-        </button>
-      </ng-container>
+      @if (!cancelled()) {
+        <ng-container *appHasPermission="P.attendanceCreate">
+          <button
+            type="button"
+            appDisableWhenArchived
+            (click)="openGuest()"
+            class="btn btn-ghost btn-sm"
+          >
+            {{ 'attendance.addGuest' | translate }}
+          </button>
+          <button
+            type="button"
+            appDisableWhenArchived
+            (click)="markAll()"
+            [disabled]="markingAll()"
+            class="btn btn-primary btn-sm"
+          >
+            {{ 'attendance.markAll' | translate }}
+          </button>
+        </ng-container>
+      }
     </div>
   </div>
 
@@ -117,7 +128,7 @@
           [rows]="filteredRows()"
           [statuses]="statuses"
           [savingId]="savingId()"
-          [canMark]="auth.has(P.attendanceCreate)"
+          [canMark]="canMark()"
           (mark)="onMark($event)"
         />
       </div>
@@ -126,7 +137,7 @@
         [rows]="filteredRows()"
         [statuses]="statuses"
         [savingId]="savingId()"
-        [canMark]="auth.has(P.attendanceCreate)"
+        [canMark]="canMark()"
         (mark)="onMark($event)"
       />
     }

@@ -23,6 +23,7 @@ import {
 import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
 import { AttendanceRow } from '../../models/attendance.models';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { AttendanceService } from '../../services/attendance.service';
 
 @Component({
@@ -62,6 +63,9 @@ export class AttendanceTakeComponent {
 
   readonly sessionId = signal('');
   readonly session = signal<Session | null>(null);
+  /** A cancelled session never took place, so its roster is history. */
+  readonly cancelled = computed(() => this.session()?.status === SessionStatus.Cancelled);
+  readonly canMark = computed(() => this.auth.has(this.P.attendanceCreate) && !this.cancelled());
   readonly rows = signal<AttendanceRow[]>([]);
   readonly filterStatus = signal<AttendanceStatus | 'unmarked' | null>(null);
   readonly students = signal<LookupPerson[]>([]);
@@ -157,6 +161,7 @@ export class AttendanceTakeComponent {
   }
 
   save(studentId: string, status: AttendanceStatus, reason: string | null) {
+    if (this.cancelled()) return;
     this.savingId.set(studentId);
     this.api.mark(this.sessionId(), studentId, status, reason).subscribe({
       next: () => {
@@ -174,6 +179,7 @@ export class AttendanceTakeComponent {
   }
 
   markAll() {
+    if (this.cancelled()) return;
     this.markingAll.set(true);
     this.api.markAllPresent(this.sessionId()).subscribe({
       next: (markedCount) => {
@@ -194,11 +200,12 @@ export class AttendanceTakeComponent {
   }
 
   openGuest() {
+    if (this.cancelled()) return;
     this.showGuestModal.set(true);
   }
 
   submitGuest(studentId: string) {
-    if (this.guestSaving()) return;
+    if (this.guestSaving() || this.cancelled()) return;
     this.guestSaving.set(true);
     this.api.mark(this.sessionId(), studentId, AttendanceStatus.Present, null).subscribe({
       next: () => {
