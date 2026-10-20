@@ -98,6 +98,11 @@ export interface Session {
   effectiveTA_Name: string;
   status: SessionStatus;
   changeReason?: string | null;
+  /** Null while the sheet is still open; set once it is signed off. */
+  attendanceClosedAt?: string | null;
+  attendanceClosedBy_Name?: string | null;
+  /** Why the sheet was last reopened after a sign-off. */
+  attendanceEditReason?: string | null;
 }
 
 export interface SessionStats {

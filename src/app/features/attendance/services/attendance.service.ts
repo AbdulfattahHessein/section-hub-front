@@ -43,6 +43,16 @@ export class AttendanceService {
       .pipe(map((res) => res.data.saved));
   }
 
+  /** Sign the sheet off: no mark moves afterwards until it is reopened. */
+  closeSession(sessionId: string) {
+    return this.http.post(`${this.base}/sessions/${sessionId}/close`, {});
+  }
+
+  /** Reopen a signed-off sheet. The reason is mandatory and stays with the session. */
+  reopenSession(sessionId: string, reason: string) {
+    return this.http.post(`${this.base}/sessions/${sessionId}/reopen`, { reason: reason.trim() });
+  }
+
   markAllPresent(sessionId: string) {
     return this.http
       .post<ApiResponse<{ markedCount: number }>>(

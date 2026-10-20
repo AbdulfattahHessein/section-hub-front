@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -21,6 +22,10 @@ import {
   AttendanceTableComponent,
 } from '../../components/attendance-table/attendance-table.component';
 import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
+import {
+  SignOffMode,
+  SignOffModalComponent,
+} from '../../components/sign-off-modal/sign-off-modal.component';
 import { AttendanceRow } from '../../models/attendance.models';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
@@ -37,6 +42,7 @@ interface PendingMark {
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   imports: [
     RouterLink,
+    DatePipe,
     TranslatePipe,
     DisableWhenArchivedDirective,
     HasPermissionDirective,
@@ -45,6 +51,7 @@ interface PendingMark {
     AttendanceTableComponent,
     AttendanceCardsComponent,
     GuestModalComponent,
+    SignOffModalComponent,
   ],
   templateUrl: './attendance-take.component.html',
 })
@@ -71,7 +78,17 @@ export class AttendanceTakeComponent {
   readonly session = signal<Session | null>(null);
   /** A cancelled session never took place, so its roster is history. */
   readonly cancelled = computed(() => this.session()?.status === SessionStatus.Cancelled);
-  readonly canMark = computed(() => this.auth.has(this.P.attendanceCreate) && !this.cancelled());
+  /** A signed-off sheet is frozen until it is reopened with a reason. */
+  readonly closed = computed(() => !!this.session()?.attendanceClosedAt);
+  readonly canMark = computed(
+    () => this.auth.has(this.P.attendanceCreate) && !this.cancelled() && !this.closed(),
+  );
+  /** Closing needs marks on the sheet and nothing still staging in the bar. */
+  readonly canApprove = computed(() => {
+    if (this.cancelled() || this.closed() || this.dirtyCount() > 0) return false;
+    const c = this.counts();
+    return c.total > 0 && c.unmarked < c.total;
+  });
   readonly rows = signal<AttendanceRow[]>([]);
   readonly filterStatus = signal<AttendanceStatus | 'unmarked' | null>(null);
   readonly students = signal<LookupPerson[]>([]);
@@ -79,6 +96,8 @@ export class AttendanceTakeComponent {
   readonly saving = signal(false);
   readonly showGuestModal = signal(false);
   readonly guestSaving = signal(false);
+  readonly signOffMode = signal<SignOffMode | null>(null);
+  readonly signOffSaving = signal(false);
 
   /**
    * The sheet is edited locally and saved once. A session is mostly "everyone came":
@@ -100,7 +119,7 @@ export class AttendanceTakeComponent {
   constructor() {
     const id = this.route.snapshot.paramMap.get('sessionId') ?? '';
     this.sessionId.set(id);
-    this.sessionsApi.get(id).subscribe({ next: (s) => this.session.set(s) });
+    this.loadSession();
     this.lookup
       .people({ userType: UserType.Student })
       .subscribe({ next: (s) => this.students.set(s) });
@@ -178,13 +197,20 @@ export class AttendanceTakeComponent {
     });
   }
 
+  /** The sign-off lives on the session, not on a roster row, so it is re-read after every move. */
+  loadSession() {
+    const id = this.sessionId();
+    if (!id) return;
+    this.sessionsApi.get(id).subscribe({ next: (s) => this.session.set(s) });
+  }
+
   onMark(m: AttendanceMark) {
     this.stage(m);
   }
 
   /** Stage one row. Staging back to the saved value clears the change instead of keeping it. */
   stage(m: AttendanceMark) {
-    if (this.cancelled()) return;
+    if (!this.canMark()) return;
     const saved = this.rows().find((r) => r.studentId === m.studentId);
     const reason = m.reason?.trim() || null;
     this.pending.update((pending) => {
@@ -200,7 +226,7 @@ export class AttendanceTakeComponent {
 
   /** One tap for the common case; the exceptions are still staged on top. */
   markAll() {
-    if (this.cancelled()) return;
+    if (!this.canMark()) return;
     const unmarked = this.sheet().filter((r) => !r.status);
     if (!unmarked.length) {
       this.toast.success(this.translate.instant('attendance.markedNone'));
@@ -217,7 +243,7 @@ export class AttendanceTakeComponent {
   }
 
   saveSheet() {
-    if (this.cancelled() || this.saving()) return;
+    if (!this.canMark() || this.saving()) return;
     const marks = Object.entries(this.pending()).map(([studentId, change]) => ({
       studentId,
       status: change.status,
@@ -256,12 +282,12 @@ export class AttendanceTakeComponent {
   }
 
   openGuest() {
-    if (this.cancelled()) return;
+    if (this.cancelled() || this.closed()) return;
     this.showGuestModal.set(true);
   }
 
   submitGuest(studentId: string) {
-    if (this.guestSaving() || this.cancelled()) return;
+    if (this.guestSaving() || this.cancelled() || this.closed()) return;
     this.guestSaving.set(true);
     this.api.mark(this.sessionId(), studentId, AttendanceStatus.Present, null).subscribe({
       next: () => {
@@ -271,6 +297,39 @@ export class AttendanceTakeComponent {
       },
       error: () => {
         this.guestSaving.set(false);
+      },
+    });
+  }
+
+  openSignOff(mode: SignOffMode) {
+    this.signOffMode.set(mode);
+  }
+
+  /** Close the sheet, or reopen it with the reason the dialog collected. */
+  confirmSignOff(reason: string | null) {
+    const mode = this.signOffMode();
+    if (!mode || this.signOffSaving()) return;
+
+    this.signOffSaving.set(true);
+    const request =
+      mode === 'close'
+        ? this.api.closeSession(this.sessionId())
+        : this.api.reopenSession(this.sessionId(), reason ?? '');
+
+    request.subscribe({
+      next: () => {
+        this.signOffSaving.set(false);
+        this.signOffMode.set(null);
+        // A closed sheet has nothing left in the bar; reopening starts from what is saved.
+        this.pending.set({});
+        this.toast.success(
+          this.translate.instant(mode === 'close' ? 'attendance.approved' : 'attendance.reopened'),
+        );
+        this.loadSession();
+        this.load();
+      },
+      error: () => {
+        this.signOffSaving.set(false);
       },
     });
   }

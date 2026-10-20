@@ -15,6 +15,36 @@
   </div>
 }
 
+@if (closed()) {
+  <div role="status" class="alert alert-success mb-4">
+    <div>
+      <p class="font-semibold">{{ 'attendance.closedTitle' | translate }}</p>
+      <p class="text-sm">{{ 'attendance.closedHint' | translate }}</p>
+      @if (session(); as s) {
+        @if (s.attendanceClosedBy_Name || s.attendanceClosedAt) {
+          <p class="mt-1 text-xs opacity-80">
+            @if (s.attendanceClosedBy_Name) {
+              {{ 'attendance.approvedBy' | translate: { name: s.attendanceClosedBy_Name } }}
+            }
+            @if (s.attendanceClosedAt) {
+              <span>· {{ s.attendanceClosedAt | date: 'short' }}</span>
+            }
+          </p>
+        }
+      }
+    </div>
+  </div>
+} @else if (!cancelled() && session()?.attendanceEditReason) {
+  <div role="status" class="alert alert-info mb-4">
+    <div>
+      <p class="font-semibold">
+        {{ 'attendance.reopenActive' | translate }} {{ session()?.attendanceEditReason }}
+      </p>
+      <p class="text-sm">{{ 'attendance.reopenActiveHint' | translate }}</p>
+    </div>
+  </div>
+}
+
 <section
   class="card bg-base-100 p-4 shadow-sm sm:p-6"
   [attr.data-view]="view()"
@@ -31,22 +61,43 @@
       <app-view-switch [(mode)]="view" />
       @if (!cancelled()) {
         <ng-container *appHasPermission="P.attendanceCreate">
-          <button
-            type="button"
-            appDisableWhenArchived
-            (click)="openGuest()"
-            class="btn btn-ghost btn-sm"
-          >
-            {{ 'attendance.addGuest' | translate }}
-          </button>
-          <button
-            type="button"
-            appDisableWhenArchived
-            (click)="markAll()"
-            class="btn btn-primary btn-sm"
-          >
-            {{ 'attendance.markAll' | translate }}
-          </button>
+          @if (closed()) {
+            <button
+              type="button"
+              appDisableWhenArchived
+              (click)="openSignOff('reopen')"
+              class="btn btn-ghost btn-sm"
+            >
+              {{ 'attendance.reopenAction' | translate }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              appDisableWhenArchived
+              (click)="openGuest()"
+              class="btn btn-ghost btn-sm"
+            >
+              {{ 'attendance.addGuest' | translate }}
+            </button>
+            <button
+              type="button"
+              appDisableWhenArchived
+              (click)="markAll()"
+              class="btn btn-primary btn-sm"
+            >
+              {{ 'attendance.markAll' | translate }}
+            </button>
+            <button
+              type="button"
+              appDisableWhenArchived
+              [disabled]="!canApprove()"
+              [attr.title]="canApprove() ? null : ('attendance.approveBlocked' | translate)"
+              (click)="openSignOff('close')"
+              class="btn btn-outline btn-sm"
+            >
+              {{ 'attendance.approve' | translate }}
+            </button>
+          }
         </ng-container>
       }
     </div>
@@ -190,5 +241,14 @@
     [saving]="guestSaving()"
     (closed)="showGuestModal.set(false)"
     (submitted)="submitGuest($event)"
+  />
+}
+
+@if (signOffMode(); as mode) {
+  <app-sign-off-modal
+    [mode]="mode"
+    [saving]="signOffSaving()"
+    (closed)="signOffMode.set(null)"
+    (confirmed)="confirmSignOff($event)"
   />
 }
