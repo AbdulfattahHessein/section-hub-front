@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
@@ -16,10 +17,12 @@ import { authInterceptor } from './core/http/auth.interceptor';
 import { toastInterceptor } from './core/http/toast.interceptor';
 import { LanguageService } from './core/i18n/language.service';
 import { ThemeService } from './core/theme/theme.service';
+import { DialogOverlayContainer } from './shared/modal/dialog-overlay-container';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     DEBOUNCE_EVENT_PLUGIN_PROVIDER,
+    { provide: OverlayContainer, useClass: DialogOverlayContainer },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(withInterceptors([authInterceptor, toastInterceptor])),
