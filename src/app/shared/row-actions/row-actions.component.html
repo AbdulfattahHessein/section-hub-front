@@ -1,6 +1,7 @@
 @if (available().length) {
-  <div class="relative inline-block">
+  <div class="inline-block">
     <button
+      #trigger
       type="button"
       ngMenuTrigger
       [menu]="menu"
@@ -16,7 +17,9 @@
       #menu="ngMenu"
       (itemSelected)="picked.emit($event)"
       [style.display]="menu.visible() ? null : 'none'"
-      class="menu absolute end-0 top-full z-40 mt-2 w-52 gap-0.5 rounded-box border border-base-300 bg-base-100 p-2 shadow-md"
+      [style.top.px]="panel()?.top"
+      [style.left.px]="panel()?.left"
+      class="menu fixed z-50 w-52 gap-0.5 rounded-box border border-base-300 bg-base-100 p-2 shadow-md"
     >
       <ng-template ngMenuContent>
         @for (item of available(); track item.value) {
