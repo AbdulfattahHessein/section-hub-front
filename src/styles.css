@@ -382,6 +382,16 @@ body {
   color: var(--tone-primary-text);
 }
 
+/* Unlayered: the accordion panel is a plain container, but DaisyUI treats every
+   `li > :not(ul, …)` as a menu row — grid layout, row padding, rounded corners
+   and a hover fill. That turned an open sidebar group into a grey card. */
+.menu :where(li > .menu-panel) {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 /* Unlayered: an open row-actions menu must escape the table's
    `overflow-x-auto` wrapper, otherwise a short table grows an inner
    scrollbar. Note: `overflow-y: visible` alone would compute to `auto`
