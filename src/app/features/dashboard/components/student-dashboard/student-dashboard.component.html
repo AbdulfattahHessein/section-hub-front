@@ -71,7 +71,13 @@
         @for (row of agenda(); track row.sectionId + row.startTime) {
           <li
             class="rounded-xl border border-base-300 bg-base-100 px-3 py-2 transition-colors"
-            [class]="isCurrent(row) ? 'border-success bg-success/5' : ''"
+            [class]="
+              isCancelled(row)
+                ? 'border-error/40 bg-error/5'
+                : isCurrent(row)
+                  ? 'border-success bg-success/5'
+                  : ''
+            "
           >
             <!-- Click the row body to expand week details -->
             <div
@@ -100,9 +106,21 @@
                   {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }} •
                   {{ row.venueName }}
                 </div>
+                @if (row.session?.changeReason) {
+                  <div [class]="isCancelled(row) ? 'text-xs text-error/80' : 'text-xs opacity-70'">
+                    {{ 'sections.reason' | translate }}: {{ row.session?.changeReason }}
+                  </div>
+                }
               </div>
               <div class="flex items-center gap-1.5">
-                @if (row.attendanceStatus !== null) {
+                @if (isCancelled(row)) {
+                  <span
+                    class="badge badge-sm whitespace-nowrap"
+                    [class]="row.session!.status | sessionStatusBadgeClass"
+                  >
+                    {{ row.session!.status | sessionStatus | translate }}
+                  </span>
+                } @else if (row.attendanceStatus !== null) {
                   <span
                     class="badge badge-sm"
                     [class]="row.attendanceStatus | attendanceBadgeClass"

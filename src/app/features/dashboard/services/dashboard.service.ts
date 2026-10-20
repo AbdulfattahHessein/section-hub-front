@@ -30,6 +30,8 @@ export interface TaAgendaSession {
   endTime: string;
   date: string;
   weekNumber: number;
+  /** Why the session was cancelled or moved — null for a plain schedule. */
+  changeReason: string | null;
 }
 
 export interface TaAgendaRow {
@@ -129,9 +131,7 @@ export class DashboardService {
 
   /** Section week content (agenda-row expansion) — week = null means still empty. */
   weekContent(sectionId: string, weekNumber: number) {
-    let params = new HttpParams()
-      .set('sectionId', sectionId)
-      .set('weekNumber', weekNumber);
+    let params = new HttpParams().set('sectionId', sectionId).set('weekNumber', weekNumber);
     return this.http
       .get<ApiResponse<{ week: WeekDetailDto | null }>>(`${this.base}/week-content`, { params })
       .pipe(map((res) => res.data.week));

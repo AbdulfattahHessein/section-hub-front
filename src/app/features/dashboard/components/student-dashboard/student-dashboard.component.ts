@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AttendanceBadgeClassPipe } from '../../../../shared/pipes/attendance-badge-class.pipe';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
+import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-status-class.pipe';
+import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { StatCardComponent, StatTone } from '../../../../shared/stat-card/stat-card.component';
@@ -18,6 +20,8 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
     WeekDetailComponent,
     AttendanceStatusPipe,
     AttendanceBadgeClassPipe,
+    SessionStatusPipe,
+    SessionStatusBadgeClassPipe,
     WeekdayPipe,
     ShortTimePipe,
   ],
@@ -108,9 +112,14 @@ export class StudentDashboardComponent {
     return !!row.session && row.session.status !== SessionStatus.Cancelled;
   }
 
+  /** The meeting was called off — the row stays so the student can read why. */
+  isCancelled(row: TaAgendaRow): boolean {
+    return row.session?.status === SessionStatus.Cancelled;
+  }
+
   /** The slot running now — badge next to the row in today's agenda. */
   isCurrent(row: TaAgendaRow): boolean {
-    if (this.day() !== this.todayDay) return false;
+    if (this.day() !== this.todayDay || this.isCancelled(row)) return false;
     const now = this.nowMinutes();
     return this.minutes(row.startTime) <= now && now < this.minutes(row.endTime);
   }

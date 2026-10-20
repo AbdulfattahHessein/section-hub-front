@@ -64,7 +64,10 @@ export class StaffDashboardComponent {
   readonly currentRow = computed(() => {
     const now = this.nowMinutes();
     return this.todayAgenda().find(
-      (r) => this.minutes(r.startTime) <= now && now < this.minutes(r.endTime),
+      (r) =>
+        this.hasActiveSession(r) &&
+        this.minutes(r.startTime) <= now &&
+        now < this.minutes(r.endTime),
     );
   });
 
@@ -72,13 +75,14 @@ export class StaffDashboardComponent {
   readonly nextRow = computed(() => {
     const now = this.nowMinutes();
     return this.todayAgenda()
-      .filter((r) => this.minutes(r.startTime) > now)
+      .filter((r) => this.hasActiveSession(r) && this.minutes(r.startTime) > now)
       .at(0);
   });
 
   /** True when the given agenda slot is currently running (today only). */
   isCurrentRow(row: TaAgendaRow): boolean {
     return (
+      this.hasActiveSession(row) &&
       this.day() === this.todayDay &&
       this.currentRow()?.sectionId === row.sectionId &&
       this.currentRow()?.startTime === row.startTime
@@ -167,6 +171,11 @@ export class StaffDashboardComponent {
   /** Active session = exists and not cancelled. */
   hasActiveSession(row: TaAgendaRow): boolean {
     return !!row.session && row.session.status !== SessionStatus.Cancelled;
+  }
+
+  /** The meeting was called off — the row stays so the reason is visible. */
+  isCancelled(row: TaAgendaRow): boolean {
+    return row.session?.status === SessionStatus.Cancelled;
   }
 
   /** One-click: create an attendance session from the fixed slot — then jump into attendance. */
