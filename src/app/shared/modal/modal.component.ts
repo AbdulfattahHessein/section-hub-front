@@ -36,6 +36,14 @@ let nextId = 0;
     dialog {
       border: 0;
     }
+
+    /* DaisyUI hides the native ::backdrop and paints the scrim on the dialog
+       itself, so the dim has to be replaced there. Match the mobile sidebar
+       overlay (.sidebar-overlay): slate-950/50 plus a 1px blur. */
+    dialog.modal.modal-open {
+      background-color: rgb(2 6 23 / 0.5);
+      backdrop-filter: blur(1px);
+    }
   `,
 })
 export class ModalComponent {
