@@ -1,11 +1,25 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanDeactivateFn, Routes } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { permissionGuard } from '../../core/auth/permission.guard';
 import { AppPermissions } from '../../core/auth/permissions';
+
+/**
+ * The sheet is a draft, so leaving silently would drop a session's marking. The route asks
+ * the component; the browser confirm is the one dialog that works before navigation has been
+ * decided (an in-page modal cannot hold a navigation that is already underway).
+ *
+ * The component is read structurally to keep the take page lazy.
+ */
+const leaveWithUnsavedMarks: CanDeactivateFn<{ hasUnsavedChanges(): boolean }> = (component) =>
+  !component.hasUnsavedChanges() ||
+  window.confirm(inject(TranslateService).instant('attendance.unsavedLeave'));
 
 export const attendanceRoutes: Routes = [
   {
     path: ':sessionId',
     canActivate: [permissionGuard],
+    canDeactivate: [leaveWithUnsavedMarks],
     data: { permission: AppPermissions.attendanceView },
     loadComponent: () =>
       import('./pages/take/attendance-take.component').then((m) => m.AttendanceTakeComponent),

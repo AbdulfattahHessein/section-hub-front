@@ -15,7 +15,11 @@
   </div>
 }
 
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
+<section
+  class="card bg-base-100 p-4 shadow-sm sm:p-6"
+  [attr.data-view]="view()"
+  [class.mb-24]="dirtyCount() > 0"
+>
   <div class="page-head">
     <div>
       <h1 class="page-title">{{ 'attendance.title' | translate }}</h1>
@@ -39,7 +43,6 @@
             type="button"
             appDisableWhenArchived
             (click)="markAll()"
-            [disabled]="markingAll()"
             class="btn btn-primary btn-sm"
           >
             {{ 'attendance.markAll' | translate }}
@@ -127,7 +130,7 @@
         <app-attendance-table
           [rows]="filteredRows()"
           [statuses]="statuses"
-          [savingId]="savingId()"
+          [dirtyIds]="dirtyIds()"
           [canMark]="canMark()"
           (mark)="onMark($event)"
         />
@@ -136,13 +139,50 @@
         class="m-cards sm:hidden"
         [rows]="filteredRows()"
         [statuses]="statuses"
-        [savingId]="savingId()"
+        [dirtyIds]="dirtyIds()"
         [canMark]="canMark()"
         (mark)="onMark($event)"
       />
     }
   }
 </section>
+
+@if (dirtyCount() > 0) {
+  <div
+    class="fixed inset-x-0 bottom-0 z-30 border-t border-base-300 bg-base-100/95 shadow-lg backdrop-blur"
+    role="region"
+    [attr.aria-label]="'attendance.unsaved' | translate"
+  >
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <p class="flex items-center gap-2 text-sm">
+        <span class="badge badge-warning">{{ dirtyCount() }}</span>
+        <span>{{ 'attendance.unsaved' | translate }}</span>
+      </p>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [disabled]="saving()"
+          (click)="discard()"
+        >
+          {{ 'attendance.discard' | translate }}
+        </button>
+        <button
+          type="button"
+          appDisableWhenArchived
+          class="btn btn-primary btn-sm"
+          [disabled]="saving()"
+          (click)="saveSheet()"
+        >
+          @if (saving()) {
+            <span class="loading loading-spinner loading-xs"></span>
+          }
+          {{ 'attendance.save' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
 
 @if (showGuestModal()) {
   <app-guest-modal

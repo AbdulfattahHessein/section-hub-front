@@ -10,8 +10,23 @@
       <tr>
         <td>
           <span class="font-medium">{{ row.name }}</span>
+          @if (row.rate !== undefined) {
+            <span
+              class="badge badge-ghost badge-sm ms-1"
+              [title]="
+                'attendance.rateHint'
+                  | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
+              "
+              >{{ row.rate }}%</span
+            >
+          }
           @if (row.isGuest) {
             <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
+          }
+          @if (isDirty(row)) {
+            <span class="badge badge-warning badge-sm">{{
+              'attendance.unsavedRow' | translate
+            }}</span>
           }
           @if (isExcusedWithReason(row)) {
             <div class="text-xs opacity-70 mt-0.5">{{ row.excusedReason }}</div>
@@ -25,16 +40,12 @@
                   type="button"
                   appDisableWhenArchived
                   (click)="setStatus(row, st)"
-                  [disabled]="savingId() === row.studentId"
                   class="btn btn-sm"
                   [class.btn-primary]="row.status === st"
                   [class.btn-ghost]="row.status !== st"
                 >
                   {{ st | attendanceStatus | translate }}
                 </button>
-              }
-              @if (savingId() === row.studentId) {
-                <span class="text-xs opacity-70">…</span>
               }
             </div>
           } @else if (row.status) {

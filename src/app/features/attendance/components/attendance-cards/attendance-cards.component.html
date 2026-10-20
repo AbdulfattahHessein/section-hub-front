@@ -7,6 +7,21 @@
         <span class="m-card-sub" dir="ltr">{{ row.universityCode ?? '' }}</span>
       </div>
       <div class="m-card-side">
+        @if (row.rate !== undefined) {
+          <span
+            class="badge badge-ghost badge-sm"
+            [title]="
+              'attendance.rateHint'
+                | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
+            "
+            >{{ row.rate }}%</span
+          >
+        }
+        @if (isDirty(row)) {
+          <span class="badge badge-warning badge-sm">{{
+            'attendance.unsavedRow' | translate
+          }}</span>
+        }
         @if (row.isGuest) {
           <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
         }
@@ -22,16 +37,12 @@
             type="button"
             appDisableWhenArchived
             (click)="setStatus(row, st)"
-            [disabled]="savingId() === row.studentId"
             class="btn btn-sm"
             [class.btn-primary]="row.status === st"
             [class.btn-ghost]="row.status !== st"
           >
             {{ st | attendanceStatus | translate }}
           </button>
-        }
-        @if (savingId() === row.studentId) {
-          <span class="text-xs opacity-70">…</span>
         }
       </div>
     } @else if (row.status) {

@@ -26,9 +26,15 @@ import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { AttendanceService } from '../../services/attendance.service';
 
+/** One row the TA has edited but not saved yet. */
+interface PendingMark {
+  status: AttendanceStatus;
+  reason: string | null;
+}
+
 @Component({
   selector: 'app-attendance-take',
-
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   imports: [
     RouterLink,
     TranslatePipe,
@@ -70,10 +76,26 @@ export class AttendanceTakeComponent {
   readonly filterStatus = signal<AttendanceStatus | 'unmarked' | null>(null);
   readonly students = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
-  readonly savingId = signal<string | null>(null);
-  readonly markingAll = signal(false);
+  readonly saving = signal(false);
   readonly showGuestModal = signal(false);
   readonly guestSaving = signal(false);
+
+  /**
+   * The sheet is edited locally and saved once. A session is mostly "everyone came":
+   * the TA stages the exceptions, one save writes the whole sheet.
+   */
+  readonly pending = signal<Record<string, PendingMark>>({});
+  readonly dirtyCount = computed(() => Object.keys(this.pending()).length);
+  readonly dirtyIds = computed(() => new Set(Object.keys(this.pending())));
+
+  /** Saved rows with the pending edits laid over them — what the screen shows. */
+  readonly sheet = computed(() => {
+    const pending = this.pending();
+    return this.rows().map((row) => {
+      const change = pending[row.studentId];
+      return change ? { ...row, status: change.status, excusedReason: change.reason } : row;
+    });
+  });
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('sessionId') ?? '';
@@ -89,13 +111,13 @@ export class AttendanceTakeComponent {
     return this.counts().present;
   }
 
-  /** Session counters computed locally from rows — update on every marking. */
+  /** Session counters computed from the sheet — they move as soon as a row is staged. */
   readonly counts = computed(() => {
     let present = 0;
     let absent = 0;
     let late = 0;
     let excused = 0;
-    for (const r of this.rows()) {
+    for (const r of this.sheet()) {
       switch (r.status) {
         case AttendanceStatus.Present:
           present++;
@@ -111,7 +133,7 @@ export class AttendanceTakeComponent {
           break;
       }
     }
-    const total = this.rows().length;
+    const total = this.sheet().length;
     return {
       total,
       present,
@@ -131,9 +153,9 @@ export class AttendanceTakeComponent {
   /** Rows shown follow the card filter — counters always cover everything. */
   readonly filteredRows = computed(() => {
     const f = this.filterStatus();
-    if (f === null) return this.rows();
-    if (f === 'unmarked') return this.rows().filter((r) => r.status == null);
-    return this.rows().filter((r) => r.status === f);
+    if (f === null) return this.sheet();
+    if (f === 'unmarked') return this.sheet().filter((r) => r.status == null);
+    return this.sheet().filter((r) => r.status === f);
   });
 
   /** Clicking a card toggles its filter. */
@@ -150,53 +172,87 @@ export class AttendanceTakeComponent {
         this.rows.set(rows);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.loading.set(false);
       },
     });
   }
 
   onMark(m: AttendanceMark) {
-    this.save(m.studentId, m.status, m.reason);
+    this.stage(m);
   }
 
-  save(studentId: string, status: AttendanceStatus, reason: string | null) {
+  /** Stage one row. Staging back to the saved value clears the change instead of keeping it. */
+  stage(m: AttendanceMark) {
     if (this.cancelled()) return;
-    this.savingId.set(studentId);
-    this.api.mark(this.sessionId(), studentId, status, reason).subscribe({
-      next: () => {
-        this.rows.update((rows) =>
-          rows.map((r) =>
-            r.studentId === studentId ? { ...r, status, excusedReason: reason } : r,
-          ),
-        );
-        this.savingId.set(null);
-      },
-      error: (err) => {
-        this.savingId.set(null);
-      },
+    const saved = this.rows().find((r) => r.studentId === m.studentId);
+    const reason = m.reason?.trim() || null;
+    this.pending.update((pending) => {
+      const next = { ...pending };
+      if (saved && saved.status === m.status && (saved.excusedReason ?? null) === reason) {
+        delete next[m.studentId];
+      } else {
+        next[m.studentId] = { status: m.status, reason };
+      }
+      return next;
     });
   }
 
+  /** One tap for the common case; the exceptions are still staged on top. */
   markAll() {
     if (this.cancelled()) return;
-    this.markingAll.set(true);
-    this.api.markAllPresent(this.sessionId()).subscribe({
-      next: (markedCount) => {
-        this.markingAll.set(false);
-        // It only records the students who had no record yet, so the count is
-        // the answer to "what did that button just do?" — including zero.
-        this.toast.success(
-          markedCount > 0
-            ? this.translate.instant('attendance.markedAll', { count: markedCount })
-            : this.translate.instant('attendance.markedNone'),
-        );
+    const unmarked = this.sheet().filter((r) => !r.status);
+    if (!unmarked.length) {
+      this.toast.success(this.translate.instant('attendance.markedNone'));
+      return;
+    }
+    this.pending.update((pending) => {
+      const next = { ...pending };
+      for (const row of unmarked) {
+        next[row.studentId] = { status: AttendanceStatus.Present, reason: null };
+      }
+      return next;
+    });
+    this.toast.success(this.translate.instant('attendance.stagedAll', { count: unmarked.length }));
+  }
+
+  saveSheet() {
+    if (this.cancelled() || this.saving()) return;
+    const marks = Object.entries(this.pending()).map(([studentId, change]) => ({
+      studentId,
+      status: change.status,
+      excusedReason: change.reason,
+    }));
+    if (!marks.length) return;
+    this.saving.set(true);
+    this.api.saveSheet(this.sessionId(), marks).subscribe({
+      next: (saved) => {
+        this.saving.set(false);
+        this.pending.set({});
+        this.toast.success(this.translate.instant('attendance.savedCount', { count: saved }));
         this.load();
       },
-      error: (err) => {
-        this.markingAll.set(false);
+      error: () => {
+        this.saving.set(false);
       },
     });
+  }
+
+  discard() {
+    if (!this.dirtyCount()) return;
+    this.pending.set({});
+    this.toast.success(this.translate.instant('attendance.discarded'));
+  }
+
+  /** Guard hook: leave only after the TA confirms the sheet will be lost. */
+  hasUnsavedChanges() {
+    return this.dirtyCount() > 0;
+  }
+
+  onBeforeUnload(event: BeforeUnloadEvent) {
+    if (!this.hasUnsavedChanges()) return;
+    event.preventDefault();
+    event.returnValue = '';
   }
 
   openGuest() {
@@ -213,7 +269,7 @@ export class AttendanceTakeComponent {
         this.showGuestModal.set(false);
         this.load();
       },
-      error: (err) => {
+      error: () => {
         this.guestSaving.set(false);
       },
     });

@@ -31,6 +31,18 @@ export class AttendanceService {
     });
   }
 
+  /** The whole sheet in one request: only the rows the TA actually changed. */
+  saveSheet(
+    sessionId: string,
+    marks: { studentId: string; status: AttendanceStatus; excusedReason: string | null }[],
+  ) {
+    return this.http
+      .post<ApiResponse<{ saved: number }>>(`${this.base}/sessions/${sessionId}/marks`, {
+        marks,
+      })
+      .pipe(map((res) => res.data.saved));
+  }
+
   markAllPresent(sessionId: string) {
     return this.http
       .post<ApiResponse<{ markedCount: number }>>(

@@ -31,7 +31,8 @@ export interface AttendanceMark {
 export class AttendanceTableComponent {
   readonly rows = input.required<AttendanceRow[]>();
   readonly statuses = input.required<AttendanceStatus[]>();
-  readonly savingId = input<string | null>(null);
+  /** Rows the TA changed but has not saved. */
+  readonly dirtyIds = input<ReadonlySet<string>>(new Set<string>());
   readonly canMark = input<boolean>(false);
 
   readonly mark = output<AttendanceMark>();
@@ -62,6 +63,8 @@ export class AttendanceTableComponent {
 
   protected readonly isExcusedWithReason = (row: AttendanceRow): boolean =>
     row.status === AttendanceStatus.Excused && !!row.excusedReason;
+
+  protected readonly isDirty = (row: AttendanceRow): boolean => this.dirtyIds().has(row.studentId);
 
   setStatus(row: AttendanceRow, status: AttendanceStatus) {
     if (status === AttendanceStatus.Excused) {
