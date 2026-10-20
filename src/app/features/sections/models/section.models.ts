@@ -103,6 +103,8 @@ export interface Session {
   attendanceClosedBy_Name?: string | null;
   /** Why the sheet was last reopened after a sign-off. */
   attendanceEditReason?: string | null;
+  /** Set on a makeup: the session it compensates. */
+  makeupForSessionId?: string | null;
 }
 
 export interface SessionStats {

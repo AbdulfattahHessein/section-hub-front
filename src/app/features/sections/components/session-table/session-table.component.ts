@@ -39,9 +39,51 @@ export class SessionTableComponent {
   protected readonly actions = computed(() => this.rowActions('common.delete'));
   protected readonly confirmActions = computed(() => this.rowActions('common.confirmYes'));
 
+  /** Sessions that may host a makeup: not a makeup themselves, and not already compensated. */
+  private readonly compensable = computed(() => {
+    const linked = new Set(
+      this.sessions()
+        .map((s) => s.makeupForSessionId)
+        .filter((id): id is string => !!id),
+    );
+    return new Set(
+      this.sessions()
+        .filter((s) => !s.makeupForSessionId && !linked.has(s.id))
+        .map((s) => s.id),
+    );
+  });
+
+  /**
+   * Items are built per session because the makeup entry disappears once a session has one.
+   * Each row keeps the same array until the list changes, so the menu is not rebuilt on every
+   * tick.
+   */
+  protected readonly actionsById = computed(() => {
+    const compensable = this.compensable();
+    const items = this.actions();
+    const withoutMakeup = items.filter((item) => item.value !== 'makeup');
+    const map = new Map<string, RowAction[]>();
+    for (const row of this.sessions())
+      map.set(row.id, compensable.has(row.id) ? items : withoutMakeup);
+    return map;
+  });
+
   readonly reschedule = output<Session>();
   readonly substitute = output<Session>();
+  readonly makeup = output<Session>();
   readonly delete = output<Session>();
+
+  protected actionsFor(row: Session): RowAction[] {
+    return this.pendingDeleteId() === row.id
+      ? this.confirmActions()
+      : (this.actionsById().get(row.id) ?? this.actions());
+  }
+
+  /** The week of the session this makeup stands in for, read from the same list. */
+  protected originalWeek(row: Session): number | null {
+    if (!row.makeupForSessionId) return null;
+    return this.sessions().find((s) => s.id === row.makeupForSessionId)?.weekNumber ?? null;
+  }
 
   private rowActions(deleteLabelKey: string): RowAction[] {
     const disabled = this.archived();
@@ -55,6 +97,12 @@ export class SessionTableComponent {
       {
         value: 'substitute',
         labelKey: 'sections.substitute',
+        permission: AppPermissions.sessionsUpdate,
+        disabled,
+      },
+      {
+        value: 'makeup',
+        labelKey: 'sections.makeup',
         permission: AppPermissions.sessionsUpdate,
         disabled,
       },
@@ -76,6 +124,9 @@ export class SessionTableComponent {
         break;
       case 'substitute':
         this.substitute.emit(row);
+        break;
+      case 'makeup':
+        this.makeup.emit(row);
         break;
       case 'delete':
         this.confirmDelete(row);

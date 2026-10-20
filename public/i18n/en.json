@@ -326,6 +326,7 @@
     "sessions": "Actual sessions",
     "newSession": "New session",
     "makeup": "Makeup session",
+    "makeupFor": "Makeup for week {{week}}",
     "reschedule": "Edit / move",
     "substitute": "Substitute TA",
     "substituteTA": "Substitute TA",

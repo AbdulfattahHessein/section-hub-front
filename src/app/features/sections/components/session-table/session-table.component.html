@@ -17,6 +17,11 @@
       <tr>
         <td>
           <span class="badge badge-soft badge-primary">{{ row.weekNumber }}</span>
+          @if (originalWeek(row); as week) {
+            <div class="text-xs opacity-70 mt-1">
+              {{ 'sections.makeupFor' | translate: { week } }}
+            </div>
+          }
         </td>
         <td>{{ row.date | localDate }}</td>
         <td dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</td>
@@ -39,10 +44,7 @@
             >
               {{ 'attendance.title' | translate }}
             </a>
-            <app-row-actions
-              [items]="pendingDeleteId() === row.id ? confirmActions() : actions()"
-              (picked)="pick($event, row)"
-            />
+            <app-row-actions [items]="actionsFor(row)" (picked)="pick($event, row)" />
           </div>
         </td>
       </tr>

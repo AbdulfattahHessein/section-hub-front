@@ -112,6 +112,8 @@ export class SectionDetailsComponent {
   readonly modal = signal<ModalKind>(null);
   readonly editingSlot = signal<Slot | null>(null);
   readonly targetSession = signal<Session | null>(null);
+  /** The session a makeup is being created for, when the TA started from its row. */
+  readonly makeupTarget = signal<Session | null>(null);
   readonly saving = signal(false);
 
   constructor() {
@@ -299,7 +301,8 @@ export class SectionDetailsComponent {
     });
   }
 
-  openMakeup() {
+  openMakeup(target?: Session) {
+    this.makeupTarget.set(target ?? null);
     this.modal.set('makeup');
   }
 
@@ -310,6 +313,7 @@ export class SectionDetailsComponent {
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
+        this.makeupTarget.set(null);
         this.refreshSessions();
       },
       error: (err) => {
@@ -364,5 +368,6 @@ export class SectionDetailsComponent {
 
   closeModal() {
     this.modal.set(null);
+    this.makeupTarget.set(null);
   }
 }

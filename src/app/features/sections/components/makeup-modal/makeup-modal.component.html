@@ -1,6 +1,12 @@
 <app-modal (closed)="closed.emit()">
   <div class="modal-box">
     <h3 class="text-lg font-bold">{{ 'sections.makeup' | translate }}</h3>
+    @if (original(); as o) {
+      <p class="text-sm opacity-80">
+        {{ 'sections.makeupFor' | translate: { week: o.weekNumber } }} ·
+        {{ o.date | localDate }}
+      </p>
+    }
     <form [formRoot]="makeupForm" class="flex flex-col gap-4">
       <fieldset class="fieldset">
         <label for="makeup-modal-sections-week" class="label">

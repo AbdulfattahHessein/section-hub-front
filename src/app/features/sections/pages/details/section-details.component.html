@@ -254,6 +254,7 @@
                 [sessions]="sessions()"
                 (reschedule)="openUpdate($event)"
                 (substitute)="openSubstitute($event)"
+                (makeup)="openMakeup($event)"
                 (delete)="deleteSession($event)"
               />
             </div>
@@ -262,6 +263,7 @@
               [sessions]="sessions()"
               (reschedule)="openUpdate($event)"
               (substitute)="openSubstitute($event)"
+              (makeup)="openMakeup($event)"
               (delete)="deleteSession($event)"
             />
           }
@@ -310,6 +312,7 @@
 @if (modal() === 'makeup') {
   <app-makeup-modal
     [venues]="venues()"
+    [original]="makeupTarget()"
     [saving]="saving()"
     (closed)="closeModal()"
     (submitted)="submitMakeup($event)"

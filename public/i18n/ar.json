@@ -326,6 +326,7 @@
     "sessions": "الجلسات الفعلية",
     "newSession": "جلسة جديدة",
     "makeup": "سكشن تعويضي",
+    "makeupFor": "تعويض عن الأسبوع {{week}}",
     "reschedule": "تعديل / نقل",
     "substitute": "معيد بديل",
     "substituteTA": "المعيد البديل",

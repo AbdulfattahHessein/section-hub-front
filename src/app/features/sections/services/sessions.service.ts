@@ -23,6 +23,8 @@ export interface MakeupPayload {
   startTime: string;
   endTime: string;
   changeReason: string;
+  /** The session being compensated, when the TA started from that row. */
+  makeupForSessionId?: string | null;
 }
 
 @Service()

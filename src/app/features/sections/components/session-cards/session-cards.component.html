@@ -20,6 +20,11 @@
         <span class="m-card-label">{{ 'sections.effectiveTA' | translate }}</span>
         <span>{{ row.effectiveTA_Name }}</span>
       </div>
+      @if (originalWeek(row); as week) {
+        <div class="text-xs opacity-70">
+          {{ 'sections.makeupFor' | translate: { week } }}
+        </div>
+      }
       @if (row.changeReason) {
         <div class="text-xs opacity-70">{{ row.changeReason }}</div>
       }
@@ -50,6 +55,17 @@
       >
         {{ 'sections.substitute' | translate }}
       </button>
+      @if (canMakeup(row)) {
+        <button
+          *appHasPermission="P.sessionsUpdate"
+          appDisableWhenArchived
+          type="button"
+          (click)="makeup.emit(row)"
+          class="btn btn-ghost btn-sm"
+        >
+          {{ 'sections.makeup' | translate }}
+        </button>
+      }
       <button
         *appHasPermission="P.sessionsDelete"
         appDisableWhenArchived
