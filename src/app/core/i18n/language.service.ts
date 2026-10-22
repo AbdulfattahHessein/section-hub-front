@@ -1,6 +1,8 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { Optimus } from '@openng/optimus-ui/config';
 import { tap } from 'rxjs';
+import { OPTIMUS_TRANSLATIONS } from '../optimus/optimus.translations';
 
 export type Lang = 'ar' | 'en';
 
@@ -9,6 +11,7 @@ const STORAGE_KEY = 'sectionhub.lang';
 @Service()
 export class LanguageService {
   private readonly translate = inject(TranslateService);
+  private readonly optimus = inject(Optimus);
   private readonly langSig = signal<Lang>(this.initial());
   readonly lang = this.langSig.asReadonly();
   readonly isRtl = computed(() => this.langSig() === 'ar');
@@ -53,5 +56,8 @@ export class LanguageService {
     const lang = this.langSig();
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    // Component-level strings (date pickers, filters, paginators) live inside
+    // Optimus, so they have to follow the same switch as ngx-translate.
+    this.optimus.setTranslation(OPTIMUS_TRANSLATIONS[lang]);
   }
 }
