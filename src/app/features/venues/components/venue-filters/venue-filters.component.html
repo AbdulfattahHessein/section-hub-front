@@ -1,27 +1,43 @@
-<div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-  <input
-    [attr.aria-label]="'common.search' | translate"
-    type="search"
-    [value]="search()"
-    (input.debounce400)="searchChange.emit($any($event.target).value)"
-    [placeholder]="'common.search' | translate"
-    class="input w-full"
-  />
-  <app-select
-    [options]="venueTypeOptions"
-    [multiple]="false"
-    [(value)]="filterType"
-    [searchable]="false"
+<div class="vf">
+  <p-iconfield class="vf__search">
+    <p-inputicon class="pi pi-search" />
+    <input
+      pInputText
+      type="search"
+      class="vf__search-input"
+      [value]="search()"
+      (input.debounce400)="onSearchInput($any($event.target).value)"
+      [placeholder]="'common.search' | translate"
+      [attr.aria-label]="'common.search' | translate"
+    />
+  </p-iconfield>
+
+  <p-select
+    class="vf__type"
+    appendTo="body"
+    [showClear]="true"
+    [options]="typeOptions()"
+    optionLabel="label"
+    optionValue="value"
     [placeholder]="'venues.allTypes' | translate"
+    [ariaLabel]="'venues.type' | translate"
+    [ngModel]="filterType()"
+    (ngModelChange)="filterType.set($event ?? null)"
   />
-  <input
-    [attr.aria-label]="'venues.minCapacity' | translate"
-    type="number"
-    min="0"
-    dir="ltr"
-    [value]="minCapacity() ?? ''"
-    (input.debounce400)="onMinCapacityInput($any($event.target).value)"
-    [placeholder]="'venues.minCapacity' | translate"
-    class="input w-full"
-  />
+
+  <p-iconfield class="vf__cap">
+    <p-inputicon class="pi pi-users" />
+    <input
+      pInputText
+      type="number"
+      inputmode="numeric"
+      min="0"
+      dir="ltr"
+      class="vf__cap-input"
+      [value]="minCapacity() ?? ''"
+      (input.debounce400)="onCapacityInput($any($event.target).value)"
+      [placeholder]="'venues.minCapacity' | translate"
+      [attr.aria-label]="'venues.minCapacity' | translate"
+    />
+  </p-iconfield>
 </div>

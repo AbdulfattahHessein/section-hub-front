@@ -1,112 +1,185 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'venues.title' | translate }}</h1>
+<section class="vn">
+  <header class="vn__head">
+    <div class="vn__id">
+      <h1 class="vn__title">{{ 'venues.title' | translate }}</h1>
+      <p class="vn__subtitle">{{ 'venues.subtitle' | translate }}</p>
     </div>
-    <div class="flex items-center gap-2">
-      <app-view-switch [(mode)]="view" />
+
+    <div class="vn__tools">
+      <p-selectbutton
+        [options]="viewOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [ariaLabel]="'view.mode' | translate"
+        [ngModel]="view()"
+        (ngModelChange)="viewOverride.set($event)"
+      />
+
       <button
-        *appHasPermission="P.venuesCreate"
+        pButton
         type="button"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-download"
+        [label]="compact() ? '' : ('venues.exportCsv' | translate)"
+        [attr.aria-label]="'venues.exportCsv' | translate"
+        [attr.title]="'venues.exportCsv' | translate"
+        [loading]="exporting()"
+        [disabled]="exporting()"
+        (click)="exportCsv()"
+      ></button>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        [label]="'venues.newVenue' | translate"
+        *appHasPermission="P.venuesCreate"
         (click)="openCreate()"
-        class="btn btn-primary"
-      >
-        {{ 'venues.newVenue' | translate }}
-      </button>
+      ></button>
     </div>
-  </div>
+  </header>
 
-  @if (statsLoading()) {
-    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      @for (_ of [1, 2, 3, 4]; track $index) {
-        <div class="skeleton h-19 rounded-box"></div>
-      }
-    </div>
-  } @else if (stats()) {
-    @let s = stats()!;
-    <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <app-stat-card
-        [labelKey]="'venues.stats.total'"
-        [value]="s.total"
-        tone="primary"
-        [hintKey]="'venues.stats.places'"
-      />
-      <app-stat-card
-        [labelKey]="'venues.stats.labs'"
-        [value]="s.labsCount"
-        tone="accent"
-        [hintKey]="'venues.stats.share'"
-        [hintParams]="{ percent: share(s.labsCount) }"
-        [interactive]="true"
-        [active]="filterType() === VenueType.Lab"
-        (select)="toggleTypeFilter(VenueType.Lab)"
-      />
-      <app-stat-card
-        [labelKey]="'venues.stats.lectureHalls'"
-        [value]="s.lectureHallsCount"
-        tone="secondary"
-        [hintKey]="'venues.stats.share'"
-        [hintParams]="{ percent: share(s.lectureHallsCount) }"
-        [interactive]="true"
-        [active]="filterType() === VenueType.LectureHall"
-        (select)="toggleTypeFilter(VenueType.LectureHall)"
-      />
-      <app-stat-card
-        [labelKey]="'venues.stats.classrooms'"
-        [value]="s.classroomsCount"
-        tone="success"
-        [hintKey]="'venues.stats.share'"
-        [hintParams]="{ percent: share(s.classroomsCount) }"
-        [interactive]="true"
-        [active]="filterType() === VenueType.Classroom"
-        (select)="toggleTypeFilter(VenueType.Classroom)"
-      />
-    </div>
-  }
-
-  <app-venue-filters
-    [search]="search()"
-    [(filterType)]="filterType"
-    [(minCapacity)]="filterMinCapacity"
-    (searchChange)="search.set($event)"
+  <app-venue-stats
+    [stats]="stats()"
+    [loading]="statsLoading()"
+    [activeType]="filterType()"
+    (selectType)="toggleTypeFilter($event)"
   />
 
-  @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-      <span class="loading loading-spinner loading-sm"></span
-      ><span>{{ 'common.loading' | translate }}</span>
-    </p>
-  } @else if (items().length === 0) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'common.empty' | translate }}
-    </p>
-  } @else {
-    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <app-venue-table [venues]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
-    </div>
-    <app-venue-cards
-      class="m-cards sm:hidden"
-      [venues]="items()"
-      (edit)="openEdit($event)"
-      (delete)="delete($event)"
+  <div class="vn__panel">
+    <app-venue-filters
+      [(search)]="search"
+      [(filterType)]="filterType"
+      [(minCapacity)]="filterMinCapacity"
     />
-    <app-pager
-      [totalCount]="totalCount()"
-      [page]="page()"
-      [totalPages]="totalPages()"
-      [pageSize]="pageSize()"
-      [pageSizeOptions]="[10, 20, 50]"
-      (prev)="prevPage()"
-      (next)="nextPage()"
-      (goTo)="goToPage($event)"
-      (pageSizeChange)="onPageSizeChange($event)"
-    />
-  }
+
+    @if (filtersActive()) {
+      <div class="vn__chips">
+        @if (search().trim(); as term) {
+          <button
+            type="button"
+            class="vn-chip"
+            [attr.aria-label]="'common.removeItem' | translate: { label: term }"
+            (click)="search.set('')"
+          >
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <span>{{ term }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (typeFilterKey(); as key) {
+          <button
+            type="button"
+            class="vn-chip"
+            [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
+            (click)="filterType.set(null)"
+          >
+            <i class="pi pi-filter" aria-hidden="true"></i>
+            <span>{{ key | translate }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (filterMinCapacity(); as capacity) {
+          <button
+            type="button"
+            class="vn-chip"
+            [attr.aria-label]="'common.removeItem' | translate: { label: ('venues.minCapacity' | translate) }"
+            (click)="filterMinCapacity.set(null)"
+          >
+            <i class="pi pi-users" aria-hidden="true"></i>
+            <span>{{ 'venues.atLeast' | translate: { count: capacity } }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        <button type="button" class="vn__clear" (click)="clearFilters()">
+          {{ 'venues.clearFilters' | translate }}
+        </button>
+      </div>
+    }
+
+    @if (loading() && items().length === 0) {
+      <div class="vn__skeleton">
+        @for (item of [1, 2, 3, 4, 5]; track item) {
+          <p-skeleton height="3.25rem" borderRadius="0.625rem" />
+        }
+      </div>
+    } @else if (items().length === 0) {
+      <div class="vn__empty">
+        <span class="vn__empty-icon" aria-hidden="true">
+          <i class="pi" [class.pi-search]="filtersActive()" [class.pi-inbox]="!filtersActive()"></i>
+        </span>
+
+        @if (filtersActive()) {
+          <h2 class="vn__empty-title">{{ 'venues.noMatchTitle' | translate }}</h2>
+          <p class="vn__empty-hint">{{ 'venues.noMatchHint' | translate }}</p>
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-filter-slash"
+            [label]="'venues.clearFilters' | translate"
+            (click)="clearFilters()"
+          ></button>
+        } @else {
+          <h2 class="vn__empty-title">{{ 'venues.emptyTitle' | translate }}</h2>
+          <p class="vn__empty-hint">{{ 'venues.emptyHint' | translate }}</p>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-plus"
+            [label]="'venues.newVenue' | translate"
+            *appHasPermission="P.venuesCreate"
+            (click)="openCreate()"
+          ></button>
+        }
+      </div>
+    } @else {
+      @if (view() === 'table') {
+        <app-venue-table
+          [venues]="items()"
+          [loading]="loading()"
+          [(selection)]="selection"
+          (edit)="openEdit($event)"
+          (duplicate)="duplicate($event)"
+          (delete)="askDelete($event)"
+          (deleteMany)="askDeleteSelected()"
+        />
+      } @else {
+        <app-venue-cards
+          [venues]="items()"
+          (edit)="openEdit($event)"
+          (duplicate)="duplicate($event)"
+          (delete)="askDelete($event)"
+        />
+      }
+
+      <p-paginator
+        styleClass="vn-paginator"
+        [first]="(page() - 1) * pageSize()"
+        [rows]="pageSize()"
+        [totalRecords]="totalCount()"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'venues.pageReport' | translate"
+        [dropdownAppendTo]="'body'"
+        (onPageChange)="onPageChange($event)"
+      />
+    }
+  </div>
 </section>
+
+<p-confirmDialog [appendTo]="'body'" styleClass="vn-confirm" />
 
 @if (showModal()) {
   <app-venue-form-modal
     [editing]="editing()"
+    [prefill]="prefill()"
     [saving]="saving()"
     (closed)="closeModal()"
     (submitted)="submit($event)"

@@ -1,120 +1,159 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">
-      {{ editing() ? ('venues.editVenue' | translate) : ('venues.newVenue' | translate) }}
-    </h3>
-    <form [formRoot]="venueForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="venue-form-modal-venues-name" class="label">
-          {{ 'venues.name' | translate }}
-        </label>
-        <input
-          id="venue-form-modal-venues-name"
-          type="text"
-          [formField]="venueForm.name"
-          class="input w-full"
-          placeholder="معمل حاسب 3"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'venues.type' | translate }}</label>
-        <app-select
-          [formField]="venueForm.venueType"
-          [options]="venueTypeOptions"
-          [multiple]="false"
-          [searchable]="false"
-          [placeholder]="'venues.type' | translate"
-        />
-      </fieldset>
-      <div class="grid grid-cols-2 gap-3">
-        <fieldset class="fieldset">
-          <label for="venue-form-modal-venues-building" class="label">
-            {{ 'venues.building' | translate }}
-          </label>
-          <input
-            id="venue-form-modal-venues-building"
-            type="text"
-            [formField]="venueForm.building"
-            class="input w-full"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label for="venue-form-modal-venues-floor" class="label">
-            {{ 'venues.floor' | translate }}
-          </label>
-          <input
-            id="venue-form-modal-venues-floor"
-            type="text"
-            [formField]="venueForm.floor"
-            class="input w-full"
-          />
-        </fieldset>
-      </div>
-      <fieldset class="fieldset">
-        <label for="venue-form-modal-venues-capacity" class="label">
-          {{ 'venues.capacity' | translate }}
-        </label>
-        <input
-          id="venue-form-modal-venues-capacity"
-          type="number"
-          [formField]="venueForm.capacity"
-          dir="ltr"
-          class="input w-full text-left"
-        />
-      </fieldset>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(editing() ? 'venues.editVenue' : 'venues.newVenue') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  appendTo="body"
+  styleClass="vd"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="venue-form" [formRoot]="venueForm" class="vd-form">
+    <label class="vd-field">
+      <span class="vd-label">{{ 'venues.name' | translate }}</span>
+      <input
+        pInputText
+        type="text"
+        autocomplete="off"
+        [formField]="venueForm.name"
+        [placeholder]="'venues.name' | translate"
+      />
+    </label>
 
-      @if (isLabSelected()) {
-        <fieldset class="fieldset bg-base-200 rounded-box w-full border border-base-300 p-4">
-          <legend class="fieldset-legend">{{ 'venues.labDetails' | translate }}</legend>
-          <fieldset class="fieldset">
-            <label for="venue-form-modal-venues-computers" class="label">
-              {{ 'venues.computers' | translate }}
-            </label>
-            <input
-              id="venue-form-modal-venues-computers"
-              type="number"
-              [formField]="venueForm.computersCount"
-              dir="ltr"
-              class="input w-full text-left"
+    <div class="vd-row">
+      <label class="vd-field">
+        <span class="vd-label">{{ 'venues.type' | translate }}</span>
+        <p-select
+          appendTo="body"
+          [options]="typeOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'venues.type' | translate"
+          [ariaLabel]="'venues.type' | translate"
+          [ngModel]="venueType()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setType($event)"
+        />
+      </label>
+
+      <label class="vd-field">
+        <span class="vd-label">{{ 'venues.capacity' | translate }}</span>
+        <input
+          pInputText
+          type="number"
+          inputmode="numeric"
+          dir="ltr"
+          class="vd-number"
+          [formField]="venueForm.capacity"
+        />
+      </label>
+    </div>
+
+    <div class="vd-row">
+      <label class="vd-field">
+        <span class="vd-label">{{ 'venues.building' | translate }}</span>
+        <input
+          pInputText
+          type="text"
+          autocomplete="off"
+          [formField]="venueForm.building"
+          [placeholder]="'venues.building' | translate"
+        />
+      </label>
+
+      <label class="vd-field">
+        <span class="vd-label">{{ 'venues.floor' | translate }}</span>
+        <input
+          pInputText
+          type="text"
+          autocomplete="off"
+          [formField]="venueForm.floor"
+          [placeholder]="'venues.floor' | translate"
+        />
+      </label>
+    </div>
+
+    @if (isLabSelected()) {
+      <fieldset class="vd-lab">
+        <legend class="vd-lab__legend">{{ 'venues.labDetails' | translate }}</legend>
+
+        <label class="vd-field">
+          <span class="vd-label">{{ 'venues.computers' | translate }}</span>
+          <input
+            pInputText
+            type="number"
+            inputmode="numeric"
+            dir="ltr"
+            class="vd-number"
+            [formField]="venueForm.computersCount"
+          />
+        </label>
+
+        <div class="vd-checks">
+          <label class="vd-check">
+            <p-checkbox
+              [binary]="true"
+              [ngModel]="hasProjector()"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="setProjector($event)"
+              [ariaLabel]="'venues.projector' | translate"
             />
-          </fieldset>
-          <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-            <input
-              type="checkbox"
-              [formField]="venueForm.hasProjector"
-              class="checkbox checkbox-primary"
-            />
-            {{ 'venues.projector' | translate }}
+            <span>{{ 'venues.projector' | translate }}</span>
           </label>
-          <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-            <input
-              type="checkbox"
-              [formField]="venueForm.hasInternet"
-              class="checkbox checkbox-primary"
+
+          <label class="vd-check">
+            <p-checkbox
+              [binary]="true"
+              [ngModel]="hasInternet()"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="setInternet($event)"
+              [ariaLabel]="'venues.internet' | translate"
             />
-            {{ 'venues.internet' | translate }}
+            <span>{{ 'venues.internet' | translate }}</span>
           </label>
-          <fieldset class="fieldset">
-            <label for="venue-form-modal-venues-notes" class="label">
-              {{ 'venues.notes' | translate }}
-            </label>
-            <textarea
-              id="venue-form-modal-venues-notes"
-              [formField]="venueForm.notes"
-              rows="2"
-              class="textarea w-full"
-            ></textarea>
-          </fieldset>
-        </fieldset>
-      }
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+        </div>
+
+        <label class="vd-field">
+          <span class="vd-label">{{ 'venues.notes' | translate }}</span>
+          <textarea
+            pTextarea
+            rows="2"
+            class="vd-notes"
+            [placeholder]="'venues.notes' | translate"
+            [ngModel]="notes()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="setNotes($event)"
+          ></textarea>
+        </label>
+      </fieldset>
+    }
+  </form>
+
+  <ng-template #footer>
+    <div class="vd-actions">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="venue-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

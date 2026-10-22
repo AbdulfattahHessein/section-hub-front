@@ -607,3 +607,148 @@ body {
 .um-menu .um-menu__danger .p-menu-item-link:hover {
   background: color-mix(in oklab, var(--p-red-500) 12%, transparent);
 }
+/* ---------- venues page (Optimus table, pager and overlays) ----------
+   Cells and controls the page authors are styled in its own component sheet.
+   The nodes below are built by Optimus, so they carry no page scope attribute
+   and can only be reached globally. Every selector is namespaced (.vt, .vn-),
+   so no other screen is affected. */
+.vt.p-datatable {
+  border: 0;
+  background: transparent;
+}
+
+.vt .p-datatable-table-container {
+  overflow-x: auto;
+  border-radius: 0.375rem;
+}
+
+.vt .p-datatable-thead > tr > th {
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--p-content-border-color);
+  background: var(--p-content-background);
+  color: var(--p-text-muted-color);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* Checkbox column: a narrow, centred gutter. */
+.vt .p-datatable-thead > tr > th:first-child {
+  inline-size: 2.5rem;
+  text-align: center;
+}
+
+.vt .p-datatable-tbody > tr > td {
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid
+    color-mix(in oklab, var(--p-content-border-color) 55%, transparent);
+  vertical-align: middle;
+}
+
+.vt .p-datatable-tbody > tr > td:first-child {
+  text-align: center;
+}
+
+.vt.p-datatable-striped .p-datatable-tbody > tr:nth-child(odd) {
+  background: color-mix(in oklab, var(--p-content-hover-background) 40%, transparent);
+}
+
+.vt .p-datatable-tbody > tr:hover {
+  background: var(--p-content-hover-background);
+}
+
+.vt .p-datatable-tbody > tr.vt__row--selected,
+.vt.p-datatable-striped .p-datatable-tbody > tr:nth-child(odd).vt__row--selected {
+  background: color-mix(in oklab, var(--p-primary-color) 10%, var(--p-content-background));
+}
+
+.vt .p-datatable-tbody > tr.vt__row--selected:hover {
+  background: color-mix(in oklab, var(--p-primary-color) 14%, var(--p-content-background));
+}
+
+.vt .p-datatable-tbody > tr.vt__row--open {
+  background: color-mix(in oklab, var(--p-primary-color) 6%, var(--p-content-background));
+}
+
+/* Expanded panel: quiet inset surface under its row. */
+.vt .p-datatable-tbody > tr.vt__detail > td {
+  padding: 0.75rem;
+  border-block-end: 1px solid var(--p-content-border-color);
+  background: color-mix(in oklab, var(--p-primary-color) 4%, var(--p-content-background));
+}
+
+.vt .p-datatable-mask {
+  background: color-mix(in oklab, var(--p-content-background) 70%, transparent);
+}
+
+/* Row menu (rendered into <body>). */
+.p-menu.vt-menu .vt-menu__danger .p-menu-item-link,
+.p-menu.vt-menu .vt-menu__danger .p-menu-item-icon {
+  color: var(--p-red-500);
+}
+
+.p-menu.vt-menu .vt-menu__danger .p-menu-item-link:hover {
+  background: color-mix(in oklab, var(--p-red-500) 12%, transparent);
+}
+
+/* Pager: the table and the card list share one Optimus paginator. */
+.vn-paginator.p-paginator {
+  padding-block: 0.75rem 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Venue form dialog: keep it inside the viewport and let the body scroll. */
+.p-dialog.vd {
+  max-block-size: 92dvh;
+  border-radius: 0.5rem;
+}
+
+.p-dialog.vd .p-dialog-content {
+  overflow-y: auto;
+}
+
+.p-confirmdialog.vn-confirm {
+  inline-size: min(26rem, 92vw);
+}
+
+/* Touch targets: Optimus ships 40px controls; on coarse pointers the venues
+   actions, pager and toolbar fields grow to the 44px minimum. */
+@media (pointer: coarse) {
+  .vn__tools .p-button,
+  .vn__empty .p-button,
+  .vt-bulk .p-button,
+  .vd-actions .p-button {
+    min-block-size: 2.75rem;
+  }
+
+  .vf .p-inputtext,
+  .vd .p-inputtext,
+  .vd .p-textarea {
+    min-block-size: 2.75rem;
+  }
+
+  .vf .p-select .p-select-label,
+  .vd .p-select .p-select-label {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .vn-paginator .p-paginator-page,
+  .vn-paginator .p-paginator-next,
+  .vn-paginator .p-paginator-prev,
+  .vn-paginator .p-paginator-first,
+  .vn-paginator .p-paginator-last,
+  .vn-paginator .p-paginator-rpp-dropdown {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+
+  .vt .p-checkbox,
+  .vd .p-checkbox {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+}

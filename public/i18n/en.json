@@ -135,7 +135,8 @@
   },
   "view": {
     "table": "Table view",
-    "cards": "Cards view"
+    "cards": "Cards view",
+    "mode": "View mode"
   },
   "dynamicReactiveFormErrors": {
     "required": "This field is required",
@@ -187,7 +188,11 @@
     "noResults": "No results found",
     "selectAll": "Select all",
     "clear": "Clear",
-    "removeItem": "Remove {{label}}"
+    "removeItem": "Remove {{label}}",
+    "yes": "Yes",
+    "no": "No",
+    "expand": "Show details",
+    "collapse": "Hide details"
   },
   "academic": {
     "title": "Academic",
@@ -252,6 +257,7 @@
   },
   "venues": {
     "title": "Venues",
+    "subtitle": "Every lab, lecture hall and classroom at a glance",
     "stats": {
       "total": "Total venues",
       "labs": "Labs",
@@ -277,7 +283,41 @@
     "computers": "Computers",
     "projector": "Projector",
     "internet": "Internet",
-    "notes": "Notes"
+    "notes": "Notes",
+    "seats": "seats",
+    "atLeast": "{{count}}+ seats",
+    "exportCsv": "Export CSV",
+    "clearFilters": "Clear filters",
+    "duplicate": "Duplicate as new",
+    "duplicateName": "{{name}} (copy)",
+    "selected": "{{count}} selected",
+    "deleteSelected": "Delete selected",
+    "clearSelection": "Clear selection",
+    "deleteTitle": "Delete venue",
+    "deleteOne": "“{{name}}” will be deleted permanently. This cannot be undone.",
+    "deleteMany": "{{count}} venues will be deleted permanently. This cannot be undone.",
+    "created": "Venue added",
+    "updated": "Venue updated",
+    "deleted": "Venue deleted",
+    "deletedMany": "{{count}} venues deleted",
+    "pageReport": "Showing {first}–{last} of {totalRecords}",
+    "emptyTitle": "No venues yet",
+    "emptyHint": "Add your first lab, lecture hall or classroom to get started.",
+    "noMatchTitle": "No matching venues",
+    "noMatchHint": "Try another search term or loosen the filters.",
+    "csv": {
+      "header": [
+        "Name",
+        "Type",
+        "Building",
+        "Floor",
+        "Capacity",
+        "Computers",
+        "Projector",
+        "Internet",
+        "Notes"
+      ]
+    }
   },
   "sections": {
     "title": "Sections",

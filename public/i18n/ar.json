@@ -135,7 +135,8 @@
   },
   "view": {
     "table": "عرض جدول",
-    "cards": "عرض كروت"
+    "cards": "عرض كروت",
+    "mode": "طريقة العرض"
   },
   "dynamicReactiveFormErrors": {
     "required": "هذا الحقل مطلوب",
@@ -187,7 +188,11 @@
     "noResults": "لا توجد نتائج",
     "selectAll": "تحديد الكل",
     "clear": "مسح",
-    "removeItem": "إزالة {{label}}"
+    "removeItem": "إزالة {{label}}",
+    "yes": "نعم",
+    "no": "لا",
+    "expand": "عرض التفاصيل",
+    "collapse": "إخفاء التفاصيل"
   },
   "academic": {
     "title": "الشؤون الأكاديمية",
@@ -252,6 +257,7 @@
   },
   "venues": {
     "title": "الأماكن والقاعات",
+    "subtitle": "المعامل والمدرجات والفصول في نظرة واحدة",
     "stats": {
       "total": "إجمالي الأماكن",
       "labs": "معامل",
@@ -277,7 +283,41 @@
     "computers": "الأجهزة",
     "projector": "داتا شو",
     "internet": "إنترنت",
-    "notes": "ملاحظات"
+    "notes": "ملاحظات",
+    "seats": "مقعد",
+    "atLeast": "سعة {{count}} على الأقل",
+    "exportCsv": "تصدير CSV",
+    "clearFilters": "مسح الفلاتر",
+    "duplicate": "نسخ كجديد",
+    "duplicateName": "{{name}} (نسخة)",
+    "selected": "{{count}} محدد",
+    "deleteSelected": "حذف المحدد",
+    "clearSelection": "إلغاء التحديد",
+    "deleteTitle": "حذف المكان",
+    "deleteOne": "سيتم حذف «{{name}}» نهائيًا. لا يمكن التراجع.",
+    "deleteMany": "سيتم حذف {{count}} مكان نهائيًا. لا يمكن التراجع.",
+    "created": "تمت إضافة المكان",
+    "updated": "تم تحديث المكان",
+    "deleted": "تم حذف المكان",
+    "deletedMany": "تم حذف {{count}} مكان",
+    "pageReport": "عرض {first}–{last} من {totalRecords}",
+    "emptyTitle": "لا توجد أماكن بعد",
+    "emptyHint": "أضف أول معمل أو مدرج أو فصل لتبدأ من هنا.",
+    "noMatchTitle": "لا نتائج مطابقة",
+    "noMatchHint": "جرّب كلمة بحث أخرى أو عدّل الفلاتر.",
+    "csv": {
+      "header": [
+        "الاسم",
+        "النوع",
+        "المبنى",
+        "الدور",
+        "السعة",
+        "الأجهزة",
+        "داتا شو",
+        "إنترنت",
+        "ملاحظات"
+      ]
+    }
   },
   "sections": {
     "title": "السكاشن",

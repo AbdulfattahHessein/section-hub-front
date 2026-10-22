@@ -1,60 +1,92 @@
-@for (row of venues(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.name }}</span>
-        <span class="m-card-sub">{{ venueTypeKey(row.venueType) | translate }}</span>
-      </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ row.capacity }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'venues.building' | translate }}</span>
-        <span
-          >{{ row.building ?? '—' }}
-          @if (row.floor) {
-            • {{ row.floor }}
-          }
+<p-menu #rowMenu [popup]="true" [model]="menuItems()" appendTo="body" styleClass="vt-menu" />
+
+<div class="vcards">
+  @for (row of venues(); track row.id) {
+    <article class="vc__card">
+      <header class="vc__head">
+        <span class="vc__badge" [attr.data-type]="row.venueType" aria-hidden="true">
+          <i [class]="typeIcon(row.venueType)"></i>
+        </span>
+
+        <div class="vc__id">
+          <h2 class="vc__name">{{ row.name }}</h2>
+          <p class="vc__sub">
+            {{ row.building || '—' }}
+            @if (row.floor) {
+              <span aria-hidden="true">•</span>
+              {{ row.floor }}
+            }
+          </p>
+        </div>
+
+        <button
+          pButton
+          type="button"
+          class="vc__menu"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          icon="pi pi-ellipsis-v"
+          aria-haspopup="menu"
+          [attr.aria-label]="'common.actions' | translate"
+          [attr.title]="'common.actions' | translate"
+          (click)="openMenu($event, row)"
+        ></button>
+      </header>
+
+      <div class="vc__meta">
+        <p-tag
+          [value]="venueTypeKey(row.venueType) | translate"
+          [severity]="typeSeverity(row.venueType)"
+          [rounded]="true"
+        />
+
+        <span class="vc__cap">
+          <i class="pi pi-users" aria-hidden="true"></i>
+          <b>{{ row.capacity }}</b>
+          <span>{{ 'venues.seats' | translate }}</span>
         </span>
       </div>
+
+      <span class="vc__track" aria-hidden="true">
+        <span class="vc__fill" [style.inline-size.%]="capacityPercent(row)"></span>
+      </span>
+
       @if (hasLabInfo(row)) {
-        <div class="flex flex-wrap gap-1">
+        <div class="vc__eq">
           @if (row.labDetails!.computersCount != null) {
-            <span class="badge badge-soft badge-neutral"
-              >{{ 'venues.computers' | translate }}: {{ row.labDetails!.computersCount }}</span
-            >
+            <p-tag
+              [value]="row.labDetails!.computersCount + ''"
+              icon="pi pi-desktop"
+              severity="secondary"
+              [rounded]="true"
+            />
           }
           @if (row.labDetails!.hasProjector) {
-            <span class="badge badge-soft badge-neutral">{{ 'venues.projector' | translate }}</span>
+            <p-tag
+              [value]="'venues.projector' | translate"
+              icon="pi pi-video"
+              severity="secondary"
+              [rounded]="true"
+            />
           }
           @if (row.labDetails!.hasInternet) {
-            <span class="badge badge-soft badge-neutral">{{ 'venues.internet' | translate }}</span>
+            <p-tag
+              [value]="'venues.internet' | translate"
+              icon="pi pi-wifi"
+              severity="secondary"
+              [rounded]="true"
+            />
           }
         </div>
       }
-    </div>
-    <div class="m-card-actions" *appHasPermission="P.venuesUpdate">
-      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-        {{ 'common.edit' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.venuesDelete"
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
-      >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+
+      @if (row.labDetails?.notes; as notes) {
+        <p class="vc__notes">
+          <i class="pi pi-comment" aria-hidden="true"></i>
+          <span>{{ notes }}</span>
+        </p>
+      }
+    </article>
+  }
+</div>

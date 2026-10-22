@@ -1,0 +1,70 @@
+<div class="vs" [attr.aria-busy]="loading()">
+  @if (loading() && !stats()) {
+    @for (item of [1, 2, 3, 4]; track item) {
+      <p-skeleton height="5.25rem" borderRadius="0.75rem" />
+    }
+  } @else {
+    <div class="vs-stat" data-tone="primary">
+      <span class="vs-stat__top">
+        <span class="vs-stat__icon"><i class="pi pi-building" aria-hidden="true"></i></span>
+        <span class="vs-stat__label">{{ 'venues.stats.total' | translate }}</span>
+      </span>
+      <span class="vs-stat__value">{{ stats()?.total ?? 0 }}</span>
+      <span class="vs-stat__hint">{{ 'venues.stats.places' | translate }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="vs-stat"
+      data-tone="info"
+      [attr.data-active]="activeType() === VenueType.Lab"
+      [attr.aria-pressed]="activeType() === VenueType.Lab"
+      (click)="selectType.emit(VenueType.Lab)"
+    >
+      <span class="vs-stat__top">
+        <span class="vs-stat__icon"><i class="pi pi-desktop" aria-hidden="true"></i></span>
+        <span class="vs-stat__label">{{ 'venues.stats.labs' | translate }}</span>
+      </span>
+      <span class="vs-stat__value">{{ stats()?.labsCount ?? 0 }}</span>
+      <span class="vs-stat__hint">
+        {{ 'venues.stats.share' | translate: { percent: share(stats()?.labsCount ?? 0) } }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="vs-stat"
+      data-tone="warning"
+      [attr.data-active]="activeType() === VenueType.LectureHall"
+      [attr.aria-pressed]="activeType() === VenueType.LectureHall"
+      (click)="selectType.emit(VenueType.LectureHall)"
+    >
+      <span class="vs-stat__top">
+        <span class="vs-stat__icon"><i class="pi pi-building-columns" aria-hidden="true"></i></span>
+        <span class="vs-stat__label">{{ 'venues.stats.lectureHalls' | translate }}</span>
+      </span>
+      <span class="vs-stat__value">{{ stats()?.lectureHallsCount ?? 0 }}</span>
+      <span class="vs-stat__hint">
+        {{ 'venues.stats.share' | translate: { percent: share(stats()?.lectureHallsCount ?? 0) } }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="vs-stat"
+      data-tone="success"
+      [attr.data-active]="activeType() === VenueType.Classroom"
+      [attr.aria-pressed]="activeType() === VenueType.Classroom"
+      (click)="selectType.emit(VenueType.Classroom)"
+    >
+      <span class="vs-stat__top">
+        <span class="vs-stat__icon"><i class="pi pi-users" aria-hidden="true"></i></span>
+        <span class="vs-stat__label">{{ 'venues.stats.classrooms' | translate }}</span>
+      </span>
+      <span class="vs-stat__value">{{ stats()?.classroomsCount ?? 0 }}</span>
+      <span class="vs-stat__hint">
+        {{ 'venues.stats.share' | translate: { percent: share(stats()?.classroomsCount ?? 0) } }}
+      </span>
+    </button>
+  }
+</div>
