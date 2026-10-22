@@ -1,29 +1,40 @@
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { Avatar } from '@openng/optimus-ui/avatar';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Menu } from '@openng/optimus-ui/menu';
+import { Message } from '@openng/optimus-ui/message';
+import { Tag } from '@openng/optimus-ui/tag';
 import { AuthService } from '../../auth/auth.service';
 import { AuthStore } from '../../auth/auth.store';
 import { UserType } from '../../auth/user-type';
 import { DynamicValidatorMessage } from '../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { ModalComponent } from '../../../shared/modal/modal.component';
 import { userInitial } from '../../../shared/utils/user-display';
 
 @Component({
   selector: 'app-user-menu',
+
   imports: [
     TranslatePipe,
     FormField,
     FormRoot,
     DynamicValidatorMessage,
-    ModalComponent,
+    Avatar,
+    ButtonDirective,
+    Dialog,
+    InputText,
     Menu,
-    MenuContent,
-    MenuItem,
-    MenuTrigger,
+    Message,
+    Tag,
   ],
   templateUrl: './user-menu.component.html',
+  styleUrl: './user-menu.component.css',
 })
 export class UserMenuComponent {
   readonly store = inject(AuthStore);
@@ -31,11 +42,15 @@ export class UserMenuComponent {
   private readonly toast = inject(HotToastService);
   private readonly translate = inject(TranslateService);
 
+  /** Emits once the new language file is in place, so `instant` is safe. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly showPassword = signal(false);
   readonly saving = signal(false);
   readonly passwordError = signal<string | null>(null);
 
   readonly initials = computed(() => userInitial(this.store.user()?.name ?? '?'));
+
   readonly userTypeKey = computed(() => {
     switch (this.store.user()?.userType) {
       case UserType.Student:
@@ -47,6 +62,25 @@ export class UserMenuComponent {
       default:
         return null;
     }
+  });
+
+  /** Menu entries announce their intent; the menu closes itself first. */
+  readonly items = computed<MenuItem[]>(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('auth.changePassword.title'),
+        icon: 'pi pi-key',
+        command: () => this.openPassword(),
+      },
+      { separator: true },
+      {
+        label: this.translate.instant('nav.logout'),
+        icon: 'pi pi-sign-out',
+        styleClass: 'um-menu__danger',
+        command: () => this.logout(),
+      },
+    ];
   });
 
   private readonly passwordModel = signal({
@@ -76,18 +110,6 @@ export class UserMenuComponent {
     },
   );
 
-  /** Menu items report their `value`; the menu has already closed itself. */
-  protected pick(action: string) {
-    switch (action) {
-      case 'password':
-        this.openPassword();
-        break;
-      case 'logout':
-        this.logout();
-        break;
-    }
-  }
-
   openPassword() {
     this.passwordError.set(null);
     this.passwordModel.set({ currentPassword: '', newPassword: '', confirmPassword: '' });
@@ -98,6 +120,11 @@ export class UserMenuComponent {
     if (this.saving()) return;
     this.showPassword.set(false);
     this.passwordError.set(null);
+  }
+
+  /** The dialog asks to hide itself (X, Escape, mask) - same guard as the button. */
+  protected onPasswordVisible(visible: boolean) {
+    if (!visible) this.closePassword();
   }
 
   logout() {
