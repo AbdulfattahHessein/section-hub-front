@@ -7,6 +7,8 @@
     "dashboard": "Dashboard",
     "login": "Login",
     "logout": "Logout",
+    "mainMenu": "Main menu",
+    "openMenu": "Open menu",
     "groups": {
       "academic": "Academic affairs",
       "teaching": "Sections & teaching",
@@ -124,7 +126,8 @@
     "goUsers": "TAs, instructors and students"
   },
   "lang": {
-    "toggle": "عربي"
+    "toggle": "عربي",
+    "switch": "Switch language"
   },
   "theme": {
     "toggle": "Dark / light mode",

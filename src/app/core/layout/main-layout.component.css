@@ -1,0 +1,300 @@
+:host {
+  display: block;
+}
+
+/* ---------- shell tokens ----------
+   Everything below reads Optimus' semantic tokens, so the shell follows the
+   active preset (and its dark scheme) instead of hardcoding a palette. The
+   page sits one step off the surfaces: mixed toward the text colour it darkens
+   on light themes and lightens on dark ones, i.e. "content above the page"
+   reads the same in both. */
+.shell {
+  --shell-page: color-mix(in oklab, var(--p-content-background) 94%, var(--p-text-color));
+  --shell-surface: var(--p-content-background);
+  --shell-border: var(--p-content-border-color);
+  --shell-muted: var(--p-text-muted-color);
+  --shell-hover: var(--p-content-hover-background);
+  --shell-active-bg: color-mix(in oklab, var(--p-primary-color) 15%, transparent);
+  --shell-active-text: var(--p-primary-700);
+  --shell-aside-w: 17rem;
+
+  /* The aside is anchored logically, so "off screen" flips with the direction. */
+  --shell-aside-hidden: -100%;
+
+  display: flex;
+  min-block-size: 100dvh;
+  background: var(--shell-page);
+  color: var(--p-text-color);
+}
+
+/* Emerald 700 is the readable step on the light tint; on a dark surface the
+   preset's own primary already is. */
+.shell--dark {
+  --shell-active-text: var(--p-primary-color);
+}
+
+.shell--rtl {
+  --shell-aside-hidden: 100%;
+}
+
+/* ---------- sidebar: a phone drawer first ---------- */
+.shell__aside {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(var(--shell-aside-w), 86vw);
+  background: var(--shell-surface);
+  border-inline-end: 1px solid var(--shell-border);
+  translate: var(--shell-aside-hidden) 0;
+  transition: translate 0.22s ease;
+}
+
+.shell--nav-open .shell__aside {
+  translate: 0 0;
+}
+
+.shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(2 6 23 / 0.5);
+  backdrop-filter: blur(1px);
+}
+
+/* ---------- brand ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1rem 1rem 0.875rem;
+  border-block-end: 1px solid var(--shell-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  color: #fff;
+  background: linear-gradient(155deg, var(--p-primary-600), var(--p-primary-800));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.25;
+}
+
+.brand__name {
+  font-size: 0.84375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brand__tagline {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--shell-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- academic context ---------- */
+.context {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem;
+  padding: 0.625rem;
+  border-radius: 0.75rem;
+  background: var(--shell-page);
+}
+
+.context__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.context__label {
+  font-size: 0.65625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--shell-muted);
+}
+
+/* ---------- navigation ----------
+   The menu itself is Optimus' panel menu (model in the component); its skin
+   lives in styles.css next to the other overlay chrome, because the panel's
+   DOM is encapsulated by Optimus. */
+.nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.5rem;
+  padding-block-end: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* ---------- content column ---------- */
+.shell__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 100dvh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  block-size: 3.5rem;
+  padding-inline: 0.5rem;
+  background: color-mix(in oklab, var(--p-content-background) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-block-end: 1px solid var(--shell-border);
+}
+
+.topbar__heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.0625rem;
+  min-inline-size: 0;
+  line-height: 1.2;
+}
+
+.topbar__title {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The section the page belongs to: the header's second line. */
+.topbar__section {
+  display: none;
+  overflow: hidden;
+  color: var(--shell-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Academic filters live in the drawer on a phone, in the bar above.
+   (Their rules sit in styles.css with the select skin they rely on.) */
+
+.topbar__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+.topbar__btn {
+  flex: 0 0 auto;
+  block-size: 2.5rem;
+}
+
+.topbar__btn--icon {
+  inline-size: 2.5rem;
+  padding-inline: 0;
+}
+
+/* The bell and its count: the button clips its own overflow, so the badge
+   lives beside it, where the rounded corner cannot eat it. */
+.topbar__bell {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+/* The language button is a globe alone on a phone and names the target
+   language beside it once the bar has room. */
+.topbar__btn--text {
+  inline-size: 2.5rem;
+  padding-inline: 0;
+}
+
+/* Every tool stays in the bar at every width; only the language label waits
+   for room, so the title keeps its share of a phone's bar. */
+.topbar__label {
+  display: none;
+}
+
+/* The section line joins it as soon as the bar can carry two lines. */
+@media (min-width: 48rem) {
+  .topbar__btn--text {
+    inline-size: auto;
+    gap: 0.375rem;
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .topbar__label {
+    display: inline;
+  }
+
+  .topbar__section {
+    display: block;
+  }
+}
+
+/* ---------- from 64rem: the drawer becomes a persistent column ---------- */
+@media (min-width: 64rem) {
+  .context {
+    display: none;
+  }
+
+  /* In the bar the label sits beside its picker, not above it. */
+  .topbar__context .context__field {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .shell__aside {
+    position: sticky;
+    top: 0;
+    flex: 0 0 auto;
+    block-size: 100dvh;
+    inline-size: var(--shell-aside-w);
+    translate: none;
+    transition: none;
+  }
+
+  .shell__scrim,
+  .shell__burger {
+    display: none;
+  }
+
+  .topbar {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* The slide is decoration; users who ask for less motion get the drawer
+   instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .shell__aside {
+    transition: none;
+  }
+}

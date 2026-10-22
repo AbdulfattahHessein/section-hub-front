@@ -67,52 +67,39 @@ body {
 }
 
 @layer components {
-  /* ---------- app chrome (layout shell; components are DaisyUI) ---------- */
-  .app-shell {
-    @apply flex min-h-screen;
-  }
-  .sidebar {
-    @apply fixed inset-y-0 z-40 flex w-64 flex-col bg-base-100 text-base-content shadow-none transition-transform duration-200;
-    inset-inline-start: 0;
-    border-inline-end: 1px solid var(--color-base-300);
-  }
-  .sidebar-context {
-    @apply mx-3 mb-2 flex flex-col gap-2 rounded-xl bg-base-200 p-3 text-xs;
-  }
-  .sidebar-overlay {
-    @apply fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[1px] lg:hidden;
-  }
-  /* Closed on narrow screens: slide out past the edge it is anchored to. The
-     anchor is logical (inset-inline-start), so the offset has to flip with the
-     direction too — a physical `translate-x-full` pushes the English sidebar
-     back *into* the viewport instead of off it. */
-  [dir='ltr'] .sidebar.sidebar-closed {
-    translate: -100% 0;
-  }
-  [dir='rtl'] .sidebar.sidebar-closed {
-    translate: 100% 0;
-  }
-  .content-col {
-    @apply flex min-w-0 flex-1 flex-col;
-  }
-  @media (min-width: 1024px) {
-    .sidebar {
-      @apply sticky top-0 h-screen shrink-0;
-      translate: none !important;
-    }
-  }
-
+  /* Page rhythm is shared by every screen, so it already speaks Optimus: the
+     shell owns the chrome (main-layout.component.css), these own the content
+     column that pages render into. */
   .page-wrap {
-    @apply mx-auto w-full max-w-6xl px-4 py-6;
+    inline-size: 100%;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding: 1.25rem 1rem 2rem;
   }
   .page-head {
-    @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 1rem;
   }
   .page-title {
-    @apply text-xl font-extrabold tracking-tight text-base-content;
+    color: var(--p-text-color);
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
   .page-subtitle {
-    @apply mt-0.5 text-sm text-base-content/70;
+    margin-block-start: 0.125rem;
+    color: var(--p-text-muted-color);
+    font-size: 0.875rem;
+  }
+  @media (min-width: 64rem) {
+    .page-wrap {
+      padding: 2rem 2rem 2.5rem;
+    }
   }
 
   /* Retry buttons inside DaisyUI alerts (old pages render plain <button>) */
@@ -360,40 +347,6 @@ body {
   outline: none;
 }
 
-/* Unlayered: brand the DaisyUI menu active item (default is solid neutral).
-   Primary as text needs the readable step (the fill tone misses AA on the
-   item's own 12% tint). */
-.menu :where(li > .menu-active) {
-  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-  color: var(--tone-primary-text);
-  font-weight: 700;
-  box-shadow: none;
-}
-
-/* Unlayered: menu group headers are plain buttons — keep press state subtle
-   instead of DaisyUI's solid active fill. */
-.menu :where(li > button:active) {
-  background: color-mix(in oklab, var(--color-base-content) 8%, transparent);
-  color: inherit;
-}
-
-/* Unlayered: same for inner menu links while pressed (persistent selection
-   keeps coming from .menu-active above, this only softens the click flash). */
-.menu :where(li > a:active) {
-  background: color-mix(in oklab, var(--color-primary) 18%, transparent);
-  color: var(--tone-primary-text);
-}
-
-/* Unlayered: the accordion panel is a plain container, but DaisyUI treats every
-   `li > :not(ul, …)` as a menu row — grid layout, row padding, rounded corners
-   and a hover fill. That turned an open sidebar group into a grey card. */
-.menu :where(li > .menu-panel) {
-  display: block;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
 /* Unlayered: an open row-actions menu must escape the table's
    `overflow-x-auto` wrapper, otherwise a short table grows an inner
    scrollbar. Note: `overflow-y: visible` alone would compute to `auto`
@@ -442,4 +395,215 @@ body {
    instead of letting the invalid state paint it red. */
 .p-inputtext.p-invalid::placeholder {
   color: var(--p-form-field-placeholder-color, var(--p-text-muted-color));
+}
+
+/* ---------- shell navigation (Optimus panel menu) ----------
+   PanelMenu paints its own DOM, so the sidebar skin is global. The layout puts
+   the --shell-* custom properties on .shell and they inherit down here. */
+.shell-nav .p-panelmenu,
+.shell-nav .p-panelmenu-panel,
+.shell-nav .p-panelmenu-content,
+.shell-nav .p-panelmenu-content-container {
+  border: 0;
+  background: transparent;
+}
+
+.shell-nav .p-panelmenu-header-link,
+.shell-nav .p-panelmenu-item-link {
+  border-radius: 0.5rem;
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.shell-nav .p-panelmenu-header-link {
+  gap: 0.625rem;
+  padding: 0.625rem;
+  color: var(--p-text-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.shell-nav .p-panelmenu-header-label {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-nav .p-panelmenu-header-link:hover,
+.shell-nav .p-panelmenu-item-link:hover {
+  background: var(--shell-hover);
+}
+
+.shell-nav .p-panelmenu-header-icon,
+.shell-nav .p-panelmenu-item-icon {
+  flex: 0 0 auto;
+  color: var(--shell-muted);
+  font-size: 1rem;
+}
+
+.shell-nav .p-panelmenu-submenu-icon {
+  order: 3;
+  margin-inline-start: auto;
+  color: var(--shell-muted);
+  font-size: 0.75rem;
+}
+
+/* Optimus emits the chevron before the icon in the header markup; the shell
+   wants icon → label → chevron on both sides of the screen. */
+.shell-nav .p-panelmenu-header-icon {
+  order: 1;
+}
+
+.shell-nav .p-panelmenu-header-label {
+  order: 2;
+}
+
+.shell-nav .p-panelmenu-submenu {
+  padding: 0.125rem 0 0.25rem;
+}
+
+.shell-nav .p-panelmenu-item-link {
+  gap: 0.5rem;
+  min-block-size: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  padding-inline-start: 2.25rem;
+  color: var(--shell-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.shell-nav .p-panelmenu-item-link:hover {
+  color: var(--p-text-color);
+}
+
+/* RouterLinkActive stamps this on the link of the page you are on. */
+.shell-nav .p-panelmenu-item-link-active,
+.shell-nav .p-panelmenu-item-link-active:hover {
+  position: relative;
+  background: var(--shell-active-bg);
+  color: var(--shell-active-text);
+  font-weight: 700;
+}
+
+/* A hairline of the brand colour marks the current page even when the tinted
+   pill sits on a similar surface. */
+.shell-nav .p-panelmenu-item-link-active::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.4375rem;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--p-primary-color);
+}
+
+/* The group holding the current page names itself in the same colour. */
+.shell-nav .p-panelmenu-panel:has(.p-panelmenu-item-link-active) > .p-panelmenu-header .p-panelmenu-header-link,
+.shell-nav .p-panelmenu-panel:has(.p-panelmenu-item-link-active) > .p-panelmenu-header .p-panelmenu-header-icon {
+  color: var(--shell-active-text);
+}
+
+/* The phone drawer owns the screen while it is open. */
+@media (max-width: 63.999rem) {
+  body.shell-drawer-open {
+    overflow: hidden;
+  }
+}
+
+/* Touch screens: the drawer rows grow to a comfortable 44px. */
+@media (pointer: coarse) {
+  .shell-nav .p-panelmenu-header-link,
+  .shell-nav .p-panelmenu-item-link {
+    min-block-size: 2.75rem;
+  }
+}
+
+/* The academic context picker spans the drawer and stays touch sized; only on
+   a wide screen (where it is a persistent rail) it turns into a compact field. */
+.context .p-select {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+}
+
+.context .p-select-label {
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+}
+
+/* The archived-year notice wraps Optimus' message, which styles itself. */
+.shell__notice {
+  display: block;
+  margin-block-end: 1rem;
+}
+
+/* The unread count hangs off the bell's shoulder, beside the button: the
+   button clips its own overflow, so a badge inside it loses the corner that
+   the rounded edge cuts away. */
+.topbar__badge {
+  position: absolute;
+  top: -0.125rem;
+  inset-inline-end: 0.125rem;
+  pointer-events: none;
+}
+
+/* In the top bar the filters are compact, labelled inline, and never shrink
+   below a readable width. The bar itself only appears once there is room. */
+.topbar__context {
+  display: none;
+}
+
+.topbar__context .p-select {
+  inline-size: 8.5rem;
+}
+
+.topbar__context .context__field--wide .p-select {
+  inline-size: 11rem;
+}
+
+.topbar__context .p-select-label {
+  padding-block: 0.3125rem;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 64rem) {
+  .topbar__context {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline-end: 0.75rem;
+    border-inline-end: 1px solid var(--shell-border);
+  }
+
+  .topbar__context .context__label {
+    white-space: nowrap;
+  }
+}
+
+/* Between 64rem and 80rem the bar is tight: the filters drop their inline
+   labels, the values and the aria-labels still say what they are. */
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .topbar__context .context__label {
+    display: none;
+  }
+}
+
+/* ---------- shell overlays ----------
+   The account menu is rendered by Optimus into <body>, outside the layout
+   component's encapsulation, so the shell-specific bits live here. */
+.p-menu.um-menu {
+  min-inline-size: 15rem;
+  padding-block: 0.25rem;
+}
+
+.um-menu .um-menu__danger .p-menu-item-link,
+.um-menu .um-menu__danger .p-menu-item-icon {
+  color: var(--p-red-500);
+}
+
+.um-menu .um-menu__danger .p-menu-item-link:hover {
+  background: color-mix(in oklab, var(--p-red-500) 12%, transparent);
 }

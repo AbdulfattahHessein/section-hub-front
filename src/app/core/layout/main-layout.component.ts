@@ -1,25 +1,37 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
-  AccordionContent,
-  AccordionGroup,
-  AccordionPanel,
-  AccordionTrigger,
-} from '@angular/aria/accordion';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { Badge } from '@openng/optimus-ui/badge';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Message } from '@openng/optimus-ui/message';
+import { PanelMenu } from '@openng/optimus-ui/panelmenu';
+import { Select } from '@openng/optimus-ui/select';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { filter, map, startWith } from 'rxjs';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationsLiveService } from '../notifications/notifications-live.service';
 import { AcademicContextService } from '../academic/academic-context.service';
 import { AuthStore } from '../auth/auth.store';
-import { HasPermissionDirective } from '../auth/has-permission.directive';
 import { AppPermissions } from '../auth/permissions';
 import { LanguageService } from '../i18n/language.service';
-import { SelectComponent } from '../../shared/select/select.component';
 import { ThemeService } from '../theme/theme.service';
 import { UserMenuComponent } from './user-menu/user-menu.component';
 import { academicYearSelectOption, termSelectOption } from '../../shared/utils/academic-options';
 
-interface NavItem {
+interface NavLink {
   labelKey: string;
   route: string;
   perm: string;
@@ -27,28 +39,40 @@ interface NavItem {
 }
 
 interface NavGroup {
-  key: string;
   titleKey: string;
-  items: NavItem[];
+  icon: string;
+  items: NavLink[];
 }
 
+interface ShellOption {
+  value: string;
+  label: string;
+}
+
+/** Everything the shell needs; the nav itself is an Optimus panel menu. */
 @Component({
   selector: 'app-main-layout',
 
   imports: [
     RouterOutlet,
     RouterLink,
-    RouterLinkActive,
+    FormsModule,
+    NgTemplateOutlet,
     TranslatePipe,
-    HasPermissionDirective,
-    SelectComponent,
+    Select,
+    PanelMenu,
+    Badge,
+    ButtonDirective,
+    Message,
+    Tooltip,
     UserMenuComponent,
-    AccordionGroup,
-    AccordionPanel,
-    AccordionTrigger,
-    AccordionContent,
   ],
   templateUrl: './main-layout.component.html',
+  styleUrl: './main-layout.component.css',
+  host: {
+    // Escape is the expected way out of the phone drawer.
+    '(document:keydown.escape)': 'closeSidebar()',
+  },
 })
 export class MainLayoutComponent {
   readonly store = inject(AuthStore);
@@ -60,10 +84,29 @@ export class MainLayoutComponent {
   readonly P = AppPermissions;
   readonly sidebarOpen = signal(false);
 
-  readonly navGroups: NavGroup[] = [
+  private readonly burger = viewChild<ElementRef<HTMLButtonElement>>('burger');
+  private readonly aside = viewChild<ElementRef<HTMLElement>>('aside');
+
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Emits once the new language file is in place, so `instant` is safe. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.router.url),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  private readonly navGroups: NavGroup[] = [
     {
-      key: 'academic',
       titleKey: 'nav.groups.academic',
+      icon: 'pi pi-calendar',
       items: [
         { labelKey: 'academic.years', route: '/academic/years', perm: AppPermissions.yearsView },
         { labelKey: 'academic.terms', route: '/academic/terms', perm: AppPermissions.termsView },
@@ -80,8 +123,8 @@ export class MainLayoutComponent {
       ],
     },
     {
-      key: 'teaching',
       titleKey: 'nav.groups.teaching',
+      icon: 'pi pi-book',
       items: [
         {
           labelKey: 'sections.title',
@@ -110,8 +153,8 @@ export class MainLayoutComponent {
       ],
     },
     {
-      key: 'people',
       titleKey: 'nav.groups.people',
+      icon: 'pi pi-users',
       items: [
         { labelKey: 'users.title', route: '/users', perm: AppPermissions.usersView },
         { labelKey: 'roles.title', route: '/roles', perm: AppPermissions.rolesView, exact: true },
@@ -124,52 +167,148 @@ export class MainLayoutComponent {
     },
   ];
 
-  readonly openGroups = signal<Record<string, boolean>>(this.loadGroups());
+  /** PanelMenu model: translated, permission-filtered, open by default. */
+  readonly navModel = computed<MenuItem[]>(() => {
+    this.langChanged();
+
+    const link = (item: NavLink): MenuItem => ({
+      label: this.translate.instant(item.labelKey),
+      routerLink: item.route,
+      routerLinkActiveOptions: { exact: !!item.exact },
+      visible: this.store.has(item.perm),
+    });
+
+    const groups = this.navGroups
+      .filter((group) => group.items.some((item) => this.store.has(item.perm)))
+      .map((group) => ({
+        label: this.translate.instant(group.titleKey),
+        icon: group.icon,
+        expanded: true,
+        items: group.items.map(link),
+      }));
+
+    return [
+      {
+        label: this.translate.instant('nav.dashboard'),
+        icon: 'pi pi-home',
+        routerLink: '/',
+        routerLinkActiveOptions: { exact: true },
+      },
+      ...groups,
+      ...(this.store.has(AppPermissions.venuesView)
+        ? [
+            {
+              label: this.translate.instant('venues.title'),
+              icon: 'pi pi-building',
+              routerLink: '/venues',
+            },
+          ]
+        : []),
+    ];
+  });
+
+  /** Translated year options for the sidebar context picker. */
+  readonly yearOptions = computed<ShellOption[]>(() => {
+    this.langChanged();
+    return this.academic.years().map((year) => {
+      const option = academicYearSelectOption(year);
+      return {
+        value: option.value,
+        label: option.labelKey
+          ? this.translate.instant(option.labelKey, option.labelParams)
+          : option.label,
+      };
+    });
+  });
+
+  /** Translated term options for the sidebar context picker. */
+  readonly termOptions = computed<ShellOption[]>(() => {
+    this.langChanged();
+    return this.academic.yearTerms().map((term) => {
+      const option = termSelectOption(term);
+      return {
+        value: option.value,
+        label: option.labelKey
+          ? this.translate.instant(option.labelKey, option.labelParams)
+          : option.label,
+      };
+    });
+  });
+
+  /** Header title: the longest nav route the current url belongs to. */
+  readonly currentTitle = computed(() => this.currentMatch()?.labelKey ?? 'app.name');
+
+  /** Header kicker: the nav group that route belongs to, when it has one. */
+  readonly currentGroupKey = computed(() => this.currentMatch()?.group ?? null);
+
+  /** The bell's name carries the count that the badge shows visually. */
+  readonly bellLabel = computed(() => {
+    this.langChanged();
+    const label = this.translate.instant('notifications.title');
+    const count = this.notifications.unreadCount();
+    return count > 0 ? `${label} (${count})` : label;
+  });
+
+  /** The route the header is describing, with its section. */
+  private readonly currentMatch = computed(() => {
+    const url = this.url().split(/[?#]/)[0];
+    const siblings = this.navGroups.flatMap((group) =>
+      group.items.map((item) => ({ ...item, group: group.titleKey })),
+    );
+    const candidates: { labelKey: string; route: string; group?: string }[] = [
+      ...siblings,
+      // Reached from a page rather than the nav, still worth naming.
+      { labelKey: 'attendance.title', route: '/attendance' },
+      { labelKey: 'profile.title', route: '/students' },
+      { labelKey: 'notifications.title', route: '/notifications' },
+      { labelKey: 'venues.title', route: '/venues' },
+      { labelKey: 'nav.dashboard', route: '/' },
+    ].sort((a, b) => b.route.length - a.route.length);
+
+    return (
+      candidates.find(
+        (entry) => url === entry.route || url.startsWith(`${entry.route}/`),
+      ) ?? null
+    );
+  });
 
   constructor() {
     this.academic.init();
     this.notifications.refreshUnread();
 
-    // Push notifications land live over SignalR; stopped on destroy (logout).
+    // Live push notifications; stopped on destroy (logout).
     this.notificationsLive.start();
-    inject(DestroyRef).onDestroy(() => this.notificationsLive.stop());
+    this.destroyRef.onDestroy(() => this.notificationsLive.stop());
+
+    // A navigation from the drawer should not leave the drawer open.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.closeSidebar());
+
+    // The drawer behaves like a modal sheet: the page behind it must not
+    // scroll, keyboard users land inside it, and leaving it returns focus to
+    // the button that opened it.
+    let wasOpen = false;
+    effect(() => {
+      const open = this.sidebarOpen();
+      if (open === wasOpen) return;
+      wasOpen = open;
+      document.body.classList.toggle('shell-drawer-open', open);
+      queueMicrotask(() => {
+        if (open) {
+          this.aside()?.nativeElement.querySelector<HTMLElement>('a, button')?.focus();
+        } else {
+          this.burger()?.nativeElement.focus();
+        }
+      });
+    });
   }
-
-  readonly yearOptions = computed(() => this.academic.years().map(academicYearSelectOption));
-
-  readonly termOptions = computed(() => this.academic.yearTerms().map(termSelectOption));
 
   toggleSidebar() {
-    this.sidebarOpen.update((v) => !v);
-  }
-
-  groupVisible(group: NavGroup) {
-    return group.items.some((i) => this.store.has(i.perm));
-  }
-
-  isGroupOpen(key: string) {
-    return this.openGroups()[key] ?? true;
-  }
-
-  /** Reports the group's new state; each group remembers itself in storage. */
-  setGroupOpen(key: string, open: boolean) {
-    const next = { ...this.openGroups(), [key]: open };
-    this.openGroups.set(next);
-    try {
-      localStorage.setItem('sectionhub.navGroups', JSON.stringify(next));
-    } catch {
-      /* storage unavailable */
-    }
-  }
-
-  private loadGroups(): Record<string, boolean> {
-    try {
-      const raw = localStorage.getItem('sectionhub.navGroups');
-      if (raw) return JSON.parse(raw) as Record<string, boolean>;
-    } catch {
-      /* fall through to defaults */
-    }
-    return {};
+    this.sidebarOpen.update((open) => !open);
   }
 
   closeSidebar() {
