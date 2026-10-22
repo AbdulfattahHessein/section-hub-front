@@ -1,6 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, email, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Message } from '@openng/optimus-ui/message';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ThemeService } from '../../../core/theme/theme.service';
@@ -19,6 +22,9 @@ interface LoginFormModel {
     FormRoot,
     TranslatePipe,
     DynamicValidatorMessage,
+    ButtonDirective,
+    InputText,
+    Message,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',

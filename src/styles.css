@@ -420,3 +420,26 @@ body {
 .m-card-actions .btn-ghost.btn-sm {
   border-color: var(--color-base-300);
 }
+
+/* ---------- Optimus x signal forms ----------
+   `[formField]` mirrors the validators onto the native control (a required
+   field gets the `required` attribute), so Optimus paints every empty required
+   field as invalid right away. DynamicValidatorMessage is the one place that
+   decides when an error is shown, and it stamps `data-error-visible` on the
+   control, so the red frame follows the message instead of the raw validity. */
+.p-inputtext.p-invalid:not([data-error-visible]):not(:focus) {
+  border-color: var(--p-form-field-border-color);
+}
+
+/* Once the message is due, the frame keeps saying "error" while the user is
+   typing in it; the preset's focus ring would otherwise repaint it green and
+   the only remaining signal would be the text below. */
+.p-inputtext.p-invalid[data-error-visible]:focus {
+  border-color: var(--p-form-field-invalid-border-color);
+}
+
+/* The placeholder is a hint, never a value: keep it muted in every state
+   instead of letting the invalid state paint it red. */
+.p-inputtext.p-invalid::placeholder {
+  color: var(--p-form-field-placeholder-color, var(--p-text-muted-color));
+}

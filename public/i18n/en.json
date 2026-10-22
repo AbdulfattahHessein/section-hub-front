@@ -16,6 +16,9 @@
   "auth": {
     "title": "Login",
     "subtitle": "Sign in with your university email",
+    "heroSchedule": "Sections and labs in one timetable",
+    "heroAttendance": "Attendance for every session",
+    "heroGrades": "Grades and academic reports",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",

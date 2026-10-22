@@ -13,6 +13,14 @@ import { InputErrorComponent } from './input-error/input-error.component';
 
 @Directive({
   selector: '[formField]:not([withoutValidationErrors])',
+  host: {
+    // `[formField]` mirrors the validators onto the native control (`required`,
+    // `email`, ...), so a third-party control (Optimus, Material...) may paint
+    // itself invalid on the first render. This flag exposes the matcher's
+    // verdict on the host, letting the theme keep the frame neutral until the
+    // message is actually due (see styles.css).
+    '[attr.data-error-visible]': 'isErrorVisible() ? "" : null',
+  },
 })
 export class DynamicValidatorMessage {
   container = input(inject(ViewContainerRef));
