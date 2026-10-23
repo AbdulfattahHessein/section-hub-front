@@ -1,7 +1,7 @@
 <p-table [value]="permissions()" dataKey="id" [stripedRows]="true" class="dt">
   <ng-template pTemplate="header">
     <tr>
-      <th scope="col">{{ 'roles.displayName' | translate }}</th>
+      <th scope="col" class="min-w-40 whitespace-nowrap">{{ 'roles.displayName' | translate }}</th>
       <th scope="col">{{ 'roles.codeName' | translate }}</th>
       <th scope="col" class="hidden md:table-cell">{{ 'roles.resource' | translate }}</th>
       <th scope="col" class="hidden sm:table-cell">{{ 'roles.action' | translate }}</th>
@@ -13,7 +13,7 @@
 
   <ng-template pTemplate="body" let-row>
     <tr>
-      <td>
+      <td class="min-w-40 whitespace-nowrap">
         <span class="text-sm font-semibold leading-[1.3] text-color">{{ row.displayName }}</span>
       </td>
 
