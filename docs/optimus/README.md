@@ -59,7 +59,30 @@ structure, radii and spacing stay Aura's, so Optimus' own CSS keeps working.
   zebra stripes.
 
 Do not fork a component's structure here; if a fix is really page-specific,
-put it in that page's template (Tailwind) or in `styles.css` (library DOM).
+put it in its page's template (Tailwind) or in `styles.css` (library DOM).
+
+### Contrast budget
+
+The preset is checked in both themes with WCAG 2 and APCA (Lc). Text roles
+target AA comfortably; APCA above 60 is the floor for large or bold UI labels,
+75+ for body copy.
+
+| Pair                          | Light             | Dark               |
+| ----------------------------- | ----------------- | ------------------ |
+| Body text                     | 16.1:1 · Lc 103   | 11.9:1 · Lc 90     |
+| Muted text                    | 10.5:1 · Lc 94    | 7.9:1 · Lc 65      |
+| Primary (links, accents)      | 4.5:1 · Lc 71     | 6.8:1 · Lc 57      |
+| View-switch label             | 9.4:1 · Lc 87     | 6.9:1 · Lc 63      |
+| Selected view-switch segment  | 16.1:1 · Lc 103   | 5.0:1 · Lc 72      |
+
+Known trade-off: the dark brand blue (`primary.300`) stays at Lc 57 — above AA
+and fine for the short 12px labels it is used on, but below APCA's 75 for long
+body copy. Do not use it for paragraphs.
+
+The primary ramp is Google's blue, anchored at `#1a73e8` (L 57.4, C 0.195,
+H 257.9 in OKLCH). Its 500 → 600 → 700 steps are evenly spaced (ΔL 0.054,
+0.052), so hover and active states stay perceptually consistent; the 400 → 500
+step is the widest, which is why `primary.400` is not used as text.
 
 ## Shared table chrome
 

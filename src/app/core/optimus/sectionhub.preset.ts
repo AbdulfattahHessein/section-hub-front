@@ -128,8 +128,12 @@ export const SectionHubPreset = definePreset(Aura, {
         text: {
           color: surfaceDark[0],
           hoverColor: '#ffffff',
-          mutedColor: surfaceDark[400],
-          hoverMutedColor: surfaceDark[300],
+          // Aura's muted is surface.400 (#9aa0a6): 5.4:1 WCAG but only Lc 47
+          // APCA on the #292a2d panel, which is weak for 11–12px labels.
+          // surface.300 keeps the muted role distinct from body text while
+          // reaching ~Lc 59.
+          mutedColor: surfaceDark[300],
+          hoverMutedColor: surfaceDark[200],
         },
         content: {
           background: surfaceDark[900],
