@@ -1,50 +1,44 @@
-<table class="table min-w-160">
-  <thead>
+<p-table [value]="roles()" dataKey="id" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'roles.name' | translate }}</th>
-      <th>{{ 'roles.description' | translate }}</th>
-      <th>{{ 'roles.users' | translate }}</th>
-      <th>{{ 'roles.permissions' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th scope="col">{{ 'roles.name' | translate }}</th>
+      <th scope="col" class="hidden md:table-cell">{{ 'roles.description' | translate }}</th>
+      <th scope="col">{{ 'roles.users' | translate }}</th>
+      <th scope="col">{{ 'roles.permissions' | translate }}</th>
+      <th scope="col" class="w-12 text-center">
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of roles(); track row.id) {
-      <tr>
-        <td class="font-medium" dir="ltr">{{ row.name }}</td>
-        <td>{{ row.description ?? '—' }}</td>
-        <td>
-          <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
-        </td>
-        <td>
-          <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
-        </td>
-        <td>
-          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.rolesUpdate">
-            <button type="button" (click)="permissions.emit(row)" class="btn btn-primary btn-sm">
-              {{ 'roles.permissions' | translate }}
-            </button>
-            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.rolesDelete"
-              type="button"
-              (click)="confirmDelete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td>
+        <span class="text-sm font-semibold leading-[1.3] text-color" dir="ltr">
+          {{ row.name }}
+        </span>
+      </td>
+
+      <td class="hidden md:table-cell">
+        <span class="text-xs text-muted-color">{{ row.description ?? '—' }}</span>
+      </td>
+
+      <td>
+        <p-tag [value]="row.usersCount.toString()" severity="secondary" [rounded]="true" />
+      </td>
+
+      <td>
+        <p-tag [value]="row.permissionsCount.toString()" severity="info" [rounded]="true" />
+      </td>
+
+      <td class="w-12 text-center">
+        <app-role-actions-menu
+          [role]="row"
+          (permissions)="permissions.emit(row)"
+          (edit)="edit.emit(row)"
+          (delete)="delete.emit(row)"
+        />
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,22 +1,40 @@
-<div class="mb-4 grid gap-2 sm:grid-cols-3">
-  <input
-    [attr.aria-label]="'common.search' | translate"
-    type="search"
-    [value]="search()"
-    (input)="search.set($any($event.target).value)"
-    [placeholder]="'common.search' | translate"
-    class="input w-full"
-  />
-  <app-select
+<div class="grid gap-2 sm:grid-cols-3">
+  <p-iconfield>
+    <p-inputicon class="pi pi-search" />
+    <input
+      pInputText
+      type="search"
+      class="w-full"
+      [value]="search()"
+      (input.debounce)="search.set($any($event.target).value)"
+      [placeholder]="'common.search' | translate"
+      [attr.aria-label]="'common.search' | translate"
+    />
+  </p-iconfield>
+
+  <p-select
+    class="w-full"
     [options]="resourceOptions()"
-    [multiple]="false"
-    [(value)]="filterResource"
+    optionLabel="label"
+    optionValue="value"
+    [showClear]="true"
     [placeholder]="'roles.allResources' | translate"
+    [ariaLabel]="'roles.resource' | translate"
+    [ngModel]="filterResource()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="filterResource.set($event)"
   />
-  <app-select
-    [options]="actionOptions"
-    [multiple]="false"
-    [(value)]="filterAction"
+
+  <p-select
+    class="w-full"
+    [options]="actionOptions()"
+    optionLabel="label"
+    optionValue="value"
+    [showClear]="true"
     [placeholder]="'roles.allActions' | translate"
+    [ariaLabel]="'roles.action' | translate"
+    [ngModel]="filterAction()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="filterAction.set($event)"
   />
 </div>

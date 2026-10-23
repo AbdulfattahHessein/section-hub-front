@@ -131,6 +131,12 @@ outlined-button border colour, and the active segment marked by a 14% primary
 tint with a primary icon. It sits in the toolbar next to the outlined import
 button and shares its height.
 
+The shared `app-view-switch` also uses it: `[allowEmpty]="true"` keeps the
+click-the-active-icon-again gesture, which clears the selection and returns the
+page to its responsive `auto` mode (`[data-view="auto"]`). Pages that own the
+override directly (users, venues, roles, permissions) bind `viewOverride`
+instead and never render an empty state.
+
 ### Page shell
 
 Each screen renders **one** card on the shell's grey page background:
@@ -164,6 +170,12 @@ from `sm`, so the strip is a single row on tablets. Keep the share text hidden
 under `xl`; drop tiles that repeat a filter (users shows total + one tile per
 role, venues total + one per type; neither lists active/inactive). The users and
 venues strips share the exact same markup so both pages read as one system.
+
+Permissions keeps six tiles (total + the four CRUD actions + other) at
+`grid-cols-2 sm:grid-cols-3 xl:grid-cols-6`; the action tiles are `button`s with
+`aria-pressed`, toggling the matching action filter. Only the total tile is
+static. The roles/permissions lists are returned whole by the API, so both pages
+slice them in the browser and share `.dt-paginator` for paging.
 
 ## Tailwind
 

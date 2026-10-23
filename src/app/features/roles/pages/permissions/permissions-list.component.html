@@ -1,103 +1,275 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'roles.permissionsTitle' | translate }}</h1>
-      <p class="page-subtitle">{{ 'roles.permissionsHint' | translate }}</p>
-    </div>
-    <app-view-switch [(mode)]="view" />
+<section
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+>
+  <h1 class="sr-only">{{ 'roles.permissionsTitle' | translate }}</h1>
+
+  <div [attr.aria-busy]="statsLoading()">
+    @if (statsLoading() && !stats()) {
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <p-skeleton height="3.25rem" borderRadius="0.375rem" />
+        }
+      </div>
+    } @else {
+      @let s = stats();
+      @let tile =
+        'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
+      @let tileButton =
+        tile +
+        ' cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_5%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone) aria-pressed:border-(--tone) aria-pressed:bg-[color-mix(in_oklab,var(--tone)_10%,var(--p-content-background))]';
+      @let icon =
+        'hidden size-6 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-[0.6875rem] text-(--tone) sm:grid';
+      @let body = 'flex min-w-0 flex-col gap-px';
+      @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
+      @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
+      @let shareBox = 'ms-auto hidden shrink-0 flex-col items-end xl:flex';
+      @let shareValue = 'text-xs leading-[1.3] font-semibold tabular-nums text-color';
+      @let shareLabel = 'text-xs leading-[1.3] text-muted-color';
+
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+        <div [class]="tile" style="--tone: var(--p-primary-color)">
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-key"></i></span>
+          <span [class]="body">
+            <span [class]="label">{{ 'roles.stats.total' | translate }}</span>
+            <span [class]="value">{{ s?.total ?? 0 }}</span>
+          </span>
+          <span class="ms-auto hidden shrink-0 items-center xl:flex">
+            <span [class]="shareLabel">{{ 'roles.stats.items' | translate }}</span>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          [class]="tileButton"
+          style="--tone: var(--tone-blue)"
+          [attr.aria-pressed]="filterAction() === 'view'"
+          (click)="toggleActionFilter('view')"
+        >
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-eye"></i></span>
+          <span [class]="body">
+            <span [class]="label">{{ 'roles.stats.view' | translate }}</span>
+            <span [class]="value">{{ s?.viewCount ?? 0 }}</span>
+          </span>
+          <span [class]="shareBox">
+            <span [class]="shareValue">{{ share(s?.viewCount ?? 0) }}</span>
+            <span [class]="shareLabel">{{ 'roles.stats.ofTotal' | translate }}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          [class]="tileButton"
+          style="--tone: var(--tone-green)"
+          [attr.aria-pressed]="filterAction() === 'create'"
+          (click)="toggleActionFilter('create')"
+        >
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-plus-circle"></i></span>
+          <span [class]="body">
+            <span [class]="label">{{ 'roles.stats.create' | translate }}</span>
+            <span [class]="value">{{ s?.createCount ?? 0 }}</span>
+          </span>
+          <span [class]="shareBox">
+            <span [class]="shareValue">{{ share(s?.createCount ?? 0) }}</span>
+            <span [class]="shareLabel">{{ 'roles.stats.ofTotal' | translate }}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          [class]="tileButton"
+          style="--tone: var(--tone-amber)"
+          [attr.aria-pressed]="filterAction() === 'update'"
+          (click)="toggleActionFilter('update')"
+        >
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-pencil"></i></span>
+          <span [class]="body">
+            <span [class]="label">{{ 'roles.stats.update' | translate }}</span>
+            <span [class]="value">{{ s?.updateCount ?? 0 }}</span>
+          </span>
+          <span [class]="shareBox">
+            <span [class]="shareValue">{{ share(s?.updateCount ?? 0) }}</span>
+            <span [class]="shareLabel">{{ 'roles.stats.ofTotal' | translate }}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          [class]="tileButton"
+          style="--tone: var(--p-red-500)"
+          [attr.aria-pressed]="filterAction() === 'delete'"
+          (click)="toggleActionFilter('delete')"
+        >
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-trash"></i></span>
+          <span [class]="body">
+            <span [class]="label">{{ 'roles.stats.delete' | translate }}</span>
+            <span [class]="value">{{ s?.deleteCount ?? 0 }}</span>
+          </span>
+          <span [class]="shareBox">
+            <span [class]="shareValue">{{ share(s?.deleteCount ?? 0) }}</span>
+            <span [class]="shareLabel">{{ 'roles.stats.ofTotal' | translate }}</span>
+          </span>
+        </button>
+
+        <div [class]="tile" style="--tone: var(--p-text-color)">
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-ellipsis-h"></i></span>
+          <span [class]="body">
+            <span [class]="label">{{ 'roles.stats.other' | translate }}</span>
+            <span [class]="value">{{ s?.otherCount ?? 0 }}</span>
+          </span>
+          <span [class]="shareBox">
+            <span [class]="shareValue">{{ share(s?.otherCount ?? 0) }}</span>
+            <span [class]="shareLabel">{{ 'roles.stats.ofTotal' | translate }}</span>
+          </span>
+        </div>
+      </div>
+    }
   </div>
 
-  <app-permission-filters
-    [(search)]="search"
-    [(filterResource)]="filterResource"
-    [(filterAction)]="filterAction"
-    [resources]="resources()"
-  />
+  <div class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-stretch gap-1.5 xl:flex-nowrap">
+      <app-permission-filters
+        class="min-w-0 basis-full xl:flex-1"
+        [(search)]="search"
+        [(filterResource)]="filterResource"
+        [(filterAction)]="filterAction"
+        [resources]="resources()"
+      />
 
-  @if (statsLoading()) {
-    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
-        <div class="skeleton h-19 rounded-box"></div>
+      <div class="flex flex-wrap items-stretch gap-1.5 xl:shrink-0">
+        <p-selectbutton
+          class="view-switch"
+          [options]="viewOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="false"
+          [ariaLabel]="'view.mode' | translate"
+          [ngModel]="view()"
+          (ngModelChange)="viewOverride.set($event)"
+        >
+          <ng-template #item let-item>
+            <i
+              [class]="item.icon"
+              [pTooltip]="item.label"
+              tooltipPosition="bottom"
+              aria-hidden="true"
+            ></i>
+            <span class="sr-only">{{ item.label }}</span>
+          </ng-template>
+        </p-selectbutton>
+      </div>
+    </div>
+
+    @if (filtersActive()) {
+      <div class="flex flex-wrap items-center gap-1.5">
+        @if (search().trim(); as term) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: term }"
+            (click)="search.set('')"
+          >
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <span>{{ term }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (resourceFilterKey(); as key) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
+            (click)="filterResource.set(null)"
+          >
+            <i class="pi pi-box" aria-hidden="true"></i>
+            <span>{{ key | translate }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (actionFilterKey(); as key) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
+            (click)="filterAction.set(null)"
+          >
+            <i class="pi pi-bolt" aria-hidden="true"></i>
+            <span>{{ key | translate }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        <button
+          type="button"
+          class="ms-0.5 rounded px-1 text-xs font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
+          (click)="clearFilters()"
+        >
+          {{ 'roles.clearFilters' | translate }}
+        </button>
+      </div>
+    }
+
+    @if (loading() && items().length === 0) {
+      <div class="flex flex-col gap-2">
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <p-skeleton height="3.25rem" borderRadius="0.5rem" />
+        }
+      </div>
+    } @else if (items().length === 0) {
+      <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+        <span
+          class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+          aria-hidden="true"
+        >
+          <i class="pi" [class.pi-search]="filtersActive()" [class.pi-inbox]="!filtersActive()"></i>
+        </span>
+
+        @if (filtersActive()) {
+          <h2 class="m-0 text-sm font-semibold text-color">
+            {{ 'roles.permissionsNoMatchTitle' | translate }}
+          </h2>
+          <p class="m-0 text-xs text-muted-color">
+            {{ 'roles.permissionsNoMatchHint' | translate }}
+          </p>
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-filter-slash"
+            [label]="'roles.clearFilters' | translate"
+            (click)="clearFilters()"
+          ></button>
+        } @else {
+          <h2 class="m-0 text-sm font-semibold text-color">
+            {{ 'roles.permissionsEmptyTitle' | translate }}
+          </h2>
+          <p class="m-0 text-xs text-muted-color">
+            {{ 'roles.permissionsEmptyHint' | translate }}
+          </p>
+        }
+      </div>
+    } @else {
+      @if (view() === 'table') {
+        <app-permission-table [permissions]="pagedItems()" (edit)="openEdit($event)" />
+      } @else {
+        <app-permission-cards [permissions]="pagedItems()" (edit)="openEdit($event)" />
       }
-    </div>
-  } @else if (stats()) {
-    @let s = stats()!;
-    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      <app-stat-card
-        [labelKey]="'roles.stats.total'"
-        [value]="s.total"
-        tone="primary"
-        [hintKey]="'roles.stats.items'"
-      />
-      <app-stat-card
-        [labelKey]="'roles.stats.view'"
-        [value]="s.viewCount"
-        tone="accent"
-        [hintKey]="'roles.stats.share'"
-        [hintParams]="{ percent: share(s.viewCount) }"
-        [interactive]="true"
-        [active]="filterAction() === 'view'"
-        (select)="toggleActionFilter('view')"
-      />
-      <app-stat-card
-        [labelKey]="'roles.stats.create'"
-        [value]="s.createCount"
-        tone="success"
-        [hintKey]="'roles.stats.share'"
-        [hintParams]="{ percent: share(s.createCount) }"
-        [interactive]="true"
-        [active]="filterAction() === 'create'"
-        (select)="toggleActionFilter('create')"
-      />
-      <app-stat-card
-        [labelKey]="'roles.stats.update'"
-        [value]="s.updateCount"
-        tone="warning"
-        [hintKey]="'roles.stats.share'"
-        [hintParams]="{ percent: share(s.updateCount) }"
-        [interactive]="true"
-        [active]="filterAction() === 'update'"
-        (select)="toggleActionFilter('update')"
-      />
-      <app-stat-card
-        [labelKey]="'roles.stats.delete'"
-        [value]="s.deleteCount"
-        tone="error"
-        [hintKey]="'roles.stats.share'"
-        [hintParams]="{ percent: share(s.deleteCount) }"
-        [interactive]="true"
-        [active]="filterAction() === 'delete'"
-        (select)="toggleActionFilter('delete')"
-      />
-      <app-stat-card
-        [labelKey]="'roles.stats.other'"
-        [value]="s.otherCount"
-        tone="neutral"
-        [hintKey]="'roles.stats.share'"
-        [hintParams]="{ percent: share(s.otherCount) }"
-      />
-    </div>
-  }
 
-  @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-      <span class="loading loading-spinner loading-sm"></span
-      ><span>{{ 'common.loading' | translate }}</span>
-    </p>
-  } @else if (items().length === 0) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'common.empty' | translate }}
-    </p>
-  } @else {
-    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <app-permission-table [permissions]="items()" (edit)="openEdit($event)" />
-    </div>
-    <app-permission-cards
-      class="m-cards sm:hidden"
-      [permissions]="items()"
-      (edit)="openEdit($event)"
-    />
-  }
+      <p-paginator
+        class="dt-paginator"
+        [first]="(page() - 1) * pageSize()"
+        [rows]="pageSize()"
+        [totalRecords]="items().length"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'roles.permissionsPageReport' | translate"
+        [dropdownAppendTo]="'body'"
+        (onPageChange)="onPageChange($event)"
+      />
+    }
+  </div>
 </section>
 
 @if (showModal() && editing()) {

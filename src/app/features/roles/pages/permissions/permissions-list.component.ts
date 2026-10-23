@@ -1,8 +1,15 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AppPermissions } from '../../../../core/auth/permissions';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map } from 'rxjs';
+import { PERMISSION_RESOURCE_KEYS } from '../../../../shared/pipes/permission-resource.pipe';
 import { PermissionCardsComponent } from '../../components/permission-cards/permission-cards.component';
 import { PermissionFiltersComponent } from '../../components/permission-filters/permission-filters.component';
 import {
@@ -13,13 +20,22 @@ import { PermissionTableComponent } from '../../components/permission-table/perm
 import { Permission, PermissionStats } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
 
+type PermissionView = 'table' | 'cards';
+
+/**
+ * Permissions screen. The counters double as action filters; the list itself
+ * is paged in the browser because the API returns every row.
+ */
 @Component({
   selector: 'app-permissions-list',
-
   imports: [
+    FormsModule,
     TranslatePipe,
-    ViewSwitchComponent,
-    StatCardComponent,
+    ButtonDirective,
+    Paginator,
+    SelectButton,
+    Skeleton,
+    Tooltip,
     PermissionFiltersComponent,
     PermissionTableComponent,
     PermissionCardsComponent,
@@ -30,22 +46,72 @@ import { PermissionsService } from '../../services/permissions.service';
 export class PermissionsListComponent {
   private readonly api = inject(PermissionsService);
   private readonly translate = inject(TranslateService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
-  readonly P = AppPermissions;
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
 
   readonly items = signal<Permission[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterResource = signal<string | null>(null);
   readonly filterAction = signal<string | null>(null);
+  readonly resources = signal<string[]>([]);
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+
   readonly stats = signal<PermissionStats | null>(null);
   readonly statsLoading = signal(false);
-
-  readonly resources = computed(() => [...new Set(this.items().map((p) => p.resource))].sort());
 
   readonly showModal = signal(false);
   readonly editing = signal<Permission | null>(null);
   readonly saving = signal(false);
+
+  /** Phones default to the card view; the switch overrides it from then on. */
+  private readonly isWide = toSignal(
+    this.breakpoints.observe('(min-width: 40rem)').pipe(map((state) => state.matches)),
+    { initialValue: this.breakpoints.isMatched('(min-width: 40rem)') },
+  );
+  protected readonly viewOverride = signal<PermissionView | null>(null);
+  readonly view = computed<PermissionView>(
+    () => this.viewOverride() ?? (this.isWide() ? 'table' : 'cards'),
+  );
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as PermissionView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as PermissionView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
+
+  readonly filtersActive = computed(
+    () => !!this.search().trim() || this.filterResource() !== null || this.filterAction() !== null,
+  );
+
+  readonly resourceFilterKey = computed(() => {
+    const resource = this.filterResource();
+    return resource ? (PERMISSION_RESOURCE_KEYS[resource] ?? null) : null;
+  });
+
+  readonly actionFilterKey = computed(() => {
+    const action = this.filterAction();
+    return action ? `roles.stats.${action}` : null;
+  });
+
+  /** One page is a slice of the rows the API returned. */
+  readonly pagedItems = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.items().slice(start, start + this.pageSize());
+  });
 
   constructor() {
     this.loadStats();
@@ -53,7 +119,10 @@ export class PermissionsListComponent {
       this.search();
       this.filterResource();
       this.filterAction();
-      untracked(() => this.load());
+      untracked(() => {
+        this.page.set(1);
+        this.load();
+      });
     });
   }
 
@@ -67,8 +136,8 @@ export class PermissionsListComponent {
   loadStats() {
     this.statsLoading.set(true);
     this.api.stats().subscribe({
-      next: (s) => {
-        this.stats.set(s);
+      next: (stats) => {
+        this.stats.set(stats);
         this.statsLoading.set(false);
       },
       error: () => {
@@ -83,9 +152,15 @@ export class PermissionsListComponent {
     this.loadStats();
   }
 
-  /** Clicking a card toggles its action filter. */
+  /** Clicking a counter toggles its action filter. */
   toggleActionFilter(action: string) {
-    this.filterAction.update((v) => (v === action ? null : action));
+    this.filterAction.update((value) => (value === action ? null : action));
+  }
+
+  clearFilters() {
+    this.search.set('');
+    this.filterResource.set(null);
+    this.filterAction.set(null);
   }
 
   load() {
@@ -97,19 +172,33 @@ export class PermissionsListComponent {
         this.filterAction() || undefined,
       )
       .subscribe({
-      next: (rows) => {
-        this.items.set(rows);
-        this.loading.set(false);
-        // Keep the resource filter valid after reload.
-        const fr = this.filterResource();
-        if (fr && !this.resources().includes(fr)) {
-          this.filterResource.set(null);
-        }
-      },
-      error: (err) => {
-        this.loading.set(false);
-      },
-    });
+        next: (rows) => {
+          // The resource dropdown lists every resource, not just the current slice.
+          if (!this.filterResource()) {
+            this.resources.set([...new Set(rows.map((p) => p.resource))].sort());
+          }
+          this.items.set(rows);
+          const maxPage = Math.max(1, Math.ceil(rows.length / this.pageSize()));
+          if (this.page() > maxPage) this.page.set(maxPage);
+          this.loading.set(false);
+          // Keep the resource filter valid after reload.
+          const selected = this.filterResource();
+          if (selected && !this.resources().includes(selected)) {
+            this.filterResource.set(null);
+          }
+        },
+        error: () => {
+          this.loading.set(false);
+        },
+      });
+  }
+
+  onPageChange(event: PaginatorState) {
+    const pageSize = event.rows ?? this.pageSize();
+    const page = Math.floor((event.first ?? 0) / Math.max(pageSize, 1)) + 1;
+    if (page === this.page() && pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize);
+    this.page.set(page);
   }
 
   openEdit(row: Permission) {
@@ -131,7 +220,7 @@ export class PermissionsListComponent {
         this.showModal.set(false);
         this.refresh();
       },
-      error: (err) => {
+      error: () => {
         this.saving.set(false);
       },
     });

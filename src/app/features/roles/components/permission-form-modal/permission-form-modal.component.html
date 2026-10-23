@@ -1,53 +1,71 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'roles.editPermission' | translate }}</h3>
-    <p class="page-subtitle mb-4">
-      <code class="rounded bg-base-200 px-1.5 py-0.5 text-xs" dir="ltr">{{ editing().name }}</code>
-    </p>
-    <form [formRoot]="permissionForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="permission-form-modal-roles-displayName" class="label">
-          {{ 'roles.displayName' | translate }}
-        </label>
-        <input
-          id="permission-form-modal-roles-displayName"
-          type="text"
-          [formField]="permissionForm.displayName"
-          class="input w-full"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="permission-form-modal-roles-resource" class="label">
-          {{ 'roles.resource' | translate }}
-        </label>
-        <input
-          id="permission-form-modal-roles-resource"
-          type="text"
-          [formField]="permissionForm.resource"
-          dir="ltr"
-          class="input w-full text-left"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="permission-form-modal-roles-action" class="label">
-          {{ 'roles.action' | translate }}
-        </label>
-        <input
-          id="permission-form-modal-roles-action"
-          type="text"
-          [formField]="permissionForm.action"
-          dir="ltr"
-          class="input w-full text-left"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'roles.editPermission' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <p class="m-0 mb-3 text-xs text-muted-color">
+    <code class="rounded-sm bg-emphasis px-1.5 py-0.5" dir="ltr">{{ editing().name }}</code>
+  </p>
+
+  <form id="permission-form" [formRoot]="permissionForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'roles.displayName' | translate }}</span>
+      <input pInputText type="text" autocomplete="off" [formField]="permissionForm.displayName" />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'roles.resource' | translate }}</span>
+      <input
+        pInputText
+        type="text"
+        autocomplete="off"
+        dir="ltr"
+        class="text-start"
+        [formField]="permissionForm.resource"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'roles.action' | translate }}</span>
+      <input
+        pInputText
+        type="text"
+        autocomplete="off"
+        dir="ltr"
+        class="text-start"
+        [formField]="permissionForm.action"
+      />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="permission-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

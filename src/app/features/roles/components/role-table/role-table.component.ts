@@ -1,30 +1,19 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
+import { TableModule } from '@openng/optimus-ui/table';
+import { Tag } from '@openng/optimus-ui/tag';
 import { Role } from '../../models/role.models';
+import { RoleActionsMenuComponent } from '../role-actions-menu/role-actions-menu.component';
 
 @Component({
   selector: 'app-role-table',
-
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, TableModule, Tag, RoleActionsMenuComponent],
   templateUrl: './role-table.component.html',
 })
 export class RoleTableComponent {
   readonly roles = input.required<Role[]>();
-  protected readonly P = AppPermissions;
-  protected readonly pendingDeleteId = signal<string | null>(null);
 
   readonly permissions = output<Role>();
   readonly edit = output<Role>();
   readonly delete = output<Role>();
-
-  confirmDelete(row: Role) {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
-    this.delete.emit(row);
-  }
 }

@@ -1,22 +1,32 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Tag } from '@openng/optimus-ui/tag';
 import { PermissionResourcePipe } from '../../../../shared/pipes/permission-resource.pipe';
 import { Permission, RoleDetails } from '../../models/role.models';
 import { PermissionsService } from '../../services/permissions.service';
 import { RolesManageService } from '../../services/roles-manage.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /** Permission matrix for one role. Loads details, owns selection + save. */
 @Component({
   selector: 'app-role-permissions-modal',
-
-  imports: [TranslatePipe, PermissionResourcePipe, ModalComponent],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    ButtonDirective,
+    Checkbox,
+    Dialog,
+    Tag,
+    PermissionResourcePipe,
+  ],
   templateUrl: './role-permissions-modal.component.html',
 })
 export class RolePermissionsModalComponent implements OnInit {
   private readonly api = inject(RolesManageService);
   private readonly permissionsApi = inject(PermissionsService);
-  private readonly translate = inject(TranslateService);
 
   readonly roleId = input.required<string>();
   readonly roleName = input.required<string>();
@@ -79,9 +89,13 @@ export class RolePermissionsModalComponent implements OnInit {
         this.changed.emit();
         this.closed.emit();
       },
-      error: (err) => {
+      error: () => {
         this.saving.set(false);
       },
     });
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

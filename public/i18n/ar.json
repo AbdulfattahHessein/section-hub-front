@@ -579,7 +579,7 @@
       "update": "تعديل",
       "delete": "حذف",
       "other": "أخرى",
-      "share": "{{percent}} من الإجمالي",
+      "ofTotal": "من الإجمالي",
       "items": "صلاحية مسجّلة"
     },
     "newRole": "دور جديد",
@@ -621,7 +621,20 @@
     "action": "الإجراء",
     "allResources": "كل الموارد",
     "allActions": "كل الإجراءات",
-    "editPermission": "تعديل الصلاحية"
+    "editPermission": "تعديل الصلاحية",
+    "clearFilters": "مسح الفلاتر",
+    "pageReport": "عرض {first}–{last} من {totalRecords}",
+    "emptyTitle": "لا توجد أدوار بعد",
+    "emptyHint": "أنشئ أول دور لبدء تجميع الصلاحيات.",
+    "noMatchTitle": "لا توجد أدوار مطابقة",
+    "noMatchHint": "جرّب بحثاً مختلفاً أو امسح البحث.",
+    "deleteTitle": "حذف الدور",
+    "deleteOne": "حذف الدور «{{name}}»؟ المستخدمون المرتبطون به قد يفقدون صلاحياتهم.",
+    "permissionsPageReport": "عرض {first}–{last} من {totalRecords}",
+    "permissionsEmptyTitle": "لا توجد صلاحيات مسجّلة",
+    "permissionsEmptyHint": "الصلاحيات تأتي من بيانات الخادم؛ أعد تحميل الصفحة إذا كان هذا غير متوقع.",
+    "permissionsNoMatchTitle": "لا توجد صلاحيات مطابقة",
+    "permissionsNoMatchHint": "جرّب بحثاً مختلفاً أو خفّف الفلاتر."
   },
   "users": {
     "title": "إدارة المستخدمين",

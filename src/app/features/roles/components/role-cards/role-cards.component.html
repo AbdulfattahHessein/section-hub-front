@@ -1,48 +1,46 @@
-@for (row of roles(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name" dir="ltr">{{ row.name }}</span>
-        @if (row.description) {
-          <span class="m-card-sub">{{ row.description }}</span>
-        }
-      </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ row.usersCount }}</span>
-        <span class="badge badge-soft badge-neutral">{{ row.permissionsCount }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label"
-          >{{ 'roles.users' | translate }} / {{ 'roles.permissions' | translate }}</span
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of roles(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
         >
-        <span>{{ row.usersCount }} / {{ row.permissionsCount }}</span>
+          {{ row.name.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color" dir="ltr">{{ row.name }}</span>
+          @if (row.description) {
+            <span class="truncate text-xs text-muted-color">{{ row.description }}</span>
+          } @else {
+            <span class="truncate text-xs text-muted-color">—</span>
+          }
+        </div>
+
+        <app-role-actions-menu
+          [role]="row"
+          (permissions)="permissions.emit(row)"
+          (edit)="edit.emit(row)"
+          (delete)="delete.emit(row)"
+        />
       </div>
-    </div>
-    <div class="m-card-actions" *appHasPermission="P.rolesUpdate">
-      <button type="button" (click)="permissions.emit(row)" class="btn btn-primary btn-sm">
-        {{ 'roles.permissions' | translate }}
-      </button>
-      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-        {{ 'common.edit' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.rolesDelete"
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
+
+      <div
+        class="flex items-center justify-between gap-2 border-t border-dashed border-surface pt-2.5 text-xs"
       >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+        <span class="whitespace-nowrap text-muted-color">
+          {{ 'roles.users' | translate }}:
+          <bdi class="font-bold tabular-nums text-color">{{ row.usersCount }}</bdi>
+        </span>
+
+        <span class="whitespace-nowrap text-muted-color">
+          {{ 'roles.permissions' | translate }}:
+          <bdi class="font-bold tabular-nums text-color">{{ row.permissionsCount }}</bdi>
+        </span>
+      </div>
+    </article>
+  }
+</div>

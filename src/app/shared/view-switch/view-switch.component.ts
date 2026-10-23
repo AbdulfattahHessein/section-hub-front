@@ -1,73 +1,45 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, inject, model } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 
 export type TableViewMode = 'auto' | 'table' | 'cards';
 
 /**
- * Page-level table/cards switch (two icons, active is highlighted,
- * clicking it again returns to auto). No service, no persistence.
+ * Page-level table/cards switch (two icons, active is highlighted, clicking it
+ * again returns to auto). No service, no persistence.
  * Usage: <app-view-switch [(mode)]="view" />
  * with `readonly view = signal<'auto' | 'table' | 'cards'>('auto');`
  * and [attr.data-view]="view()" on the page section.
  */
 @Component({
   selector: 'app-view-switch',
-
-  imports: [TranslatePipe],
+  imports: [FormsModule, TranslatePipe, SelectButton, Tooltip],
   template: `
-    <div class="flex items-center gap-1">
-      <button
-        type="button"
-        (click)="mode.set(mode() === 'table' ? 'auto' : 'table')"
-        class="btn btn-sm"
-        [class.btn-primary]="effective() === 'table'"
-        [attr.aria-pressed]="effective() === 'table'"
-        [class.btn-ghost]="effective() !== 'table'"
-        [attr.aria-label]="'view.table' | translate"
-        [attr.title]="'view.table' | translate"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <path d="M3 9h18M3 14.5h18M9 4v16" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        (click)="mode.set(mode() === 'cards' ? 'auto' : 'cards')"
-        class="btn btn-sm"
-        [class.btn-primary]="effective() === 'cards'"
-        [attr.aria-pressed]="effective() === 'cards'"
-        [class.btn-ghost]="effective() !== 'cards'"
-        [attr.aria-label]="'view.cards' | translate"
-        [attr.title]="'view.cards' | translate"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect x="3" y="7" width="13" height="13" rx="2" />
-          <path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
-        </svg>
-      </button>
-    </div>
+    <p-selectbutton
+      class="view-switch"
+      [options]="options()"
+      optionLabel="label"
+      optionValue="value"
+      [allowEmpty]="true"
+      [ariaLabel]="'view.mode' | translate"
+      [ngModel]="mode() === 'auto' ? null : mode()"
+      (ngModelChange)="onChange($event)"
+    >
+      <ng-template #item let-item>
+        <i
+          [class]="item.icon"
+          [pTooltip]="item.label"
+          tooltipPosition="bottom"
+          aria-hidden="true"
+        ></i>
+        <span class="sr-only">{{ item.label }}</span>
+      </ng-template>
+    </p-selectbutton>
   `,
 })
 export class ViewSwitchComponent {
@@ -77,6 +49,26 @@ export class ViewSwitchComponent {
   readonly mode = model<TableViewMode>('auto');
 
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly translate = inject(TranslateService);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
+  protected readonly options = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as TableViewMode,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as TableViewMode,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
 
   // The observer emits the current match immediately, so there is no flash of
   // the wrong view on first render, and every instance shares one media query
@@ -90,4 +82,8 @@ export class ViewSwitchComponent {
   readonly effective = computed(() =>
     this.mode() === 'auto' ? (this.isMobile() ? 'cards' : 'table') : this.mode(),
   );
+
+  protected onChange(value: TableViewMode | null) {
+    this.mode.set(value ?? 'auto');
+  }
 }

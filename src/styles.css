@@ -632,6 +632,7 @@ body {
    rules regardless of the order the theme stylesheet is injected in. */
 button.p-button,
 input.p-inputtext,
+textarea.p-inputtext,
 textarea.p-textarea,
 .p-select .p-select-label,
 .p-select-overlay .p-select-option,

@@ -579,7 +579,7 @@
       "update": "Update",
       "delete": "Delete",
       "other": "Other",
-      "share": "{{percent}} of total",
+      "ofTotal": "of total",
       "items": "Registered permissions"
     },
     "newRole": "New role",
@@ -621,7 +621,20 @@
     "action": "Action",
     "allResources": "All resources",
     "allActions": "All actions",
-    "editPermission": "Edit permission"
+    "editPermission": "Edit permission",
+    "clearFilters": "Clear filters",
+    "pageReport": "Showing {first}–{last} of {totalRecords}",
+    "emptyTitle": "No roles yet",
+    "emptyHint": "Create the first role to start grouping permissions.",
+    "noMatchTitle": "No matching roles",
+    "noMatchHint": "Try another search term or clear it.",
+    "deleteTitle": "Delete role",
+    "deleteOne": "Delete the role “{{name}}”? Users assigned to it may lose access.",
+    "permissionsPageReport": "Showing {first}–{last} of {totalRecords}",
+    "permissionsEmptyTitle": "No permissions registered",
+    "permissionsEmptyHint": "Permissions come from the backend seed; reload the page if this looks wrong.",
+    "permissionsNoMatchTitle": "No matching permissions",
+    "permissionsNoMatchHint": "Try another search term or loosen the filters."
   },
   "users": {
     "title": "User management",

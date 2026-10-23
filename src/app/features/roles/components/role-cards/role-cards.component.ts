@@ -1,30 +1,17 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
 import { Role } from '../../models/role.models';
+import { RoleActionsMenuComponent } from '../role-actions-menu/role-actions-menu.component';
 
 @Component({
   selector: 'app-role-cards',
-
-  imports: [TranslatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, RoleActionsMenuComponent],
   templateUrl: './role-cards.component.html',
 })
 export class RoleCardsComponent {
   readonly roles = input.required<Role[]>();
-  protected readonly P = AppPermissions;
-  protected readonly pendingDeleteId = signal<string | null>(null);
 
   readonly permissions = output<Role>();
   readonly edit = output<Role>();
   readonly delete = output<Role>();
-
-  confirmDelete(row: Role) {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
-    this.delete.emit(row);
-  }
 }
