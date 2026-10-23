@@ -97,7 +97,7 @@ attribute reaches them. `src/styles.css` owns the shared namespaces:
 | `.vt__row--open`, `.vt__detail` | Venue-only open-detail row and expansion panel |
 | `.vn-*`, `.vd`, `.um-*` | Page/layout-scoped helpers                  |
 
-Pass `styleClass="dt"` to `p-table` and `styleClass="dt-paginator"` to
+Pass `class="dt"` to `p-table` and `class="dt-paginator"` to
 `p-paginator`; do not re-declare cell padding in a page stylesheet.
 
 ### Categorical tones

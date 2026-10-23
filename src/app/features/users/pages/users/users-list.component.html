@@ -1,5 +1,5 @@
 <section
-  class="flex flex-col gap-3.5 rounded-[0.5rem] border border-surface bg-[var(--p-content-background)] p-3 text-sm shadow-sm md:p-4"
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-[var(--p-content-background)] p-3 text-sm shadow-sm md:p-4"
 >
   <h1 class="sr-only">{{ 'users.title' | translate }}</h1>
 
@@ -197,7 +197,7 @@
       }
 
       <p-paginator
-        styleClass="dt-paginator"
+        class="dt-paginator"
         [first]="(page() - 1) * pageSize()"
         [rows]="pageSize()"
         [totalRecords]="totalCount()"

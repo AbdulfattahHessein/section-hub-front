@@ -1,6 +1,6 @@
 @if (selection().length) {
   <div
-    class="mb-2.5 flex flex-wrap items-center gap-2 rounded-[0.375rem] border border-[color-mix(in_oklab,var(--p-primary-color)_35%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))] px-3 py-2"
+    class="mb-2.5 flex flex-wrap items-center gap-2 rounded-md border border-[color-mix(in_oklab,var(--p-primary-color)_35%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))] px-3 py-2"
     role="status"
   >
     <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-color">
@@ -52,7 +52,7 @@
   selectionMode="multiple"
   [(selection)]="selection"
   [stripedRows]="true"
-  styleClass="dt"
+  class="dt"
 >
   <ng-template pTemplate="header">
     <tr>
