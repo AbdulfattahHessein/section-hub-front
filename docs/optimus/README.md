@@ -137,8 +137,8 @@ Each screen renders **one** card on the shell's grey page background:
 
 ```html
 <section
-  class="flex flex-col gap-3.5 rounded-[0.5rem] border border-surface
-         bg-[var(--p-content-background)] p-3 text-sm shadow-sm md:p-4"
+  class="flex flex-col gap-3.5 rounded-lg border border-surface
+         bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
 >
   <h1 class="sr-only">{{ '…title' | translate }}</h1>
 ```
@@ -188,7 +188,7 @@ The plugin adds `@utility` classes backed by Optimus tokens:
 
 Palettes available as normal Tailwind colours: `primary-*` and `surface-*`.
 For anything else use the primitive CSS variable directly, e.g.
-`text-[var(--p-green-500)]` or a tint:
+`text-(--p-green-500)` or a tint:
 
 ```html
 <span class="bg-[color-mix(in_oklab,var(--p-blue-500)_14%,var(--p-content-background))]">
