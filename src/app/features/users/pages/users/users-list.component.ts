@@ -1,12 +1,16 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import { type Observable } from 'rxjs';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { map, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
-import { PagerComponent } from '../../../../shared/pager/pager.component';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import {
   UserFormModalComponent,
   UserFormValue,
@@ -16,35 +20,44 @@ import { UsersImportModalComponent } from '../../components/users-import-modal/u
 import { UserRolesModalComponent } from '../../components/user-roles-modal/user-roles-modal.component';
 import { UsersCardsComponent } from '../../components/users-cards/users-cards.component';
 import { UsersFiltersComponent } from '../../components/users-filters/users-filters.component';
+import { UsersStatsComponent } from '../../components/users-stats/users-stats.component';
 import { UsersTableComponent } from '../../components/users-table/users-table.component';
 import { Role, User, UserStats } from '../../models/user.models';
 import { RolesService } from '../../services/roles.service';
 import { UsersService } from '../../services/users.service';
 
+type UserView = 'table' | 'cards';
+
 @Component({
   selector: 'app-users-list',
-
   imports: [
+    FormsModule,
     TranslatePipe,
     HasPermissionDirective,
-    ViewSwitchComponent,
+    ButtonDirective,
+    Paginator,
+    SelectButton,
+    Skeleton,
+    UsersStatsComponent,
     UsersFiltersComponent,
     UsersTableComponent,
     UsersCardsComponent,
-    PagerComponent,
-    StatCardComponent,
     UserFormModalComponent,
     UserRolesModalComponent,
     UserPasswordModalComponent,
     UsersImportModalComponent,
   ],
   templateUrl: './users-list.component.html',
-  styleUrl: './users-list.component.css',
 })
 export class UsersListComponent {
   private readonly api = inject(UsersService);
   private readonly rolesApi = inject(RolesService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly translate = inject(TranslateService);
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly P = AppPermissions;
   readonly UserType = UserType;
 
@@ -58,7 +71,6 @@ export class UsersListComponent {
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
-  readonly totalPages = signal(1);
   readonly stats = signal<UserStats | null>(null);
   readonly statsLoading = signal(false);
   readonly showModal = signal(false);
@@ -75,11 +87,41 @@ export class UsersListComponent {
   readonly passwordSaving = signal(false);
   readonly showImportModal = signal(false);
 
-  share(part: number) {
-    const total = this.stats()?.total ?? 0;
-    if (!total) return '0%';
-    return `${Math.round((part / total) * 100)}%`;
-  }
+  /** Phones default to the card view; the switch overrides it from then on. */
+  private readonly isWide = toSignal(
+    this.breakpoints.observe('(min-width: 40rem)').pipe(map((state) => state.matches)),
+    { initialValue: this.breakpoints.isMatched('(min-width: 40rem)') },
+  );
+  protected readonly viewOverride = signal<UserView | null>(null);
+  readonly view = computed<UserView>(
+    () => this.viewOverride() ?? (this.isWide() ? 'table' : 'cards'),
+  );
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      { label: this.translate.instant('view.table'), value: 'table' as UserView },
+      { label: this.translate.instant('view.cards'), value: 'cards' as UserView },
+    ];
+  });
+
+  readonly filtersActive = computed(
+    () =>
+      !!this.search().trim() ||
+      this.filterRole() !== null ||
+      this.filterUserType() !== null ||
+      this.filterActive() !== null,
+  );
+
+  readonly typeFilterKey = computed(() => {
+    const type = this.filterUserType();
+    return type === null ? null : this.typeKey(type);
+  });
+
+  readonly statusFilterKey = computed(() => {
+    const active = this.filterActive();
+    return active === null ? null : active ? 'users.active' : 'users.inactive';
+  });
 
   constructor() {
     this.rolesApi.list().subscribe({ next: (r) => this.roles.set(r) });
@@ -89,8 +131,10 @@ export class UsersListComponent {
       this.filterRole();
       this.filterUserType();
       this.filterActive();
-      this.page.set(1);
-      untracked(() => this.load());
+      untracked(() => {
+        this.page.set(1);
+        this.load();
+      });
     });
   }
 
@@ -120,6 +164,13 @@ export class UsersListComponent {
     this.filterUserType.update((v) => (v === type ? null : type));
   }
 
+  clearFilters() {
+    this.search.set('');
+    this.filterRole.set(null);
+    this.filterUserType.set(null);
+    this.filterActive.set(null);
+  }
+
   load() {
     this.loading.set(true);
     this.api
@@ -133,36 +184,29 @@ export class UsersListComponent {
       })
       .subscribe({
         next: (paged) => {
+          // Deleting the last row of the last page → avoid an empty page.
+          if (paged.items.length === 0 && this.page() > 1) {
+            this.page.update((page) => page - 1);
+            this.load();
+            return;
+          }
           this.items.set(paged.items);
           this.totalCount.set(paged.pagination.totalCount);
-          this.totalPages.set(Math.max(paged.pagination.totalPages, 1));
           this.loading.set(false);
         },
-        error: (err) => {
+        error: () => {
           this.loading.set(false);
         },
       });
   }
 
-  prevPage() {
-    if (this.page() > 1) {
-      this.page.update((p) => p - 1);
-      this.load();
-    }
-  }
-
-  nextPage() {
-    if (this.page() < this.totalPages()) {
-      this.page.update((p) => p + 1);
-      this.load();
-    }
-  }
-
-  goToPage(p: number) {
-    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
-      this.page.set(p);
-      this.load();
-    }
+  onPageChange(event: PaginatorState) {
+    const pageSize = event.rows ?? this.pageSize();
+    const page = Math.floor((event.first ?? 0) / Math.max(pageSize, 1)) + 1;
+    if (page === this.page() && pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize);
+    this.page.set(page);
+    this.load();
   }
 
   openCreate() {
@@ -207,7 +251,7 @@ export class UsersListComponent {
         this.showModal.set(false);
         this.refresh();
       },
-      error: (err) => {
+      error: () => {
         this.saving.set(false);
       },
     });
@@ -229,7 +273,7 @@ export class UsersListComponent {
         this.showRolesModal.set(false);
         this.refresh();
       },
-      error: (err) => {
+      error: () => {
         this.rolesSaving.set(false);
       },
     });
@@ -249,7 +293,7 @@ export class UsersListComponent {
         this.passwordSaving.set(false);
         this.showPasswordModal.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.passwordSaving.set(false);
       },
     });
@@ -260,5 +304,15 @@ export class UsersListComponent {
     call.subscribe({
       next: () => this.refresh(),
     });
+  }
+
+  private typeKey(type: UserType) {
+    return type === UserType.Student
+      ? 'users.userTypes.student'
+      : type === UserType.Professor
+        ? 'users.userTypes.professor'
+        : type === UserType.TeachingAssistant
+          ? 'users.userTypes.teachingAssistant'
+          : 'users.userTypes.none';
   }
 }

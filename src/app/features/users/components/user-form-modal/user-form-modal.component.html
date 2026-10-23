@@ -1,82 +1,120 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">
-      {{ editing() ? ('users.editUser' | translate) : ('users.newUser' | translate) }}
-    </h3>
-    <form [formRoot]="userForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="user-form-modal-users-name" class="label">{{ 'users.name' | translate }}</label>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(isEditing() ? 'users.editUser' : 'users.newUser') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="user-form" [formRoot]="userForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'users.name' | translate }}</span>
+      <input
+        pInputText
+        type="text"
+        autocomplete="off"
+        [formField]="userForm.name"
+        [placeholder]="'users.name' | translate"
+      />
+    </label>
+
+    @if (!isEditing()) {
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'users.email' | translate }}</span>
         <input
-          id="user-form-modal-users-name"
-          type="text"
-          [formField]="userForm.name"
-          class="input w-full"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="user-form-modal-users-email" class="label">
-          {{ 'users.email' | translate }}
-        </label>
-        <input
-          id="user-form-modal-users-email"
+          pInputText
           type="email"
+          autocomplete="off"
+          dir="ltr"
+          class="text-left"
           [formField]="userForm.email"
-          dir="ltr"
-          class="input w-full text-left"
+          [placeholder]="'users.email' | translate"
         />
-      </fieldset>
-      @if (!editing()) {
-        <fieldset class="fieldset">
-          <label for="user-form-modal-users-password" class="label">
-            {{ 'users.password' | translate }}
-          </label>
-          <input
-            id="user-form-modal-users-password"
-            type="password"
-            [formField]="userForm.password"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label class="label">{{ 'users.role' | translate }}</label>
-          <app-select
-            [formField]="userForm.roleName"
-            [options]="roleOptions()"
-            [multiple]="false"
-            [placeholder]="'users.role' | translate"
-          />
-        </fieldset>
-      }
-      <fieldset class="fieldset">
-        <label class="label">{{ 'users.userType' | translate }}</label>
-        <app-select
-          [formField]="userForm.userType"
-          [options]="userTypeOptions"
-          [multiple]="false"
-          [placeholder]="'users.userType' | translate"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="user-form-modal-users-universityCode" class="label">
-          {{ 'users.universityCode' | translate }}
-        </label>
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'users.password' | translate }}</span>
         <input
-          id="user-form-modal-users-universityCode"
-          type="text"
-          [formField]="userForm.universityCode"
+          pInputText
+          type="password"
+          autocomplete="new-password"
           dir="ltr"
-          class="input w-full text-left"
+          class="text-left"
+          [formField]="userForm.password"
+          [placeholder]="'users.password' | translate"
         />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'users.role' | translate }}</span>
+        <p-select
+          class="w-full"
+          [options]="roleOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'users.role' | translate"
+          [ariaLabel]="'users.role' | translate"
+          [ngModel]="roleName()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setRole($event)"
+        />
+      </label>
+    }
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'users.userType' | translate }}</span>
+      <p-select
+        class="w-full"
+        [options]="userTypeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="'users.userType' | translate"
+        [ariaLabel]="'users.userType' | translate"
+        [ngModel]="userType()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setUserType($event)"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'users.universityCode' | translate }}</span>
+      <input
+        pInputText
+        type="text"
+        autocomplete="off"
+        dir="ltr"
+        class="text-left"
+        [formField]="userForm.universityCode"
+        [placeholder]="'users.universityCode' | translate"
+      />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="user-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,28 +1,53 @@
-<div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-  <input
-    [attr.aria-label]="'common.search' | translate"
-    type="search"
-    [value]="search()"
-    (input.debounce)="search.set($any($event.target).value)"
-    [placeholder]="'common.search' | translate"
-    class="input w-full"
-  />
-  <app-select
+<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+  <p-iconfield>
+    <p-inputicon class="pi pi-search" />
+    <input
+      pInputText
+      type="search"
+      class="w-full"
+      [value]="search()"
+      (input.debounce)="search.set($any($event.target).value)"
+      [placeholder]="'common.search' | translate"
+      [attr.aria-label]="'common.search' | translate"
+    />
+  </p-iconfield>
+
+  <p-select
+    class="w-full"
     [options]="roleOptions()"
-    [multiple]="false"
-    [(value)]="filterRole"
+    optionLabel="label"
+    optionValue="value"
+    [showClear]="true"
     [placeholder]="'users.allRoles' | translate"
+    [ariaLabel]="'users.role' | translate"
+    [ngModel]="filterRole()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="filterRole.set($event)"
   />
-  <app-select
-    [options]="userTypeOptions"
-    [multiple]="false"
-    [(value)]="filterUserType"
+
+  <p-select
+    class="w-full"
+    [options]="userTypeOptions()"
+    optionLabel="label"
+    optionValue="value"
+    [showClear]="true"
     [placeholder]="'users.allUserTypes' | translate"
+    [ariaLabel]="'users.userType' | translate"
+    [ngModel]="filterUserType()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="filterUserType.set($event)"
   />
-  <app-select
-    [options]="activeOptions"
-    [multiple]="false"
-    [(value)]="filterActive"
+
+  <p-select
+    class="w-full"
+    [options]="activeOptions()"
+    optionLabel="label"
+    optionValue="value"
+    [showClear]="true"
     [placeholder]="'users.allStatuses' | translate"
+    [ariaLabel]="'users.status' | translate"
+    [ngModel]="filterActive()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="filterActive.set($event)"
   />
 </div>

@@ -1,139 +1,203 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'users.title' | translate }}</h1>
+<section class="flex flex-col gap-3.5">
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="m-0 text-xl font-bold tracking-tight text-color">{{ 'users.title' | translate }}</h1>
+      <p class="mt-0.5 text-[0.8125rem] leading-snug text-muted-color">
+        {{ 'users.subtitle' | translate }}
+      </p>
     </div>
-    <div class="flex items-center gap-2">
-      <app-view-switch [(mode)]="view" />
-      <button
-        *appHasPermission="P.usersCreate"
-        type="button"
-        (click)="openImport()"
-        class="btn btn-outline"
-      >
-        {{ 'users.import.title' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.usersCreate"
-        type="button"
-        (click)="openCreate()"
-        class="btn btn-primary"
-      >
-        {{ 'users.newUser' | translate }}
-      </button>
-    </div>
-  </div>
 
-  @if (statsLoading()) {
-    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
-        <div class="skeleton h-19 rounded-box"></div>
-      }
+    <div class="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+      <p-selectbutton
+        [options]="viewOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [ariaLabel]="'view.mode' | translate"
+        [ngModel]="view()"
+        (ngModelChange)="viewOverride.set($event)"
+      />
+
+      <button
+        pButton
+        type="button"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-upload"
+        [label]="'users.import.title' | translate"
+        class="grow justify-center sm:grow-0"
+        *appHasPermission="P.usersCreate"
+        (click)="openImport()"
+      ></button>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        [label]="'users.newUser' | translate"
+        class="grow justify-center sm:grow-0"
+        *appHasPermission="P.usersCreate"
+        (click)="openCreate()"
+      ></button>
     </div>
-  } @else if (stats(); as s) {
-    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      <app-stat-card
-        [labelKey]="'users.stats.total'"
-        [value]="s.total"
-        tone="primary"
-        [hintKey]="'users.stats.accounts'"
-      />
-      <app-stat-card
-        [labelKey]="'users.stats.active'"
-        [value]="s.active"
-        tone="success"
-        [hintKey]="'users.stats.share'"
-        [hintParams]="{ percent: share(s.active) }"
-        [interactive]="true"
-        [active]="filterActive() === true"
-        (select)="toggleStatusFilter(true)"
-      />
-      <app-stat-card
-        [labelKey]="'users.stats.inactive'"
-        [value]="s.inactive"
-        tone="warning"
-        [hintKey]="'users.stats.share'"
-        [hintParams]="{ percent: share(s.inactive) }"
-        [interactive]="true"
-        [active]="filterActive() === false"
-        (select)="toggleStatusFilter(false)"
-      />
-      <app-stat-card
-        [labelKey]="'users.stats.students'"
-        [value]="s.studentsCount"
-        tone="accent"
-        [hintKey]="'users.stats.share'"
-        [hintParams]="{ percent: share(s.studentsCount) }"
-        [interactive]="true"
-        [active]="filterUserType() === UserType.Student"
-        (select)="toggleTypeFilter(UserType.Student)"
-      />
-      <app-stat-card
-        [labelKey]="'users.stats.staff'"
-        [value]="s.staffCount"
-        tone="neutral"
-        [hintKey]="'users.stats.share'"
-        [hintParams]="{ percent: share(s.staffCount) }"
-        [interactive]="true"
-        [active]="filterUserType() === UserType.Professor"
-        (select)="toggleTypeFilter(UserType.Professor)"
-      />
-      <app-stat-card
-        [labelKey]="'users.stats.assistants'"
-        [value]="s.assistantsCount"
-        tone="secondary"
-        [hintKey]="'users.stats.share'"
-        [hintParams]="{ percent: share(s.assistantsCount) }"
-        [interactive]="true"
-        [active]="filterUserType() === UserType.TeachingAssistant"
-        (select)="toggleTypeFilter(UserType.TeachingAssistant)"
-      />
-    </div>
-  }
-  <app-users-filters
-    [(search)]="search"
-    [roles]="roles()"
-    [(filterRole)]="filterRole"
-    [(filterUserType)]="filterUserType"
-    [(filterActive)]="filterActive"
+  </header>
+
+  <app-users-stats
+    [stats]="stats()"
+    [loading]="statsLoading()"
+    [activeStatus]="filterActive()"
+    [activeType]="filterUserType()"
+    (selectStatus)="toggleStatusFilter($event)"
+    (selectType)="toggleTypeFilter($event)"
   />
 
-  @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-      <span class="loading loading-spinner loading-sm"></span
-      ><span>{{ 'common.loading' | translate }}</span>
-    </p>
-  } @else if (items().length === 0) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'common.empty' | translate }}
-    </p>
-  } @else {
-    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <app-users-table
-        [users]="items()"
-        (edit)="openEdit($event)"
-        (roles)="openRoles($event)"
-        (password)="openPassword($event)"
-        (toggleActive)="toggleActive($event)"
+  <div
+    class="flex flex-col gap-3 rounded-border border border-surface bg-[var(--p-content-background)] p-3 sm:p-4"
+  >
+    <app-users-filters
+      [(search)]="search"
+      [roles]="roles()"
+      [(filterRole)]="filterRole"
+      [(filterUserType)]="filterUserType"
+      [(filterActive)]="filterActive"
+    />
+
+    @if (filtersActive()) {
+      <div class="flex flex-wrap items-center gap-1.5">
+        @if (search().trim(); as term) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: term }"
+            (click)="search.set('')"
+          >
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <span>{{ term }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (filterRole(); as role) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: role }"
+            (click)="filterRole.set(null)"
+          >
+            <i class="pi pi-shield" aria-hidden="true"></i>
+            <span>{{ role }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (typeFilterKey(); as key) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
+            (click)="filterUserType.set(null)"
+          >
+            <i class="pi pi-id-card" aria-hidden="true"></i>
+            <span>{{ key | translate }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (statusFilterKey(); as key) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
+            (click)="filterActive.set(null)"
+          >
+            <i class="pi pi-circle-fill text-[0.5rem]" aria-hidden="true"></i>
+            <span>{{ key | translate }}</span>
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+
+        <button
+          type="button"
+          class="ms-0.5 rounded px-1 text-xs font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)]"
+          (click)="clearFilters()"
+        >
+          {{ 'users.clearFilters' | translate }}
+        </button>
+      </div>
+    }
+
+    @if (loading() && items().length === 0) {
+      <div class="flex flex-col gap-2">
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <p-skeleton height="3.25rem" borderRadius="0.5rem" />
+        }
+      </div>
+    } @else if (items().length === 0) {
+      <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+        <span
+          class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+          aria-hidden="true"
+        >
+          <i class="pi" [class.pi-search]="filtersActive()" [class.pi-inbox]="!filtersActive()"></i>
+        </span>
+
+        @if (filtersActive()) {
+          <h2 class="m-0 text-base font-semibold text-color">{{ 'users.noMatchTitle' | translate }}</h2>
+          <p class="m-0 text-sm text-muted-color">{{ 'users.noMatchHint' | translate }}</p>
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-filter-slash"
+            [label]="'users.clearFilters' | translate"
+            (click)="clearFilters()"
+          ></button>
+        } @else {
+          <h2 class="m-0 text-base font-semibold text-color">{{ 'users.emptyTitle' | translate }}</h2>
+          <p class="m-0 text-sm text-muted-color">{{ 'users.emptyHint' | translate }}</p>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-plus"
+            [label]="'users.newUser' | translate"
+            *appHasPermission="P.usersCreate"
+            (click)="openCreate()"
+          ></button>
+        }
+      </div>
+    } @else {
+      @if (view() === 'table') {
+        <app-users-table
+          [users]="items()"
+          [loading]="loading()"
+          (edit)="openEdit($event)"
+          (roles)="openRoles($event)"
+          (password)="openPassword($event)"
+          (toggleActive)="toggleActive($event)"
+        />
+      } @else {
+        <app-users-cards
+          [users]="items()"
+          (edit)="openEdit($event)"
+          (roles)="openRoles($event)"
+          (password)="openPassword($event)"
+          (toggleActive)="toggleActive($event)"
+        />
+      }
+
+      <p-paginator
+        [first]="(page() - 1) * pageSize()"
+        [rows]="pageSize()"
+        [totalRecords]="totalCount()"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'users.pageReport' | translate"
+        [dropdownAppendTo]="'body'"
+        (onPageChange)="onPageChange($event)"
       />
-    </div>
-    <app-users-cards
-      class="m-cards users-cards sm:hidden"
-      [users]="items()"
-      (edit)="openEdit($event)"
-      (roles)="openRoles($event)"
-      (password)="openPassword($event)"
-      (toggleActive)="toggleActive($event)"
-    />
-    <app-pager
-      [totalCount]="totalCount()"
-      [page]="page()"
-      [totalPages]="totalPages()"
-      (prev)="prevPage()"
-      (next)="nextPage()"
-      (goTo)="goToPage($event)"
-    />
-  }
+    }
+  </div>
 </section>
 
 @if (showModal()) {

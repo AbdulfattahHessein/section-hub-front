@@ -41,6 +41,9 @@ export const appConfig: ApplicationConfig = {
       },
       translation: OPTIMUS_TRANSLATIONS.ar,
       ripple: true,
+      // Dialogs, menus and dropdowns escape the page's stacking/overflow context
+      // without every call site repeating `appendTo="body"`.
+      overlayAppendTo: 'body',
     }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
     provideHttpClient(withInterceptors([authInterceptor, toastInterceptor])),

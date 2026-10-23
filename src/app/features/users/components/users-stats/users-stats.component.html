@@ -1,0 +1,143 @@
+<div
+  class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+  [attr.aria-busy]="loading()"
+>
+  @if (loading() && !stats()) {
+    @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <p-skeleton height="5.25rem" borderRadius="0.5rem" />
+    }
+  } @else {
+    <div
+      class="flex flex-col gap-1 rounded-border border border-surface bg-[var(--p-content-background)] p-3"
+    >
+      <span class="flex items-center gap-2">
+        <span
+          class="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_14%,var(--p-content-background))] text-[0.875rem] text-primary"
+          aria-hidden="true"
+        >
+          <i class="pi pi-users"></i>
+        </span>
+        <span class="truncate text-xs font-semibold text-muted-color">
+          {{ 'users.stats.total' | translate }}
+        </span>
+      </span>
+      <span class="text-xl leading-tight font-bold text-color">{{ stats()?.total ?? 0 }}</span>
+      <span class="truncate text-[11px] text-muted-color">{{ 'users.stats.accounts' | translate }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="group flex flex-col gap-1 rounded-border border border-surface bg-[var(--p-content-background)] p-3 text-start transition-colors hover:bg-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)] aria-pressed:border-[var(--p-primary-color)] aria-pressed:bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))]"
+      [attr.aria-pressed]="activeStatus() === true"
+      (click)="selectStatus.emit(true)"
+    >
+      <span class="flex items-center gap-2">
+        <span
+          class="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-green-500)_14%,var(--p-content-background))] text-[0.875rem] text-[var(--p-green-500)]"
+          aria-hidden="true"
+        >
+          <i class="pi pi-check-circle"></i>
+        </span>
+        <span class="truncate text-xs font-semibold text-muted-color">
+          {{ 'users.stats.active' | translate }}
+        </span>
+      </span>
+      <span class="text-xl leading-tight font-bold text-color">{{ stats()?.active ?? 0 }}</span>
+      <span class="truncate text-[11px] text-muted-color">
+        {{ 'users.stats.share' | translate: { percent: share(stats()?.active ?? 0) } }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="group flex flex-col gap-1 rounded-border border border-surface bg-[var(--p-content-background)] p-3 text-start transition-colors hover:bg-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)] aria-pressed:border-[var(--p-primary-color)] aria-pressed:bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))]"
+      [attr.aria-pressed]="activeStatus() === false"
+      (click)="selectStatus.emit(false)"
+    >
+      <span class="flex items-center gap-2">
+        <span
+          class="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-amber-500)_16%,var(--p-content-background))] text-[0.875rem] text-[var(--p-amber-500)]"
+          aria-hidden="true"
+        >
+          <i class="pi pi-pause-circle"></i>
+        </span>
+        <span class="truncate text-xs font-semibold text-muted-color">
+          {{ 'users.stats.inactive' | translate }}
+        </span>
+      </span>
+      <span class="text-xl leading-tight font-bold text-color">{{ stats()?.inactive ?? 0 }}</span>
+      <span class="truncate text-[11px] text-muted-color">
+        {{ 'users.stats.share' | translate: { percent: share(stats()?.inactive ?? 0) } }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="group flex flex-col gap-1 rounded-border border border-surface bg-[var(--p-content-background)] p-3 text-start transition-colors hover:bg-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)] aria-pressed:border-[var(--p-primary-color)] aria-pressed:bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))]"
+      [attr.aria-pressed]="activeType() === UserType.Student"
+      (click)="selectType.emit(UserType.Student)"
+    >
+      <span class="flex items-center gap-2">
+        <span
+          class="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-blue-500)_14%,var(--p-content-background))] text-[0.875rem] text-[var(--p-blue-500)]"
+          aria-hidden="true"
+        >
+          <i class="pi pi-graduation-cap"></i>
+        </span>
+        <span class="truncate text-xs font-semibold text-muted-color">
+          {{ 'users.stats.students' | translate }}
+        </span>
+      </span>
+      <span class="text-xl leading-tight font-bold text-color">{{ stats()?.studentsCount ?? 0 }}</span>
+      <span class="truncate text-[11px] text-muted-color">
+        {{ 'users.stats.share' | translate: { percent: share(stats()?.studentsCount ?? 0) } }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="group flex flex-col gap-1 rounded-border border border-surface bg-[var(--p-content-background)] p-3 text-start transition-colors hover:bg-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)] aria-pressed:border-[var(--p-primary-color)] aria-pressed:bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))]"
+      [attr.aria-pressed]="activeType() === UserType.Professor"
+      (click)="selectType.emit(UserType.Professor)"
+    >
+      <span class="flex items-center gap-2">
+        <span
+          class="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-purple-500)_14%,var(--p-content-background))] text-[0.875rem] text-[var(--p-purple-500)]"
+          aria-hidden="true"
+        >
+          <i class="pi pi-briefcase"></i>
+        </span>
+        <span class="truncate text-xs font-semibold text-muted-color">
+          {{ 'users.stats.staff' | translate }}
+        </span>
+      </span>
+      <span class="text-xl leading-tight font-bold text-color">{{ stats()?.staffCount ?? 0 }}</span>
+      <span class="truncate text-[11px] text-muted-color">
+        {{ 'users.stats.share' | translate: { percent: share(stats()?.staffCount ?? 0) } }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="group flex flex-col gap-1 rounded-border border border-surface bg-[var(--p-content-background)] p-3 text-start transition-colors hover:bg-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)] aria-pressed:border-[var(--p-primary-color)] aria-pressed:bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))]"
+      [attr.aria-pressed]="activeType() === UserType.TeachingAssistant"
+      (click)="selectType.emit(UserType.TeachingAssistant)"
+    >
+      <span class="flex items-center gap-2">
+        <span
+          class="grid size-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-teal-500)_14%,var(--p-content-background))] text-[0.875rem] text-[var(--p-teal-500)]"
+          aria-hidden="true"
+        >
+          <i class="pi pi-user-edit"></i>
+        </span>
+        <span class="truncate text-xs font-semibold text-muted-color">
+          {{ 'users.stats.assistants' | translate }}
+        </span>
+      </span>
+      <span class="text-xl leading-tight font-bold text-color">{{ stats()?.assistantsCount ?? 0 }}</span>
+      <span class="truncate text-[11px] text-muted-color">
+        {{ 'users.stats.share' | translate: { percent: share(stats()?.assistantsCount ?? 0) } }}
+      </span>
+    </button>
+  }
+</div>

@@ -1,12 +1,15 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Message } from '@openng/optimus-ui/message';
+import { TableModule } from '@openng/optimus-ui/table';
 import { UserImportResult } from '../../models/user.models';
 import { UsersService } from '../../services/users.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-users-import-modal',
-  imports: [TranslatePipe, ModalComponent],
+  imports: [TranslatePipe, ButtonDirective, Dialog, Message, TableModule],
   templateUrl: './users-import-modal.component.html',
 })
 export class UsersImportModalComponent {
@@ -22,7 +25,7 @@ export class UsersImportModalComponent {
 
   private file: File | null = null;
 
-  onFileSelected(event: Event) {
+  protected onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     const picked = input.files?.[0] ?? null;
     this.file = picked;
@@ -30,7 +33,7 @@ export class UsersImportModalComponent {
     this.result.set(null);
   }
 
-  downloadTemplate() {
+  protected downloadTemplate() {
     if (this.downloadingTemplate()) return;
     this.downloadingTemplate.set(true);
     this.api.downloadTemplate().subscribe({
@@ -47,7 +50,7 @@ export class UsersImportModalComponent {
     });
   }
 
-  upload() {
+  protected upload() {
     if (!this.file || this.uploading()) return;
     this.uploading.set(true);
     this.api.import(this.file).subscribe({
@@ -58,5 +61,9 @@ export class UsersImportModalComponent {
       },
       error: () => this.uploading.set(false),
     });
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

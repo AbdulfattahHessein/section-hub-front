@@ -629,6 +629,7 @@
   },
   "users": {
     "title": "User management",
+    "subtitle": "Accounts, roles and access in one place.",
     "stats": {
       "total": "Total users",
       "active": "Active",
@@ -661,6 +662,12 @@
     "allRoles": "All roles",
     "allUserTypes": "All types",
     "allStatuses": "All statuses",
+    "clearFilters": "Clear filters",
+    "pageReport": "Showing {first}–{last} of {totalRecords}",
+    "emptyTitle": "No users yet",
+    "emptyHint": "Create the first account to get started.",
+    "noMatchTitle": "No matching users",
+    "noMatchHint": "Try another search or clear the filters.",
     "manageRoles": "Manage roles",
     "resetPassword": "Reset password",
     "activate": "Activate",

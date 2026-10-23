@@ -1,35 +1,52 @@
-@for (row of users(); track row.id) {
-  <article class="user-card">
-    <div class="user-card-top">
-      <span class="user-avatar" aria-hidden="true">{{ userInitial(row.name) }}</span>
-      <div class="user-card-id">
-        <span class="user-card-name">{{ row.name }}</span>
-        <span class="user-card-email" dir="ltr">{{ row.email }}</span>
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of users(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-[var(--p-content-background)] p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ userInitial(row.name) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate font-bold text-color">{{ row.name }}</span>
+          <span class="truncate text-xs text-muted-color" dir="ltr">{{ row.email }}</span>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+          @if (row.isActive) {
+            <p-tag [value]="'users.active' | translate" severity="success" [rounded]="true" />
+          } @else {
+            <p-tag [value]="'users.inactive' | translate" severity="secondary" [rounded]="true" />
+          }
+
+          <app-user-actions-menu
+            [user]="row"
+            (edit)="edit.emit(row)"
+            (roles)="roles.emit(row)"
+            (password)="password.emit(row)"
+            (toggleActive)="toggleActive.emit(row)"
+          />
+        </div>
       </div>
-      <div class="m-card-head-side">
-        @if (row.isActive) {
-          <span class="badge badge-soft badge-success">{{ 'users.active' | translate }}</span>
-        } @else {
-          <span class="badge badge-soft badge-neutral">{{ 'users.inactive' | translate }}</span>
-        }
-        <app-user-actions-menu
-          [user]="row"
-          (edit)="edit.emit(row)"
-          (roles)="roles.emit(row)"
-          (password)="password.emit(row)"
-          (toggleActive)="toggleActive.emit(row)"
-        />
-      </div>
-    </div>
-    <div class="user-card-meta">
-      <span class="user-card-code"
-        >{{ 'users.universityCode' | translate }}: <bdi>{{ row.universityCode ?? '—' }}</bdi></span
+
+      <div
+        class="flex items-center justify-between gap-2 border-t border-dashed border-surface pt-2.5 text-xs"
       >
-      <span class="user-card-roles">
-        @for (r of row.roles; track r) {
-          <span class="badge badge-soft badge-primary">{{ r }}</span>
-        }
-      </span>
-    </div>
-  </article>
-}
+        <span class="whitespace-nowrap text-muted-color">
+          {{ 'users.universityCode' | translate }}:
+          <bdi class="font-bold text-color">{{ row.universityCode ?? '—' }}</bdi>
+        </span>
+
+        <span class="flex flex-wrap justify-end gap-1">
+          @for (role of row.roles; track role) {
+            <p-tag [value]="role" severity="secondary" [rounded]="true" />
+          }
+        </span>
+      </div>
+    </article>
+  }
+</div>

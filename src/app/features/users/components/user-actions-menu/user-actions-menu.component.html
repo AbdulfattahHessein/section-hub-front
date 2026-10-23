@@ -1,1 +1,14 @@
-<app-row-actions [items]="actions()" (picked)="pick($event)" />
+<p-menu #menu [popup]="true" [model]="items()" styleClass="um-menu" />
+
+<button
+  pButton
+  type="button"
+  [text]="true"
+  [rounded]="true"
+  severity="secondary"
+  icon="pi pi-ellipsis-v"
+  aria-haspopup="menu"
+  [attr.aria-label]="'common.actions' | translate"
+  [attr.title]="'common.actions' | translate"
+  (click)="open($event)"
+></button>

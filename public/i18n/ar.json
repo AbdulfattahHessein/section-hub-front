@@ -629,6 +629,7 @@
   },
   "users": {
     "title": "إدارة المستخدمين",
+    "subtitle": "الحسابات والأدوار والصلاحيات في مكان واحد.",
     "stats": {
       "total": "إجمالي المستخدمين",
       "active": "نشط",
@@ -661,6 +662,12 @@
     "allRoles": "كل الأدوار",
     "allUserTypes": "كل الأنواع",
     "allStatuses": "كل الحالات",
+    "clearFilters": "مسح الفلاتر",
+    "pageReport": "عرض {first}–{last} من {totalRecords}",
+    "emptyTitle": "لا يوجد مستخدمون بعد",
+    "emptyHint": "أنشئ أول حساب للبدء.",
+    "noMatchTitle": "لا يوجد مستخدمون مطابقون",
+    "noMatchHint": "جرّب بحثاً مختلفاً أو امسح الفلاتر.",
     "manageRoles": "إدارة الأدوار",
     "resetPassword": "تعيين كلمة المرور",
     "activate": "تفعيل",

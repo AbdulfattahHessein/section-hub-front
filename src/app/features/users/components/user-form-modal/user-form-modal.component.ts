@@ -1,4 +1,6 @@
-import { Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import {
   FormField,
   FormRoot,
@@ -10,13 +12,14 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { UserType } from '../../../../core/auth/user-type';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
 import { Role, User } from '../../models/user.models';
-import { USER_TYPE_OPTIONS } from '../../utils/user-options';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface UserFormValue {
   name: string;
@@ -27,7 +30,7 @@ export interface UserFormValue {
   universityCode: string;
 }
 
-// userType is numeric (enum) all the way down; app-select carries it typed.
+// userType is numeric (enum) all the way down; the select carries it typed.
 interface UserFormModel {
   name: string;
   email: string;
@@ -39,18 +42,25 @@ interface UserFormModel {
 
 @Component({
   selector: 'app-user-form-modal',
-
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DynamicValidatorMessage,
-    SelectComponent,
-    ModalComponent,
   ],
   templateUrl: './user-form-modal.component.html',
 })
 export class UserFormModalComponent implements OnInit {
+  private readonly translate = inject(TranslateService);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly roles = input.required<Role[]>();
   readonly editing = input<User | null>(null);
   readonly saving = input<boolean>(false);
@@ -58,13 +68,24 @@ export class UserFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<UserFormValue>();
 
-  readonly roleOptions = computed(() =>
-    this.roles().map((r) => ({ value: r.name, label: r.name })),
+  protected readonly isEditing = computed(() => !!this.editing());
+
+  protected readonly roleOptions = computed(() =>
+    this.roles().map((role) => ({ value: role.name, label: role.name })),
   );
 
-  readonly userTypeOptions = USER_TYPE_OPTIONS;
-
-  private readonly isEditing = signal(false);
+  protected readonly userTypeOptions = computed(() => {
+    this.langChanged();
+    return [
+      { value: UserType.None, label: this.translate.instant('users.userTypes.none') },
+      { value: UserType.Student, label: this.translate.instant('users.userTypes.student') },
+      { value: UserType.Professor, label: this.translate.instant('users.userTypes.professor') },
+      {
+        value: UserType.TeachingAssistant,
+        label: this.translate.instant('users.userTypes.teachingAssistant'),
+      },
+    ];
+  });
 
   private readonly model = signal<UserFormModel>({
     name: '',
@@ -74,6 +95,10 @@ export class UserFormModalComponent implements OnInit {
     userType: UserType.Student,
     universityCode: '',
   });
+
+  /** Optimus' select is bound to plain values, not to a field. */
+  protected readonly roleName = computed(() => this.model().roleName);
+  protected readonly userType = computed(() => this.model().userType);
 
   readonly userForm = form(
     this.model,
@@ -127,7 +152,6 @@ export class UserFormModalComponent implements OnInit {
     // Default role comes from the live roles list, never a hardcoded name.
     const fallbackRole = this.roles()[0]?.name ?? null;
     if (editing) {
-      this.isEditing.set(true);
       this.model.set({
         name: editing.name,
         email: editing.email,
@@ -143,5 +167,17 @@ export class UserFormModalComponent implements OnInit {
         userType: UserType.Student,
       }));
     }
+  }
+
+  protected setRole(value: string | null) {
+    this.model.update((m) => ({ ...m, roleName: value }));
+  }
+
+  protected setUserType(value: UserType) {
+    this.model.update((m) => ({ ...m, userType: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }
