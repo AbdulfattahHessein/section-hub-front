@@ -583,7 +583,7 @@ body {
 
 .topbar__context .p-select-label {
   padding-block: 0.3125rem;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 @media (min-width: 64rem) {
