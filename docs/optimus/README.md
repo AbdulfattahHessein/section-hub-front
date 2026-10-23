@@ -100,6 +100,12 @@ attribute reaches them. `src/styles.css` owns the shared namespaces:
 Pass `class="dt"` to `p-table` and `class="dt-paginator"` to
 `p-paginator`; do not re-declare cell padding in a page stylesheet.
 
+The table uses the default `auto` layout, so a short-text column (name) can be
+squeezed below its content width while a long one (description) absorbs the
+slack, wrapping the name onto several lines. Give the name `th`/`td`
+`min-w-40 whitespace-nowrap` to hold a ~160px floor and keep it on one line —
+the same width the users table lands on without explicit sizes.
+
 ### Categorical tones
 
 Counter/stat tiles read their hue from `--tone-green`, `--tone-amber`,
