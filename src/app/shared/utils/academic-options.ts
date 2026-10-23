@@ -1,10 +1,12 @@
 import type { SelectOption } from '../select/select.component';
 import { TermType } from '../models/academic.enums';
 
+// Term pickers always list one year's terms (the year is chosen beside them),
+// so the label carries only the term name.
 const TERM_KEYS: Record<number, string> = {
-  [TermType.Fall]: 'academic.termFall',
-  [TermType.Spring]: 'academic.termSpring',
-  [TermType.Summer]: 'academic.termSummer',
+  [TermType.Fall]: 'academic.fall',
+  [TermType.Spring]: 'academic.spring',
+  [TermType.Summer]: 'academic.summer',
 };
 
 const TERM_FALLBACK: Record<number, string> = {
@@ -19,17 +21,15 @@ const OFFERING_KEYS: Record<number, string> = {
   [TermType.Summer]: 'academic.offeringSummer',
 };
 
-/** `${year} — ${term}` (translated, reactive via labelKey). */
+/** Term name only (translated, reactive via labelKey). */
 export function termSelectOption(t: {
   id: string;
-  academicYearName: string;
   termType: number;
 }): SelectOption<string> {
   return {
     value: t.id,
-    label: `${t.academicYearName} — ${TERM_FALLBACK[t.termType] ?? t.termType}`,
+    label: TERM_FALLBACK[t.termType] ?? String(t.termType),
     labelKey: TERM_KEYS[t.termType],
-    labelParams: { year: t.academicYearName },
   };
 }
 
