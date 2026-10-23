@@ -259,7 +259,7 @@
       "labs": "معامل",
       "lectureHalls": "مدرجات",
       "classrooms": "فصول",
-      "share": "{{percent}} من الإجمالي",
+      "ofTotal": "من الإجمالي",
       "places": "مكان مسجّل"
     },
     "minCapacity": "أقل سعة",

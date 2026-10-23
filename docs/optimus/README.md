@@ -162,7 +162,8 @@ Stats are compact KPI items — tone icon, label, value, then the share at the
 trailing edge: `flex items-center gap-1.5 px-2 py-2`. Two across on phones, four
 from `sm`, so the strip is a single row on tablets. Keep the share text hidden
 under `xl`; drop tiles that repeat a filter (users shows total + one tile per
-role, not active/inactive).
+role, venues total + one per type; neither lists active/inactive). The users and
+venues strips share the exact same markup so both pages read as one system.
 
 ## Tailwind
 

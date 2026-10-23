@@ -259,7 +259,7 @@
       "labs": "Labs",
       "lectureHalls": "Lecture halls",
       "classrooms": "Classrooms",
-      "share": "{{percent}} of total",
+      "ofTotal": "of total",
       "places": "Registered venues"
     },
     "minCapacity": "Min capacity",
