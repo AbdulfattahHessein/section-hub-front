@@ -1,8 +1,10 @@
 <section class="flex flex-col gap-3.5">
   <header class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
-      <h1 class="m-0 text-xl font-bold tracking-tight text-color">{{ 'users.title' | translate }}</h1>
-      <p class="mt-0.5 text-[0.8125rem] leading-snug text-muted-color">
+      <h1 class="m-0 text-xl font-bold tracking-tight text-color md:text-2xl">
+        {{ 'users.title' | translate }}
+      </h1>
+      <p class="mt-[0.1875rem] text-[0.8125rem] leading-[1.4] text-muted-color">
         {{ 'users.subtitle' | translate }}
       </p>
     </div>
@@ -52,7 +54,7 @@
   />
 
   <div
-    class="flex flex-col gap-3 rounded-border border border-surface bg-[var(--p-content-background)] p-3 sm:p-4"
+    class="flex flex-col gap-3 rounded-[0.5rem] border border-surface bg-[var(--p-content-background)] p-3 md:p-4"
   >
     <app-users-filters
       [(search)]="search"
@@ -171,10 +173,14 @@
         <app-users-table
           [users]="items()"
           [loading]="loading()"
+          [bulkSaving]="bulkSaving()"
+          [(selection)]="selection"
           (edit)="openEdit($event)"
           (roles)="openRoles($event)"
           (password)="openPassword($event)"
           (toggleActive)="toggleActive($event)"
+          (activateMany)="toggleSelected(true)"
+          (deactivateMany)="toggleSelected(false)"
         />
       } @else {
         <app-users-cards
@@ -187,6 +193,7 @@
       }
 
       <p-paginator
+        styleClass="dt-paginator"
         [first]="(page() - 1) * pageSize()"
         [rows]="pageSize()"
         [totalRecords]="totalCount()"

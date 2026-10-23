@@ -7,7 +7,7 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
-import { map, type Observable } from 'rxjs';
+import { map, forkJoin, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
@@ -63,6 +63,7 @@ export class UsersListComponent {
 
   readonly items = signal<User[]>([]);
   readonly roles = signal<Role[]>([]);
+  readonly selection = signal<User[]>([]);
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterRole = signal<string | null>(null);
@@ -73,6 +74,7 @@ export class UsersListComponent {
   readonly totalCount = signal(0);
   readonly stats = signal<UserStats | null>(null);
   readonly statsLoading = signal(false);
+  readonly bulkSaving = signal(false);
   readonly showModal = signal(false);
   readonly editing = signal<User | null>(null);
   readonly saving = signal(false);
@@ -133,6 +135,7 @@ export class UsersListComponent {
       this.filterActive();
       untracked(() => {
         this.page.set(1);
+        this.selection.set([]);
         this.load();
       });
     });
@@ -152,6 +155,7 @@ export class UsersListComponent {
   }
 
   refresh() {
+    this.selection.set([]);
     this.load();
     this.loadStats();
   }
@@ -206,6 +210,7 @@ export class UsersListComponent {
     if (page === this.page() && pageSize === this.pageSize()) return;
     this.pageSize.set(pageSize);
     this.page.set(page);
+    this.selection.set([]);
     this.load();
   }
 
@@ -303,6 +308,25 @@ export class UsersListComponent {
     const call = row.isActive ? this.api.deactivate(row.id) : this.api.activate(row.id);
     call.subscribe({
       next: () => this.refresh(),
+    });
+  }
+
+  /** Bulk activate/deactivate; rows already in the target state are skipped. */
+  toggleSelected(active: boolean) {
+    const ids = this.selection()
+      .filter((user) => user.isActive !== active)
+      .map((user) => user.id);
+    if (ids.length === 0 || this.bulkSaving()) return;
+
+    this.bulkSaving.set(true);
+    forkJoin(ids.map((id) => (active ? this.api.activate(id) : this.api.deactivate(id)))).subscribe({
+      next: () => {
+        this.bulkSaving.set(false);
+        this.refresh();
+      },
+      error: () => {
+        this.bulkSaving.set(false);
+      },
     });
   }
 

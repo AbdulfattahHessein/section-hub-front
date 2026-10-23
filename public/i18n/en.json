@@ -672,6 +672,10 @@
     "resetPassword": "Reset password",
     "activate": "Activate",
     "deactivate": "Deactivate",
+    "selected": "{{count}} selected",
+    "clearSelection": "Clear selection",
+    "activateSelected": "Activate selected",
+    "deactivateSelected": "Deactivate selected",
     "import": {
       "title": "Import from Excel",
       "hint": "An xlsx file with two columns: name and university code. The email is generated from the code and the initial password equals the email; the student changes it after login.",

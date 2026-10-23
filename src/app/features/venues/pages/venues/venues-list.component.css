@@ -1,5 +1,5 @@
 /* Page shell. Everything here is page-scoped; the only global additions are the
-   `.vt*` / `.vn-paginator` blocks in styles.css, needed because Optimus builds
+   `.dt*` / `.vt*` blocks in styles.css, needed because Optimus builds
    that DOM itself (see the note in that file). */
 :host {
   display: block;

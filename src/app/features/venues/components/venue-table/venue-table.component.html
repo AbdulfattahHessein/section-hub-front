@@ -38,7 +38,7 @@
   selectionMode="multiple"
   [(selection)]="selection"
   [stripedRows]="true"
-  styleClass="vt"
+  styleClass="dt"
   tableStyleClass="vt__table"
   (onRowExpand)="setExpanded($event.data.id, true)"
   (onRowCollapse)="setExpanded($event.data.id, false)"
@@ -59,7 +59,7 @@
   </ng-template>
 
   <ng-template pTemplate="body" let-row>
-    <tr [class.vt__row--open]="isExpanded(row)" [class.vt__row--selected]="isSelected(row)">
+    <tr [class.vt__row--open]="isExpanded(row)" [class.dt__row--selected]="isSelected(row)">
       <td class="vt__select-col">
         <p-tableCheckbox [value]="row" />
       </td>

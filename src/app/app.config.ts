@@ -11,8 +11,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideHotToastConfig } from '@ngxpert/hot-toast';
 import { provideOptimus } from '@openng/optimus-ui/config';
-import Aura from '@openng/optimus-ui-themes/aura';
 import { OPTIMUS_TRANSLATIONS } from './core/optimus/optimus.translations';
+import { SectionHubPreset } from './core/optimus/sectionhub.preset';
 import { DEBOUNCE_EVENT_PLUGIN_PROVIDER } from './shared/events/debounce-event.plugin';
 import { routes } from './app.routes';
 import { AuthStore } from './core/auth/auth.store';
@@ -28,12 +28,12 @@ export const appConfig: ApplicationConfig = {
     { provide: OverlayContainer, useClass: DialogOverlayContainer },
     provideBrowserGlobalErrorListeners(),
     provideOptimus({
-      // Aura is the stock preset: SectionHub takes the library's own palette,
-      // type scale and radii instead of keeping the old blue theme.
+      // Aura's structure with SectionHub's blue/grey tokens, so Optimus
+      // components and the remaining DaisyUI shell share one palette.
       // The `optimus` layer sits above Tailwind's base but below its utilities,
       // so a page can still nudge a component with plain utility classes.
       theme: {
-        preset: Aura,
+        preset: SectionHubPreset,
         options: {
           darkModeSelector: '.dark',
           cssLayer: { name: 'optimus', order: 'theme, base, optimus' },

@@ -26,15 +26,15 @@
 }
 
 .vs-stat[data-tone='info'] {
-  --tone: var(--p-blue-500);
+  --tone: var(--tone-blue);
 }
 
 .vs-stat[data-tone='warning'] {
-  --tone: var(--p-amber-500);
+  --tone: var(--tone-amber);
 }
 
 .vs-stat[data-tone='success'] {
-  --tone: var(--p-green-500);
+  --tone: var(--tone-green);
 }
 
 button.vs-stat {
