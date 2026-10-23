@@ -144,10 +144,9 @@ Each screen renders **one** card on the shell's grey page background:
 ```
 
 The shell topbar (`main-layout.component.css`) is the one place that runs a
-step above page content: 60px tall (64px from 64rem), a 16px/700 title and a
-12px section line, with 40px controls. Because the title is shown there, the
-card never repeats it visually — the `sr-only` `h1` only keeps the document
-outline intact. Counters, filters and the table/cards live inside the card —
+step above page content: 60px tall (64px from 64rem), one 16px/700 title line
+and 40px controls. Because the title is shown there, the card never repeats it
+visually — the `sr-only` `h1` only keeps the document outline intact. Counters, filters and the table/cards live inside the card —
 never nest a second framed panel.
 `main.page-wrap` owns the column (96rem cap, 1rem side padding, 1.5rem from
 64rem) so the card and the topbar share one edge.

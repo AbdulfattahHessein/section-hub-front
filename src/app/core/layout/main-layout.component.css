@@ -186,16 +186,6 @@
   white-space: nowrap;
 }
 
-/* The section the page belongs to: the header's second line. */
-.topbar__section {
-  overflow: hidden;
-  color: var(--shell-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Academic filters live in the drawer on a phone, in the bar above.
    (Their rules sit in styles.css with the select skin they rely on.) */
 
@@ -238,8 +228,7 @@
   display: none;
 }
 
-/* The bar always carries both lines; from 48rem it also has room for the
-   language label. */
+/* From 48rem the bar has room for the language label. */
 @media (min-width: 48rem) {
   .topbar__btn--text {
     inline-size: auto;

@@ -238,11 +238,6 @@ export class MainLayoutComponent {
   /** Header title: the longest nav route the current url belongs to. */
   readonly currentTitle = computed(() => this.currentMatch()?.labelKey ?? 'app.name');
 
-  /** Header kicker: the section that route belongs to (never empty). */
-  readonly currentGroupKey = computed(
-    () => this.currentMatch()?.group ?? 'nav.groups.overview',
-  );
-
   /** The bell's name carries the count that the badge shows visually. */
   readonly bellLabel = computed(() => {
     this.langChanged();
@@ -251,21 +246,17 @@ export class MainLayoutComponent {
     return count > 0 ? `${label} (${count})` : label;
   });
 
-  /** The route the header is describing, with its section. */
+  /** The route the header is describing. */
   private readonly currentMatch = computed(() => {
     const url = this.url().split(/[?#]/)[0];
-    const siblings = this.navGroups.flatMap((group) =>
-      group.items.map((item) => ({ ...item, group: group.titleKey })),
-    );
-    const candidates: { labelKey: string; route: string; group?: string }[] = [
-      ...siblings,
-      // Reached from a page rather than the nav, still worth naming. Each one
-      // names a section so the header's second line never disappears.
-      { labelKey: 'attendance.title', route: '/attendance', group: 'nav.groups.teaching' },
-      { labelKey: 'profile.title', route: '/students', group: 'nav.groups.people' },
-      { labelKey: 'notifications.title', route: '/notifications', group: 'nav.groups.account' },
-      { labelKey: 'venues.title', route: '/venues', group: 'nav.groups.resources' },
-      { labelKey: 'nav.dashboard', route: '/', group: 'nav.groups.overview' },
+    const candidates: { labelKey: string; route: string }[] = [
+      ...this.navGroups.flatMap((group) => group.items),
+      // Reached from a page rather than the nav, still worth naming.
+      { labelKey: 'attendance.title', route: '/attendance' },
+      { labelKey: 'profile.title', route: '/students' },
+      { labelKey: 'notifications.title', route: '/notifications' },
+      { labelKey: 'venues.title', route: '/venues' },
+      { labelKey: 'nav.dashboard', route: '/' },
     ].sort((a, b) => b.route.length - a.route.length);
 
     return (

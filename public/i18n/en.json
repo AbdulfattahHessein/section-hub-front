@@ -12,10 +12,7 @@
     "groups": {
       "academic": "Academic affairs",
       "teaching": "Sections & teaching",
-      "people": "Users & roles",
-      "resources": "Facilities",
-      "account": "Account",
-      "overview": "Overview"
+      "people": "Users & roles"
     }
   },
   "auth": {
