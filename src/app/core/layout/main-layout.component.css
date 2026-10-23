@@ -188,7 +188,6 @@
 
 /* The section the page belongs to: the header's second line. */
 .topbar__section {
-  display: none;
   overflow: hidden;
   color: var(--shell-muted);
   font-size: 0.75rem;
@@ -239,7 +238,8 @@
   display: none;
 }
 
-/* The section line joins it as soon as the bar can carry two lines. */
+/* The bar always carries both lines; from 48rem it also has room for the
+   language label. */
 @media (min-width: 48rem) {
   .topbar__btn--text {
     inline-size: auto;
@@ -251,10 +251,6 @@
 
   .topbar__label {
     display: inline;
-  }
-
-  .topbar__section {
-    display: block;
   }
 }
 

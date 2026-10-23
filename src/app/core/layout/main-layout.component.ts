@@ -238,8 +238,10 @@ export class MainLayoutComponent {
   /** Header title: the longest nav route the current url belongs to. */
   readonly currentTitle = computed(() => this.currentMatch()?.labelKey ?? 'app.name');
 
-  /** Header kicker: the nav group that route belongs to, when it has one. */
-  readonly currentGroupKey = computed(() => this.currentMatch()?.group ?? null);
+  /** Header kicker: the section that route belongs to (never empty). */
+  readonly currentGroupKey = computed(
+    () => this.currentMatch()?.group ?? 'nav.groups.overview',
+  );
 
   /** The bell's name carries the count that the badge shows visually. */
   readonly bellLabel = computed(() => {
@@ -257,12 +259,13 @@ export class MainLayoutComponent {
     );
     const candidates: { labelKey: string; route: string; group?: string }[] = [
       ...siblings,
-      // Reached from a page rather than the nav, still worth naming.
-      { labelKey: 'attendance.title', route: '/attendance' },
-      { labelKey: 'profile.title', route: '/students' },
-      { labelKey: 'notifications.title', route: '/notifications' },
-      { labelKey: 'venues.title', route: '/venues' },
-      { labelKey: 'nav.dashboard', route: '/' },
+      // Reached from a page rather than the nav, still worth naming. Each one
+      // names a section so the header's second line never disappears.
+      { labelKey: 'attendance.title', route: '/attendance', group: 'nav.groups.teaching' },
+      { labelKey: 'profile.title', route: '/students', group: 'nav.groups.people' },
+      { labelKey: 'notifications.title', route: '/notifications', group: 'nav.groups.account' },
+      { labelKey: 'venues.title', route: '/venues', group: 'nav.groups.resources' },
+      { labelKey: 'nav.dashboard', route: '/', group: 'nav.groups.overview' },
     ].sort((a, b) => b.route.length - a.route.length);
 
     return (
