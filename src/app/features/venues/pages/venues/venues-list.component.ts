@@ -17,6 +17,7 @@ import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { forkJoin, map, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -50,6 +51,7 @@ type VenueView = 'table' | 'cards';
     Paginator,
     SelectButton,
     Skeleton,
+    Tooltip,
     VenueFiltersComponent,
     VenueStatsComponent,
     VenueTableComponent,
@@ -104,13 +106,20 @@ export class VenuesListComponent {
   readonly view = computed<VenueView>(
     () => this.viewOverride() ?? (this.isCompact() ? 'cards' : 'table'),
   );
-  readonly compact = this.isCompact;
 
   protected readonly viewOptions = computed(() => {
     this.langChanged();
     return [
-      { label: this.translate.instant('view.table'), value: 'table' as VenueView },
-      { label: this.translate.instant('view.cards'), value: 'cards' as VenueView },
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as VenueView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as VenueView,
+        icon: 'pi pi-th-large',
+      },
     ];
   });
 

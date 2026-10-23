@@ -78,11 +78,14 @@ body {
   /* Page rhythm is shared by every screen, so it already speaks Optimus: the
      shell owns the chrome (main-layout.component.css), these own the content
      column that pages render into. */
+  /* The column hugs the bar: `max-inline-size` is wide enough that the card
+     fills the screen on laptops, and from 64rem the side padding matches the
+     topbar's 1.5rem so card and chrome share one edge. */
   .page-wrap {
     inline-size: 100%;
-    max-inline-size: 72rem;
+    max-inline-size: 96rem;
     margin-inline: auto;
-    padding: 1.25rem 1rem 2rem;
+    padding: 1rem 1rem 1.5rem;
   }
   .page-head {
     display: flex;
@@ -106,7 +109,7 @@ body {
   }
   @media (min-width: 64rem) {
     .page-wrap {
-      padding: 2rem 2rem 2.5rem;
+      padding: 1.25rem 1.5rem 2rem;
     }
   }
 

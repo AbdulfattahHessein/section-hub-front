@@ -7,6 +7,7 @@
 
     <div class="vn__tools">
       <p-selectbutton
+        class="[&_p-togglebutton]:min-h-[2.625rem]"
         [options]="viewOptions()"
         optionLabel="label"
         optionValue="value"
@@ -14,7 +15,17 @@
         [ariaLabel]="'view.mode' | translate"
         [ngModel]="view()"
         (ngModelChange)="viewOverride.set($event)"
-      />
+      >
+        <ng-template #item let-item>
+          <i
+            [class]="item.icon"
+            [pTooltip]="item.label"
+            tooltipPosition="bottom"
+            aria-hidden="true"
+          ></i>
+          <span class="sr-only">{{ item.label }}</span>
+        </ng-template>
+      </p-selectbutton>
 
       <button
         pButton
@@ -22,9 +33,10 @@
         [outlined]="true"
         severity="secondary"
         icon="pi pi-download"
-        [label]="compact() ? '' : ('venues.exportCsv' | translate)"
         [attr.aria-label]="'venues.exportCsv' | translate"
-        [attr.title]="'venues.exportCsv' | translate"
+        [pTooltip]="'venues.exportCsv' | translate"
+        tooltipPosition="bottom"
+        class="shrink-0"
         [loading]="exporting()"
         [disabled]="exporting()"
         (click)="exportCsv()"

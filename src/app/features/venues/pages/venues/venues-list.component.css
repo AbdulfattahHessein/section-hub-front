@@ -9,6 +9,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+  padding: 0.75rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.5rem;
+  background: var(--p-content-background);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .vn__head {
@@ -46,15 +51,11 @@
   gap: 0.375rem;
 }
 
-/* Filters + content card. */
+/* Filters + content: flat inside the page card. */
 .vn__panel {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 0.5rem;
-  background: var(--p-content-background);
 }
 
 .vn__chips {
@@ -166,7 +167,7 @@
     margin-inline-start: auto;
   }
 
-  .vn__panel {
+  .vn {
     padding: 1rem;
   }
 }

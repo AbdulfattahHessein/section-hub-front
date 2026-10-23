@@ -108,6 +108,28 @@ step and `.dark` to the 300 step, so the same markup stays legible in both
 themes. Use them for accents (icons, values, small badges), not for large
 fills; body and table text stays on `text-color` / `text-muted-color`.
 
+### Page shell
+
+Each screen renders **one** card on the shell's grey page background:
+
+```html
+<section
+  class="flex flex-col gap-3.5 rounded-[0.5rem] border border-surface
+         bg-[var(--p-content-background)] p-3 shadow-sm md:p-4"
+>
+```
+
+Header, counters, filters and the table/cards live inside it — never nest a
+second framed panel. `main.page-wrap` owns the column (96rem cap, 1rem side
+padding, 1.5rem from 64rem) so the card and the topbar share one edge.
+
+### Counter tiles
+
+Stats are compact KPI items — tone icon, label, value, then the share at the
+trailing edge: `flex items-center gap-1.5 px-2 py-2`. Two across on phones,
+three from `sm`, six only from `2xl` (below that the longest label truncates).
+Keep the share text hidden under `md`.
+
 ## Tailwind
 
 `src/styles.css` imports, in this order:

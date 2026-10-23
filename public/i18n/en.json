@@ -638,6 +638,7 @@
       "staff": "Instructors",
       "assistants": "Teaching assistants",
       "share": "{{percent}} of total",
+      "ofTotal": "of total",
       "accounts": "Registered accounts"
     },
     "newUser": "New user",

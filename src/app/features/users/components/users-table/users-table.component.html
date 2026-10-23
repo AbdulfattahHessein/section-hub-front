@@ -79,18 +79,20 @@
       <td>
         <div class="flex flex-col gap-px">
           <span class="text-sm font-semibold leading-[1.3] text-color">{{ row.name }}</span>
-          <span class="text-xs leading-[1.3] text-muted-color md:hidden" dir="ltr">
+          <span class="text-end text-xs leading-[1.3] text-muted-color md:hidden" dir="ltr">
             {{ row.email }}
           </span>
         </div>
       </td>
 
-      <td class="hidden md:table-cell" dir="ltr">
-        <span class="text-xs text-muted-color">{{ row.email }}</span>
+      <td class="hidden md:table-cell">
+        <span class="text-xs text-muted-color" dir="ltr">{{ row.email }}</span>
       </td>
 
-      <td class="hidden lg:table-cell" dir="ltr">
-        <span class="text-xs text-muted-color">{{ row.universityCode ?? '—' }}</span>
+      <td class="hidden lg:table-cell">
+        <span class="text-xs tabular-nums text-muted-color" dir="ltr">
+          {{ row.universityCode ?? '—' }}
+        </span>
       </td>
 
       <td>

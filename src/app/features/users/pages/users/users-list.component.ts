@@ -7,6 +7,7 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map, forkJoin, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -38,6 +39,7 @@ type UserView = 'table' | 'cards';
     Paginator,
     SelectButton,
     Skeleton,
+    Tooltip,
     UsersStatsComponent,
     UsersFiltersComponent,
     UsersTableComponent,
@@ -102,8 +104,16 @@ export class UsersListComponent {
   protected readonly viewOptions = computed(() => {
     this.langChanged();
     return [
-      { label: this.translate.instant('view.table'), value: 'table' as UserView },
-      { label: this.translate.instant('view.cards'), value: 'cards' as UserView },
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as UserView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as UserView,
+        icon: 'pi pi-th-large',
+      },
     ];
   });
 

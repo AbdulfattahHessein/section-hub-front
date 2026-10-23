@@ -167,14 +167,18 @@ export const SectionHubPreset = definePreset(Aura, {
             borderColor: surfaceLight[300],
             color: surfaceLight[700],
             hoverColor: surfaceLight[800],
-            checkedColor: surfaceLight[800],
+            // Icon-only switch: the checked icon inherits the root colour, so
+            // the brand blue is what marks the active view.
+            checkedColor: '{primary.color}',
             checkedBorderColor: surfaceLight[300],
           },
           content: { checkedBackground: '#ffffff' },
           icon: {
             color: surfaceLight[700],
             hoverColor: surfaceLight[800],
-            checkedColor: surfaceLight[800],
+            // The switch is icon-only now: a blue selected icon carries the
+            // active state, not just the white chip.
+            checkedColor: '{primary.color}',
           },
         },
         dark: {
