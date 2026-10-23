@@ -149,58 +149,9 @@ export const SectionHubPreset = definePreset(Aura, {
     },
   },
   components: {
-    // Google-style segmented control (view switch). Aura's light unchecked
-    // text is surface.500 on surface.100 (~2.3:1), and its dark track is the
-    // same colour as the page, so the control read as one flat block.
-    togglebutton: {
-      content: {
-        // The selected segment is white on light grey and mid grey on dark
-        // grey; a slightly stronger shadow lifts it off the track.
-        checkedShadow: '0 1px 2px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08)',
-      },
-      colorScheme: {
-        light: {
-          root: {
-            background: surfaceLight[100],
-            checkedBackground: surfaceLight[100],
-            hoverBackground: surfaceLight[200],
-            borderColor: surfaceLight[300],
-            color: surfaceLight[700],
-            hoverColor: surfaceLight[800],
-            // Icon-only switch: the checked icon inherits the root colour, so
-            // the brand blue is what marks the active view.
-            checkedColor: '{primary.color}',
-            checkedBorderColor: surfaceLight[300],
-          },
-          content: { checkedBackground: '#ffffff' },
-          icon: {
-            color: surfaceLight[700],
-            hoverColor: surfaceLight[800],
-            // The switch is icon-only now: a blue selected icon carries the
-            // active state, not just the white chip.
-            checkedColor: '{primary.color}',
-          },
-        },
-        dark: {
-          root: {
-            background: surfaceDark[800],
-            checkedBackground: surfaceDark[800],
-            hoverBackground: surfaceDark[700],
-            borderColor: surfaceDark[500],
-            color: surfaceDark[300],
-            hoverColor: surfaceDark[0],
-            checkedColor: surfaceDark[0],
-            checkedBorderColor: surfaceDark[500],
-          },
-          content: { checkedBackground: surfaceDark[600] },
-          icon: {
-            color: surfaceDark[300],
-            hoverColor: surfaceDark[0],
-            checkedColor: surfaceDark[0],
-          },
-        },
-      },
-    },
+    // The view switch (selectbutton) is not themed here: `.view-switch` in
+    // styles.css replaces the track-and-chip look with one flat bordered group.
+    //
     // Outlined/text "secondary" is the quiet toolbar button (import, clear).
     // Aura draws it in surface.500, which is not a text colour on white.
     button: {
@@ -252,6 +203,15 @@ export const SectionHubPreset = definePreset(Aura, {
             },
           },
         },
+      },
+    },
+    // Badges sit inside dense rows, so they run one step below body copy
+    // (12px/600) instead of Aura's 14px/700.
+    tag: {
+      root: {
+        fontSize: '0.75rem',
+        fontWeight: '600',
+        padding: '0.1875rem 0.5rem',
       },
     },
     datatable: {

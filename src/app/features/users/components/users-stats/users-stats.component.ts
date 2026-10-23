@@ -5,8 +5,8 @@ import { UserType } from '../../../../core/auth/user-type';
 import { UserStats } from '../../models/user.models';
 
 /**
- * Counter strip above the list. Status and type tiles double as filters, so the
- * page only has to say which one is on.
+ * Counter strip above the list. The type tiles double as filters, so the page
+ * only has to say which one is on.
  */
 @Component({
   selector: 'app-users-stats',
@@ -16,10 +16,8 @@ import { UserStats } from '../../models/user.models';
 export class UsersStatsComponent {
   readonly stats = input<UserStats | null>(null);
   readonly loading = input(false);
-  readonly activeStatus = input<boolean | null>(null);
   readonly activeType = input<UserType | null>(null);
 
-  readonly selectStatus = output<boolean>();
   readonly selectType = output<UserType>();
 
   protected readonly UserType = UserType;

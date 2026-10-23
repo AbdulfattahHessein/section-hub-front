@@ -1,81 +1,72 @@
 <section
-  class="flex flex-col gap-3.5 rounded-[0.5rem] border border-surface bg-[var(--p-content-background)] p-3 shadow-sm md:p-4"
+  class="flex flex-col gap-3.5 rounded-[0.5rem] border border-surface bg-[var(--p-content-background)] p-3 text-sm shadow-sm md:p-4"
 >
-  <header class="flex flex-wrap items-start justify-between gap-3">
-    <div class="min-w-0">
-      <h1 class="m-0 text-xl font-bold tracking-tight text-color md:text-2xl">
-        {{ 'users.title' | translate }}
-      </h1>
-      <p class="mt-[0.1875rem] text-[0.8125rem] leading-[1.4] text-muted-color">
-        {{ 'users.subtitle' | translate }}
-      </p>
-    </div>
-
-    <div class="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
-      <p-selectbutton
-        class="[&_p-togglebutton]:min-h-[2.625rem]"
-        [options]="viewOptions()"
-        optionLabel="label"
-        optionValue="value"
-        [allowEmpty]="false"
-        [ariaLabel]="'view.mode' | translate"
-        [ngModel]="view()"
-        (ngModelChange)="viewOverride.set($event)"
-      >
-        <ng-template #item let-item>
-          <i
-            [class]="item.icon"
-            [pTooltip]="item.label"
-            tooltipPosition="bottom"
-            aria-hidden="true"
-          ></i>
-          <span class="sr-only">{{ item.label }}</span>
-        </ng-template>
-      </p-selectbutton>
-
-      <button
-        pButton
-        type="button"
-        [outlined]="true"
-        severity="secondary"
-        icon="pi pi-file-import"
-        [attr.aria-label]="'users.import.title' | translate"
-        [pTooltip]="'users.import.title' | translate"
-        tooltipPosition="bottom"
-        class="shrink-0"
-        *appHasPermission="P.usersCreate"
-        (click)="openImport()"
-      ></button>
-
-      <button
-        pButton
-        type="button"
-        icon="pi pi-plus"
-        [label]="'users.newUser' | translate"
-        class="grow justify-center sm:grow-0"
-        *appHasPermission="P.usersCreate"
-        (click)="openCreate()"
-      ></button>
-    </div>
-  </header>
+  <h1 class="sr-only">{{ 'users.title' | translate }}</h1>
 
   <app-users-stats
     [stats]="stats()"
     [loading]="statsLoading()"
-    [activeStatus]="filterActive()"
     [activeType]="filterUserType()"
-    (selectStatus)="toggleStatusFilter($event)"
     (selectType)="toggleTypeFilter($event)"
   />
 
   <div class="flex flex-col gap-3">
-    <app-users-filters
-      [(search)]="search"
-      [roles]="roles()"
-      [(filterRole)]="filterRole"
-      [(filterUserType)]="filterUserType"
-      [(filterActive)]="filterActive"
-    />
+    <div class="flex flex-wrap items-stretch gap-1.5 xl:flex-nowrap">
+      <app-users-filters
+        class="min-w-0 basis-full xl:flex-1"
+        [(search)]="search"
+        [roles]="roles()"
+        [(filterRole)]="filterRole"
+        [(filterUserType)]="filterUserType"
+        [(filterActive)]="filterActive"
+      />
+
+      <div class="flex flex-wrap items-stretch gap-1.5 xl:shrink-0">
+        <p-selectbutton
+          class="view-switch"
+          [options]="viewOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="false"
+          [ariaLabel]="'view.mode' | translate"
+          [ngModel]="view()"
+          (ngModelChange)="viewOverride.set($event)"
+        >
+          <ng-template #item let-item>
+            <i
+              [class]="item.icon"
+              [pTooltip]="item.label"
+              tooltipPosition="bottom"
+              aria-hidden="true"
+            ></i>
+            <span class="sr-only">{{ item.label }}</span>
+          </ng-template>
+        </p-selectbutton>
+
+        <button
+          pButton
+          type="button"
+          [outlined]="true"
+          severity="secondary"
+          icon="pi pi-file-import"
+          [attr.aria-label]="'users.import.title' | translate"
+          [pTooltip]="'users.import.title' | translate"
+          tooltipPosition="bottom"
+          class="shrink-0"
+          *appHasPermission="P.usersCreate"
+          (click)="openImport()"
+        ></button>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          [label]="'users.newUser' | translate"
+          *appHasPermission="P.usersCreate"
+          (click)="openCreate()"
+        ></button>
+      </div>
+    </div>
 
     @if (filtersActive()) {
       <div class="flex flex-wrap items-center gap-1.5">
@@ -157,8 +148,8 @@
         </span>
 
         @if (filtersActive()) {
-          <h2 class="m-0 text-base font-semibold text-color">{{ 'users.noMatchTitle' | translate }}</h2>
-          <p class="m-0 text-sm text-muted-color">{{ 'users.noMatchHint' | translate }}</p>
+          <h2 class="m-0 text-sm font-semibold text-color">{{ 'users.noMatchTitle' | translate }}</h2>
+          <p class="m-0 text-xs text-muted-color">{{ 'users.noMatchHint' | translate }}</p>
           <button
             pButton
             type="button"
@@ -169,8 +160,8 @@
             (click)="clearFilters()"
           ></button>
         } @else {
-          <h2 class="m-0 text-base font-semibold text-color">{{ 'users.emptyTitle' | translate }}</h2>
-          <p class="m-0 text-sm text-muted-color">{{ 'users.emptyHint' | translate }}</p>
+          <h2 class="m-0 text-sm font-semibold text-color">{{ 'users.emptyTitle' | translate }}</h2>
+          <p class="m-0 text-xs text-muted-color">{{ 'users.emptyHint' | translate }}</p>
           <button
             pButton
             type="button"

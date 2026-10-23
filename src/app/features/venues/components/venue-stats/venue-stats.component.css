@@ -73,13 +73,13 @@ button.vs-stat[data-active='true'] {
   border-radius: 0.25rem;
   color: var(--tone);
   background: var(--tone-tint);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
 }
 
 .vs-stat__label {
   overflow: hidden;
   color: var(--p-text-muted-color);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -88,7 +88,7 @@ button.vs-stat[data-active='true'] {
 
 .vs-stat__value {
   color: var(--tone);
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -97,7 +97,7 @@ button.vs-stat[data-active='true'] {
 .vs-stat__hint {
   overflow: hidden;
   color: var(--p-text-muted-color);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;

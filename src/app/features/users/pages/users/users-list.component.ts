@@ -170,10 +170,6 @@ export class UsersListComponent {
     this.loadStats();
   }
 
-  toggleStatusFilter(active: boolean) {
-    this.filterActive.update((v) => (v === active ? null : active));
-  }
-
   toggleTypeFilter(type: UserType) {
     this.filterUserType.update((v) => (v === type ? null : type));
   }

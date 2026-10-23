@@ -257,7 +257,6 @@
   },
   "venues": {
     "title": "Venues",
-    "subtitle": "Every lab, lecture hall and classroom at a glance",
     "stats": {
       "total": "Total venues",
       "labs": "Labs",
@@ -629,7 +628,6 @@
   },
   "users": {
     "title": "User management",
-    "subtitle": "Accounts, roles and access in one place.",
     "stats": {
       "total": "Total users",
       "active": "Active",

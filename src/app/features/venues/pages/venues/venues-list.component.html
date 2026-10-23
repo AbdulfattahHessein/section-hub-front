@@ -1,57 +1,5 @@
 <section class="vn">
-  <header class="vn__head">
-    <div class="vn__id">
-      <h1 class="vn__title">{{ 'venues.title' | translate }}</h1>
-      <p class="vn__subtitle">{{ 'venues.subtitle' | translate }}</p>
-    </div>
-
-    <div class="vn__tools">
-      <p-selectbutton
-        class="[&_p-togglebutton]:min-h-[2.625rem]"
-        [options]="viewOptions()"
-        optionLabel="label"
-        optionValue="value"
-        [allowEmpty]="false"
-        [ariaLabel]="'view.mode' | translate"
-        [ngModel]="view()"
-        (ngModelChange)="viewOverride.set($event)"
-      >
-        <ng-template #item let-item>
-          <i
-            [class]="item.icon"
-            [pTooltip]="item.label"
-            tooltipPosition="bottom"
-            aria-hidden="true"
-          ></i>
-          <span class="sr-only">{{ item.label }}</span>
-        </ng-template>
-      </p-selectbutton>
-
-      <button
-        pButton
-        type="button"
-        [outlined]="true"
-        severity="secondary"
-        icon="pi pi-download"
-        [attr.aria-label]="'venues.exportCsv' | translate"
-        [pTooltip]="'venues.exportCsv' | translate"
-        tooltipPosition="bottom"
-        class="shrink-0"
-        [loading]="exporting()"
-        [disabled]="exporting()"
-        (click)="exportCsv()"
-      ></button>
-
-      <button
-        pButton
-        type="button"
-        icon="pi pi-plus"
-        [label]="'venues.newVenue' | translate"
-        *appHasPermission="P.venuesCreate"
-        (click)="openCreate()"
-      ></button>
-    </div>
-  </header>
+  <h1 class="sr-only">{{ 'venues.title' | translate }}</h1>
 
   <app-venue-stats
     [stats]="stats()"
@@ -61,11 +9,61 @@
   />
 
   <div class="vn__panel">
-    <app-venue-filters
-      [(search)]="search"
-      [(filterType)]="filterType"
-      [(minCapacity)]="filterMinCapacity"
-    />
+    <div class="vn__bar">
+      <app-venue-filters
+        class="vn__filters"
+        [(search)]="search"
+        [(filterType)]="filterType"
+        [(minCapacity)]="filterMinCapacity"
+      />
+
+      <div class="vn__tools">
+        <p-selectbutton
+          class="view-switch"
+          [options]="viewOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="false"
+          [ariaLabel]="'view.mode' | translate"
+          [ngModel]="view()"
+          (ngModelChange)="viewOverride.set($event)"
+        >
+          <ng-template #item let-item>
+            <i
+              [class]="item.icon"
+              [pTooltip]="item.label"
+              tooltipPosition="bottom"
+              aria-hidden="true"
+            ></i>
+            <span class="sr-only">{{ item.label }}</span>
+          </ng-template>
+        </p-selectbutton>
+
+        <button
+          pButton
+          type="button"
+          [outlined]="true"
+          severity="secondary"
+          icon="pi pi-download"
+          [attr.aria-label]="'venues.exportCsv' | translate"
+          [pTooltip]="'venues.exportCsv' | translate"
+          tooltipPosition="bottom"
+          class="shrink-0"
+          [loading]="exporting()"
+          [disabled]="exporting()"
+          (click)="exportCsv()"
+        ></button>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          [label]="'venues.newVenue' | translate"
+          *appHasPermission="P.venuesCreate"
+          (click)="openCreate()"
+        ></button>
+      </div>
+    </div>
 
     @if (filtersActive()) {
       <div class="vn__chips">

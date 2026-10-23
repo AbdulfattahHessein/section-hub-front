@@ -14,40 +14,14 @@
   border-radius: 0.5rem;
   background: var(--p-content-background);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.vn__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.vn__id {
-  min-inline-size: 0;
-}
-
-.vn__title {
-  margin: 0;
-  color: var(--p-text-color);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.vn__subtitle {
-  margin: 0.1875rem 0 0;
-  color: var(--p-text-muted-color);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  /* Page body size; children only step down to 12px for metadata. */
+  font-size: 0.875rem;
 }
 
 .vn__tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 0.375rem;
 }
 
@@ -56,6 +30,20 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* Filters and actions share one bar on wide cards; below that the filters own
+   the row and the actions wrap under them instead of getting squeezed. */
+.vn__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.375rem;
+}
+
+.vn__filters {
+  flex: 1 1 100%;
+  min-inline-size: 0;
 }
 
 .vn__chips {
@@ -142,33 +130,35 @@
 .vn__empty-title {
   margin: 0;
   color: var(--p-text-color);
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .vn__empty-hint {
   max-inline-size: 26rem;
   margin: 0 0 0.375rem;
   color: var(--p-text-muted-color);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
 @media (min-width: 48rem) {
-  .vn__head {
-    align-items: center;
+  .vn {
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .vn__bar {
+    flex-wrap: nowrap;
   }
 
-  .vn__title {
-    font-size: 1.5rem;
+  .vn__filters {
+    flex: 1 1 auto;
   }
 
   .vn__tools {
-    margin-inline-start: auto;
-  }
-
-  .vn {
-    padding: 1rem;
+    flex: 0 0 auto;
   }
 }
 

@@ -50,8 +50,8 @@ structure, radii and spacing stay Aura's, so Optimus' own CSS keeps working.
   DaisyUI shell. 600+ are dark enough to double as secondary text.
 - `primary` is SectionHub blue (`#1a73e8`, dark `#8ab4f8`); dark mode names
   `primary.300` because Aura otherwise borrows `primary.400`.
-- `togglebutton` (`p-selectbutton` items) gets a visible track, border and
-  selected chip in both themes; Aura's unchecked text was ~2.3:1.
+- `p-selectbutton` is not themed here: the view switch is one flat bordered
+  group styled as `.view-switch` in `styles.css` (see *View switch* below).
 - `button.outlined/text.secondary` use `surface.600/700` instead of
   `surface.500` — this is the quiet toolbar button (import, clear).
 - `button.outlined.success/danger` use the 700 step for the bulk-bar actions.
@@ -91,7 +91,7 @@ attribute reaches them. `src/styles.css` owns the shared namespaces:
 
 | Namespace       | What it styles                                              |
 | --------------- | ----------------------------------------------------------- |
-| `.dt`           | Compact data-table chrome: 8px/12px cells, 11px muted header, zebra stripe, selected-row tint |
+| `.dt`           | Compact data-table chrome: 8px/12px cells, 12px/600 muted header, zebra stripe, selected-row tint |
 | `.dt__row--selected` | Row tint that must be applied by the template (authored `<tr>` rows do not get Optimus' selected class) |
 | `.dt-paginator` | Zero-chrome pager shared by table and card views             |
 | `.vt__row--open`, `.vt__detail` | Venue-only open-detail row and expansion panel |
@@ -108,6 +108,29 @@ step and `.dark` to the 300 step, so the same markup stays legible in both
 themes. Use them for accents (icons, values, small badges), not for large
 fills; body and table text stays on `text-color` / `text-muted-color`.
 
+### Type scale
+
+Page content uses three sizes and nothing else:
+
+| Size | Role                                                          |
+| ---- | ------------------------------------------------------------- |
+| 12px | Metadata: table headers, KPI labels/shares, emails, codes, tags, chips, empty-state hints |
+| 14px | Body and controls: names, buttons, inputs, selects, pager, bulk bar, menus |
+| 20px | KPI values                                                    |
+
+Optimus paints controls at `1rem`, so `styles.css` forces buttons, inputs,
+select labels/options and menu items to 14px with element+class selectors
+(they beat the runtime-injected `.p-*` rules in any order). `p-tag` is set to
+12px/600 in the preset. Do not add 10/11/13/15/16px page-content sizes.
+
+### View switch
+
+`p-selectbutton` with `class="view-switch"`. The theme's grey track and nested
+white chips are replaced by a single bordered group: 38px tall, 6px radius, the
+outlined-button border colour, and the active segment marked by a 14% primary
+tint with a primary icon. It sits in the toolbar next to the outlined import
+button and shares its height.
+
 ### Page shell
 
 Each screen renders **one** card on the shell's grey page background:
@@ -115,20 +138,29 @@ Each screen renders **one** card on the shell's grey page background:
 ```html
 <section
   class="flex flex-col gap-3.5 rounded-[0.5rem] border border-surface
-         bg-[var(--p-content-background)] p-3 shadow-sm md:p-4"
+         bg-[var(--p-content-background)] p-3 text-sm shadow-sm md:p-4"
 >
+  <h1 class="sr-only">{{ '…title' | translate }}</h1>
 ```
 
-Header, counters, filters and the table/cards live inside it — never nest a
-second framed panel. `main.page-wrap` owns the column (96rem cap, 1rem side
-padding, 1.5rem from 64rem) so the card and the topbar share one edge.
+The topbar already shows the page title, so the card never repeats it visually;
+the `sr-only` `h1` keeps the document outline intact. Counters, filters and the
+table/cards live inside the card — never nest a second framed panel.
+`main.page-wrap` owns the column (96rem cap, 1rem side padding, 1.5rem from
+64rem) so the card and the topbar share one edge.
+
+Order inside the card: **counters → controls bar → content**. The controls bar
+holds the filters plus the toolbar actions (view switch, import/export, primary
+action) in one wrapping row: below 80rem the actions wrap under the filters,
+from 80rem they share the row, so the actions never get their own empty strip.
 
 ### Counter tiles
 
 Stats are compact KPI items — tone icon, label, value, then the share at the
-trailing edge: `flex items-center gap-1.5 px-2 py-2`. Two across on phones,
-three from `sm`, six only from `2xl` (below that the longest label truncates).
-Keep the share text hidden under `md`.
+trailing edge: `flex items-center gap-1.5 px-2 py-2`. Two across on phones, four
+from `sm`, so the strip is a single row on tablets. Keep the share text hidden
+under `xl`; drop tiles that repeat a filter (users shows total + one tile per
+role, not active/inactive).
 
 ## Tailwind
 
