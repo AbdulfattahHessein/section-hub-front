@@ -250,7 +250,21 @@
     "allYears": "كل السنوات",
     "allTerms": "كل الفصول",
     "filterByYear": "تصفية بالسنة",
-    "dateRangeError": "تاريخ النهاية يجب أن يكون بعد تاريخ البداية"
+    "dateRangeError": "تاريخ النهاية يجب أن يكون بعد تاريخ البداية",
+    "clearFilters": "مسح الفلاتر",
+    "pageReport": "عرض {first}–{last} من {totalRecords}",
+    "deleteTitle": "تأكيد الحذف",
+    "deleteOne": "سيتم حذف «{{name}}» نهائيًا.",
+    "noMatchTitle": "لا توجد نتائج مطابقة",
+    "noMatchHint": "جرّب بحثاً مختلفاً أو امسح الفلاتر.",
+    "emptyYearsTitle": "لا توجد سنوات أكاديمية",
+    "emptyYearsHint": "أنشئ أول سنة أكاديمية للبدء.",
+    "emptyTermsTitle": "لا توجد فصول دراسية",
+    "emptyTermsHint": "أنشئ أول فصل دراسي للبدء.",
+    "emptyCoursesTitle": "لا توجد مقررات",
+    "emptyCoursesHint": "أضف أول مقرر للبدء.",
+    "emptyOfferingsTitle": "لا توجد مقررات ترم",
+    "emptyOfferingsHint": "أضف أول مقرر ترم للبدء."
   },
   "venues": {
     "title": "الأماكن والقاعات",

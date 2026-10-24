@@ -1,19 +1,19 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { TableModule } from '@openng/optimus-ui/table';
+import { Tag } from '@openng/optimus-ui/tag';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
 import { AcademicYear } from '../../models/academic.models';
+import { YearActionsMenuComponent } from '../year-actions-menu/year-actions-menu.component';
 
 @Component({
   selector: 'app-year-table',
 
-  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective],
+  imports: [TranslatePipe, TableModule, Tag, LocalizedDatePipe, YearActionsMenuComponent],
   templateUrl: './year-table.component.html',
 })
 export class YearTableComponent {
   readonly years = input.required<AcademicYear[]>();
-  protected readonly P = AppPermissions;
 
   readonly edit = output<AcademicYear>();
   readonly setActive = output<AcademicYear>();

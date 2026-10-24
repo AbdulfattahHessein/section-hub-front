@@ -250,7 +250,21 @@
     "allYears": "All years",
     "allTerms": "All terms",
     "filterByYear": "Filter by year",
-    "dateRangeError": "End date must be after start date"
+    "dateRangeError": "End date must be after start date",
+    "clearFilters": "Clear filters",
+    "pageReport": "Showing {first}–{last} of {totalRecords}",
+    "deleteTitle": "Confirm delete",
+    "deleteOne": "“{{name}}” will be permanently deleted.",
+    "noMatchTitle": "No matching results",
+    "noMatchHint": "Try another search or clear the filters.",
+    "emptyYearsTitle": "No academic years yet",
+    "emptyYearsHint": "Create the first academic year to get started.",
+    "emptyTermsTitle": "No terms yet",
+    "emptyTermsHint": "Create the first term to get started.",
+    "emptyCoursesTitle": "No courses yet",
+    "emptyCoursesHint": "Add the first course to get started.",
+    "emptyOfferingsTitle": "No term courses yet",
+    "emptyOfferingsHint": "Add the first term course to get started."
   },
   "venues": {
     "title": "Venues",

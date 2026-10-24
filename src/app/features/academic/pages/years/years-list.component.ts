@@ -1,11 +1,20 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { YearCardsComponent } from '../../components/year-cards/year-cards.component';
 import {
   YearFormModalComponent,
@@ -15,14 +24,27 @@ import { YearTableComponent } from '../../components/year-table/year-table.compo
 import { AcademicYear, AcademicYearStats } from '../../models/academic.models';
 import { AcademicYearsService } from '../../services/academic-years.service';
 
+type YearView = 'table' | 'cards';
+
+/**
+ * Academic years screen. Owns the query, the counters, the client-side page
+ * and the form dialog; the table and card children only render and report.
+ */
 @Component({
   selector: 'app-years-list',
 
   imports: [
+    FormsModule,
     TranslatePipe,
     HasPermissionDirective,
-    ViewSwitchComponent,
-    StatCardComponent,
+    ButtonDirective,
+    IconField,
+    InputIcon,
+    InputText,
+    Paginator,
+    SelectButton,
+    Skeleton,
+    Tooltip,
     YearTableComponent,
     YearCardsComponent,
     YearFormModalComponent,
@@ -32,7 +54,12 @@ import { AcademicYearsService } from '../../services/academic-years.service';
 export class YearsListComponent {
   private readonly api = inject(AcademicYearsService);
   private readonly academic = inject(AcademicContextService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly translate = inject(TranslateService);
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly P = AppPermissions;
 
   readonly items = signal<AcademicYear[]>([]);
@@ -42,15 +69,48 @@ export class YearsListComponent {
   readonly filterArchived = signal<boolean | null>(null);
   readonly stats = signal<AcademicYearStats | null>(null);
   readonly statsLoading = signal(false);
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+
   readonly showModal = signal(false);
   readonly editing = signal<AcademicYear | null>(null);
   readonly saving = signal(false);
 
-  share(part: number) {
-    const total = this.stats()?.total ?? 0;
-    if (!total) return '0%';
-    return `${Math.round((part / total) * 100)}%`;
-  }
+  /** Phones default to the card view; the switch overrides it from then on. */
+  private readonly isWide = toSignal(
+    this.breakpoints.observe('(min-width: 40rem)').pipe(map((state) => state.matches)),
+    { initialValue: this.breakpoints.isMatched('(min-width: 40rem)') },
+  );
+  protected readonly viewOverride = signal<YearView | null>(null);
+  readonly view = computed<YearView>(
+    () => this.viewOverride() ?? (this.isWide() ? 'table' : 'cards'),
+  );
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as YearView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as YearView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
+
+  readonly filtersActive = computed(
+    () => !!this.search().trim() || this.filterActive() !== null || this.filterArchived() !== null,
+  );
+
+  /** The list is not paged by the API, so one page is a slice of the rows. */
+  readonly pagedItems = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.items().slice(start, start + this.pageSize());
+  });
 
   constructor() {
     this.loadStats();
@@ -58,8 +118,17 @@ export class YearsListComponent {
       this.search();
       this.filterActive();
       this.filterArchived();
-      untracked(() => this.load());
+      untracked(() => {
+        this.page.set(1);
+        this.load();
+      });
     });
+  }
+
+  share(part: number) {
+    const total = this.stats()?.total ?? 0;
+    if (!total) return '0%';
+    return `${Math.round((part / total) * 100)}%`;
   }
 
   /** Counters cover all years, so filters never affect them — they refresh on their own. */
@@ -82,13 +151,19 @@ export class YearsListComponent {
     this.loadStats();
   }
 
-  /** Clicking a card toggles its filter. */
+  /** Clicking a tile toggles its filter. */
   toggleActiveFilter() {
     this.filterActive.update((v) => (v === true ? null : true));
   }
 
   toggleArchivedFilter() {
     this.filterArchived.update((v) => (v === true ? null : true));
+  }
+
+  clearFilters() {
+    this.search.set('');
+    this.filterActive.set(null);
+    this.filterArchived.set(null);
   }
 
   load() {
@@ -101,12 +176,22 @@ export class YearsListComponent {
       .subscribe({
         next: (rows) => {
           this.items.set(rows);
+          const maxPage = Math.max(1, Math.ceil(rows.length / this.pageSize()));
+          if (this.page() > maxPage) this.page.set(maxPage);
           this.loading.set(false);
         },
         error: () => {
           this.loading.set(false);
         },
       });
+  }
+
+  onPageChange(event: PaginatorState) {
+    const pageSize = event.rows ?? this.pageSize();
+    const page = Math.floor((event.first ?? 0) / Math.max(pageSize, 1)) + 1;
+    if (page === this.page() && pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize);
+    this.page.set(page);
   }
 
   openCreate() {

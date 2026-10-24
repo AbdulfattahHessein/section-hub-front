@@ -1,10 +1,12 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { dateRange } from '../../../../shared/signal-forms/date-range';
 import { AcademicYear } from '../../models/academic.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface YearFormValue {
   name: string;
@@ -15,7 +17,15 @@ export interface YearFormValue {
 @Component({
   selector: 'app-year-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, ModalComponent],
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    DynamicValidatorMessage,
+  ],
   templateUrl: './year-form-modal.component.html',
 })
 export class YearFormModalComponent implements OnInit {
@@ -55,5 +65,9 @@ export class YearFormModalComponent implements OnInit {
         endDate: editing.endDate.slice(0, 10),
       });
     }
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

@@ -1,51 +1,59 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">
-      {{ editing() ? ('academic.editYear' | translate) : ('academic.newYear' | translate) }}
-    </h3>
-    <form [formRoot]="yearForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="year-form-modal-academic-name" class="label">
-          {{ 'academic.name' | translate }}
-        </label>
-        <input
-          id="year-form-modal-academic-name"
-          type="text"
-          [formField]="yearForm.name"
-          class="input w-full"
-          placeholder="2026/2027"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="year-form-modal-academic-startDate" class="label">
-          {{ 'academic.startDate' | translate }}
-        </label>
-        <input
-          id="year-form-modal-academic-startDate"
-          type="date"
-          [formField]="yearForm.startDate"
-          class="input w-full"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="year-form-modal-academic-endDate" class="label">
-          {{ 'academic.endDate' | translate }}
-        </label>
-        <input
-          id="year-form-modal-academic-endDate"
-          type="date"
-          [formField]="yearForm.endDate"
-          class="input w-full"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(editing() ? 'academic.editYear' : 'academic.newYear') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="year-form" [formRoot]="yearForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'academic.name' | translate }}</span>
+      <input
+        pInputText
+        type="text"
+        autocomplete="off"
+        [formField]="yearForm.name"
+        placeholder="2026/2027"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'academic.startDate' | translate }}</span>
+      <input pInputText type="date" [formField]="yearForm.startDate" />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'academic.endDate' | translate }}</span>
+      <input pInputText type="date" [formField]="yearForm.endDate" />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="year-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
