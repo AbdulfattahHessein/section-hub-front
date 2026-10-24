@@ -1,47 +1,46 @@
-<table class="table min-w-160">
-  <thead>
+<p-table [value]="courses()" dataKey="id" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'academic.code' | translate }}</th>
-      <th>{{ 'academic.courseTitle' | translate }}</th>
-      <th>{{ 'academic.department' | translate }}</th>
-      <th>{{ 'academic.level' | translate }}</th>
-      <th>{{ 'academic.offeringsCount' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th scope="col" class="min-w-24 whitespace-nowrap">{{ 'academic.code' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'academic.courseTitle' | translate }}</th>
+      <th scope="col" class="hidden md:table-cell">{{ 'academic.department' | translate }}</th>
+      <th scope="col">{{ 'academic.level' | translate }}</th>
+      <th scope="col">{{ 'academic.offeringsCount' | translate }}</th>
+      <th scope="col" class="w-12 text-center">
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of courses(); track row.id) {
-      <tr>
-        <td class="font-medium" dir="ltr">{{ row.code }}</td>
-        <td>{{ row.title }}</td>
-        <td>{{ row.department }}</td>
-        <td>
-          <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
-        </td>
-        <td>{{ row.offeringsCount }}</td>
-        <td>
-          <div class="flex flex-wrap gap-1.5" *appHasPermission="P.coursesUpdate">
-            <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-              {{ 'common.edit' | translate }}
-            </button>
-            <button
-              *appHasPermission="P.coursesDelete"
-              type="button"
-              (click)="confirmDelete(row)"
-              class="btn btn-sm"
-              [class.btn-soft]="pendingDeleteId() === row.id"
-              [class.btn-error]="pendingDeleteId() === row.id"
-              [class.btn-ghost]="pendingDeleteId() !== row.id"
-            >
-              {{
-                pendingDeleteId() === row.id
-                  ? ('common.confirmYes' | translate)
-                  : ('common.delete' | translate)
-              }}
-            </button>
-          </div>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-24 whitespace-nowrap">
+        <span class="text-sm font-semibold leading-[1.3] text-color" dir="ltr">{{ row.code }}</span>
+      </td>
+
+      <td class="min-w-40">
+        <span class="text-sm text-color">{{ row.title }}</span>
+      </td>
+
+      <td class="hidden md:table-cell">
+        <span class="text-xs text-muted-color">{{ row.department }}</span>
+      </td>
+
+      <td>
+        <p-tag [value]="row.academicLevel.toString()" severity="info" [rounded]="true" />
+      </td>
+
+      <td>
+        <p-tag [value]="row.offeringsCount.toString()" severity="secondary" [rounded]="true" />
+      </td>
+
+      <td class="w-12 text-center">
+        <app-course-actions-menu
+          [course]="row"
+          (edit)="edit.emit(row)"
+          (delete)="delete.emit(row)"
+        />
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

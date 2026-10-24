@@ -1,9 +1,11 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Course } from '../../models/academic.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface CourseFormValue {
   code: string;
@@ -15,7 +17,15 @@ export interface CourseFormValue {
 @Component({
   selector: 'app-course-form-modal',
 
-  imports: [FormField, FormRoot, TranslatePipe, DynamicValidatorMessage, ModalComponent],
+  imports: [
+    FormField,
+    FormRoot,
+    TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    DynamicValidatorMessage,
+  ],
   templateUrl: './course-form-modal.component.html',
 })
 export class CourseFormModalComponent implements OnInit {
@@ -65,5 +75,9 @@ export class CourseFormModalComponent implements OnInit {
         academicLevel: editing.academicLevel,
       });
     }
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

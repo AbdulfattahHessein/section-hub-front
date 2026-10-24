@@ -1,44 +1,46 @@
-@for (row of courses(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.code.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name" dir="ltr">{{ row.code }}</span>
-        <span class="m-card-sub">{{ row.title }}</span>
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of courses(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ row.code.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color" dir="ltr">{{ row.code }}</span>
+          <span class="truncate text-xs text-muted-color">{{ row.title }}</span>
+        </div>
+
+        <app-course-actions-menu
+          [course]="row"
+          (edit)="edit.emit(row)"
+          (delete)="delete.emit(row)"
+        />
       </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ row.academicLevel }}</span>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <p-tag
+          [value]="('academic.level' | translate) + ': ' + row.academicLevel"
+          severity="info"
+          [rounded]="true"
+        />
       </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'academic.department' | translate }}</span>
-        <span>{{ row.department }}</span>
+
+      <div class="flex flex-col gap-1 border-t border-dashed border-surface pt-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'academic.department' | translate }}</span>
+          <span class="truncate font-semibold text-color">{{ row.department }}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'academic.offeringsCount' | translate }}</span>
+          <span class="font-semibold tabular-nums text-color">{{ row.offeringsCount }}</span>
+        </div>
       </div>
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'academic.offeringsCount' | translate }}</span>
-        <span>{{ row.offeringsCount }}</span>
-      </div>
-    </div>
-    <div class="m-card-actions" *appHasPermission="P.coursesUpdate">
-      <button type="button" (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-        {{ 'common.edit' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.coursesDelete"
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
-      >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+    </article>
+  }
+</div>
