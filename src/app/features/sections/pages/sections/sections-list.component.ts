@@ -1,6 +1,20 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
+import { Select } from '@openng/optimus-ui/select';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -12,10 +26,6 @@ import {
   VenueOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { PagerComponent } from '../../../../shared/pager/pager.component';
-import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
   SectionFormModalComponent,
@@ -26,30 +36,52 @@ import { SectionTableComponent } from '../../components/section-table/section-ta
 import { Section, SectionStats } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
 
+type SectionView = 'table' | 'cards';
+
+/**
+ * Sections screen. The list is paged by the API (unlike the academic screens),
+ * so the paginator drives `page`/`pageSize` and the counters are re-fetched with
+ * every filter change; the table and card children only render and report.
+ */
 @Component({
   selector: 'app-sections-list',
 
   imports: [
+    FormsModule,
     TranslatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    StatCardComponent,
-    ViewSwitchComponent,
-    PagerComponent,
+    ButtonDirective,
+    ConfirmDialog,
+    IconField,
+    InputIcon,
+    InputText,
+    Paginator,
+    Select,
+    SelectButton,
+    Skeleton,
+    Tooltip,
     SectionTableComponent,
     SectionCardsComponent,
     SectionFormModalComponent,
     SectionStaffModalComponent,
   ],
   templateUrl: './sections-list.component.html',
+  // Optimus' confirmation service is not `providedIn: 'root'`; scoping it to
+  // this page keeps the dialog and its state local.
+  providers: [ConfirmationService],
 })
 export class SectionsListComponent {
   private readonly api = inject(SectionsService);
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly P = AppPermissions;
 
   readonly items = signal<Section[]>([]);
@@ -65,7 +97,7 @@ export class SectionsListComponent {
   readonly filterTAId = signal<string | null>(null);
   readonly filterFull = signal<boolean | null>(null);
 
-  // Pagination.
+  // Pagination (server-side).
   readonly page = signal(1);
   readonly pageSize = signal(10);
   readonly totalCount = signal(0);
@@ -80,10 +112,31 @@ export class SectionsListComponent {
   readonly showStaffModal = signal(false);
   readonly staffTarget = signal<Section | null>(null);
 
-  readonly fullnessOptions: SelectOption<boolean>[] = [
-    { value: true, label: 'Full', labelKey: 'sections.fullness.full' },
-    { value: false, label: 'Has seats', labelKey: 'sections.fullness.open' },
-  ];
+  /** Phones default to the card view; the switch overrides it from then on. */
+  private readonly isWide = toSignal(
+    this.breakpoints.observe('(min-width: 40rem)').pipe(map((state) => state.matches)),
+    { initialValue: this.breakpoints.isMatched('(min-width: 40rem)') },
+  );
+  protected readonly viewOverride = signal<SectionView | null>(null);
+  readonly view = computed<SectionView>(
+    () => this.viewOverride() ?? (this.isWide() ? 'table' : 'cards'),
+  );
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as SectionView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as SectionView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
 
   readonly offeringOptions = computed(() =>
     this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} ${o.courseTitle}` })),
@@ -94,6 +147,40 @@ export class SectionsListComponent {
   );
 
   readonly taOptions = computed(() => this.tas().map((t) => ({ value: t.id, label: t.name })));
+
+  protected readonly fullnessOptions = computed(() => {
+    this.langChanged();
+    return [
+      { value: true, label: this.translate.instant('sections.fullness.full') },
+      { value: false, label: this.translate.instant('sections.fullness.open') },
+    ];
+  });
+
+  readonly filtersActive = computed(
+    () =>
+      !!this.search().trim() ||
+      this.filterOfferingId() !== null ||
+      this.filterVenueId() !== null ||
+      this.filterTAId() !== null ||
+      this.filterFull() !== null,
+  );
+
+  // Selected-filter labels for the removable chips.
+  readonly offeringFilterLabel = computed(
+    () => this.offeringOptions().find((o) => o.value === this.filterOfferingId())?.label ?? null,
+  );
+  readonly venueFilterLabel = computed(
+    () => this.venueOptions().find((v) => v.value === this.filterVenueId())?.label ?? null,
+  );
+  readonly taFilterLabel = computed(
+    () => this.taOptions().find((t) => t.value === this.filterTAId())?.label ?? null,
+  );
+  readonly fullnessFilterLabel = computed(() => {
+    this.langChanged();
+    const full = this.filterFull();
+    if (full === null) return null;
+    return this.translate.instant(full ? 'sections.fullness.full' : 'sections.fullness.open');
+  });
 
   constructor() {
     this.lookup
@@ -110,7 +197,7 @@ export class SectionsListComponent {
           // A stale selection from an old term gets cleared — the filter effect handles loading.
           untracked(() => {
             if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
-              this.filterOfferingId.set('');
+              this.filterOfferingId.set(null);
             }
           });
         },
@@ -171,7 +258,7 @@ export class SectionsListComponent {
           this.items.set(paged.items);
           this.loading.set(false);
         },
-        error: (err) => {
+        error: () => {
           this.loading.set(false);
         },
       });
@@ -199,31 +286,21 @@ export class SectionsListComponent {
     });
   }
 
-  prevPage() {
-    if (this.page() > 1) {
-      this.page.update((p) => p - 1);
-      this.load();
-    }
-  }
-
-  nextPage() {
-    if (this.page() < this.totalPages()) {
-      this.page.update((p) => p + 1);
-      this.load();
-    }
-  }
-
-  goToPage(p: number) {
-    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
-      this.page.set(p);
-      this.load();
-    }
-  }
-
-  onPageSizeChange(size: number) {
-    this.pageSize.set(size);
-    this.page.set(1);
+  onPageChange(event: PaginatorState) {
+    const pageSize = event.rows ?? this.pageSize();
+    const page = Math.floor((event.first ?? 0) / Math.max(pageSize, 1)) + 1;
+    if (page === this.page() && pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize);
+    this.page.set(page);
     this.load();
+  }
+
+  clearFilters() {
+    this.search.set('');
+    this.filterOfferingId.set(null);
+    this.filterVenueId.set(null);
+    this.filterTAId.set(null);
+    this.filterFull.set(null);
   }
 
   openCreate() {
@@ -256,16 +333,27 @@ export class SectionsListComponent {
         this.showModal.set(false);
         this.reloadAll();
       },
-      error: (err) => {
+      error: () => {
         this.saving.set(false);
       },
     });
   }
 
-  delete(row: Section) {
-    this.api.delete(row.id).subscribe({
-      next: () => this.reloadAll(),
+  askDelete(row: Section) {
+    this.confirmation.confirm({
+      header: this.translate.instant('sections.deleteTitle'),
+      message: this.translate.instant('sections.deleteOne', { name: this.sectionLabel(row) }),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.translate.instant('common.confirmYes'),
+      rejectLabel: this.translate.instant('common.cancel'),
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => this.runDelete(row),
     });
+  }
+
+  private runDelete(row: Section) {
+    this.api.delete(row.id).subscribe({ next: () => this.reloadAll() });
   }
 
   /** Reload the list and counters (after creating/updating/deleting a section). */
@@ -277,5 +365,10 @@ export class SectionsListComponent {
   openStaff(row: Section) {
     this.staffTarget.set(row);
     this.showStaffModal.set(true);
+  }
+
+  /** `CS101 — S1`, used where a row needs a readable name. */
+  private sectionLabel(row: Section): string {
+    return `${row.courseCode} — ${row.sectionNumber}`;
   }
 }

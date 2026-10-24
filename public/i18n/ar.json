@@ -397,7 +397,15 @@
     "schedule": "الجدول الأسبوعي",
     "scheduleHint": "مواعيدك الأسبوعية الثابتة في السكاشن المسكن فيها",
     "listView": "عرض القائمة",
-    "gridView": "الشبكة الزمنية"
+    "gridView": "الشبكة الزمنية",
+    "clearFilters": "مسح الفلاتر",
+    "pageReport": "عرض {first}–{last} من {totalRecords}",
+    "emptyTitle": "لا توجد سكاشن بعد",
+    "emptyHint": "أنشئ أول سكشن داخل مقرر من مقررات الترم.",
+    "noMatchTitle": "لا توجد سكاشن مطابقة",
+    "noMatchHint": "جرّب بحثاً مختلفاً أو خفّف الفلاتر.",
+    "deleteTitle": "حذف السكشن",
+    "deleteOne": "سيتم حذف السكشن «{{name}}» نهائيًا."
   },
   "timetable": {
     "title": "البحث في الجدول",

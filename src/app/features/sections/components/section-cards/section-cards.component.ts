@@ -1,13 +1,12 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { Tag } from '@openng/optimus-ui/tag';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { TermTypePipe } from '../../../../shared/pipes/term-type.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { Section } from '../../models/section.models';
+import { SectionActionsMenuComponent } from '../section-actions-menu/section-actions-menu.component';
 
 @Component({
   selector: 'app-section-cards',
@@ -15,29 +14,18 @@ import { Section } from '../../models/section.models';
   imports: [
     RouterLink,
     TranslatePipe,
-    HasPermissionDirective,
-    DisableWhenArchivedDirective,
+    Tag,
     ShortTimePipe,
     TermTypePipe,
     WeekdayPipe,
+    SectionActionsMenuComponent,
   ],
   templateUrl: './section-cards.component.html',
 })
 export class SectionCardsComponent {
   readonly sections = input.required<Section[]>();
-  protected readonly P = AppPermissions;
-  protected readonly pendingDeleteId = signal<string | null>(null);
 
   readonly edit = output<Section>();
   readonly staff = output<Section>();
   readonly delete = output<Section>();
-
-  confirmDelete(row: Section) {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
-    this.delete.emit(row);
-  }
 }

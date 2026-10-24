@@ -1,13 +1,15 @@
 import { Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { OfferingOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
-import { offeringSelectOption } from '../../../../shared/utils/academic-options';
 import { Section } from '../../models/section.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SectionFormValue {
   courseOfferingId: string;
@@ -15,17 +17,25 @@ export interface SectionFormValue {
   maxCapacity: number;
 }
 
+/**
+ * Create/edit dialog. Optimus' dialog owns the mask, focus trap and Escape
+ * handling; the page decides when it exists (`@if`). The offering is fixed
+ * after creation, so it is only pickable while creating.
+ */
 @Component({
   selector: 'app-section-form-modal',
 
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
+    DynamicValidatorMessage,
   ],
   templateUrl: './section-form-modal.component.html',
 })
@@ -38,6 +48,8 @@ export class SectionFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<SectionFormValue>();
 
+  protected readonly isEditing = computed(() => !!this.editing());
+
   private readonly model = signal<{
     courseOfferingId: string | null;
     sectionNumber: string;
@@ -47,6 +59,13 @@ export class SectionFormModalComponent implements OnInit {
     sectionNumber: '',
     maxCapacity: 30,
   });
+
+  /** Optimus' select is bound to a plain value, not to a form field. */
+  protected readonly courseOfferingId = computed(() => this.model().courseOfferingId);
+
+  protected readonly offeringOptions = computed(() =>
+    this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} ${o.courseTitle}` })),
+  );
 
   readonly sectionForm = form(
     this.model,
@@ -69,8 +88,6 @@ export class SectionFormModalComponent implements OnInit {
     },
   );
 
-  readonly offeringOptions = computed(() => this.offerings().map(offeringSelectOption));
-
   ngOnInit() {
     const editing = this.editing();
     if (editing) {
@@ -83,5 +100,13 @@ export class SectionFormModalComponent implements OnInit {
     } else {
       this.model.update((m) => ({ ...m, courseOfferingId: this.defaultOfferingId() || null }));
     }
+  }
+
+  protected setOffering(value: string | null) {
+    this.model.update((m) => ({ ...m, courseOfferingId: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

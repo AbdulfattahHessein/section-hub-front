@@ -1,14 +1,17 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { FormsModule } from '@angular/forms';
+import { FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Select } from '@openng/optimus-ui/select';
+import { Tag } from '@openng/optimus-ui/tag';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
 import { Section } from '../../models/section.models';
 import { SectionsService } from '../../services/sections.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /**
  * Staff management for one section. Loads its own staff list,
@@ -18,13 +21,15 @@ import { ModalComponent } from '../../../../shared/modal/modal.component';
   selector: 'app-section-staff-modal',
 
   imports: [
-    FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Checkbox,
+    Dialog,
+    Select,
+    Tag,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
   ],
   templateUrl: './section-staff-modal.component.html',
 })
@@ -46,7 +51,11 @@ export class SectionStaffModalComponent implements OnInit {
     isPrimary: false,
   });
 
-  readonly taOptions = computed(() =>
+  /** Optimus' select/checkbox are bound to plain values, not to form fields. */
+  protected readonly taUserId = computed(() => this.model().taUserId);
+  protected readonly isPrimary = computed(() => this.model().isPrimary);
+
+  protected readonly taOptions = computed(() =>
     this.tas().map((t) => ({ value: t.id, label: `${t.name} (${t.email})` })),
   );
 
@@ -78,6 +87,14 @@ export class SectionStaffModalComponent implements OnInit {
     this.refresh(false);
   }
 
+  protected setTaUserId(value: string | null) {
+    this.model.update((m) => ({ ...m, taUserId: value }));
+  }
+
+  protected setPrimaryFlag(value: boolean) {
+    this.model.update((m) => ({ ...m, isPrimary: !!value }));
+  }
+
   removeStaff(taUserId: string) {
     this.api.removeTA(this.sectionId(), taUserId).subscribe({
       next: () => this.refresh(),
@@ -88,6 +105,10 @@ export class SectionStaffModalComponent implements OnInit {
     this.api.setPrimary(this.sectionId(), taUserId).subscribe({
       next: () => this.refresh(),
     });
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 
   private refresh(notify = true) {

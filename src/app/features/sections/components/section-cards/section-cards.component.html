@@ -1,112 +1,102 @@
-@for (row of sections(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.courseCode.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name" dir="ltr">{{ row.courseCode }}</span>
-        <span class="m-card-sub">{{ row.courseTitle }}</span>
-      </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'academic.term' | translate }}</span>
-        <span class="badge badge-soft badge-neutral whitespace-nowrap">
-          @if (row.termId) {
-            {{ row.academicYearName }} — {{ row.termType | termType | translate }}
-          } @else {
-            —
-          }
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of sections(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ row.courseCode.charAt(0) }}
         </span>
-      </div>
-      @if (row.slots.length > 0) {
-        <div class="flex flex-col gap-1.5">
-          @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
-            <span class="flex items-center gap-1.5 text-xs">
-              <span class="badge badge-soft badge-neutral">{{
-                sl.dayOfWeek | weekday | translate
-              }}</span>
-              <span dir="ltr" class="font-semibold"
-                >{{ sl.startTime | shortTime }} - {{ sl.endTime | shortTime }}</span
-              >
-              <span class="text-xs opacity-70">• {{ sl.venueName }}</span>
-            </span>
-          }
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">
+            <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+          </span>
+          <span class="truncate text-xs text-muted-color">
+            {{ 'sections.number' | translate }}: {{ row.sectionNumber }}
+          </span>
         </div>
-      }
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'sections.capacity' | translate }}</span>
-        <span class="flex items-center gap-1.5">
-          <span dir="ltr" class="font-semibold">{{ row.enrolled }} / {{ row.maxCapacity }}</span>
-          @if (row.maxCapacity > 0) {
-            <span
-              class="badge badge-soft badge-sm"
-              [class.badge-error]="row.enrolled >= row.maxCapacity"
-              [class.badge-success]="row.enrolled < row.maxCapacity"
-            >
-              @if (row.enrolled >= row.maxCapacity) {
-                {{ 'sections.fullness.full' | translate }}
-              } @else {
-                {{ 'sections.fullness.open' | translate }}
+
+        <app-section-actions-menu
+          [section]="row"
+          (edit)="edit.emit(row)"
+          (staff)="staff.emit(row)"
+          (delete)="delete.emit(row)"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
+        @if (row.maxCapacity > 0) {
+          <p-tag
+            [value]="
+              (row.enrolled >= row.maxCapacity
+                ? 'sections.fullness.full'
+                : 'sections.fullness.open'
+              ) | translate
+            "
+            [severity]="row.enrolled >= row.maxCapacity ? 'danger' : 'success'"
+            [rounded]="true"
+          />
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'academic.term' | translate }}</span>
+          <bdi class="font-semibold text-color">
+            @if (row.termId) {
+              {{ row.academicYearName }} — {{ row.termType | termType | translate }}
+            } @else {
+              —
+            }
+          </bdi>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'sections.capacity' | translate }}</span>
+          <bdi class="font-semibold text-color">{{ row.enrolled }} / {{ row.maxCapacity }}</bdi>
+        </div>
+
+        @if (row.staff.length > 0) {
+          <div class="flex items-center justify-between gap-2">
+            <span class="shrink-0 text-muted-color">{{ 'sections.staff' | translate }}</span>
+            <span class="flex flex-wrap justify-end gap-1">
+              @for (s of row.staff; track s.tA_UserId) {
+                <p-tag
+                  [value]="s.tA_Name"
+                  [severity]="s.isPrimary ? 'success' : 'secondary'"
+                  [rounded]="true"
+                />
               }
             </span>
-          }
-        </span>
+          </div>
+        }
       </div>
-      @if (row.staff.length > 0) {
-        <div class="flex flex-wrap gap-1">
-          @for (s of row.staff; track s.tA_UserId) {
-            <span
-              class="badge badge-soft whitespace-nowrap"
-              [class.badge-success]="s.isPrimary"
-              [class.badge-neutral]="!s.isPrimary"
-            >
-              {{ s.tA_Name }}
+
+      @if (row.slots.length > 0) {
+        <div class="flex flex-col gap-1 border-t border-dashed border-surface pt-2.5 text-xs">
+          @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
+            <span class="flex items-center gap-1.5 text-muted-color">
+              <span class="font-semibold text-color">{{ sl.dayOfWeek | weekday | translate }}</span>
+              <bdi dir="ltr">{{ sl.startTime | shortTime }}–{{ sl.endTime | shortTime }}</bdi>
+              <span>· {{ sl.venueName }}</span>
             </span>
           }
         </div>
       }
-    </div>
-    <div class="m-card-actions">
-      <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
-        {{ 'sections.manage' | translate }}
-      </a>
-      <button
-        *appHasPermission="P.sectionsUpdate"
-        appDisableWhenArchived
-        type="button"
-        (click)="edit.emit(row)"
-        class="btn btn-ghost btn-sm"
-      >
-        {{ 'common.edit' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.sectionsUpdate"
-        appDisableWhenArchived
-        type="button"
-        (click)="staff.emit(row)"
-        class="btn btn-ghost btn-sm"
-      >
-        {{ 'sections.staff' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.sectionsDelete"
-        appDisableWhenArchived
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
-      >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+
+      <div class="mt-auto flex justify-end">
+        <a
+          [routerLink]="['/sections', row.id]"
+          class="rounded px-1 text-xs font-semibold whitespace-nowrap text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
+        >
+          {{ 'sections.manage' | translate }}
+        </a>
+      </div>
+    </article>
+  }
+</div>

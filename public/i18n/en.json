@@ -397,7 +397,15 @@
     "schedule": "My schedule",
     "scheduleHint": "Your fixed weekly slots in enrolled sections",
     "listView": "List view",
-    "gridView": "Timetable grid"
+    "gridView": "Timetable grid",
+    "clearFilters": "Clear filters",
+    "pageReport": "Showing {first}–{last} of {totalRecords}",
+    "emptyTitle": "No sections yet",
+    "emptyHint": "Create the first section inside one of the term's courses.",
+    "noMatchTitle": "No matching sections",
+    "noMatchHint": "Try a different search or loosen the filters.",
+    "deleteTitle": "Delete section",
+    "deleteOne": "Section \"{{name}}\" will be permanently deleted."
   },
   "timetable": {
     "title": "Timetable search",

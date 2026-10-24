@@ -1,72 +1,122 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'sections.staff' | translate }}</h3>
-    <p class="page-subtitle mb-4">{{ sectionNumber() }}</p>
-    <div class="mb-4 flex flex-col gap-2">
-      @for (s of staff(); track s.tA_UserId) {
-        <div
-          class="flex items-center justify-between rounded-xl border border-base-300 px-3 py-2 text-sm"
-        >
-          <span class="font-bold">
-            {{ s.tA_Name }}
-            @if (s.isPrimary) {
-              <span class="badge badge-soft badge-success">{{
-                'sections.primary' | translate
-              }}</span>
-            }
-          </span>
-          <span class="flex flex-wrap gap-1.5">
-            @if (!s.isPrimary) {
-              <button
-                type="button"
-                appDisableWhenArchived
-                (click)="setPrimary(s.tA_UserId)"
-                class="btn btn-soft btn-success btn-sm"
-              >
-                {{ 'sections.setPrimary' | translate }}
-              </button>
-            }
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'sections.staff' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <p class="m-0 mb-3 text-sm text-muted-color">{{ sectionNumber() }}</p>
+
+  <div class="mb-3 flex flex-col gap-2">
+    @for (s of staff(); track s.tA_UserId) {
+      <div
+        class="flex items-center justify-between gap-2 rounded-md border border-surface px-3 py-2 text-sm"
+      >
+        <span class="flex min-w-0 items-center gap-1.5 font-semibold text-color">
+          <span class="truncate">{{ s.tA_Name }}</span>
+          @if (s.isPrimary) {
+            <p-tag [value]="'sections.primary' | translate" severity="success" [rounded]="true" />
+          }
+        </span>
+
+        <span class="flex shrink-0 flex-wrap justify-end gap-1.5">
+          @if (!s.isPrimary) {
             <button
+              pButton
               type="button"
+              size="small"
+              [outlined]="true"
+              severity="success"
+              icon="pi pi-star"
+              [label]="'sections.setPrimary' | translate"
               appDisableWhenArchived
-              (click)="removeStaff(s.tA_UserId)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'common.delete' | translate }}
-            </button>
-          </span>
-        </div>
-      }
-      @if (staff().length === 0) {
-        <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
-      }
-    </div>
-    <form [formRoot]="assignForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label class="label">{{ 'sections.assignTA' | translate }}</label>
-        <app-select
-          [formField]="assignForm.taUserId"
-          [options]="taOptions()"
-          [multiple]="false"
-          [placeholder]="'sections.assignTA' | translate"
-        />
-      </fieldset>
-      <label class="flex cursor-pointer items-center gap-2 text-sm font-medium">
-        <input
-          type="checkbox"
-          [formField]="assignForm.isPrimary"
-          class="checkbox checkbox-primary"
-        />
-        {{ 'sections.primary' | translate }}
-      </label>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.close' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
+              (click)="setPrimary(s.tA_UserId)"
+            ></button>
+          }
+
+          <button
+            pButton
+            type="button"
+            size="small"
+            [text]="true"
+            severity="danger"
+            icon="pi pi-trash"
+            [attr.aria-label]="'common.delete' | translate"
+            [attr.title]="'common.delete' | translate"
+            appDisableWhenArchived
+            (click)="removeStaff(s.tA_UserId)"
+          ></button>
+        </span>
       </div>
-    </form>
+    }
+
+    @if (staff().length === 0) {
+      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+    }
   </div>
-</app-modal>
+
+  <form
+    id="section-staff-form"
+    [formRoot]="assignForm"
+    class="flex flex-col gap-3.5 border-t border-surface pt-3.5"
+  >
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.assignTA' | translate }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="taOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterBy]="'label'"
+        [placeholder]="'sections.assignTA' | translate"
+        [ariaLabel]="'sections.assignTA' | translate"
+        [ngModel]="taUserId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setTaUserId($event)"
+      />
+    </label>
+
+    <label class="flex cursor-pointer items-center gap-2 text-sm font-medium text-color">
+      <p-checkbox
+        [binary]="true"
+        [ngModel]="isPrimary()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setPrimaryFlag($event)"
+        [ariaLabel]="'sections.primary' | translate"
+      />
+      {{ 'sections.primary' | translate }}
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.close' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="section-staff-form"
+        icon="pi pi-plus"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

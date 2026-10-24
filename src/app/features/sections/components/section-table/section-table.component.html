@@ -1,95 +1,100 @@
-<table class="table min-w-180">
-  <thead>
+<p-table [value]="sections()" dataKey="id" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'academic.course' | translate }}</th>
-      <th>{{ 'sections.number' | translate }}</th>
-      <th>{{ 'sections.slots' | translate }}</th>
-      <th>{{ 'sections.capacity' | translate }}</th>
-      <th>{{ 'sections.staff' | translate }}</th>
-      <th>
+      <th scope="col" class="min-w-40">{{ 'academic.course' | translate }}</th>
+      <th scope="col">{{ 'sections.number' | translate }}</th>
+      <th scope="col" class="min-w-48">{{ 'sections.slots' | translate }}</th>
+      <th scope="col">{{ 'sections.capacity' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'sections.staff' | translate }}</th>
+      <th scope="col" class="w-28 text-center">
         <span class="sr-only">{{ 'common.actions' | translate }}</span>
       </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of sections(); track row.id) {
-      <tr>
-        <td>
-          <div class="font-medium" dir="ltr">{{ row.courseCode }}</div>
-          <div class="text-xs opacity-70">{{ row.courseTitle }}</div>
-        </td>
-        <td>
-          <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-        </td>
-        <td>
-          @if (row.slots.length === 0) {
-            <span class="text-xs opacity-70">—</span>
-          } @else {
-            <span class="flex flex-col gap-1.5">
-              @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
-                <span class="flex items-center gap-1.5 whitespace-nowrap text-xs">
-                  <span class="badge badge-soft badge-neutral">{{
-                    sl.dayOfWeek | weekday | translate
-                  }}</span>
-                  <span dir="ltr" class="font-semibold"
-                    >{{ sl.startTime | shortTime }} - {{ sl.endTime | shortTime }}</span
-                  >
-                  <span class="text-xs opacity-70">• {{ sl.venueName }}</span>
-                </span>
-              }
-            </span>
-          }
-        </td>
-        <td>
-          <div class="flex flex-col items-start gap-1">
-            <span dir="ltr" class="text-sm font-semibold"
-              >{{ row.enrolled }} / {{ row.maxCapacity }}</span
-            >
-            @if (row.maxCapacity > 0) {
-              <span
-                class="badge badge-soft badge-sm"
-                [class.badge-error]="row.enrolled >= row.maxCapacity"
-                [class.badge-success]="row.enrolled < row.maxCapacity"
-              >
-                @if (row.enrolled >= row.maxCapacity) {
-                  {{ 'sections.fullness.full' | translate }}
-                } @else {
-                  {{ 'sections.fullness.open' | translate }}
-                }
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-40">
+        <span class="text-sm leading-[1.3] font-semibold text-color">
+          <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+        </span>
+      </td>
+
+      <td>
+        <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
+      </td>
+
+      <td class="min-w-48">
+        @if (row.slots.length === 0) {
+          <span class="text-xs text-muted-color">—</span>
+        } @else {
+          <span class="flex flex-col gap-1">
+            @for (sl of row.slots; track sl.venueId + sl.dayOfWeek + sl.startTime) {
+              <span class="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-color">
+                <span class="font-semibold text-color">{{
+                  sl.dayOfWeek | weekday | translate
+                }}</span>
+                <bdi dir="ltr">{{ sl.startTime | shortTime }}–{{ sl.endTime | shortTime }}</bdi>
+                <span>· {{ sl.venueName }}</span>
               </span>
-            } @else {
-              <span class="text-xs opacity-70">—</span>
-            }
-          </div>
-        </td>
-        <td>
-          <span class="flex flex-wrap gap-1">
-            @for (s of row.staff; track s.tA_UserId) {
-              <span
-                class="badge badge-soft whitespace-nowrap"
-                [class.badge-success]="s.isPrimary"
-                [class.badge-neutral]="!s.isPrimary"
-              >
-                {{ s.tA_Name }}
-              </span>
-            }
-            @if (row.staff.length === 0) {
-              <span class="text-xs opacity-70">—</span>
             }
           </span>
-        </td>
-        <td>
-          <div class="flex items-center gap-1">
-            <a [routerLink]="['/sections', row.id]" class="btn btn-ghost btn-sm">
-              {{ 'sections.manage' | translate }}
-            </a>
-            <app-row-actions
-              [items]="pendingDeleteId() === row.id ? confirmActions() : actions()"
-              (picked)="pick($event, row)"
+        }
+      </td>
+
+      <td>
+        <span class="flex flex-col items-start gap-1">
+          <bdi dir="ltr" class="text-sm font-semibold text-color"
+            >{{ row.enrolled }} / {{ row.maxCapacity }}</bdi
+          >
+          @if (row.maxCapacity > 0) {
+            <p-tag
+              [value]="
+                (row.enrolled >= row.maxCapacity
+                  ? 'sections.fullness.full'
+                  : 'sections.fullness.open'
+                ) | translate
+              "
+              [severity]="row.enrolled >= row.maxCapacity ? 'danger' : 'success'"
+              [rounded]="true"
             />
-          </div>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+          }
+        </span>
+      </td>
+
+      <td class="min-w-40">
+        @if (row.staff.length === 0) {
+          <span class="text-xs text-muted-color">—</span>
+        } @else {
+          <span class="flex flex-wrap gap-1">
+            @for (s of row.staff; track s.tA_UserId) {
+              <p-tag
+                [value]="s.tA_Name"
+                [severity]="s.isPrimary ? 'success' : 'secondary'"
+                [rounded]="true"
+              />
+            }
+          </span>
+        }
+      </td>
+
+      <td class="w-28">
+        <div class="flex items-center justify-end gap-1">
+          <a
+            [routerLink]="['/sections', row.id]"
+            class="rounded px-1 text-xs font-semibold whitespace-nowrap text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
+          >
+            {{ 'sections.manage' | translate }}
+          </a>
+
+          <app-section-actions-menu
+            [section]="row"
+            (edit)="edit.emit(row)"
+            (staff)="staff.emit(row)"
+            (delete)="delete.emit(row)"
+          />
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
