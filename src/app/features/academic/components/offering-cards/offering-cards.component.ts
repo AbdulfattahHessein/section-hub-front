@@ -1,21 +1,18 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { AppPermissions } from '../../../../core/auth/permissions';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { Offering } from '../../models/academic.models';
+import { Tag } from '@openng/optimus-ui/tag';
 import { TermType } from '../../../../shared/models/academic.enums';
+import { Offering } from '../../models/academic.models';
+import { OfferingActionsMenuComponent } from '../offering-actions-menu/offering-actions-menu.component';
 
 @Component({
   selector: 'app-offering-cards',
 
-  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [TranslatePipe, Tag, OfferingActionsMenuComponent],
   templateUrl: './offering-cards.component.html',
 })
 export class OfferingCardsComponent {
   readonly offerings = input.required<Offering[]>();
-  protected readonly P = AppPermissions;
-  protected readonly pendingDeleteId = signal<string | null>(null);
 
   readonly editScore = output<Offering>();
   readonly edit = output<Offering>();
@@ -27,14 +24,5 @@ export class OfferingCardsComponent {
       : t === TermType.Spring
         ? 'academic.spring'
         : 'academic.summer';
-  }
-
-  confirmDelete(row: Offering) {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
-    this.delete.emit(row);
   }
 }

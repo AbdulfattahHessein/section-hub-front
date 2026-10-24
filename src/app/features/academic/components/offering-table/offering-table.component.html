@@ -1,57 +1,46 @@
-<table class="table min-w-160">
-  <thead>
+<p-table [value]="offerings()" dataKey="id" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'academic.course' | translate }}</th>
-      <th>{{ 'academic.term' | translate }}</th>
-      <th>{{ 'academic.instructor' | translate }}</th>
-      <th>{{ 'academic.maxScore' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'academic.course' | translate }}</th>
+      <th scope="col" class="hidden md:table-cell">{{ 'academic.term' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'academic.instructor' | translate }}</th>
+      <th scope="col">{{ 'academic.maxScore' | translate }}</th>
+      <th scope="col" class="w-12 text-center">
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of offerings(); track row.id) {
-      <tr>
-        <td class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</td>
-        <td>{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</td>
-        <td>{{ row.leadInstructorName }}</td>
-        <td>
-          <span class="badge badge-soft badge-primary">{{ row.yearWorkMaxScore }}</span>
-        </td>
-        <td>
-          <div class="flex flex-wrap gap-1.5">
-            <button
-              *appHasPermission="P.offeringsUpdateScore"
-              appDisableWhenArchived
-              type="button"
-              (click)="editScore.emit(row)"
-              class="btn btn-ghost btn-sm"
-            >
-              {{ 'academic.editYearWork' | translate }}
-            </button>
-            <div class="flex flex-wrap gap-1.5" *appHasPermission="P.offeringsUpdate">
-              <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-                {{ 'common.edit' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.offeringsDelete"
-                appDisableWhenArchived
-                type="button"
-                (click)="confirmDelete(row)"
-                class="btn btn-sm"
-                [class.btn-soft]="pendingDeleteId() === row.id"
-                [class.btn-error]="pendingDeleteId() === row.id"
-                [class.btn-ghost]="pendingDeleteId() !== row.id"
-              >
-                {{
-                  pendingDeleteId() === row.id
-                    ? ('common.confirmYes' | translate)
-                    : ('common.delete' | translate)
-                }}
-              </button>
-            </div>
-          </div>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-40">
+        <span class="text-sm font-semibold leading-[1.3] text-color">
+          <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+        </span>
+      </td>
+
+      <td class="hidden md:table-cell">
+        <span class="text-xs text-muted-color">
+          {{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}
+        </span>
+      </td>
+
+      <td class="min-w-40">
+        <span class="text-xs text-color">{{ row.leadInstructorName }}</span>
+      </td>
+
+      <td>
+        <p-tag [value]="row.yearWorkMaxScore.toString()" severity="info" [rounded]="true" />
+      </td>
+
+      <td class="w-12 text-center">
+        <app-offering-actions-menu
+          [offering]="row"
+          (editScore)="editScore.emit(row)"
+          (edit)="edit.emit(row)"
+          (delete)="delete.emit(row)"
+        />
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,11 +1,12 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { Offering } from '../../models/academic.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 @Component({
   selector: 'app-offering-score-modal',
@@ -14,9 +15,10 @@ import { ModalComponent } from '../../../../shared/modal/modal.component';
     FormField,
     FormRoot,
     TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
     DynamicValidatorMessage,
-    DisableWhenArchivedDirective,
-    ModalComponent,
   ],
   templateUrl: './offering-score-modal.component.html',
 })
@@ -48,5 +50,9 @@ export class OfferingScoreModalComponent implements OnInit {
 
   ngOnInit() {
     this.model.set({ yearWorkMaxScore: this.target().yearWorkMaxScore });
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }
