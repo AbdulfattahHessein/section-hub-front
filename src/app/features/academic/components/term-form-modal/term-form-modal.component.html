@@ -1,58 +1,82 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">
-      {{ editing() ? ('academic.editTerm' | translate) : ('academic.newTerm' | translate) }}
-    </h3>
-    <form [formRoot]="termForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label class="label">{{ 'academic.academicYear' | translate }}</label>
-        <app-select
-          [formField]="termForm.academicYearId"
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(editing() ? 'academic.editTerm' : 'academic.newTerm') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="term-form" [formRoot]="termForm" class="flex flex-col gap-3.5">
+    @if (!isEditing()) {
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{
+          'academic.academicYear' | translate
+        }}</span>
+        <p-select
+          class="w-full"
           [options]="yearOptions()"
-          [multiple]="false"
+          optionLabel="label"
+          optionValue="value"
           [placeholder]="'academic.academicYear' | translate"
+          [ariaLabel]="'academic.academicYear' | translate"
+          [ngModel]="academicYearId()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setAcademicYear($event)"
         />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'academic.termType' | translate }}</label>
-        <app-select
-          [formField]="termForm.termType"
-          [options]="termTypeOptions"
-          [multiple]="false"
-          [searchable]="false"
-          [placeholder]="'academic.termType' | translate"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="term-form-modal-academic-startDate" class="label">
-          {{ 'academic.startDate' | translate }}
-        </label>
-        <input
-          id="term-form-modal-academic-startDate"
-          type="date"
-          [formField]="termForm.startDate"
-          class="input w-full"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="term-form-modal-academic-endDate" class="label">
-          {{ 'academic.endDate' | translate }}
-        </label>
-        <input
-          id="term-form-modal-academic-endDate"
-          type="date"
-          [formField]="termForm.endDate"
-          class="input w-full"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+      </label>
+    }
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'academic.termType' | translate }}</span>
+      <p-select
+        class="w-full"
+        [options]="termTypeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="'academic.termType' | translate"
+        [ariaLabel]="'academic.termType' | translate"
+        [ngModel]="termType()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setTermType($event)"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'academic.startDate' | translate }}</span>
+      <input pInputText type="date" [formField]="termForm.startDate" />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'academic.endDate' | translate }}</span>
+      <input pInputText type="date" [formField]="termForm.endDate" />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="term-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

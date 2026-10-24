@@ -1,49 +1,104 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'academic.terms' | translate }}</h1>
-    </div>
-    <div class="flex items-center gap-2">
-      <app-view-switch [(mode)]="view" />
+<section
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+>
+  <h1 class="sr-only">{{ 'academic.terms' | translate }}</h1>
+
+  <div class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-stretch justify-end gap-1.5">
+      <p-selectbutton
+        class="view-switch"
+        [options]="viewOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [ariaLabel]="'view.mode' | translate"
+        [ngModel]="view()"
+        (ngModelChange)="viewOverride.set($event)"
+      >
+        <ng-template #item let-item>
+          <i
+            [class]="item.icon"
+            [pTooltip]="item.label"
+            tooltipPosition="bottom"
+            aria-hidden="true"
+          ></i>
+          <span class="sr-only">{{ item.label }}</span>
+        </ng-template>
+      </p-selectbutton>
+
       <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        [label]="'academic.newTerm' | translate"
         *appHasPermission="P.termsCreate"
         appDisableWhenArchived
-        type="button"
         (click)="openCreate()"
-        class="btn btn-primary"
-      >
-        {{ 'academic.newTerm' | translate }}
-      </button>
+      ></button>
     </div>
-  </div>
 
-  @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-      <span class="loading loading-spinner loading-sm"></span
-      ><span>{{ 'common.loading' | translate }}</span>
-    </p>
-  } @else if (items().length === 0) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'common.empty' | translate }}
-    </p>
-  } @else {
-    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <app-term-table
-        [terms]="items()"
-        (edit)="openEdit($event)"
-        (setCurrent)="setCurrent($event)"
-        (delete)="delete($event)"
+    @if (loading() && items().length === 0) {
+      <div class="flex flex-col gap-2">
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <p-skeleton height="3.25rem" borderRadius="0.5rem" />
+        }
+      </div>
+    } @else if (items().length === 0) {
+      <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+        <span
+          class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+          aria-hidden="true"
+        >
+          <i class="pi pi-inbox"></i>
+        </span>
+
+        <h2 class="m-0 text-sm font-semibold text-color">
+          {{ 'academic.emptyTermsTitle' | translate }}
+        </h2>
+        <p class="m-0 text-xs text-muted-color">{{ 'academic.emptyTermsHint' | translate }}</p>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          [label]="'academic.newTerm' | translate"
+          *appHasPermission="P.termsCreate"
+          appDisableWhenArchived
+          (click)="openCreate()"
+        ></button>
+      </div>
+    } @else {
+      @if (view() === 'table') {
+        <app-term-table
+          [terms]="pagedItems()"
+          (edit)="openEdit($event)"
+          (setCurrent)="setCurrent($event)"
+          (delete)="askDelete($event)"
+        />
+      } @else {
+        <app-term-cards
+          [terms]="pagedItems()"
+          (edit)="openEdit($event)"
+          (setCurrent)="setCurrent($event)"
+          (delete)="askDelete($event)"
+        />
+      }
+
+      <p-paginator
+        class="dt-paginator"
+        [first]="(page() - 1) * pageSize()"
+        [rows]="pageSize()"
+        [totalRecords]="items().length"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'academic.pageReport' | translate"
+        [dropdownAppendTo]="'body'"
+        (onPageChange)="onPageChange($event)"
       />
-    </div>
-    <app-term-cards
-      class="m-cards sm:hidden"
-      [terms]="items()"
-      (edit)="openEdit($event)"
-      (setCurrent)="setCurrent($event)"
-      (delete)="delete($event)"
-    />
-  }
+    }
+  </div>
 </section>
+
+<p-confirmDialog [appendTo]="'body'" styleClass="vn-confirm" />
 
 @if (showModal()) {
   <app-term-form-modal

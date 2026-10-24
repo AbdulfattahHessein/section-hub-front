@@ -1,11 +1,21 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { TermType } from '../../../../shared/models/academic.enums';
 import { TermCardsComponent } from '../../components/term-cards/term-cards.component';
 import {
   TermFormModalComponent,
@@ -15,38 +25,97 @@ import { TermTableComponent } from '../../components/term-table/term-table.compo
 import { Term } from '../../models/academic.models';
 import { TermsService } from '../../services/terms.service';
 
+type TermView = 'table' | 'cards';
+
+/**
+ * Terms screen. The list strictly follows the year picked in the shell, so it
+ * owns no query of its own: just the client-side page, the form dialog and the
+ * delete confirmation. The table and card children only render and report.
+ */
 @Component({
   selector: 'app-terms-list',
 
   imports: [
+    FormsModule,
     TranslatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
-    ViewSwitchComponent,
+    ButtonDirective,
+    ConfirmDialog,
+    Paginator,
+    SelectButton,
+    Skeleton,
+    Tooltip,
     TermTableComponent,
     TermCardsComponent,
     TermFormModalComponent,
   ],
   templateUrl: './terms-list.component.html',
+  // Optimus' confirmation service is not `providedIn: 'root'`; scoping it to
+  // this page keeps the dialog and its state local.
+  providers: [ConfirmationService],
 })
 export class TermsListComponent {
   private readonly api = inject(TermsService);
-  readonly academic = inject(AcademicContextService);
+  private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly P = AppPermissions;
 
   readonly items = signal<Term[]>([]);
   readonly loading = signal(false);
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+
   readonly showModal = signal(false);
   readonly editing = signal<Term | null>(null);
   readonly saving = signal(false);
+
+  /** Phones default to the card view; the switch overrides it from then on. */
+  private readonly isWide = toSignal(
+    this.breakpoints.observe('(min-width: 40rem)').pipe(map((state) => state.matches)),
+    { initialValue: this.breakpoints.isMatched('(min-width: 40rem)') },
+  );
+  protected readonly viewOverride = signal<TermView | null>(null);
+  readonly view = computed<TermView>(
+    () => this.viewOverride() ?? (this.isWide() ? 'table' : 'cards'),
+  );
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as TermView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as TermView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
+
+  /** The list is not paged by the API, so one page is a slice of the rows. */
+  readonly pagedItems = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.items().slice(start, start + this.pageSize());
+  });
 
   constructor() {
     // The list strictly follows the global year.
     effect(() => {
       this.academic.yearId();
-      this.load();
+      untracked(() => {
+        this.page.set(1);
+        this.load();
+      });
     });
   }
 
@@ -55,12 +124,22 @@ export class TermsListComponent {
     this.api.list(this.academic.yearId() || undefined).subscribe({
       next: (rows) => {
         this.items.set(rows);
+        const maxPage = Math.max(1, Math.ceil(rows.length / this.pageSize()));
+        if (this.page() > maxPage) this.page.set(maxPage);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.loading.set(false);
       },
     });
+  }
+
+  onPageChange(event: PaginatorState) {
+    const pageSize = event.rows ?? this.pageSize();
+    const page = Math.floor((event.first ?? 0) / Math.max(pageSize, 1)) + 1;
+    if (page === this.page() && pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize);
+    this.page.set(page);
   }
 
   openCreate() {
@@ -95,7 +174,7 @@ export class TermsListComponent {
         this.load();
         this.academic.reload();
       },
-      error: (err) => {
+      error: () => {
         this.saving.set(false);
       },
     });
@@ -110,12 +189,36 @@ export class TermsListComponent {
     });
   }
 
-  delete(row: Term) {
+  askDelete(row: Term) {
+    this.confirmation.confirm({
+      header: this.translate.instant('academic.deleteTitle'),
+      message: this.translate.instant('academic.deleteOne', { name: this.termLabel(row) }),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.translate.instant('common.confirmYes'),
+      rejectLabel: this.translate.instant('common.cancel'),
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => this.runDelete(row),
+    });
+  }
+
+  private runDelete(row: Term) {
     this.api.delete(row.id).subscribe({
       next: () => {
         this.load();
         this.academic.reload();
       },
     });
+  }
+
+  /** `2026/2027 — Fall`, used where a row needs a human-readable name. */
+  private termLabel(row: Term): string {
+    const key =
+      row.termType === TermType.Fall
+        ? 'academic.fall'
+        : row.termType === TermType.Spring
+          ? 'academic.spring'
+          : 'academic.summer';
+    return `${row.academicYearName} — ${this.translate.instant(key)}`;
   }
 }

@@ -1,61 +1,51 @@
-@for (row of terms(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.academicYearName.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name"
-          >{{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}</span
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of terms(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
         >
-        <span class="m-card-sub"
-          >{{ 'academic.offeringsCount' | translate }}: {{ row.offeringsCount }}</span
-        >
+          {{ row.academicYearName.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">{{
+            termTypeKey(row.termType) | translate
+          }}</span>
+          <span class="truncate text-xs text-muted-color">{{ row.academicYearName }}</span>
+        </div>
+
+        <app-term-actions-menu
+          [term]="row"
+          (edit)="edit.emit(row)"
+          (setCurrent)="setCurrent.emit(row)"
+          (delete)="delete.emit(row)"
+        />
       </div>
-      <div class="m-card-side">
-        @if (row.isCurrent) {
-          <span class="badge badge-soft badge-success">{{ 'academic.current' | translate }}</span>
-        }
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'academic.startDate' | translate }}</span>
-        <span>{{ row.startDate | localDate }}</span>
-      </div>
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'academic.endDate' | translate }}</span>
-        <span>{{ row.endDate | localDate }}</span>
-      </div>
-    </div>
-    <div class="m-card-actions" *appHasPermission="P.termsUpdate">
-      <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-        {{ 'common.edit' | translate }}
-      </button>
-      @if (!row.isCurrent) {
-        <button
-          type="button"
-          appDisableWhenArchived
-          (click)="setCurrent.emit(row)"
-          class="btn btn-soft btn-success btn-sm"
-        >
-          {{ 'academic.setCurrent' | translate }}
-        </button>
-        <button
-          *appHasPermission="P.termsDelete"
-          type="button"
-          appDisableWhenArchived
-          (click)="confirmDelete(row)"
-          class="btn btn-sm"
-          [class.btn-soft]="pendingDeleteId() === row.id"
-          [class.btn-error]="pendingDeleteId() === row.id"
-          [class.btn-ghost]="pendingDeleteId() !== row.id"
-        >
-          {{
-            pendingDeleteId() === row.id
-              ? ('common.confirmYes' | translate)
-              : ('common.delete' | translate)
-          }}
-        </button>
+
+      @if (row.isCurrent) {
+        <div class="flex flex-wrap items-center gap-1.5">
+          <p-tag [value]="'academic.current' | translate" severity="success" [rounded]="true" />
+        </div>
       }
-    </div>
-  </article>
-}
+
+      <div class="flex flex-col gap-1 border-t border-dashed border-surface pt-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'academic.startDate' | translate }}</span>
+          <bdi class="font-semibold tabular-nums text-color">{{ row.startDate | localDate }}</bdi>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'academic.endDate' | translate }}</span>
+          <bdi class="font-semibold tabular-nums text-color">{{ row.endDate | localDate }}</bdi>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'academic.offeringsCount' | translate }}</span>
+          <span class="font-semibold tabular-nums text-color">{{ row.offeringsCount }}</span>
+        </div>
+      </div>
+    </article>
+  }
+</div>
