@@ -1,3 +1,5 @@
+import { AttendanceStatus } from '../../../shared/models/attendance.enums';
+
 export interface ProfileStudent {
   id: string;
   name: string;
@@ -46,7 +48,7 @@ export interface ProfileAttendanceItem {
   courseCode: string;
   courseTitle: string;
   sectionNumber: string;
-  status: number;
+  status: AttendanceStatus;
   isGuest: boolean;
   excusedReason?: string | null;
 }

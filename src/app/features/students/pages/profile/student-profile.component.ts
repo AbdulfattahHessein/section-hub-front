@@ -1,12 +1,19 @@
-import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { TableModule } from '@openng/optimus-ui/table';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from '@openng/optimus-ui/tabs';
+import { Tag } from '@openng/optimus-ui/tag';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { userInitial } from '../../../../shared/utils/user-display';
 import { ProfileGradesCardsComponent } from '../../components/profile-grades-cards/profile-grades-cards.component';
 import { ProfileGradesTableComponent } from '../../components/profile-grades-table/profile-grades-table.component';
@@ -23,19 +30,24 @@ import {
 import { StudentProfileService } from '../../services/student-profile.service';
 
 type ProfileTab = 'sections' | 'schedule' | 'attendance' | 'grades';
+type ProfileView = 'auto' | 'table' | 'cards';
 
 @Component({
   selector: 'app-student-profile',
 
   imports: [
+    FormsModule,
     TranslatePipe,
-    Tab,
-    TabContent,
-    TabList,
-    TabPanel,
+    SelectButton,
+    Skeleton,
+    TableModule,
     Tabs,
-    ViewSwitchComponent,
-    StatCardComponent,
+    TabList,
+    Tab,
+    TabPanels,
+    TabPanel,
+    Tag,
+    Tooltip,
     ShortTimePipe,
     WeekdayPipe,
     ProfileSectionsTableComponent,
@@ -51,9 +63,11 @@ export class StudentProfileComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(StudentProfileService);
   private readonly academic = inject(AcademicContextService);
+  private readonly translate = inject(TranslateService);
+  private readonly breakpoints = inject(BreakpointObserver);
 
   readonly tab = signal<ProfileTab>('sections');
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  readonly view = signal<ProfileView>('auto');
 
   readonly summary = signal<ProfileSummary | null>(null);
   readonly schedule = signal<ProfileScheduleSlot[] | null>(null);
@@ -64,6 +78,37 @@ export class StudentProfileComponent {
   private loadedKey = '';
 
   readonly initials = computed(() => userInitial(this.summary()?.student.name ?? '?'));
+
+  /** Tailwind's `sm` breakpoint, so "auto" agrees with the cards' grid. */
+  private readonly isMobile = toSignal(
+    this.breakpoints.observe('(max-width: 639px)').pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Forced mode, or table/cards by screen size in auto. */
+  readonly effectiveView = computed<'table' | 'cards'>(() => {
+    const mode = this.view();
+    return mode === 'auto' ? (this.isMobile() ? 'cards' : 'table') : mode;
+  });
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as ProfileView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as ProfileView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
 
   /** Official weekly slots, grouped Sunday-first. */
   readonly scheduleDays = computed(() => {

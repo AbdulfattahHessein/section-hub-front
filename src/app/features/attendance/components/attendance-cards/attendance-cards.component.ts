@@ -7,7 +7,10 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { AttendanceMark, AttendanceRow } from '../../models/attendance.models';
-import { attendanceStatusIcon, attendanceStatusSeverity } from '../../utils/attendance-status';
+import {
+  attendanceStatusIcon,
+  attendanceStatusSeverity,
+} from '../../../../shared/utils/attendance-status';
 
 /**
  * The marking sheet on phones: the same four controls, but labelled — an icon

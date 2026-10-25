@@ -1,28 +1,39 @@
-<table class="table">
-  <thead>
+<p-table [value]="sections()" dataKey="sectionId" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'academic.courses' | translate }}</th>
-      <th>{{ 'sections.number' | translate }}</th>
-      <th>{{ 'profile.taName' | translate }}</th>
-      <th>{{ 'profile.markedSessions' | translate }}</th>
-      <th>{{ 'profile.attendanceRate' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'academic.courses' | translate }}</th>
+      <th scope="col">{{ 'sections.number' | translate }}</th>
+      <th scope="col" class="min-w-32">{{ 'profile.taName' | translate }}</th>
+      <th scope="col">{{ 'profile.markedSessions' | translate }}</th>
+      <th scope="col">{{ 'profile.attendanceRate' | translate }}</th>
     </tr>
-  </thead>
-  <tbody>
-    @for (s of sections(); track s.sectionId) {
-      <tr>
-        <td>
-          <span class="font-medium">{{ s.courseCode }} — {{ s.courseTitle }}</span>
-        </td>
-        <td>{{ s.sectionNumber }}</td>
-        <td>{{ s.taName ?? '—' }}</td>
-        <td class="whitespace-nowrap">
-          {{ 'profile.sessionsOf' | translate: { marked: s.marked, total: s.totalSessions } }}
-        </td>
-        <td>
-          <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-40">
+        <span class="text-sm leading-[1.3] font-semibold text-color">
+          <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+        </span>
+      </td>
+
+      <td>
+        <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
+      </td>
+
+      <td>
+        <span class="text-xs text-muted-color">{{ row.taName || '—' }}</span>
+      </td>
+
+      <td>
+        <span class="text-xs tabular-nums text-muted-color">
+          {{ 'profile.sessionsOf' | translate: { marked: row.marked, total: row.totalSessions } }}
+        </span>
+      </td>
+
+      <td>
+        <p-tag [value]="row.rate + '%'" severity="info" [rounded]="true" />
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

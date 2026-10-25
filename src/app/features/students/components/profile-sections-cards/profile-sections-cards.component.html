@@ -1,33 +1,46 @@
-@for (s of sections(); track s.sectionId) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ s.courseCode.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ s.courseCode }} — {{ s.courseTitle }}</span>
-        <span class="m-card-sub"
-          >{{ 'attendance.present' | translate }}: {{ s.present }} /
-          {{ s.present + s.absent + s.late + s.excused }}</span
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (s of sections(); track s.sectionId) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
         >
+          {{ s.courseCode.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">
+            <bdi dir="ltr">{{ s.courseCode }}</bdi> — {{ s.courseTitle }}
+          </span>
+          <span class="truncate text-xs text-muted-color">
+            {{ 'profile.sessionsOf' | translate: { marked: s.marked, total: s.totalSessions } }}
+          </span>
+        </div>
+
+        <p-tag [value]="s.rate + '%'" severity="info" [rounded]="true" />
       </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ s.rate }}%</span>
+
+      <div class="flex flex-col gap-1 border-t border-dashed border-surface pt-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'sections.number' | translate }}</span>
+          <span class="font-semibold text-color">{{ s.sectionNumber }}</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'profile.taName' | translate }}</span>
+          <span class="truncate text-color">{{ s.taName || '—' }}</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'attendance.present' | translate }}</span>
+          <span class="tabular-nums text-color">
+            {{ s.present }} / {{ s.present + s.absent + s.late + s.excused }}
+          </span>
+        </div>
       </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-        <span>{{ s.sectionNumber }}</span>
-      </div>
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'profile.taName' | translate }}</span>
-        <span>{{ s.taName ?? '—' }}</span>
-      </div>
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'profile.markedSessions' | translate }}</span>
-        <span>{{
-          'profile.sessionsOf' | translate: { marked: s.marked, total: s.totalSessions }
-        }}</span>
-      </div>
-    </div>
-  </article>
-}
+    </article>
+  }
+</div>

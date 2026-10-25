@@ -1,31 +1,55 @@
-@for (r of rows(); track r.courseOfferingId) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ r.courseCode.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ r.courseCode }} — {{ r.courseTitle }}</span>
-        <span class="m-card-sub">{{ r.sectionNumbers.join('، ') }}</span>
-      </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ r.cappedTotal }} / {{ r.maxScore }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'profile.grades.earned' | translate }}</span>
-        <span>{{ r.earned }}</span>
-      </div>
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'profile.grades.bonus' | translate }}</span>
-        <span>{{ r.bonus }}</span>
-      </div>
-      @if (r.isCapped) {
-        <div class="m-card-row">
-          <span class="badge badge-soft badge-warning badge-xs">{{
-            'profile.grades.capped' | translate
-          }}</span>
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (r of rows(); track r.courseOfferingId) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ r.courseCode.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">
+            <bdi dir="ltr">{{ r.courseCode }}</bdi> — {{ r.courseTitle }}
+          </span>
+          <span class="truncate text-xs text-muted-color">
+            {{ r.sectionNumbers.join(' • ') }}
+          </span>
         </div>
-      }
-    </div>
-  </article>
-}
+
+        <p-tag [value]="r.cappedTotal + ' / ' + r.maxScore" severity="info" [rounded]="true" />
+      </div>
+
+      <div class="flex flex-col gap-1 border-t border-dashed border-surface pt-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'profile.grades.earned' | translate }}</span>
+          <span class="tabular-nums text-color">{{ r.earned }}</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'profile.grades.bonus' | translate }}</span>
+          <span class="tabular-nums text-color">{{ r.bonus }}</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'profile.grades.total' | translate }}</span>
+          <span class="font-semibold tabular-nums text-color">
+            {{ r.cappedTotal }} / {{ r.maxScore }}
+          </span>
+        </div>
+
+        @if (r.isCapped) {
+          <p-tag
+            class="mt-0.5 self-start"
+            [value]="'profile.grades.capped' | translate"
+            severity="warn"
+            [rounded]="true"
+          />
+        }
+      </div>
+    </article>
+  }
+</div>

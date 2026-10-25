@@ -1,4 +1,4 @@
-import { AttendanceStatus } from '../../../shared/models/attendance.enums';
+import { AttendanceStatus } from '../models/attendance.enums';
 
 export type TagSeverity = 'success' | 'info' | 'warn' | 'danger' | 'secondary';
 

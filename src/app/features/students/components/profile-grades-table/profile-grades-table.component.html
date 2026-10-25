@@ -1,30 +1,41 @@
-<table class="table">
-  <thead>
+<p-table [value]="rows()" dataKey="courseOfferingId" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'academic.courses' | translate }}</th>
-      <th>{{ 'profile.grades.earned' | translate }}</th>
-      <th>{{ 'profile.grades.bonus' | translate }}</th>
-      <th>{{ 'profile.grades.total' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'academic.courses' | translate }}</th>
+      <th scope="col">{{ 'profile.grades.earned' | translate }}</th>
+      <th scope="col">{{ 'profile.grades.bonus' | translate }}</th>
+      <th scope="col" class="min-w-28">{{ 'profile.grades.total' | translate }}</th>
     </tr>
-  </thead>
-  <tbody>
-    @for (r of rows(); track r.courseOfferingId) {
-      <tr>
-        <td>
-          <span class="font-medium">{{ r.courseCode }} — {{ r.courseTitle }}</span>
-          <span class="block text-xs opacity-70">{{ r.sectionNumbers.join('، ') }}</span>
-        </td>
-        <td>{{ r.earned }}</td>
-        <td>{{ r.bonus }}</td>
-        <td>
-          <span class="font-bold">{{ r.cappedTotal }} / {{ r.maxScore }}</span>
-          @if (r.isCapped) {
-            <span class="badge badge-soft badge-warning badge-xs ms-1">{{
-              'profile.grades.capped' | translate
-            }}</span>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-40">
+        <span class="text-sm leading-[1.3] font-semibold text-color">
+          <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+        </span>
+        <span class="block text-xs text-muted-color">{{ row.sectionNumbers.join(' • ') }}</span>
+      </td>
+
+      <td>
+        <span class="text-xs tabular-nums text-muted-color">{{ row.earned }}</span>
+      </td>
+
+      <td>
+        <span class="text-xs tabular-nums text-muted-color">{{ row.bonus }}</span>
+      </td>
+
+      <td>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-sm font-bold tabular-nums text-color">
+            {{ row.cappedTotal }} / {{ row.maxScore }}
+          </span>
+
+          @if (row.isCapped) {
+            <p-tag [value]="'profile.grades.capped' | translate" severity="warn" [rounded]="true" />
           }
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,26 +1,49 @@
-@for (row of rows(); track row.sessionId) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.courseCode.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.date | localDate }}</span>
-        <span class="m-card-sub">{{ row.courseCode }} — {{ row.courseTitle }}</span>
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of rows(); track row.sessionId) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ row.courseCode.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">{{ row.date | localDate }}</span>
+          <span class="truncate text-xs text-muted-color">
+            <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+          </span>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+          <p-tag
+            [value]="row.status | attendanceStatus | translate"
+            [severity]="statusSeverity(row.status)"
+            [rounded]="true"
+          />
+
+          @if (row.isGuest) {
+            <p-tag [value]="'attendance.guest' | translate" severity="secondary" [rounded]="true" />
+          }
+        </div>
       </div>
-      <div class="m-card-side">
-        <span class="badge" [class]="row.status | attendanceBadgeClass">{{ row.status | attendanceStatus | translate }}</span>
-        @if (row.isGuest) {
-          <span class="badge badge-soft badge-neutral">{{ 'attendance.guest' | translate }}</span>
+
+      <div class="flex flex-col gap-1 border-t border-dashed border-surface pt-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">{{ 'sections.number' | translate }}</span>
+          <span class="font-semibold text-color">{{ row.sectionNumber }}</span>
+        </div>
+
+        @if (row.excusedReason) {
+          <div class="flex items-start justify-between gap-2">
+            <span class="shrink-0 text-muted-color">{{ 'sections.reason' | translate }}</span>
+            <span class="text-end text-color">{{ row.excusedReason }}</span>
+          </div>
         }
       </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'sections.number' | translate }}</span>
-        <span>{{ row.sectionNumber }}</span>
-      </div>
-      @if (row.excusedReason) {
-        <div class="text-xs opacity-70">{{ row.excusedReason }}</div>
-      }
-    </div>
-  </article>
-}
+    </article>
+  }
+</div>

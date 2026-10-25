@@ -1,243 +1,379 @@
-@if (loadingSummary() && !summary()) {
-  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-    <span class="loading loading-spinner loading-sm"></span
-    ><span>{{ 'common.loading' | translate }}</span>
-  </p>
-} @else if (summary(); as s) {
-  <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
-    <div class="page-head">
+<section
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+>
+  <h1 class="sr-only">{{ 'profile.title' | translate }}</h1>
+
+  @if (loadingSummary() && !summary()) {
+    <div class="flex flex-col gap-3" [attr.aria-busy]="true">
       <div class="flex items-center gap-3">
-        <span class="m-card-avatar h-12 w-12 shrink-0 text-lg" aria-hidden="true">{{
-          initials()
-        }}</span>
-        <div class="min-w-0">
+        <p-skeleton shape="circle" size="3rem" />
+        <div class="flex flex-1 flex-col gap-1.5">
+          <p-skeleton width="12rem" height="1.25rem" />
+          <p-skeleton width="18rem" height="0.75rem" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <p-skeleton height="3.25rem" borderRadius="0.375rem" />
+        }
+      </div>
+      <p-skeleton height="2.5rem" borderRadius="0.375rem" />
+    </div>
+  } @else if (summary(); as s) {
+    <header class="flex flex-wrap items-start justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-3">
+        <span
+          class="grid size-12 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-lg font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ initials() }}
+        </span>
+
+        <div class="flex min-w-0 flex-col gap-1">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="page-title">{{ s.student.name }}</h1>
+            <h2 class="m-0 text-xl leading-tight font-bold text-color">{{ s.student.name }}</h2>
+
             @if (s.student.isActive) {
-              <span class="badge badge-soft badge-success badge-sm">{{
-                'users.active' | translate
-              }}</span>
+              <p-tag [value]="'users.active' | translate" severity="success" [rounded]="true" />
             } @else {
-              <span class="badge badge-soft badge-neutral badge-sm">{{
-                'users.inactive' | translate
-              }}</span>
+              <p-tag [value]="'users.inactive' | translate" severity="secondary" [rounded]="true" />
             }
           </div>
-          <p class="page-subtitle">
-            <span dir="ltr">{{ s.student.email }}</span>
+
+          <p class="m-0 flex flex-wrap items-center gap-1.5 text-xs text-muted-color">
+            <bdi dir="ltr" class="truncate">{{ s.student.email }}</bdi>
+
             @if (s.student.universityCode) {
-              • <span dir="ltr">{{ s.student.universityCode }}</span>
+              <span aria-hidden="true">•</span>
+              <bdi dir="ltr" class="tabular-nums">{{ s.student.universityCode }}</bdi>
             }
-            • {{ 'profile.sectionsCount' | translate: { count: s.sections.length } }}
+
+            <span aria-hidden="true">•</span>
+            <span>{{ 'profile.sectionsCount' | translate: { count: s.sections.length } }}</span>
           </p>
         </div>
       </div>
-      <app-view-switch [(mode)]="view" />
-    </div>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <app-stat-card
-        [labelKey]="'profile.attendanceRate'"
-        [value]="s.stats.rate"
-        tone="primary"
-        [hintKey]="'profile.sessionsOf'"
-        [hintParams]="{ marked: s.stats.marked, total: s.stats.totalSessions }"
-      />
-      <app-stat-card
-        [labelKey]="'profile.markedSessions'"
-        [value]="s.stats.marked"
-        [hintKey]="'profile.sessionsOf'"
-        [hintParams]="{ marked: s.stats.marked, total: s.stats.totalSessions }"
-      />
-      <app-stat-card [labelKey]="'profile.sections'" [value]="s.sections.length" tone="accent" />
-      <app-stat-card [labelKey]="'profile.unmarked'" [value]="s.stats.unmarked" tone="warning" />
-    </div>
-  </section>
-
-  <div ngTabs>
-    <div
-      ngTabList
-      [selectedTab]="tab()"
-      (selectedTabChange)="selectTab($any($event))"
-      class="tabs tabs-box border border-base-200 shadow-sm mb-4 max-w-full overflow-x-auto p-1.5 w-fit"
-    >
-      <button
-        type="button"
-        ngTab
-        value="sections"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'sections'"
+      <p-selectbutton
+        class="view-switch"
+        [options]="viewOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="true"
+        [ariaLabel]="'view.mode' | translate"
+        [ngModel]="view() === 'auto' ? null : view()"
+        (ngModelChange)="view.set($event ?? 'auto')"
       >
-        {{ 'profile.tabs.sections' | translate }}
-        <span class="badge badge-sm">{{ s.sections.length }}</span>
-      </button>
-      <button
-        type="button"
-        ngTab
-        value="schedule"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'schedule'"
-      >
-        {{ 'profile.tabs.schedule' | translate }}
-        <span class="badge badge-sm">{{ scheduleCount() }}</span>
-      </button>
-      <button
-        type="button"
-        ngTab
-        value="attendance"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'attendance'"
-      >
-        {{ 'profile.tabs.attendance' | translate }}
-        <span class="badge badge-sm">{{ attendance()?.length ?? s.stats.marked }}</span>
-      </button>
-      <button
-        type="button"
-        ngTab
-        value="grades"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'grades'"
-      >
-        {{ 'profile.tabs.grades' | translate }}
-        <span class="badge badge-sm">{{ grades()?.length ?? '—' }}</span>
-      </button>
-    </div>
-
-    <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-      <div ngTabPanel value="sections">
-        <ng-template ngTabContent>
-          @if (s.sections.length === 0) {
-            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-              {{ 'common.empty' | translate }}
-            </p>
-          } @else {
-            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-              <app-profile-sections-table [sections]="s.sections" />
-            </div>
-            <app-profile-sections-cards class="m-cards sm:hidden" [sections]="s.sections" />
-          }
+        <ng-template #item let-item>
+          <i
+            [class]="item.icon"
+            [pTooltip]="item.label"
+            tooltipPosition="bottom"
+            aria-hidden="true"
+          ></i>
+          <span class="sr-only">{{ item.label }}</span>
         </ng-template>
+      </p-selectbutton>
+    </header>
+
+    @let tile =
+      'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
+    @let icon =
+      'hidden size-6 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-[0.6875rem] text-(--tone) sm:grid';
+    @let body = 'flex min-w-0 flex-col gap-px';
+    @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
+    @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
+    @let hintBox = 'ms-auto hidden shrink-0 flex-col items-end xl:flex';
+    @let hintLabel = 'text-xs leading-[1.3] text-muted-color';
+
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div [class]="tile" style="--tone: var(--p-primary-color)">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-percentage"></i></span>
+        <span [class]="body">
+          <span [class]="label">{{ 'profile.attendanceRate' | translate }}</span>
+          <span [class]="value">{{ s.stats.rate }}%</span>
+        </span>
+        <span [class]="hintBox">
+          <span [class]="hintLabel">
+            {{
+              'profile.sessionsOf'
+                | translate: { marked: s.stats.marked, total: s.stats.totalSessions }
+            }}
+          </span>
+        </span>
       </div>
-      <div ngTabPanel value="schedule">
-        <ng-template ngTabContent>
-          @if (loadingTab() && schedule() === null) {
-            <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-              <span class="loading loading-spinner loading-sm"></span
-              ><span>{{ 'common.loading' | translate }}</span>
-            </p>
-          } @else if (scheduleDays().length === 0) {
-            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-              {{ 'common.empty' | translate }}
-            </p>
+
+      <div [class]="tile" style="--tone: var(--tone-blue)">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-check-square"></i></span>
+        <span [class]="body">
+          <span [class]="label">{{ 'profile.markedSessions' | translate }}</span>
+          <span [class]="value">{{ s.stats.marked }}</span>
+        </span>
+        <span [class]="hintBox">
+          <span [class]="hintLabel">
+            {{
+              'profile.sessionsOf'
+                | translate: { marked: s.stats.marked, total: s.stats.totalSessions }
+            }}
+          </span>
+        </span>
+      </div>
+
+      <div [class]="tile" style="--tone: var(--tone-green)">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-book"></i></span>
+        <span [class]="body">
+          <span [class]="label">{{ 'profile.sections' | translate }}</span>
+          <span [class]="value">{{ s.sections.length }}</span>
+        </span>
+      </div>
+
+      <div [class]="tile" style="--tone: var(--tone-amber)">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-question-circle"></i></span>
+        <span [class]="body">
+          <span [class]="label">{{ 'profile.unmarked' | translate }}</span>
+          <span [class]="value">{{ s.stats.unmarked }}</span>
+        </span>
+      </div>
+    </div>
+
+    <p-tabs
+      [value]="tab()"
+      [scrollable]="true"
+      style="--p-tabs-tab-padding: 0.5rem 0.875rem; --p-tabs-tabpanel-padding: 0"
+      (valueChange)="selectTab($any($event))"
+    >
+      <p-tablist>
+        <p-tab value="sections">
+          <span class="inline-flex items-center gap-1.5">
+            {{ 'profile.tabs.sections' | translate }}
+            <span
+              class="rounded-full bg-emphasis px-1.5 text-[0.6875rem] leading-5 font-semibold tabular-nums text-muted-color"
+            >
+              {{ s.sections.length }}
+            </span>
+          </span>
+        </p-tab>
+
+        <p-tab value="schedule">
+          <span class="inline-flex items-center gap-1.5">
+            {{ 'profile.tabs.schedule' | translate }}
+            <span
+              class="rounded-full bg-emphasis px-1.5 text-[0.6875rem] leading-5 font-semibold tabular-nums text-muted-color"
+            >
+              {{ scheduleCount() }}
+            </span>
+          </span>
+        </p-tab>
+
+        <p-tab value="attendance">
+          <span class="inline-flex items-center gap-1.5">
+            {{ 'profile.tabs.attendance' | translate }}
+            <span
+              class="rounded-full bg-emphasis px-1.5 text-[0.6875rem] leading-5 font-semibold tabular-nums text-muted-color"
+            >
+              {{ attendance()?.length ?? s.stats.marked }}
+            </span>
+          </span>
+        </p-tab>
+
+        <p-tab value="grades">
+          <span class="inline-flex items-center gap-1.5">
+            {{ 'profile.tabs.grades' | translate }}
+            <span
+              class="rounded-full bg-emphasis px-1.5 text-[0.6875rem] leading-5 font-semibold tabular-nums text-muted-color"
+            >
+              {{ grades()?.length ?? '—' }}
+            </span>
+          </span>
+        </p-tab>
+      </p-tablist>
+
+      <p-tabpanels>
+        <p-tabpanel value="sections" class="mt-3 block">
+          @if (s.sections.length === 0) {
+            <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <span
+                class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                aria-hidden="true"
+              >
+                <i class="pi pi-book"></i>
+              </span>
+              <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+            </div>
+          } @else if (effectiveView() === 'table') {
+            <app-profile-sections-table [sections]="s.sections" />
           } @else {
-            @for (day of scheduleDays(); track day.day) {
-              <article class="mb-4 last:mb-0">
-                <h2 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-                  <span class="badge badge-soft badge-primary">{{
-                    day.day | weekday | translate
-                  }}</span>
-                  <span class="badge badge-ghost badge-sm">{{ day.rows.length }}</span>
-                </h2>
-                <div
-                  class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block"
-                >
-                  <table class="table min-w-160">
-                    <thead>
-                      <tr>
-                        <th>{{ 'sections.time' | translate }}</th>
-                        <th>{{ 'academic.courses' | translate }}</th>
-                        <th>{{ 'sections.number' | translate }}</th>
-                        <th>{{ 'venues.title' | translate }}</th>
-                        <th>{{ 'profile.taName' | translate }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (row of day.rows; track row.id) {
+            <app-profile-sections-cards [sections]="s.sections" />
+          }
+        </p-tabpanel>
+
+        <p-tabpanel value="schedule" class="mt-3 block">
+          @if (loadingTab() && schedule() === null) {
+            <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+              @for (row of [1, 2, 3]; track row) {
+                <p-skeleton height="2.75rem" borderRadius="0.375rem" />
+              }
+            </div>
+          } @else if (scheduleDays().length === 0) {
+            <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <span
+                class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                aria-hidden="true"
+              >
+                <i class="pi pi-calendar"></i>
+              </span>
+              <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+            </div>
+          } @else {
+            <div class="flex flex-col gap-4">
+              @for (day of scheduleDays(); track day.day) {
+                <section class="flex flex-col gap-2">
+                  <h3 class="m-0 flex items-center gap-2 text-xs font-bold text-color">
+                    <span
+                      class="grid size-6 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-[0.6875rem] font-extrabold tabular-nums text-primary"
+                      aria-hidden="true"
+                    >
+                      {{ day.rows.length }}
+                    </span>
+                    {{ day.day | weekday | translate }}
+                  </h3>
+
+                  @if (effectiveView() === 'table') {
+                    <p-table [value]="day.rows" dataKey="id" [stripedRows]="true" class="dt">
+                      <ng-template pTemplate="header">
                         <tr>
-                          <td dir="ltr" class="whitespace-nowrap">
-                            {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
+                          <th scope="col" class="min-w-28">{{ 'sections.time' | translate }}</th>
+                          <th scope="col" class="min-w-40">{{ 'academic.courses' | translate }}</th>
+                          <th scope="col">{{ 'sections.number' | translate }}</th>
+                          <th scope="col" class="min-w-32">{{ 'venues.title' | translate }}</th>
+                          <th scope="col" class="min-w-32">{{ 'profile.taName' | translate }}</th>
+                        </tr>
+                      </ng-template>
+
+                      <ng-template pTemplate="body" let-row>
+                        <tr>
+                          <td>
+                            <bdi
+                              dir="ltr"
+                              class="whitespace-nowrap text-xs tabular-nums text-muted-color"
+                            >
+                              {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+                            </bdi>
                           </td>
                           <td>
-                            <span class="font-medium"
-                              >{{ row.courseCode }} — {{ row.courseTitle }}</span
-                            >
+                            <span class="text-sm leading-[1.3] font-semibold text-color">
+                              <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+                            </span>
                           </td>
-                          <td>{{ row.sectionNumber }}</td>
-                          <td>{{ row.venueName }}</td>
-                          <td>{{ row.taName || '—' }}</td>
+                          <td>
+                            <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
+                          </td>
+                          <td>
+                            <span class="text-xs text-muted-color">{{ row.venueName }}</span>
+                          </td>
+                          <td>
+                            <span class="text-xs text-muted-color">{{ row.taName || '—' }}</span>
+                          </td>
                         </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-                <div class="m-cards sm:hidden">
-                  @for (row of day.rows; track row.id) {
-                    <article class="m-card">
-                      <div class="m-card-head">
-                        <span dir="ltr"
-                          >{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span
+                      </ng-template>
+                    </p-table>
+                  } @else {
+                    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                      @for (row of day.rows; track row.id) {
+                        <article
+                          class="flex flex-col gap-2 rounded-border border border-surface bg-(--p-content-background) p-3"
                         >
-                        <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-                      </div>
-                      <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-                      <div class="m-card-row">
-                        <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-                        <span>{{ row.venueName }}</span>
-                      </div>
-                      <div class="m-card-row">
-                        <span class="m-card-label">{{ 'profile.taName' | translate }}</span>
-                        <span>{{ row.taName || '—' }}</span>
-                      </div>
-                    </article>
+                          <div class="flex items-center justify-between gap-2">
+                            <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+                              {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+                            </bdi>
+                            <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
+                          </div>
+
+                          <span class="text-sm leading-[1.3] font-semibold text-color">
+                            <bdi dir="ltr">{{ row.courseCode }}</bdi> — {{ row.courseTitle }}
+                          </span>
+
+                          <div class="flex flex-col gap-1 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-muted-color">{{ 'venues.title' | translate }}</span>
+                              <span class="truncate text-color">{{ row.venueName }}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-muted-color">{{
+                                'profile.taName' | translate
+                              }}</span>
+                              <span class="truncate text-color">{{ row.taName || '—' }}</span>
+                            </div>
+                          </div>
+                        </article>
+                      }
+                    </div>
                   }
-                </div>
-              </article>
-            }
+                </section>
+              }
+            </div>
           }
-        </ng-template>
-      </div>
-      <div ngTabPanel value="attendance">
-        <ng-template ngTabContent>
+        </p-tabpanel>
+
+        <p-tabpanel value="attendance" class="mt-3 block">
           @if (loadingTab() && attendance() === null) {
-            <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-              <span class="loading loading-spinner loading-sm"></span
-              ><span>{{ 'common.loading' | translate }}</span>
-            </p>
+            <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+              @for (row of [1, 2, 3]; track row) {
+                <p-skeleton height="2.75rem" borderRadius="0.375rem" />
+              }
+            </div>
           } @else if ((attendance() ?? []).length === 0) {
-            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-              {{ 'common.empty' | translate }}
-            </p>
-          } @else {
-            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-              <app-profile-history-table [rows]="attendance() ?? []" />
+            <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <span
+                class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                aria-hidden="true"
+              >
+                <i class="pi pi-calendar-times"></i>
+              </span>
+              <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
             </div>
-            <app-profile-history-cards class="m-cards sm:hidden" [rows]="attendance() ?? []" />
+          } @else if (effectiveView() === 'table') {
+            <app-profile-history-table [rows]="attendance() ?? []" />
+          } @else {
+            <app-profile-history-cards [rows]="attendance() ?? []" />
           }
-        </ng-template>
-      </div>
-      <div ngTabPanel value="grades">
-        <ng-template ngTabContent>
+        </p-tabpanel>
+
+        <p-tabpanel value="grades" class="mt-3 block">
           @if (loadingTab() && grades() === null) {
-            <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-              <span class="loading loading-spinner loading-sm"></span
-              ><span>{{ 'common.loading' | translate }}</span>
-            </p>
-          } @else if ((grades() ?? []).length === 0) {
-            <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-              {{ 'common.empty' | translate }}
-            </p>
-          } @else {
-            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-              <app-profile-grades-table [rows]="grades() ?? []" />
+            <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+              @for (row of [1, 2, 3]; track row) {
+                <p-skeleton height="2.75rem" borderRadius="0.375rem" />
+              }
             </div>
-            <app-profile-grades-cards class="m-cards sm:hidden" [rows]="grades() ?? []" />
+          } @else if ((grades() ?? []).length === 0) {
+            <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <span
+                class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                aria-hidden="true"
+              >
+                <i class="pi pi-chart-bar"></i>
+              </span>
+              <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+            </div>
+          } @else if (effectiveView() === 'table') {
+            <app-profile-grades-table [rows]="grades() ?? []" />
+          } @else {
+            <app-profile-grades-cards [rows]="grades() ?? []" />
           }
-        </ng-template>
-      </div>
-    </section>
-  </div>
-} @else {
-  <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-    {{ 'common.empty' | translate }}
-  </p>
-}
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  } @else {
+    <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-user"></i>
+      </span>
+      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+    </div>
+  }
+</section>
