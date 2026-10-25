@@ -1,5 +1,5 @@
 /* Login screen built on Optimus UI tokens, so it follows the preset and the
-   light/dark scheme without any DaisyUI class or colour variable. */
+   light/dark scheme without any component-framework class or colour variable. */
 :host {
   display: block;
 }

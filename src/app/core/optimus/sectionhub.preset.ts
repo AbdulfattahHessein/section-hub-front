@@ -9,8 +9,8 @@ import Aura from '@openng/optimus-ui-themes/aura';
  * layer is overridden here, so component structure, radii and spacing stay
  * Aura's — the component CSS keeps working instead of being forked.
  *
- * The light/dark values mirror the DaisyUI themes one-to-one while DaisyUI is
- * still mounted; when it is removed this file becomes the single source.
+ * The light/dark values mirror the Tailwind palette in
+ * `src/sectionhub.theme.css`, so the two layers stay one identity.
  */
 const surfaceLight = {
   0: '#ffffff',

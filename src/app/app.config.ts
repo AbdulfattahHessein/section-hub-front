@@ -29,7 +29,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideOptimus({
       // Aura's structure with SectionHub's blue/grey tokens, so Optimus
-      // components and the remaining DaisyUI shell share one palette.
+      // components and the Tailwind palette share one identity.
       // The `optimus` layer sits above Tailwind's base but below its utilities,
       // so a page can still nudge a component with plain utility classes.
       theme: {
