@@ -1,52 +1,80 @@
-<article>
-  <h3 class="mb-2 flex items-center gap-2 text-sm font-extrabold">
-    <span class="badge badge-soft badge-primary">{{ dayNumber() | weekday | translate }}</span>
+<article class="flex flex-col gap-2">
+  <h3 class="m-0 flex items-center gap-2 text-sm font-extrabold text-color">
+    <p-tag [value]="dayNumber() | weekday | translate" severity="info" [rounded]="true" />
   </h3>
-  <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-    <table class="table min-w-160">
-      <thead>
-        <tr>
-          <th>{{ 'sections.time' | translate }}</th>
-          <th>{{ 'academic.courses' | translate }}</th>
-          <th>{{ 'sections.number' | translate }}</th>
-          <th>{{ 'venues.title' | translate }}</th>
-          <th>{{ 'profile.taName' | translate }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of entries(); track row.id) {
-          <tr>
-            <td dir="ltr" class="whitespace-nowrap">
-              {{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}
-            </td>
-            <td>
-              <span class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</span>
-            </td>
-            <td>{{ row.sectionNumber }}</td>
-            <td>{{ row.venueName }}</td>
-            <td>{{ row.taName || '—' }}</td>
+
+  @if (mode() === 'table') {
+    <div class="overflow-x-auto rounded-border border border-surface">
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="bg-emphasis text-xs">
+            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+              {{ 'sections.time' | translate }}
+            </th>
+            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+              {{ 'academic.courses' | translate }}
+            </th>
+            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+              {{ 'sections.number' | translate }}
+            </th>
+            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+              {{ 'venues.title' | translate }}
+            </th>
+            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+              {{ 'profile.taName' | translate }}
+            </th>
           </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  <div class="m-cards sm:hidden">
-    @for (row of entries(); track row.id) {
-      <article class="m-card">
-        <div class="m-card-head">
-          <span dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span>
-          <span class="badge badge-soft badge-primary">{{ row.sectionNumber }}</span>
-        </div>
-        <div class="font-medium">{{ row.courseCode }} — {{ row.courseTitle }}</div>
-        <div class="m-card-row">
-          <span class="m-card-label">{{ 'venues.title' | translate }}</span>
-          <span>{{ row.venueName }}</span>
-        </div>
-        <div class="m-card-row">
-          <span class="m-card-label">{{ 'profile.taName' | translate }}</span>
-          <span>{{ row.taName || '—' }}</span>
-        </div>
-      </article>
-    }
-  </div>
+        </thead>
+        <tbody>
+          @for (row of entries(); track row.id) {
+            <tr class="border-t border-surface transition-colors hover:bg-highlight-emphasis">
+              <td class="px-2.5 py-2 whitespace-nowrap">
+                <bdi dir="ltr" class="tabular-nums">
+                  {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+                </bdi>
+              </td>
+              <td class="px-2.5 py-2 whitespace-nowrap">
+                <bdi dir="ltr" class="font-semibold text-color">{{ row.courseCode }}</bdi>
+                — {{ row.courseTitle }}
+              </td>
+              <td class="px-2.5 py-2">{{ row.sectionNumber }}</td>
+              <td class="px-2.5 py-2">{{ row.venueName }}</td>
+              <td class="px-2.5 py-2">{{ row.taName || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      @for (row of entries(); track row.id) {
+        <article
+          class="flex flex-col gap-2 rounded-border border border-surface bg-(--p-content-background) p-3"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <bdi dir="ltr" class="text-sm font-bold tabular-nums text-color">
+              {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+            </bdi>
+            <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
+          </div>
+
+          <div class="text-sm font-semibold text-color">
+            <bdi dir="ltr">{{ row.courseCode }}</bdi>
+            — {{ row.courseTitle }}
+          </div>
+
+          <dl class="m-0 flex flex-col gap-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="shrink-0 text-muted-color">{{ 'venues.title' | translate }}</dt>
+              <dd class="m-0 truncate font-semibold text-color">{{ row.venueName }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="shrink-0 text-muted-color">{{ 'profile.taName' | translate }}</dt>
+              <dd class="m-0 truncate font-semibold text-color">{{ row.taName || '—' }}</dd>
+            </div>
+          </dl>
+        </article>
+      }
+    </div>
+  }
 </article>

@@ -1,51 +1,74 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'sections.schedule' | translate }}</h1>
-      <p class="page-subtitle">{{ 'sections.scheduleHint' | translate }}</p>
+<section
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+>
+  <h1 class="sr-only">{{ 'sections.schedule' | translate }}</h1>
+
+  <header class="flex flex-wrap items-start justify-between gap-2">
+    <div class="flex min-w-0 flex-col gap-1">
+      <h2 class="m-0 text-xl leading-tight font-bold text-color">
+        {{ 'sections.schedule' | translate }}
+      </h2>
+      <p class="m-0 text-xs text-muted-color">{{ 'sections.scheduleHint' | translate }}</p>
     </div>
-    <div class="flex items-center gap-2">
-      <div class="tabs tabs-box tabs-xs">
-        <button
-          type="button"
-          class="tab"
-          [class.tab-active]="display() === 'grid'"
-          [attr.aria-pressed]="display() === 'grid'"
-          (click)="display.set('grid')"
-        >
-          {{ 'sections.gridView' | translate }}
-        </button>
-        <button
-          type="button"
-          class="tab"
-          [class.tab-active]="display() === 'list'"
-          [attr.aria-pressed]="display() === 'list'"
-          (click)="display.set('list')"
-        >
-          {{ 'sections.listView' | translate }}
-        </button>
-      </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <p-selectbutton
+        [options]="displayOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [ariaLabel]="'sections.schedule' | translate"
+        [ngModel]="display()"
+        (ngModelChange)="display.set($event)"
+      />
+
       @if (display() === 'list') {
-        <app-view-switch [(mode)]="view" />
+        <p-selectbutton
+          class="view-switch"
+          [options]="viewOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="true"
+          [ariaLabel]="'view.mode' | translate"
+          [ngModel]="view() === 'auto' ? null : view()"
+          (ngModelChange)="view.set($event ?? 'auto')"
+        >
+          <ng-template #item let-item>
+            <i
+              [class]="item.icon"
+              [pTooltip]="item.label"
+              tooltipPosition="bottom"
+              aria-hidden="true"
+            ></i>
+            <span class="sr-only">{{ item.label }}</span>
+          </ng-template>
+        </p-selectbutton>
       }
     </div>
-  </div>
+  </header>
 
   @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-      <span class="loading loading-spinner loading-sm"></span
-      ><span>{{ 'common.loading' | translate }}</span>
-    </p>
+    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <p-skeleton height="3.25rem" borderRadius="0.5rem" />
+      }
+    </div>
   } @else if (slots().length === 0) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'common.empty' | translate }}
-    </p>
+    <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-calendar"></i>
+      </span>
+      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+    </div>
   } @else if (display() === 'grid') {
     <app-schedule-grid [slots]="slots()" />
   } @else {
-    <div class="mt-2 flex flex-col gap-8">
+    <div class="flex flex-col gap-4">
       @for (day of days(); track day[0]) {
-        <app-schedule-day [dayNumber]="day[0]" [entries]="day[1]" />
+        <app-schedule-day [dayNumber]="day[0]" [entries]="day[1]" [mode]="effectiveView()" />
       }
     </div>
   }

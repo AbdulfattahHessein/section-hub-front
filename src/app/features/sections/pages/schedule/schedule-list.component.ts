@@ -1,27 +1,57 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
 import { ScheduleGridComponent } from '../../components/schedule-grid/schedule-grid.component';
 import { Slot } from '../../models/section.models';
 import { SlotsService } from '../../services/slots.service';
 
+type ScheduleView = 'auto' | 'table' | 'cards';
+
 @Component({
   selector: 'app-schedule-list',
 
-  imports: [TranslatePipe, ViewSwitchComponent, ScheduleDayComponent, ScheduleGridComponent],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    SelectButton,
+    Skeleton,
+    Tooltip,
+    ScheduleDayComponent,
+    ScheduleGridComponent,
+  ],
   templateUrl: './schedule-list.component.html',
 })
 export class ScheduleListComponent {
   private readonly api = inject(SlotsService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  readonly view = signal<ScheduleView>('auto');
 
   readonly slots = signal<Slot[]>([]);
   readonly loading = signal(false);
   readonly display = signal<'list' | 'grid'>('grid');
+
+  /** Tailwind's `sm` breakpoint, so "auto" agrees with the cards' grid. */
+  private readonly isMobile = toSignal(
+    this.breakpoints.observe('(max-width: 639px)').pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Forced mode, or table/cards by screen size in auto. */
+  readonly effectiveView = computed<'table' | 'cards'>(() => {
+    const mode = this.view();
+    return mode === 'auto' ? (this.isMobile() ? 'cards' : 'table') : mode;
+  });
 
   readonly days = computed(() => {
     const groups = new Map<number, Slot[]>();
@@ -31,6 +61,33 @@ export class ScheduleListComponent {
       else groups.set(s.dayOfWeek, [s]);
     }
     return [...groups.entries()].sort((a, b) => a[0] - b[0]);
+  });
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
+  protected readonly displayOptions = computed(() => {
+    this.langChanged();
+    return [
+      { label: this.translate.instant('sections.gridView'), value: 'grid' as const },
+      { label: this.translate.instant('sections.listView'), value: 'list' as const },
+    ];
+  });
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as ScheduleView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as ScheduleView,
+        icon: 'pi pi-th-large',
+      },
+    ];
   });
 
   constructor() {
@@ -47,7 +104,7 @@ export class ScheduleListComponent {
         this.slots.set(r);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: () => {
         this.loading.set(false);
       },
     });

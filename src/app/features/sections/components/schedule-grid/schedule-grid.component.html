@@ -1,12 +1,12 @@
 <div
-  class="overflow-x-auto rounded-box border border-base-300"
+  class="overflow-x-auto rounded-border border border-surface"
   role="region"
   tabindex="0"
   [attr.aria-label]="'sections.schedule' | translate"
 >
   <div class="min-w-250">
     <div class="grid" style="grid-template-columns: 6.5rem 1fr">
-      <div class="border-e border-base-300"></div>
+      <div class="border-e border-surface"></div>
       <div class="min-w-0">
         <div
           class="grid pe-2"
@@ -14,7 +14,7 @@
         >
           @for (h of hours; track h) {
             <div
-              class="border-s border-base-300 px-1 py-1.5 text-center text-[11px] font-bold whitespace-nowrap opacity-70 first:border-s-0"
+              class="border-s border-surface px-1 py-1.5 text-center text-[11px] font-bold whitespace-nowrap opacity-70 first:border-s-0"
             >
               {{ h }}:00
             </div>
@@ -23,9 +23,9 @@
       </div>
     </div>
     @for (row of rows(); track row.day) {
-      <div class="grid border-t border-base-300" style="grid-template-columns: 6.5rem 1fr">
+      <div class="grid border-t border-surface" style="grid-template-columns: 6.5rem 1fr">
         <div
-          class="flex items-center justify-center border-e border-base-300 px-3 py-2 text-center text-xs font-extrabold"
+          class="flex items-center justify-center border-e border-surface px-3 py-2 text-center text-xs font-extrabold"
         >
           {{ row.day | weekday | translate }}
         </div>
@@ -36,7 +36,7 @@
             [style.grid-template-columns]="'repeat(' + cols / 2 + ', minmax(0, 1fr))'"
           >
             @for (h of hours; track h) {
-              <div class="border-s border-base-300 first:border-s-0"></div>
+              <div class="border-s border-surface first:border-s-0"></div>
             }
           </div>
           <div
