@@ -2,18 +2,22 @@ import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { PagerComponent } from '../../../../shared/pager/pager.component';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
 import {
   NotificationItem,
   NotificationStats,
 } from '../../../../core/notifications/notification.models';
-import { NotificationsService } from '../../../../core/notifications/notifications.service';
 import { NotificationsLiveService } from '../../../../core/notifications/notifications-live.service';
+import { NotificationsService } from '../../../../core/notifications/notifications.service';
+import { PagerComponent } from '../../../../shared/pager/pager.component';
+import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
 
 @Component({
   selector: 'app-notifications-list',
@@ -21,8 +25,12 @@ import { NotificationsLiveService } from '../../../../core/notifications/notific
   imports: [
     RouterLink,
     TranslatePipe,
+    ButtonDirective,
+    IconField,
+    InputIcon,
+    InputText,
+    Skeleton,
     HasPermissionDirective,
-    StatCardComponent,
     NotificationListComponent,
     PagerComponent,
   ],

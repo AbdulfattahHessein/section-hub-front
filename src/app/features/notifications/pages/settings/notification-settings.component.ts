@@ -1,7 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { NotificationSettings } from '../../../../core/notifications/notification.models';
@@ -22,7 +26,7 @@ interface Preference {
 
 @Component({
   selector: 'app-notification-settings',
-  imports: [TranslatePipe, RouterLink],
+  imports: [FormsModule, TranslatePipe, RouterLink, ButtonDirective, Skeleton, ToggleSwitch],
   templateUrl: './notification-settings.component.html',
 })
 export class NotificationSettingsComponent {

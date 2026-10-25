@@ -1,10 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 
 @Component({
   selector: 'app-pager',
 
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ButtonDirective],
   templateUrl: './pager.component.html',
 })
 export class PagerComponent {
