@@ -87,138 +87,10 @@ body {
     margin-inline: auto;
     padding: 1rem 1rem 1.5rem;
   }
-  .page-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-block-end: 1rem;
-  }
-  .page-title {
-    color: var(--p-text-color);
-    font-size: 1.375rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-  }
-  .page-subtitle {
-    margin-block-start: 0.125rem;
-    color: var(--p-text-muted-color);
-    font-size: 0.875rem;
-  }
   @media (min-width: 64rem) {
     .page-wrap {
       padding: 1.25rem 1.5rem 2rem;
     }
-  }
-
-  /* Retry buttons inside DaisyUI alerts (old pages render plain <button>) */
-  .alert button {
-    @apply btn btn-sm;
-  }
-
-  /* ---------- toggle pills (day/type pickers): soft off-state keeps a
-     visible theme border instead of dissolving into the page ---------- */
-  .pill.btn-soft {
-    border-color: var(--color-base-300);
-  }
-
-  /* ---------- responsive cards grid (users-cards pattern, shared) ----------
-     Single column on mobile, 2-up from sm, 3-up on wide screens.
-     Honors the per-page [data-view] switch (see unlayered rules below). */
-  .m-cards {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-  @media (min-width: 640px) {
-    .m-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1100px) {
-    .m-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  /* ---------- card anatomy (users-card look, theme-tokenized) ---------- */
-  .m-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    min-width: 0;
-    border-radius: 1rem;
-    border: 1px solid var(--color-base-300);
-    background: var(--color-base-100);
-    padding: 0.875rem 1rem;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
-  }
-  .m-card-top {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  .m-card-avatar {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 9999px;
-    background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-    color: var(--tone-primary-text);
-    font-size: 1rem;
-    font-weight: 800;
-  }
-  .m-card-id {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-width: 0;
-  }
-  .m-card-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 800;
-    color: var(--color-base-content);
-  }
-  .m-card-sub {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.75rem;
-    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
-  }
-  .m-card-side {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .m-card-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    border-top: 1px dashed var(--color-base-300);
-    padding-top: 0.625rem;
-    font-size: 0.75rem;
-  }
-  .m-card-head {
-    @apply flex items-center justify-between gap-2 font-extrabold;
-  }
-  .m-card-row {
-    @apply flex items-center justify-between gap-3 text-sm;
-  }
-  .m-card-label {
-    @apply shrink-0 text-xs font-bold opacity-70;
-  }
-  .m-card-actions {
-    @apply flex flex-wrap gap-1.5 pt-1;
   }
 }
 
@@ -239,157 +111,11 @@ body {
   background-clip: content-box;
 }
 
-/* ---------- per-page forced table/cards view (beats responsive utilities) ---------- */
-[data-view='cards'] .d-table {
-  display: none;
-}
-[data-view='cards'] .m-cards {
-  display: grid;
-}
-[data-view='table'] .d-table {
-  display: block;
-}
-[data-view='table'] .m-cards {
-  display: none;
-}
-
-/* Unlayered: beats every cascade layer (including DaisyUI's).
-   Generic, theme-adaptive polish (driven by each theme's own vars).
-   DaisyUI badge-soft neutral is unreadable on dark themes (dark-on-dark),
-   so drive it from base-content. Every other soft badge drives its colour
-   from the tone itself, which is only readable as a fill — text uses the
-   readable step instead (see --tone-*-text). */
-.badge-soft.badge-neutral {
-  --badge-color: var(--color-base-content);
-}
-.badge-soft.badge-primary {
-  --badge-color: var(--tone-primary-text);
-}
-.badge-soft.badge-secondary {
-  --badge-color: var(--tone-secondary-text);
-}
-.badge-soft.badge-accent {
-  --badge-color: var(--tone-accent-text);
-}
-.badge-soft.badge-info {
-  --badge-color: var(--tone-info-text);
-}
-.badge-soft.badge-success {
-  --badge-color: var(--tone-success-text);
-}
-.badge-soft.badge-warning {
-  --badge-color: var(--tone-warning-text);
-}
-.badge-soft.badge-error {
-  --badge-color: var(--tone-error-text);
-}
-
-/* Same story for soft *buttons* ("set as current"): DaisyUI paints the label
-   with the raw tone on an 8% tint of itself, which lands at 2.8:1. */
-.btn-soft.btn-primary {
-  --btn-rest-fg: var(--tone-primary-text);
-}
-.btn-soft.btn-secondary {
-  --btn-rest-fg: var(--tone-secondary-text);
-}
-.btn-soft.btn-accent {
-  --btn-rest-fg: var(--tone-accent-text);
-}
-.btn-soft.btn-info {
-  --btn-rest-fg: var(--tone-info-text);
-}
-.btn-soft.btn-success {
-  --btn-rest-fg: var(--tone-success-text);
-}
-.btn-soft.btn-warning {
-  --btn-rest-fg: var(--tone-warning-text);
-}
-.btn-soft.btn-error {
-  --btn-rest-fg: var(--tone-error-text);
-}
-
-/* Unlayered table polish (theme-adaptive): tinted header + row hover.
-   Header text sits on that tint, so it needs a heavier step than the 60%
-   muted text used on plain surfaces. */
-.table thead th {
-  background: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
-  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
-}
-
-/* Unlayered: DaisyUI's own muted steps are lighter than AA on our surfaces —
-   stat labels/descriptions default to 60% (4.29:1 on white), inactive tabs
-   to 50% (3.15:1 light / 4.36:1 dark) and field labels (`.label`) to 60%
-   (4.30:1 on white). All move to the 70% step the rest of the app uses. */
-.stat-title,
-.stat-desc,
-.label {
-  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
-}
-.tabs .tab:not(.tab-active) {
-  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
-}
-
-/* Unlayered: DaisyUI's disabled step (content at 20%) is invisible on our
-   themes (1.02–1.49:1) — a disabled control is exempt from AA, but it still
-   has to be readable, so it uses a 50% step (≈3:1 light, ≈3.9:1 dark). */
-.btn:disabled,
-.btn[disabled],
-.btn-disabled {
-  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
-}
-
 /* Unlayered: hot-toast paints its surface with the theme tokens (passed in the
    toast config) but keeps its own default text step (#363636), which is
    unreadable on the dark surface. Drive the text from the same theme token. */
 .hot-toast-bar-base {
   --hot-toast-color: var(--color-base-content);
-}
-.table tbody tr {
-  transition: background-color 0.15s ease;
-}
-.table tbody tr:hover {
-  background: color-mix(in oklab, var(--color-primary) 7%, transparent);
-}
-
-/* Unlayered focus ring (theme-adaptive): the old branded glow on fields.
-   Note: Chrome drops :focus while a native <select> popup is open
-   (it matches :open instead), so both are covered. */
-.input:focus,
-.input:focus-within,
-.select:focus,
-.select:focus-within,
-.select:open,
-.textarea:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 18%, transparent);
-  outline: none;
-}
-
-/* Unlayered: an open row-actions menu must escape the table's
-   `overflow-x-auto` wrapper, otherwise a short table grows an inner
-   scrollbar. Note: `overflow-y: visible` alone would compute to `auto`
-   next to `overflow-x: auto`, so both axes go visible while open. */
-.d-table:has(.dropdown-open) {
-  overflow: visible;
-}
-
-/* Unlayered: branded active tab in boxed tab bars (matches btn-primary). */
-.tabs-box .tab.tab-active {
-  background: var(--color-primary);
-  color: var(--color-primary-content);
-  border-radius: var(--radius-field, 0.5rem);
-}
-.tabs-box .tab-active .badge {
-  background: color-mix(in oklab, var(--color-primary-content) 25%, transparent);
-  color: var(--color-primary-content);
-  border-color: transparent;
-}
-
-/* Unlayered: direct row-action buttons (e.g. "manage", "edit") inside
-   tables and mobile cards get a subtle border instead of ghost look. */
-.d-table .table .btn-ghost.btn-sm,
-.m-card-actions .btn-ghost.btn-sm {
-  border-color: var(--color-base-300);
 }
 
 /* ---------- Optimus x signal forms ----------
@@ -519,8 +245,14 @@ body {
 }
 
 /* The group holding the current page names itself in the same colour. */
-.shell-nav .p-panelmenu-panel:has(.p-panelmenu-item-link-active) > .p-panelmenu-header .p-panelmenu-header-link,
-.shell-nav .p-panelmenu-panel:has(.p-panelmenu-item-link-active) > .p-panelmenu-header .p-panelmenu-header-icon {
+.shell-nav
+  .p-panelmenu-panel:has(.p-panelmenu-item-link-active)
+  > .p-panelmenu-header
+  .p-panelmenu-header-link,
+.shell-nav
+  .p-panelmenu-panel:has(.p-panelmenu-item-link-active)
+  > .p-panelmenu-header
+  .p-panelmenu-header-icon {
   color: var(--shell-active-text);
 }
 
@@ -730,8 +462,7 @@ textarea.p-textarea,
 
 .dt .p-datatable-tbody > tr > td {
   padding: 0.5rem 0.75rem;
-  border-block-end: 1px solid
-    color-mix(in oklab, var(--p-content-border-color) 55%, transparent);
+  border-block-end: 1px solid color-mix(in oklab, var(--p-content-border-color) 55%, transparent);
   vertical-align: middle;
 }
 
