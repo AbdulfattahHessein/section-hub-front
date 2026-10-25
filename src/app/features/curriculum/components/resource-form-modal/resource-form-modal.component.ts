@@ -1,12 +1,16 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { WeekResource } from '../../models/curriculum.models';
 import { ResourceType } from '../../../../shared/models/curriculum.enums';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface ResourceFormValue {
   title: string;
@@ -28,35 +32,49 @@ interface ResourceFormModel {
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
   ],
   templateUrl: './resource-form-modal.component.html',
 })
 export class ResourceFormModalComponent implements OnInit {
+  private readonly translate = inject(TranslateService);
+
   readonly editing = input<WeekResource | null>(null);
   readonly saving = input<boolean>(false);
 
   readonly closed = output<void>();
   readonly submitted = output<ResourceFormValue>();
 
-  protected readonly resourceTypeOptions: readonly SelectOption<ResourceType>[] = [
-    { value: ResourceType.Pdf, label: 'PDF', labelKey: 'curriculum.pdf' },
-    { value: ResourceType.Slides, label: 'Slides', labelKey: 'curriculum.slides' },
-    { value: ResourceType.Video, label: 'Video', labelKey: 'curriculum.video' },
-    { value: ResourceType.Link, label: 'Link', labelKey: 'curriculum.link' },
-    { value: ResourceType.Other, label: 'Other', labelKey: 'curriculum.other' },
-  ];
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
 
-  protected readonly visibilityOptions: readonly SelectOption<boolean>[] = [
-    { value: true, label: 'Public', labelKey: 'curriculum.public' },
-    { value: false, label: 'Private', labelKey: 'curriculum.private' },
-  ];
+  protected readonly resourceTypeOptions = computed(() => {
+    this.langChanged();
+    return [
+      { value: ResourceType.Pdf, label: this.translate.instant('curriculum.pdf') },
+      { value: ResourceType.Slides, label: this.translate.instant('curriculum.slides') },
+      { value: ResourceType.Video, label: this.translate.instant('curriculum.video') },
+      { value: ResourceType.Link, label: this.translate.instant('curriculum.link') },
+      { value: ResourceType.Other, label: this.translate.instant('curriculum.other') },
+    ];
+  });
 
-  private readonly model = signal<ResourceFormModel>({
+  protected readonly visibilityOptions = computed(() => {
+    this.langChanged();
+    return [
+      { value: true, label: this.translate.instant('curriculum.public') },
+      { value: false, label: this.translate.instant('curriculum.private') },
+    ];
+  });
+
+  protected readonly model = signal<ResourceFormModel>({
     title: '',
     resourceType: ResourceType.Pdf,
     url: '',
@@ -97,5 +115,17 @@ export class ResourceFormModalComponent implements OnInit {
         isPublic: editing.isPublic,
       });
     }
+  }
+
+  protected setResourceType(resourceType: ResourceType) {
+    this.model.update((m) => ({ ...m, resourceType }));
+  }
+
+  protected setVisibility(isPublic: boolean) {
+    this.model.update((m) => ({ ...m, isPublic }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

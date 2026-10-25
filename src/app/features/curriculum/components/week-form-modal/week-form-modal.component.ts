@@ -9,10 +9,12 @@ import {
   required,
 } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { CurriculumWeek } from '../../models/curriculum.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface WeekFormValue {
   courseOfferingId: string;
@@ -28,9 +30,11 @@ export interface WeekFormValue {
     FormField,
     FormRoot,
     TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
-    ModalComponent,
   ],
   templateUrl: './week-form-modal.component.html',
 })
@@ -89,5 +93,9 @@ export class WeekFormModalComponent implements OnInit {
         objectives: '',
       });
     }
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

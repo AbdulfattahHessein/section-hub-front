@@ -1,5 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Tag } from '@openng/optimus-ui/tag';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -10,7 +12,14 @@ import { ResourceType } from '../../../../shared/models/curriculum.enums';
 @Component({
   selector: 'app-week-list',
 
-  imports: [TranslatePipe, LocalizedDatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [
+    TranslatePipe,
+    ButtonDirective,
+    Tag,
+    LocalizedDatePipe,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './week-list.component.html',
 })
 export class WeekListComponent {

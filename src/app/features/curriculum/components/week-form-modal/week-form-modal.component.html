@@ -1,51 +1,67 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">
-      {{ editing() ? ('curriculum.editWeek' | translate) : ('curriculum.newWeek' | translate) }}
-    </h3>
-    <form [formRoot]="weekForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="week-form-modal-sections-week" class="label">
-          {{ 'sections.week' | translate }}
-        </label>
-        <input
-          id="week-form-modal-sections-week"
-          type="number"
-          [formField]="weekForm.weekNumber"
-          dir="ltr"
-          class="input w-full text-left"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="week-form-modal-curriculum-weekTitle" class="label">
-          {{ 'curriculum.weekTitle' | translate }}
-        </label>
-        <input
-          id="week-form-modal-curriculum-weekTitle"
-          type="text"
-          [formField]="weekForm.title"
-          class="input w-full"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="week-form-modal-curriculum-objectives" class="label">
-          {{ 'curriculum.objectives' | translate }}
-        </label>
-        <textarea
-          id="week-form-modal-curriculum-objectives"
-          [formField]="weekForm.objectives"
-          rows="3"
-          class="textarea w-full"
-        ></textarea>
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(editing() ? 'curriculum.editWeek' : 'curriculum.newWeek') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="week-form" [formRoot]="weekForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.week' | translate }}</span>
+      <input
+        pInputText
+        type="number"
+        inputmode="numeric"
+        dir="ltr"
+        class="text-start"
+        [formField]="weekForm.weekNumber"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'curriculum.weekTitle' | translate }}</span>
+      <input pInputText type="text" [formField]="weekForm.title" />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{
+        'curriculum.objectives' | translate
+      }}</span>
+      <textarea
+        rows="3"
+        class="p-inputtext p-component w-full"
+        [formField]="weekForm.objectives"
+      ></textarea>
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="week-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

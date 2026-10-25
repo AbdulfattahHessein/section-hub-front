@@ -1,50 +1,76 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'curriculum.addNotice' | translate }}</h3>
-    <form [formRoot]="noticeForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <span class="label">{{ 'sections.title' | translate }}</span>
-        <div
-          class="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border border-base-300 p-2"
-        >
-          @for (s of sections(); track s.id) {
-            <label
-              class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-base-200"
-            >
-              <input
-                type="checkbox"
-                class="checkbox checkbox-primary checkbox-sm"
-                [checked]="isSelected(s.id)"
-                [disabled]="isEditing()"
-                (change)="toggle(s.id)"
-              />
-              {{ s.sectionNumber }}
-            </label>
-          }
-        </div>
-        @if (noticeForm.sectionIds().invalid() && noticeForm.sectionIds().touched()) {
-          <app-input-error [errors]="noticeForm.sectionIds().errors()" />
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(editing() ? 'common.edit' : 'curriculum.addNotice') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="notice-form" [formRoot]="noticeForm" class="flex flex-col gap-3.5">
+    <div class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.title' | translate }}</span>
+      <div
+        class="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-border border border-surface p-2"
+      >
+        @for (s of sections(); track s.id) {
+          <label
+            class="flex cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-sm transition-colors hover:bg-highlight-emphasis"
+          >
+            <p-checkbox
+              [binary]="true"
+              [ngModel]="isSelected(s.id)"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="isEditing()"
+              [ariaLabel]="s.sectionNumber"
+              (ngModelChange)="toggle(s.id)"
+            />
+            <span class="text-color">{{ s.sectionNumber }}</span>
+          </label>
         }
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="notice-form-modal-curriculum-noticeContent" class="label">
-          {{ 'curriculum.noticeContent' | translate }}
-        </label>
-        <textarea
-          id="notice-form-modal-curriculum-noticeContent"
-          [formField]="noticeForm.content"
-          rows="3"
-          class="textarea w-full"
-        ></textarea>
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
       </div>
-    </form>
-  </div>
-</app-modal>
+      @if (noticeForm.sectionIds().invalid() && noticeForm.sectionIds().touched()) {
+        <app-input-error [errors]="noticeForm.sectionIds().errors()" />
+      }
+    </div>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{
+        'curriculum.noticeContent' | translate
+      }}</span>
+      <textarea
+        rows="3"
+        class="p-inputtext p-component w-full"
+        [formField]="noticeForm.content"
+      ></textarea>
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="notice-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

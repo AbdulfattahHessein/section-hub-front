@@ -1,59 +1,94 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'curriculum.addResource' | translate }}</h3>
-    <form [formRoot]="resourceForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="resource-form-modal-curriculum-resourceTitle" class="label">
-          {{ 'curriculum.resourceTitle' | translate }}
-        </label>
-        <input
-          id="resource-form-modal-curriculum-resourceTitle"
-          type="text"
-          [formField]="resourceForm.title"
-          class="input w-full"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'curriculum.resourceType' | translate }}</label>
-        <app-select
-          [formField]="resourceForm.resourceType"
-          [options]="resourceTypeOptions"
-          [multiple]="false"
-          [searchable]="false"
-          [placeholder]="'curriculum.resourceType' | translate"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="resource-form-modal-curriculum-url" class="label">
-          {{ 'curriculum.url' | translate }}
-        </label>
-        <input
-          id="resource-form-modal-curriculum-url"
-          type="url"
-          [formField]="resourceForm.url"
-          dir="ltr"
-          class="input w-full text-left"
-          placeholder="https://..."
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'curriculum.visibility' | translate }}</label>
-        <app-select
-          [formField]="resourceForm.isPublic"
-          [options]="visibilityOptions"
-          [multiple]="false"
-          [searchable]="false"
-          [placeholder]="'curriculum.visibility' | translate"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(editing() ? 'common.edit' : 'curriculum.addResource') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="resource-form" [formRoot]="resourceForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{
+        'curriculum.resourceTitle' | translate
+      }}</span>
+      <input pInputText type="text" [formField]="resourceForm.title" />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{
+        'curriculum.resourceType' | translate
+      }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="resourceTypeOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="'curriculum.resourceType' | translate"
+        [ariaLabel]="'curriculum.resourceType' | translate"
+        [ngModel]="model().resourceType"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setResourceType($event)"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'curriculum.url' | translate }}</span>
+      <input
+        pInputText
+        type="url"
+        dir="ltr"
+        class="text-start"
+        placeholder="https://..."
+        [formField]="resourceForm.url"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{
+        'curriculum.visibility' | translate
+      }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="visibilityOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="'curriculum.visibility' | translate"
+        [ariaLabel]="'curriculum.visibility' | translate"
+        [ngModel]="model().isPublic"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setVisibility($event)"
+      />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="resource-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

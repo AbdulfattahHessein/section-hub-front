@@ -1,4 +1,5 @@
 import { Component, OnInit, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import {
   FormField,
   FormRoot,
@@ -9,12 +10,14 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { Dialog } from '@openng/optimus-ui/dialog';
 import { SectionOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { InputErrorComponent } from '../../../../shared/dynamic-signal-error/input-error/input-error.component';
 import { SectionNotice } from '../../models/curriculum.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface NoticeFormValue {
   sectionIds: string[];
@@ -27,11 +30,14 @@ export interface NoticeFormValue {
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
+    ButtonDirective,
+    Checkbox,
+    Dialog,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
     InputErrorComponent,
-    ModalComponent,
   ],
   templateUrl: './notice-form-modal.component.html',
 })
@@ -89,5 +95,9 @@ export class NoticeFormModalComponent implements OnInit {
         ? m.sectionIds.filter((x) => x !== id)
         : [...m.sectionIds, id],
     }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

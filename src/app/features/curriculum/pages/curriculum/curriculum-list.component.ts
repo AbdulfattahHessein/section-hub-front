@@ -1,5 +1,9 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Select } from '@openng/optimus-ui/select';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -10,8 +14,6 @@ import {
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
 import {
   NoticeFormModalComponent,
   NoticeFormValue,
@@ -41,11 +43,13 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
   selector: 'app-curriculum-list',
 
   imports: [
+    FormsModule,
     TranslatePipe,
+    ButtonDirective,
+    Select,
+    Skeleton,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    StatCardComponent,
     WeekListComponent,
     WeekFormModalComponent,
     ResourceFormModalComponent,
