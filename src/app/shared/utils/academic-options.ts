@@ -1,5 +1,12 @@
-import type { SelectOption } from '../select/select.component';
 import { TermType } from '../models/academic.enums';
+
+/** Minimal translated option shape the shell's academic pickers consume. */
+interface SelectOption<T> {
+  value: T;
+  label: string;
+  labelKey?: string;
+  labelParams?: Record<string, string | number>;
+}
 
 // Term pickers always list one year's terms (the year is chosen beside them),
 // so the label carries only the term name.
@@ -15,38 +22,12 @@ const TERM_FALLBACK: Record<number, string> = {
   [TermType.Summer]: 'Summer',
 };
 
-const OFFERING_KEYS: Record<number, string> = {
-  [TermType.Fall]: 'academic.offeringFall',
-  [TermType.Spring]: 'academic.offeringSpring',
-  [TermType.Summer]: 'academic.offeringSummer',
-};
-
 /** Term name only (translated, reactive via labelKey). */
-export function termSelectOption(t: {
-  id: string;
-  termType: number;
-}): SelectOption<string> {
+export function termSelectOption(t: { id: string; termType: number }): SelectOption<string> {
   return {
     value: t.id,
     label: TERM_FALLBACK[t.termType] ?? String(t.termType),
     labelKey: TERM_KEYS[t.termType],
-  };
-}
-
-/** `${courseCode} ${courseTitle} — ${year} (${term})` (translated, reactive via labelKey). */
-export function offeringSelectOption(o: {
-  id: string;
-  courseCode: string;
-  courseTitle: string;
-  academicYearName: string;
-  termType: number;
-}): SelectOption<string> {
-  const course = `${o.courseCode} ${o.courseTitle}`;
-  return {
-    value: o.id,
-    label: `${course} — ${o.academicYearName} (${TERM_FALLBACK[o.termType] ?? o.termType})`,
-    labelKey: OFFERING_KEYS[o.termType],
-    labelParams: { course, year: o.academicYearName },
   };
 }
 

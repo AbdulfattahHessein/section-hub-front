@@ -1,8 +1,8 @@
 /**
  * Mirrors Domain/Modules/Curriculum ResourceType.
  *
- * Lives here because the shared resource-type pipe labels it for the curriculum
- * screens and anywhere else a resource is listed.
+ * Lives here because the curriculum list and dashboard detail map it to
+ * translation keys wherever a resource is shown.
  */
 export enum ResourceType {
   Pdf = 1,
