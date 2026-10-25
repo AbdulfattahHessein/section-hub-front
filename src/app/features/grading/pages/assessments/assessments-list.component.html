@@ -1,54 +1,100 @@
-<section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'grading.items' | translate }}</h1>
+<section
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+>
+  <h1 class="sr-only">{{ 'grading.items' | translate }}</h1>
+
+  <header class="flex flex-wrap items-start justify-between gap-2">
+    <div class="flex min-w-0 flex-col gap-1">
+      <h2 class="m-0 text-xl leading-tight font-bold text-color">
+        {{ 'grading.items' | translate }}
+      </h2>
     </div>
-    <div class="flex items-center gap-2">
-      <app-view-switch [(mode)]="view" />
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <p-selectbutton
+        class="view-switch"
+        [options]="viewOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="true"
+        [ariaLabel]="'view.mode' | translate"
+        [ngModel]="view() === 'auto' ? null : view()"
+        (ngModelChange)="view.set($event ?? 'auto')"
+      >
+        <ng-template #item let-item>
+          <i
+            [class]="item.icon"
+            [pTooltip]="item.label"
+            tooltipPosition="bottom"
+            aria-hidden="true"
+          ></i>
+          <span class="sr-only">{{ item.label }}</span>
+        </ng-template>
+      </p-selectbutton>
+
       <button
         *appHasPermission="P.itemsCreate"
         appDisableWhenArchived
+        pButton
         type="button"
-        (click)="openCreate()"
+        icon="pi pi-plus"
+        [label]="'grading.newItem' | translate"
         [disabled]="!filterOfferingId()"
-        class="btn btn-primary"
-      >
-        {{ 'grading.newItem' | translate }}
-      </button>
+        (click)="openCreate()"
+      ></button>
     </div>
-  </div>
+  </header>
 
-  <app-select
-    class="mb-4 w-full max-w-sm"
-    [options]="offeringOptions()"
-    [multiple]="false"
-    [(value)]="filterOfferingId"
-    [placeholder]="'curriculum.selectOffering' | translate"
-  />
+  <label class="flex w-full max-w-sm flex-col gap-1.5">
+    <span class="text-xs font-semibold text-muted-color">
+      {{ 'academic.offerings' | translate }}
+    </span>
+    <p-select
+      class="w-full"
+      appendTo="body"
+      [options]="offeringOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [filter]="true"
+      filterBy="label"
+      [showClear]="true"
+      [placeholder]="'curriculum.selectOffering' | translate"
+      [ariaLabel]="'academic.offerings' | translate"
+      [ngModel]="filterOfferingId()"
+      (ngModelChange)="filterOfferingId.set($event ?? null)"
+    />
+  </label>
 
   @if (loading()) {
-    <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-      <span class="loading loading-spinner loading-sm"></span
-      ><span>{{ 'common.loading' | translate }}</span>
-    </p>
-  } @else if (!filterOfferingId()) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'curriculum.selectOffering' | translate }}
-    </p>
-  } @else if (items().length === 0) {
-    <p class="flex flex-col items-center gap-2 py-10 text-center text-sm opacity-70">
-      {{ 'common.empty' | translate }}
-    </p>
-  } @else {
-    <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-      <app-item-table [items]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
+    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <p-skeleton height="2.75rem" borderRadius="0.375rem" />
+      }
     </div>
-    <app-item-cards
-      class="m-cards sm:hidden"
-      [items]="items()"
-      (edit)="openEdit($event)"
-      (delete)="delete($event)"
-    />
+  } @else if (!filterOfferingId()) {
+    <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-list-check"></i>
+      </span>
+      <p class="m-0 text-xs text-muted-color">{{ 'curriculum.selectOffering' | translate }}</p>
+    </div>
+  } @else if (items().length === 0) {
+    <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-inbox"></i>
+      </span>
+      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+    </div>
+  } @else if (effectiveView() === 'table') {
+    <app-item-table [items]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
+  } @else {
+    <app-item-cards [items]="items()" (edit)="openEdit($event)" (delete)="delete($event)" />
   }
 </section>
 

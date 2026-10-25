@@ -1,5 +1,8 @@
 import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { TableModule } from '@openng/optimus-ui/table';
+import { Tag } from '@openng/optimus-ui/tag';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -9,7 +12,14 @@ import { AssessmentCategory } from '../../../../shared/models/grading.enums';
 @Component({
   selector: 'app-item-table',
 
-  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [
+    TranslatePipe,
+    ButtonDirective,
+    TableModule,
+    Tag,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './item-table.component.html',
 })
 export class ItemTableComponent {

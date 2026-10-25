@@ -1,45 +1,67 @@
-@for (row of items(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.title.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.title }}</span>
-        <span class="m-card-sub"
-          >{{ 'sections.week' | translate }} {{ row.weekNumber ?? '—' }}</span
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of items(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
         >
+          {{ row.title.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">{{ row.title }}</span>
+          <span class="truncate text-xs text-muted-color">
+            {{ 'sections.week' | translate }} {{ row.weekNumber ?? '—' }}
+          </span>
+        </div>
+
+        <p-tag
+          [value]="categoryKey(row.category) | translate"
+          severity="secondary"
+          [rounded]="true"
+        />
       </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{
-          categoryKey(row.category) | translate
-        }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'grading.maxScore' | translate }}</span>
-        <span>{{ row.maxScore }}</span>
-      </div>
-    </div>
-    <div class="m-card-actions" *appHasPermission="P.itemsUpdate">
-      <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-        {{ 'common.edit' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.itemsDelete"
-        appDisableWhenArchived
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
+
+      <div
+        class="flex items-center justify-between gap-2 border-t border-dashed border-surface pt-2.5 text-xs"
       >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+        <span class="whitespace-nowrap text-muted-color">
+          {{ 'grading.maxScore' | translate }}:
+          <bdi class="font-bold text-color">{{ row.maxScore }}</bdi>
+        </span>
+
+        <div class="flex flex-wrap justify-end gap-1" *appHasPermission="P.itemsUpdate">
+          <button
+            pButton
+            type="button"
+            [text]="true"
+            size="small"
+            severity="secondary"
+            icon="pi pi-pencil"
+            [label]="'common.edit' | translate"
+            appDisableWhenArchived
+            (click)="edit.emit(row)"
+          ></button>
+
+          <button
+            *appHasPermission="P.itemsDelete"
+            pButton
+            type="button"
+            [text]="true"
+            size="small"
+            [severity]="pendingDeleteId() === row.id ? 'danger' : 'secondary'"
+            [icon]="pendingDeleteId() === row.id ? 'pi pi-check' : 'pi pi-trash'"
+            [label]="
+              (pendingDeleteId() === row.id ? 'common.confirmYes' : 'common.delete') | translate
+            "
+            appDisableWhenArchived
+            (click)="confirmDelete(row)"
+          ></button>
+        </div>
+      </div>
+    </article>
+  }
+</div>

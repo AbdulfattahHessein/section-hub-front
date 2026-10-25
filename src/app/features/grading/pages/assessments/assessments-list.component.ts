@@ -1,13 +1,19 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import type { Observable } from 'rxjs';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Select } from '@openng/optimus-ui/select';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import { TermType } from '../../../../shared/models/academic.enums';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
 import {
@@ -18,15 +24,21 @@ import { ItemTableComponent } from '../../components/item-table/item-table.compo
 import { AssessmentItem } from '../../models/grading.models';
 import { AssessmentsService } from '../../services/assessments.service';
 
+type ItemsView = 'auto' | 'table' | 'cards';
+
 @Component({
   selector: 'app-assessments-list',
 
   imports: [
+    FormsModule,
     TranslatePipe,
+    ButtonDirective,
+    Select,
+    SelectButton,
+    Skeleton,
+    Tooltip,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ViewSwitchComponent,
     ItemTableComponent,
     ItemCardsComponent,
     ItemFormModalComponent,
@@ -38,7 +50,9 @@ export class AssessmentsListComponent {
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  readonly view = signal<ItemsView>('auto');
   readonly P = AppPermissions;
 
   readonly items = signal<AssessmentItem[]>([]);
@@ -49,6 +63,37 @@ export class AssessmentsListComponent {
   readonly showModal = signal(false);
   readonly editing = signal<AssessmentItem | null>(null);
   readonly saving = signal(false);
+
+  /** Tailwind's `sm` breakpoint, so "auto" agrees with the cards' grid. */
+  private readonly isMobile = toSignal(
+    this.breakpoints.observe('(max-width: 639px)').pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Forced mode, or table/cards by screen size in auto. */
+  readonly effectiveView = computed<'table' | 'cards'>(() => {
+    const mode = this.view();
+    return mode === 'auto' ? (this.isMobile() ? 'cards' : 'table') : mode;
+  });
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as ItemsView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as ItemsView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
 
   constructor() {
     effect(() => {

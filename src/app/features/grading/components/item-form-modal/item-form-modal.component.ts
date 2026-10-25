@@ -1,4 +1,6 @@
-import { Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import {
   FormField,
   FormRoot,
@@ -8,15 +10,17 @@ import {
   min,
   required,
 } from '@angular/forms/signals';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { WeekOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent, type SelectOption } from '../../../../shared/select/select.component';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { AssessmentItem } from '../../models/grading.models';
 import { AssessmentCategory } from '../../../../shared/models/grading.enums';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface ItemFormValue {
   courseOfferingId: string;
@@ -40,15 +44,20 @@ interface ItemFormModel {
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
   ],
   templateUrl: './item-form-modal.component.html',
 })
 export class ItemFormModalComponent implements OnInit {
+  private readonly translate = inject(TranslateService);
+
   readonly weeks = input.required<WeekOption[]>();
   readonly defaultOfferingId = input<string>('');
   readonly editing = input<AssessmentItem | null>(null);
@@ -57,20 +66,26 @@ export class ItemFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<ItemFormValue>();
 
-  protected readonly categoryOptions: readonly SelectOption<AssessmentCategory>[] = [
-    { value: AssessmentCategory.Quiz, label: 'Quiz', labelKey: 'grading.quiz' },
-    { value: AssessmentCategory.LabTask, label: 'Lab task', labelKey: 'grading.labTask' },
-    { value: AssessmentCategory.Project, label: 'Project', labelKey: 'grading.project' },
-    { value: AssessmentCategory.Oral, label: 'Oral', labelKey: 'grading.oral' },
-  ];
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
 
-  protected readonly weekOptions = computed<SelectOption<string>[]>(() =>
+  protected readonly categoryOptions = computed(() => {
+    this.langChanged();
+    return [
+      { value: AssessmentCategory.Quiz, label: this.translate.instant('grading.quiz') },
+      { value: AssessmentCategory.LabTask, label: this.translate.instant('grading.labTask') },
+      { value: AssessmentCategory.Project, label: this.translate.instant('grading.project') },
+      { value: AssessmentCategory.Oral, label: this.translate.instant('grading.oral') },
+    ];
+  });
+
+  protected readonly weekOptions = computed(() =>
     this.weeks().map((w) => ({ value: w.id, label: `${w.weekNumber} — ${w.title}` })),
   );
 
-  private readonly isEditing = signal(false);
+  protected readonly isEditing = signal(false);
 
-  private readonly model = signal<ItemFormModel>({
+  protected readonly model = signal<ItemFormModel>({
     courseOfferingId: '',
     curriculumWeekId: null,
     title: '',
@@ -129,5 +144,17 @@ export class ItemFormModalComponent implements OnInit {
         maxScore: 10,
       });
     }
+  }
+
+  protected setCategory(category: AssessmentCategory) {
+    this.model.update((m) => ({ ...m, category }));
+  }
+
+  protected setWeek(curriculumWeekId: string | null) {
+    this.model.update((m) => ({ ...m, curriculumWeekId }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }
