@@ -1,35 +1,32 @@
 <div class="relative w-full">
   @if (pickedStudent(); as picked) {
-    <div class="input flex w-full cursor-default items-center justify-between gap-2">
+    <div
+      class="flex min-h-10 w-full cursor-default items-center justify-between gap-2 rounded-border border border-surface bg-(--p-content-background) px-3 text-sm"
+    >
       <span class="min-w-0 flex-1 truncate">{{ studentLabel(picked) }}</span>
       <button
+        pButton
         type="button"
-        class="btn btn-ghost btn-xs btn-circle shrink-0"
+        [text]="true"
+        [rounded]="true"
+        size="small"
+        severity="secondary"
+        icon="pi pi-times"
+        class="shrink-0"
         [attr.aria-label]="'common.clear' | translate"
         (click)="clearPickedStudent()"
-      >
-        <svg
-          class="h-3.5 w-3.5 opacity-70"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="2"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-        </svg>
-      </button>
+      ></button>
     </div>
   } @else {
     <input
       ngCombobox
       #combobox="ngCombobox"
+      pInputText
       [(value)]="studentSearch"
       [(expanded)]="studentMenuOpen"
       [attr.aria-label]="'timetable.studentPlaceholder' | translate"
       type="search"
-      class="input w-full"
+      class="w-full"
       [placeholder]="'timetable.studentPlaceholder' | translate"
       (input.debounce400)="onQuery($any($event.target).value)"
       (focus)="studentMenuOpen.set(students().length > 0)"
@@ -37,12 +34,13 @@
 
     <ng-template ngComboboxPopup [combobox]="combobox">
       <div
-        class="absolute inset-x-0 top-full z-30 mt-1 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+        class="absolute inset-x-0 top-full z-30 mt-1 w-full rounded-border border border-surface bg-(--p-content-background) p-2 shadow-lg"
       >
         @if (studentsLoading()) {
-          <div class="flex items-center justify-center gap-2 px-3 py-8 text-sm">
-            <span class="loading loading-spinner loading-sm"></span>
-            <span>{{ 'common.loading' | translate }}</span>
+          <div class="flex flex-col gap-2 p-1" [attr.aria-busy]="true">
+            @for (row of [1, 2, 3]; track row) {
+              <p-skeleton height="2rem" borderRadius="0.375rem" />
+            }
           </div>
         } @else {
           <div
@@ -60,15 +58,17 @@
               <div
                 ngOption
                 [value]="s.id"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-selector px-3 py-2 text-start text-sm transition-colors hover:bg-base-200 data-[active=true]:bg-base-200"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-border px-3 py-2 text-start text-sm text-color transition-colors hover:bg-highlight-emphasis data-[active=true]:bg-highlight-emphasis"
               >
                 <span class="min-w-0 flex-1 truncate">{{ s.name }}</span>
-                <span class="shrink-0 text-xs opacity-70">{{ s.universityCode || s.email }}</span>
+                <span class="shrink-0 text-xs text-muted-color">{{
+                  s.universityCode || s.email
+                }}</span>
               </div>
             }
           </div>
           @if (students().length === 0) {
-            <div class="px-3 py-8 text-center text-sm text-base-content/70">
+            <div class="px-3 py-8 text-center text-sm text-muted-color">
               {{ 'common.noResults' | translate }}
             </div>
           }

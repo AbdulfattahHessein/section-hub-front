@@ -1,11 +1,9 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Select } from '@openng/optimus-ui/select';
 import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
-import {
-  LookupService,
-  type VenueOption,
-} from '../../../../../../core/lookup/lookup.service';
-import { SelectComponent } from '../../../../../../shared/select/select.component';
+import { LookupService, type VenueOption } from '../../../../../../core/lookup/lookup.service';
 import type { VenueScheduleRow } from '../../../../models/section.models';
 import { TimetableService } from '../../../../services/timetable.service';
 import {
@@ -23,8 +21,9 @@ import { TimetableActionsComponent } from '../../components/timetable-actions/ti
 @Component({
   selector: 'app-venue-tab',
   imports: [
+    FormsModule,
     TranslatePipe,
-    SelectComponent,
+    Select,
     TimeFieldsComponent,
     TimetableActionsComponent,
     SearchResultsComponent,
@@ -73,10 +72,7 @@ export class VenueTabComponent {
     if (!venueId || this.loading()) return;
     this.loading.set(true);
     this.api
-      .venueSchedule(
-        venueId,
-        toTimetableFilter(this.filter(), this.academic.termId() || undefined),
-      )
+      .venueSchedule(venueId, toTimetableFilter(this.filter(), this.academic.termId() || undefined))
       .subscribe({
         next: (rows) => {
           this.rows.set(rows);

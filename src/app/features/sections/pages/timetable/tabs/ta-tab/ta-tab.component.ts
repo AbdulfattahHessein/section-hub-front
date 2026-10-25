@@ -1,12 +1,10 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Select } from '@openng/optimus-ui/select';
 import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
-import {
-  LookupService,
-  type PersonOption,
-} from '../../../../../../core/lookup/lookup.service';
+import { LookupService, type PersonOption } from '../../../../../../core/lookup/lookup.service';
 import { UserType } from '../../../../../../core/auth/user-type';
-import { SelectComponent } from '../../../../../../shared/select/select.component';
 import type { TaScheduleRow } from '../../../../models/section.models';
 import { TimetableService } from '../../../../services/timetable.service';
 import {
@@ -24,8 +22,9 @@ import { TimetableActionsComponent } from '../../components/timetable-actions/ti
 @Component({
   selector: 'app-ta-tab',
   imports: [
+    FormsModule,
     TranslatePipe,
-    SelectComponent,
+    Select,
     TimeFieldsComponent,
     TimetableActionsComponent,
     SearchResultsComponent,

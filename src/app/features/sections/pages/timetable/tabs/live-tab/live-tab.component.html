@@ -1,40 +1,62 @@
-<div class="mb-2 rounded-box border border-base-200 bg-base-200/40 p-3">
-  <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+<div class="rounded-border border border-surface bg-emphasis p-3">
+  <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
     <app-time-fields [(filter)]="filter" />
+
     <app-timetable-actions
       (now)="setNow()"
       (cleared)="filter.set(freshFilter())"
       (search)="search()"
     />
   </div>
-  <p class="mt-2 text-xs opacity-70">{{ 'timetable.dateOverridesHint' | translate }}</p>
+
+  <p class="mt-2 mb-0 text-xs text-muted-color">{{ 'timetable.dateOverridesHint' | translate }}</p>
 </div>
+
 <app-search-results [loading]="loading()" [searched]="searched()" [count]="rows().length">
-  <div class="overflow-x-auto rounded-box border border-base-200">
-    <table class="table table-sm">
+  <div class="overflow-x-auto rounded-border border border-surface">
+    <table class="w-full border-collapse text-sm">
       <thead>
-        <tr>
-          <th>{{ 'timetable.course' | translate }}</th>
-          <th>{{ 'timetable.day' | translate }}</th>
-          <th>{{ 'timetable.time' | translate }}</th>
-          <th>{{ 'timetable.venue' | translate }}</th>
-          <th>{{ 'timetable.section' | translate }}</th>
-          <th>{{ 'timetable.taColumn' | translate }}</th>
-          <th></th>
+        <tr class="bg-emphasis text-xs">
+          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+            {{ 'timetable.course' | translate }}
+          </th>
+          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+            {{ 'timetable.day' | translate }}
+          </th>
+          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+            {{ 'timetable.time' | translate }}
+          </th>
+          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+            {{ 'timetable.venue' | translate }}
+          </th>
+          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+            {{ 'timetable.section' | translate }}
+          </th>
+          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
+            {{ 'timetable.taColumn' | translate }}
+          </th>
+          <th scope="col" class="w-px px-2.5 py-2">
+            <span class="sr-only">{{ 'academic.status' | translate }}</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         @for (r of rows(); track r.sectionId + r.taId + r.dayOfWeek + r.startTime) {
-          <tr>
-            <td>{{ r.courseCode }} — {{ r.courseTitle }}</td>
-            <td>{{ dayKey(r.dayOfWeek) | translate }}</td>
-            <td dir="ltr" class="whitespace-nowrap">
-              {{ shortTime(r.startTime) }} – {{ shortTime(r.endTime) }}
+          <tr class="border-t border-surface transition-colors hover:bg-highlight-emphasis">
+            <td class="px-2.5 py-2 whitespace-nowrap">
+              <bdi dir="ltr" class="font-semibold text-color">{{ r.courseCode }}</bdi>
+              — {{ r.courseTitle }}
             </td>
-            <td>{{ r.venueName }}</td>
-            <td>{{ r.sectionNumber }}</td>
-            <td>{{ r.taName }}</td>
-            <td>
+            <td class="px-2.5 py-2 whitespace-nowrap">{{ dayKey(r.dayOfWeek) | translate }}</td>
+            <td class="px-2.5 py-2 whitespace-nowrap">
+              <bdi dir="ltr" class="tabular-nums">
+                {{ shortTime(r.startTime) }}–{{ shortTime(r.endTime) }}
+              </bdi>
+            </td>
+            <td class="px-2.5 py-2">{{ r.venueName }}</td>
+            <td class="px-2.5 py-2">{{ r.sectionNumber }}</td>
+            <td class="px-2.5 py-2">{{ r.taName }}</td>
+            <td class="px-2.5 py-2">
               <app-status-badges
                 [isPrimary]="r.isPrimary"
                 [isActual]="r.isActual"

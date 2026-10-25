@@ -2,6 +2,9 @@ import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox'
 import { Listbox, Option } from '@angular/aria/listbox';
 import { Component, inject, model, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { UserType } from '../../../../../../core/auth/user-type';
 import { LookupService, type PersonOption } from '../../../../../../core/lookup/lookup.service';
 
@@ -11,7 +14,17 @@ import { LookupService, type PersonOption } from '../../../../../../core/lookup/
  */
 @Component({
   selector: 'app-student-search',
-  imports: [TranslatePipe, Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option],
+  imports: [
+    TranslatePipe,
+    Combobox,
+    ComboboxPopup,
+    ComboboxWidget,
+    Listbox,
+    Option,
+    ButtonDirective,
+    InputText,
+    Skeleton,
+  ],
   templateUrl: './student-search.component.html',
 })
 export class StudentSearchComponent {

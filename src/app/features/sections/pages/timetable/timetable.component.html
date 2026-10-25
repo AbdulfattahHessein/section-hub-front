@@ -1,79 +1,74 @@
-<section ngTabs class="card bg-base-100 p-4 shadow-sm sm:p-6">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">{{ 'timetable.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'timetable.hint' | translate }}</p>
+<section
+  ngTabs
+  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+>
+  <h1 class="sr-only">{{ 'timetable.title' | translate }}</h1>
+
+  <header class="flex flex-col gap-2.5">
+    <div class="flex flex-col gap-1">
+      <h2 class="m-0 text-xl leading-tight font-bold text-color">
+        {{ 'timetable.title' | translate }}
+      </h2>
+      <p class="m-0 text-xs text-muted-color">{{ 'timetable.hint' | translate }}</p>
     </div>
+
+    @let tabButton =
+      'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-muted-color transition-colors hover:text-color focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color) aria-selected:bg-(--p-content-background) aria-selected:text-primary aria-selected:shadow-sm';
+
     <div
       ngTabList
       [selectedTab]="tab()"
       (selectedTabChange)="tab.set($event)"
-      class="tabs tabs-box tabs-sm max-w-full overflow-x-auto"
+      [attr.aria-label]="'timetable.title' | translate"
+      class="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-surface bg-emphasis p-0.5"
     >
-      <button
-        type="button"
-        ngTab
-        value="ta"
-        class="tab whitespace-nowrap"
-        [class.tab-active]="tab() === 'ta'"
-      >
+      <button type="button" ngTab value="ta" [class]="tabButton">
+        <i class="pi pi-user" aria-hidden="true"></i>
         {{ 'timetable.taTab' | translate }}
       </button>
-      <button
-        type="button"
-        ngTab
-        value="venue"
-        class="tab whitespace-nowrap"
-        [class.tab-active]="tab() === 'venue'"
-      >
+
+      <button type="button" ngTab value="venue" [class]="tabButton">
+        <i class="pi pi-map-marker" aria-hidden="true"></i>
         {{ 'timetable.venueTab' | translate }}
       </button>
+
       @if (canViewStudents()) {
-        <button
-          type="button"
-          ngTab
-          value="student"
-          class="tab whitespace-nowrap"
-          [class.tab-active]="tab() === 'student'"
-        >
+        <button type="button" ngTab value="student" [class]="tabButton">
+          <i class="pi pi-graduation-cap" aria-hidden="true"></i>
           {{ 'timetable.studentTab' | translate }}
         </button>
       }
-      <button
-        type="button"
-        ngTab
-        value="live"
-        class="tab whitespace-nowrap"
-        [class.tab-active]="tab() === 'live'"
-      >
+
+      <button type="button" ngTab value="live" [class]="tabButton">
+        <i class="pi pi-bolt" aria-hidden="true"></i>
         {{ 'timetable.liveTab' | translate }}
       </button>
-      <button
-        type="button"
-        ngTab
-        value="free"
-        class="tab whitespace-nowrap"
-        [class.tab-active]="tab() === 'free'"
-      >
+
+      <button type="button" ngTab value="free" [class]="tabButton">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
         {{ 'timetable.freeTab' | translate }}
       </button>
     </div>
-  </div>
+  </header>
 
   <div ngTabPanel value="ta" [preserveContent]="true" [hidden]="tab() !== 'ta'">
     <ng-template ngTabContent><app-ta-tab /></ng-template>
   </div>
+
   <div ngTabPanel value="venue" [preserveContent]="true" [hidden]="tab() !== 'venue'">
     <ng-template ngTabContent><app-venue-tab /></ng-template>
   </div>
+
   @if (canViewStudents()) {
     <div ngTabPanel value="student" [preserveContent]="true" [hidden]="tab() !== 'student'">
       <ng-template ngTabContent><app-student-tab /></ng-template>
     </div>
   }
+
   <div ngTabPanel value="live" [preserveContent]="true" [hidden]="tab() !== 'live'">
     <ng-template ngTabContent><app-live-tab /></ng-template>
   </div>
+
   <div ngTabPanel value="free" [preserveContent]="true" [hidden]="tab() !== 'free'">
     <ng-template ngTabContent><app-free-tab /></ng-template>
   </div>

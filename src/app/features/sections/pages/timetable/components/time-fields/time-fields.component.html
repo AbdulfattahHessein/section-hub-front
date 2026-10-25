@@ -1,59 +1,71 @@
-<fieldset class="fieldset">
-  <label class="label">{{ 'timetable.day' | translate }}</label>
-  <app-select
+<label class="flex flex-col gap-1.5">
+  <span class="text-xs font-semibold text-muted-color">{{ 'timetable.day' | translate }}</span>
+  <p-select
     class="w-full"
-    [options]="dayOptions"
-    [multiple]="false"
-    [searchable]="false"
-    [value]="filter().day"
-    (valueChange)="filter.update((f) => ({ ...f, day: $event }))"
+    appendTo="body"
+    [showClear]="true"
+    [options]="dayOptions()"
+    optionLabel="label"
+    optionValue="value"
     [placeholder]="'timetable.allDays' | translate"
+    [ariaLabel]="'timetable.day' | translate"
+    [ngModel]="filter().day"
+    (ngModelChange)="setDay($event)"
   />
-</fieldset>
-<fieldset class="fieldset">
-  <label [attr.for]="uid + '-date'" class="label">{{ 'timetable.date' | translate }}</label>
+</label>
+
+<label class="flex flex-col gap-1.5" [attr.for]="uid + '-date'">
+  <span class="text-xs font-semibold text-muted-color">{{ 'timetable.date' | translate }}</span>
   <input
+    pInputText
     [id]="uid + '-date'"
     type="date"
-    class="input w-full"
+    dir="ltr"
+    class="text-start"
     [value]="filter().date"
     (input)="setDate($any($event.target).value)"
   />
-</fieldset>
-<fieldset class="fieldset">
-  <label [attr.for]="uid + '-timePoint'" class="label">{{
+</label>
+
+<label class="flex flex-col gap-1.5" [attr.for]="uid + '-timePoint'">
+  <span class="text-xs font-semibold text-muted-color">{{
     'timetable.timePoint' | translate
-  }}</label>
+  }}</span>
   <input
+    pInputText
     [id]="uid + '-timePoint'"
     type="time"
-    class="input w-full text-left"
     dir="ltr"
+    class="text-start"
     [value]="filter().pointTime"
     (input)="setPoint($any($event.target).value)"
   />
-</fieldset>
+</label>
+
 <div class="grid grid-cols-2 gap-2">
-  <fieldset class="fieldset">
-    <label [attr.for]="uid + '-start'" class="label">{{ 'timetable.start' | translate }}</label>
+  <label class="flex flex-col gap-1.5" [attr.for]="uid + '-start'">
+    <span class="text-xs font-semibold text-muted-color">{{ 'timetable.start' | translate }}</span>
     <input
+      pInputText
       [id]="uid + '-start'"
       type="time"
-      class="input w-full text-left"
       dir="ltr"
+      class="text-start"
       [value]="filter().startTime"
       (input)="setStart($any($event.target).value)"
     />
-  </fieldset>
-  <fieldset class="fieldset">
-    <label [attr.for]="uid + '-end'" class="label">{{ 'timetable.end' | translate }}</label>
+  </label>
+
+  <label class="flex flex-col gap-1.5" [attr.for]="uid + '-end'">
+    <span class="text-xs font-semibold text-muted-color">{{ 'timetable.end' | translate }}</span>
     <input
+      pInputText
       [id]="uid + '-end'"
       type="time"
-      class="input w-full text-left"
       dir="ltr"
+      class="text-start"
       [value]="filter().endTime"
       (input)="setEnd($any($event.target).value)"
     />
-  </fieldset>
+  </label>
 </div>

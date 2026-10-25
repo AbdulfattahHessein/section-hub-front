@@ -1,20 +1,18 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
 import { VenueType } from '../../../../../venues/models/venue.models';
 import type { FreeVenue } from '../../../../models/section.models';
 import { TimetableService } from '../../../../services/timetable.service';
-import {
-  dayKey as dayKeyFn,
-  venueTypeKey as venueTypeKeyFn,
-} from '../../timetable.helpers';
+import { dayKey as dayKeyFn, venueTypeKey as venueTypeKeyFn } from '../../timetable.helpers';
 import { SearchResultsComponent } from '../../components/search-results/search-results.component';
 
 @Component({
   selector: 'app-free-tab',
-  imports: [TranslatePipe, SearchResultsComponent],
+  imports: [TranslatePipe, ButtonDirective, InputText, SearchResultsComponent],
   templateUrl: './free-tab.component.html',
-  styleUrl: './free-tab.component.css',
 })
 export class FreeTabComponent {
   private readonly api = inject(TimetableService);
