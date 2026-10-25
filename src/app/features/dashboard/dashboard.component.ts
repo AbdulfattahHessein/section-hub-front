@@ -1,7 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../core/auth/auth.store';
 import { UserType } from '../../core/auth/user-type';
+import { NotificationsService } from '../../core/notifications/notifications.service';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard.component';
 import { StaffDashboardComponent } from './components/staff-dashboard/staff-dashboard.component';
 import { StudentDashboardComponent } from './components/student-dashboard/student-dashboard.component';
@@ -13,6 +15,7 @@ import { StudentDashboardComponent } from './components/student-dashboard/studen
   selector: 'app-dashboard',
 
   imports: [
+    RouterLink,
     AdminDashboardComponent,
     StaffDashboardComponent,
     StudentDashboardComponent,
@@ -21,7 +24,8 @@ import { StudentDashboardComponent } from './components/student-dashboard/studen
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
-  private readonly store = inject(AuthStore);
+  readonly store = inject(AuthStore);
+  readonly notifications = inject(NotificationsService);
 
   readonly kind = computed(() => {
     switch (this.store.user()?.userType) {
@@ -34,4 +38,8 @@ export class DashboardComponent {
         return 'admin';
     }
   });
+
+  constructor() {
+    this.notifications.refreshUnread();
+  }
 }

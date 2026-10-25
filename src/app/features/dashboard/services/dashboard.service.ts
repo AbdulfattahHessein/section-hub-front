@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
+import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
 /** Last marked session — for the absences card. */
 export interface StaffLastSession {
@@ -49,7 +50,7 @@ export interface TaAgendaRow {
   weekNumber: number;
   session: TaAgendaSession | null;
   /** The student's own attendance record (student agenda) — null when not marked. */
-  attendanceStatus: number | null;
+  attendanceStatus: AttendanceStatus | null;
 }
 
 export interface StudentEnrolledSection {

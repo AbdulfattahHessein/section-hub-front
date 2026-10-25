@@ -1,5 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tag } from '@openng/optimus-ui/tag';
 import { DashboardService, WeekDetailDto } from '../../services/dashboard.service';
 
 /**
@@ -9,7 +11,7 @@ import { DashboardService, WeekDetailDto } from '../../services/dashboard.servic
  */
 @Component({
   selector: 'app-week-detail',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, Skeleton, Tag],
   templateUrl: './week-detail.component.html',
   styleUrl: './week-detail.component.css',
 })
@@ -37,11 +39,16 @@ export class WeekDetailComponent implements OnInit {
   /** Resource-type translation keys — same keys as the curriculum page. */
   resourceTypeKey(t: number): string {
     switch (t) {
-      case 1: return 'curriculum.pdf';
-      case 2: return 'curriculum.slides';
-      case 3: return 'curriculum.video';
-      case 4: return 'curriculum.link';
-      default: return 'curriculum.other';
+      case 1:
+        return 'curriculum.pdf';
+      case 2:
+        return 'curriculum.slides';
+      case 3:
+        return 'curriculum.video';
+      case 4:
+        return 'curriculum.link';
+      default:
+        return 'curriculum.other';
     }
   }
 }

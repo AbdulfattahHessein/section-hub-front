@@ -1,14 +1,19 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AttendanceBadgeClassPipe } from '../../../../shared/pipes/attendance-badge-class.pipe';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tag } from '@openng/optimus-ui/tag';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
-import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-status-class.pipe';
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
-import { StatCardComponent, StatTone } from '../../../../shared/stat-card/stat-card.component';
-import { WeekDetailComponent } from '../week-detail/week-detail.component';
+import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
+import {
+  attendanceStatusSeverity,
+  type TagSeverity,
+} from '../../../../shared/utils/attendance-status';
+import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
+import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
 
 @Component({
@@ -16,12 +21,11 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
 
   imports: [
     TranslatePipe,
-    StatCardComponent,
+    Skeleton,
+    Tag,
     WeekDetailComponent,
     AttendanceStatusPipe,
-    AttendanceBadgeClassPipe,
     SessionStatusPipe,
-    SessionStatusBadgeClassPipe,
     WeekdayPipe,
     ShortTimePipe,
   ],
@@ -55,14 +59,15 @@ export class StudentDashboardComponent {
   readonly attendance = computed(() => this.data()?.attendance);
 
   /** Attendance-rate tone: below 75% turns red. */
-  readonly rateTone = computed<StatTone>(() => {
+  readonly rateTone = computed(() => {
     const rate = this.attendance()?.rate ?? 0;
-    return rate >= 75 ? 'success' : rate === 0 ? 'neutral' : 'error';
+    if (rate >= 75) return 'var(--tone-success-text)';
+    return rate === 0 ? 'var(--p-text-color)' : 'var(--tone-error-text)';
   });
 
   /** Absences card tone. */
-  readonly absentTone = computed<StatTone>(() =>
-    (this.attendance()?.absent ?? 0) > 0 ? 'error' : 'success',
+  readonly absentTone = computed(() =>
+    (this.attendance()?.absent ?? 0) > 0 ? 'var(--tone-error-text)' : 'var(--tone-success-text)',
   );
 
   constructor() {
@@ -122,6 +127,32 @@ export class StudentDashboardComponent {
     if (this.day() !== this.todayDay || this.isCancelled(row)) return false;
     const now = this.nowMinutes();
     return this.minutes(row.startTime) <= now && now < this.minutes(row.endTime);
+  }
+
+  /** Row tint: cancelled = red, running now = green, otherwise neutral. */
+  rowClass(row: TaAgendaRow): string {
+    const base = 'flex flex-col gap-2 rounded-border border px-3 py-2.5 transition-colors';
+    if (this.isCancelled(row)) {
+      return (
+        base +
+        ' border-[color-mix(in_oklab,var(--tone-error-text)_40%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-error-text)_6%,transparent)]'
+      );
+    }
+    if (this.isCurrent(row)) {
+      return (
+        base +
+        ' border-[color-mix(in_oklab,var(--tone-success-text)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-success-text)_6%,transparent)]'
+      );
+    }
+    return base + ' border-surface bg-(--p-content-background)';
+  }
+
+  protected sessionSeverity(status: number): TagSeverity {
+    return sessionStatusSeverity(status);
+  }
+
+  protected attendanceSeverity(status: AttendanceStatus): TagSeverity {
+    return attendanceStatusSeverity(status);
   }
 
   // ================= Time helpers =================

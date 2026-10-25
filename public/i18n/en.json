@@ -74,7 +74,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome",
+    "welcomeUser": "Welcome, {{name}}",
     "unread": "unread notifications",
     "goAcademic": "Years, terms, courses and term courses",
     "goSections": "Sections, slots, sessions and enrollment",

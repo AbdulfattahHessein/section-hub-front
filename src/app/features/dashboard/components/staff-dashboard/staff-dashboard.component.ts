@@ -1,14 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tag } from '@openng/optimus-ui/tag';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
-import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-status-class.pipe';
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import type { TagSeverity } from '../../../../shared/utils/attendance-status';
+import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
-import { StatCardComponent, StatTone } from '../../../../shared/stat-card/stat-card.component';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { SessionsService } from '../../../sections/services/sessions.service';
 import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/dashboard.service';
@@ -20,10 +23,11 @@ import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/das
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
-    StatCardComponent,
+    ButtonDirective,
+    Skeleton,
+    Tag,
     WeekDetailComponent,
     SessionStatusPipe,
-    SessionStatusBadgeClassPipe,
     WeekdayPipe,
     ShortTimePipe,
   ],
@@ -106,13 +110,17 @@ export class StaffDashboardComponent {
   }
 
   /** Absences card tone: any absence = red, none = green. */
-  readonly lastAbsentTone = computed<StatTone>(() =>
-    (this.insights()?.lastSession?.absentCount ?? 0) > 0 ? 'error' : 'success',
+  readonly lastAbsentTone = computed(() =>
+    (this.insights()?.lastSession?.absentCount ?? 0) > 0
+      ? 'var(--tone-error-text)'
+      : 'var(--tone-success-text)',
   );
 
   /** Tone of the at-risk students card. */
-  readonly riskTone = computed<StatTone>(() =>
-    (this.insights()?.riskStudentsCount ?? 0) > 0 ? 'error' : 'success',
+  readonly riskTone = computed(() =>
+    (this.insights()?.riskStudentsCount ?? 0) > 0
+      ? 'var(--tone-error-text)'
+      : 'var(--tone-success-text)',
   );
 
   /** Last-session description inside the hint: course code + section number + date. */
@@ -176,6 +184,28 @@ export class StaffDashboardComponent {
   /** The meeting was called off — the row stays so the reason is visible. */
   isCancelled(row: TaAgendaRow): boolean {
     return row.session?.status === SessionStatus.Cancelled;
+  }
+
+  /** Row tint: cancelled = red, running now = green, otherwise neutral. */
+  rowClass(row: TaAgendaRow): string {
+    const base = 'flex flex-col gap-2 rounded-border border px-3 py-2.5 transition-colors';
+    if (this.isCancelled(row)) {
+      return (
+        base +
+        ' border-[color-mix(in_oklab,var(--tone-error-text)_40%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-error-text)_6%,transparent)]'
+      );
+    }
+    if (this.isCurrentRow(row)) {
+      return (
+        base +
+        ' border-[color-mix(in_oklab,var(--tone-success-text)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-success-text)_6%,transparent)]'
+      );
+    }
+    return base + ' border-surface bg-(--p-content-background)';
+  }
+
+  protected sessionSeverity(status: number): TagSeverity {
+    return sessionStatusSeverity(status);
   }
 
   /** One-click: create an attendance session from the fixed slot — then jump into attendance. */
