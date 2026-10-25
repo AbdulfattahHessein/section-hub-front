@@ -509,6 +509,8 @@
   },
   "attendance": {
     "title": "Attendance",
+    "backToSection": "Back to section details",
+    "loadingSheet": "Loading the attendance sheet…",
     "stats": {
       "total": "Total students",
       "unmarked": "Unmarked",
@@ -516,6 +518,7 @@
       "students": "Registered students"
     },
     "status": "Status",
+    "registration": "Mark",
     "present": "Present",
     "absent": "Absent",
     "late": "Late",
@@ -524,7 +527,16 @@
     "markAll": "Mark all present",
     "markedNone": "Every student already has a record",
     "addGuest": "Add guest student",
+    "guestHint": "A guest is a student outside the section roster — marked present for this session only.",
     "excuseReason": "Excuse reason",
+    "excuseTitle": "Record an excuse",
+    "excuseFor": "Why is {{name}} excused? It shows with the row in the sheet.",
+    "excuseHint": "For example: medical report",
+    "emptyTitle": "No students in this section",
+    "emptyHint": "Enroll students from the section details first.",
+    "filterEmptyTitle": "No students with this status",
+    "filterEmptyHint": "Press the counter again to clear the filter.",
+    "clearFilters": "Clear filters",
     "cancelledSession": "This session is cancelled — attendance cannot be recorded.",
     "cancelledHint": "If the session did take place, reactivate it from the section details first.",
     "unsaved": "Unsaved changes",

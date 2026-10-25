@@ -1,78 +1,106 @@
-<table class="table min-w-180">
-  <thead>
+<p-table [value]="rows()" dataKey="studentId" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'users.name' | translate }}</th>
-      <th>{{ 'attendance.status' | translate }}</th>
+      <th scope="col" class="min-w-56">{{ 'users.name' | translate }}</th>
+      <th scope="col" class="min-w-28">{{ 'attendance.status' | translate }}</th>
+      @if (canMark()) {
+        <th scope="col" class="w-44">
+          <span>{{ 'attendance.registration' | translate }}</span>
+        </th>
+      }
     </tr>
-  </thead>
-  <tbody>
-    @for (row of rows(); track row.studentId) {
-      <tr>
-        <td>
-          <span class="font-medium">{{ row.name }}</span>
-          @if (row.rate !== undefined) {
-            <span
-              class="badge badge-ghost badge-sm ms-1"
-              [title]="
-                'attendance.rateHint'
-                  | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
-              "
-              >{{ row.rate }}%</span
-            >
-          }
-          @if (row.isGuest) {
-            <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
-          }
-          @if (isDirty(row)) {
-            <span class="badge badge-warning badge-sm">{{
-              'attendance.unsavedRow' | translate
-            }}</span>
-          }
-          @if (isExcusedWithReason(row)) {
-            <div class="text-xs opacity-70 mt-0.5">{{ row.excusedReason }}</div>
-          }
-        </td>
-        <td>
-          @if (canMark()) {
-            <div class="flex flex-wrap items-center gap-1.5">
-              @for (st of statuses(); track st) {
-                <button
-                  type="button"
-                  appDisableWhenArchived
-                  (click)="setStatus(row, st)"
-                  class="btn btn-sm"
-                  [class.btn-primary]="row.status === st"
-                  [class.btn-ghost]="row.status !== st"
-                >
-                  {{ st | attendanceStatus | translate }}
-                </button>
-              }
-            </div>
-          } @else if (row.status) {
-            <span class="badge" [class]="row.status | attendanceBadgeClass">{{
-              row.status | attendanceStatus | translate
-            }}</span>
-          } @else {
-            <span class="badge badge-soft badge-neutral">{{
-              'attendance.stats.unmarked' | translate
-            }}</span>
-          }
-          @if (excuseTargetId() === row.studentId) {
-            <form [formRoot]="excuseForm" class="mt-2 flex gap-2">
-              <input
-                [attr.aria-label]="'attendance.excuseReason' | translate"
-                type="text"
-                [formField]="excuseForm.reason"
-                [placeholder]="'attendance.excuseReason' | translate"
-                class="input w-full max-w-xs"
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-56">
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-sm leading-[1.3] font-semibold text-color">{{ row.name }}</span>
+
+            @if (row.universityCode) {
+              <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+                {{ row.universityCode }}
+              </bdi>
+            }
+
+            @if (row.rate !== undefined) {
+              <p-tag
+                [value]="row.rate + '%'"
+                severity="secondary"
+                [rounded]="true"
+                [pTooltip]="
+                  'attendance.rateHint'
+                    | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
+                "
+                tooltipPosition="top"
               />
-              <button type="submit" appDisableWhenArchived class="btn btn-primary btn-sm">
-                {{ 'common.save' | translate }}
-              </button>
-            </form>
+            }
+
+            @if (row.isGuest) {
+              <p-tag [value]="'attendance.guest' | translate" severity="warn" [rounded]="true" />
+            }
+
+            @if (isDirty(row)) {
+              <p-tag
+                [value]="'attendance.unsavedRow' | translate"
+                severity="info"
+                [rounded]="true"
+              />
+            }
+          </div>
+
+          @if (hasExcuseReason(row)) {
+            <span class="text-[0.6875rem] leading-snug text-muted-color">{{
+              row.excusedReason
+            }}</span>
           }
+        </div>
+      </td>
+
+      <td class="min-w-28">
+        @if (row.status) {
+          <p-tag
+            [value]="row.status | attendanceStatus | translate"
+            [severity]="severity(row.status)"
+            [rounded]="true"
+          />
+        } @else {
+          <p-tag
+            [value]="'attendance.stats.unmarked' | translate"
+            severity="secondary"
+            [rounded]="true"
+          />
+        }
+      </td>
+
+      @if (canMark()) {
+        <td class="w-44">
+          <div
+            class="flex items-center gap-0.5"
+            role="group"
+            [attr.aria-label]="'attendance.registration' | translate"
+          >
+            @for (st of statuses(); track st) {
+              <button
+                pButton
+                type="button"
+                size="small"
+                [rounded]="true"
+                [text]="row.status !== st"
+                [severity]="row.status === st ? severity(st) : 'secondary'"
+                [icon]="icon(st)"
+                [pTooltip]="st | attendanceStatus | translate"
+                tooltipPosition="top"
+                [attr.aria-pressed]="row.status === st"
+                [attr.aria-label]="st | attendanceStatus | translate"
+                appDisableWhenArchived
+                (click)="markRow(row, st)"
+              ></button>
+            }
+          </div>
         </td>
-      </tr>
-    }
-  </tbody>
-</table>
+      }
+    </tr>
+  </ng-template>
+</p-table>

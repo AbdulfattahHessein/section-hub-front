@@ -1,27 +1,28 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Select } from '@openng/optimus-ui/select';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 
-interface GuestFormModel {
-  studentId: string | null;
-}
-
+/**
+ * A guest is a student outside the section roster, marked present for this
+ * session only. The select is bound to a plain value because Optimus' select
+ * does not take `[formField]`; the save button stays disabled until one is
+ * picked, which is the only validation the dialog needs.
+ */
 @Component({
   selector: 'app-guest-modal',
 
   imports: [
-    FormField,
-    FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
   ],
   templateUrl: './guest-modal.component.html',
 })
@@ -32,24 +33,23 @@ export class GuestModalComponent {
   readonly closed = output<void>();
   readonly submitted = output<string>();
 
-  private readonly model = signal<GuestFormModel>({ studentId: null });
+  protected readonly studentId = signal<string | null>(null);
 
-  readonly studentOptions = computed(() =>
+  protected readonly studentOptions = computed(() =>
     this.students().map((s) => ({ value: s.id, label: `${s.name} (${s.email})` })),
   );
 
-  readonly guestForm = form(
-    this.model,
-    (p) => {
-      required(p.studentId);
-    },
-    {
-      submission: {
-        action: async (f) => {
-          this.submitted.emit(f().value().studentId ?? '');
-          return undefined;
-        },
-      },
-    },
-  );
+  protected setStudent(value: string | null) {
+    this.studentId.set(value);
+  }
+
+  protected submit() {
+    const id = this.studentId();
+    if (!id || this.saving()) return;
+    this.submitted.emit(id);
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

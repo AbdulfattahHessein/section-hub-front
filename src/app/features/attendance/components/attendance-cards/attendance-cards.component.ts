@@ -1,24 +1,27 @@
-import { Component, input, output, signal } from '@angular/core';
-import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
+import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Tag } from '@openng/optimus-ui/tag';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { AttendanceBadgeClassPipe } from '../../../../shared/pipes/attendance-badge-class.pipe';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
-import { AttendanceRow } from '../../models/attendance.models';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
-import { AttendanceMark } from '../attendance-table/attendance-table.component';
+import { AttendanceMark, AttendanceRow } from '../../models/attendance.models';
+import { attendanceStatusIcon, attendanceStatusSeverity } from '../../utils/attendance-status';
 
+/**
+ * The marking sheet on phones: the same four controls, but labelled — an icon
+ * alone is a guess on a touch screen where no tooltip ever appears.
+ */
 @Component({
   selector: 'app-attendance-cards',
 
   imports: [
-    FormField,
-    FormRoot,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Tag,
+    Tooltip,
     AttendanceStatusPipe,
-    AttendanceBadgeClassPipe,
     DisableWhenArchivedDirective,
   ],
   templateUrl: './attendance-cards.component.html',
@@ -32,42 +35,22 @@ export class AttendanceCardsComponent {
 
   readonly mark = output<AttendanceMark>();
 
-  protected readonly excuseTargetId = signal<string | null>(null);
-
-  private readonly model = signal({ reason: '' });
-
-  protected readonly excuseForm = form(
-    this.model,
-    (p) => {
-      required(p.reason);
-      maxLength(p.reason, 500);
-    },
-    {
-      submission: {
-        action: async () => {
-          const targetId = this.excuseTargetId();
-          if (!targetId) return undefined;
-          const reason = this.model().reason.trim();
-          this.excuseTargetId.set(null);
-          this.mark.emit({ studentId: targetId, status: AttendanceStatus.Excused, reason });
-          return undefined;
-        },
-      },
-    },
-  );
-
-  protected isExcusedWithReason = (row: AttendanceRow) =>
-    row.status === AttendanceStatus.Excused && !!row.excusedReason;
+  protected readonly AttendanceStatus = AttendanceStatus;
 
   protected readonly isDirty = (row: AttendanceRow): boolean => this.dirtyIds().has(row.studentId);
 
-  setStatus(row: AttendanceRow, status: AttendanceStatus) {
-    if (status === AttendanceStatus.Excused) {
-      this.excuseTargetId.set(row.studentId);
-      this.excuseForm().reset({ reason: row.excusedReason ?? '' });
-      return;
-    }
-    this.excuseTargetId.set(null);
+  protected readonly hasExcuseReason = (row: AttendanceRow): boolean =>
+    row.status === AttendanceStatus.Excused && !!row.excusedReason;
+
+  protected severity(status: AttendanceStatus) {
+    return attendanceStatusSeverity(status);
+  }
+
+  protected icon(status: AttendanceStatus) {
+    return attendanceStatusIcon(status);
+  }
+
+  protected markRow(row: AttendanceRow, status: AttendanceStatus) {
     this.mark.emit({ studentId: row.studentId, status, reason: null });
   }
 }

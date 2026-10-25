@@ -1,8 +1,17 @@
-import { DatePipe } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
+import { map } from 'rxjs';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tag } from '@openng/optimus-ui/tag';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -12,23 +21,23 @@ import {
   LookupService,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
+import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
+import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
+import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { Session } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
+import { sessionStatusSeverity } from '../../../sections/utils/session-status';
 import { AttendanceCardsComponent } from '../../components/attendance-cards/attendance-cards.component';
-import {
-  AttendanceMark,
-  AttendanceTableComponent,
-} from '../../components/attendance-table/attendance-table.component';
+import { AttendanceTableComponent } from '../../components/attendance-table/attendance-table.component';
+import { ExcuseModalComponent } from '../../components/excuse-modal/excuse-modal.component';
 import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
 import {
   SignOffMode,
   SignOffModalComponent,
 } from '../../components/sign-off-modal/sign-off-modal.component';
-import { AttendanceRow } from '../../models/attendance.models';
-import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
-import { SessionStatus } from '../../../../shared/models/sections.enums';
+import { AttendanceMark, AttendanceRow } from '../../models/attendance.models';
 import { AttendanceService } from '../../services/attendance.service';
 
 /** One row the TA has edited but not saved yet. */
@@ -37,20 +46,43 @@ interface PendingMark {
   reason: string | null;
 }
 
+type SheetView = 'table' | 'cards';
+
+/** The student an excuse reason is being written for. */
+interface ExcuseTarget {
+  studentId: string;
+  name: string;
+  reason: string | null;
+}
+
+/**
+ * The marking sheet for one session. Everything the TA changes is staged in the
+ * browser — one save writes the whole sheet — so the counters, the filters and
+ * the "unsaved" bar all read the staged rows, not the saved ones. The roster is
+ * returned whole by the API and paged here.
+ */
 @Component({
   selector: 'app-attendance-take',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   imports: [
     RouterLink,
-    DatePipe,
+    FormsModule,
     TranslatePipe,
-    DisableWhenArchivedDirective,
     HasPermissionDirective,
-    ViewSwitchComponent,
-    StatCardComponent,
+    DisableWhenArchivedDirective,
+    ButtonDirective,
+    Paginator,
+    SelectButton,
+    Skeleton,
+    Tag,
+    Tooltip,
+    LocalizedDatePipe,
+    SessionStatusPipe,
+    ShortTimePipe,
     AttendanceTableComponent,
     AttendanceCardsComponent,
     GuestModalComponent,
+    ExcuseModalComponent,
     SignOffModalComponent,
   ],
   templateUrl: './attendance-take.component.html',
@@ -62,10 +94,13 @@ export class AttendanceTakeComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   private readonly toast = inject(HotToastService);
+  private readonly breakpoints = inject(BreakpointObserver);
   readonly auth = inject(AuthStore);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
   readonly P = AppPermissions;
   readonly AttendanceStatus = AttendanceStatus;
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
 
   readonly statuses = [
     AttendanceStatus.Present,
@@ -89,13 +124,15 @@ export class AttendanceTakeComponent {
     const c = this.counts();
     return c.total > 0 && c.unmarked < c.total;
   });
+
   readonly rows = signal<AttendanceRow[]>([]);
   readonly filterStatus = signal<AttendanceStatus | 'unmarked' | null>(null);
   readonly students = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
-  readonly showGuestModal = signal(false);
+  readonly guestOpen = signal(false);
   readonly guestSaving = signal(false);
+  readonly excuseTarget = signal<ExcuseTarget | null>(null);
   readonly signOffMode = signal<SignOffMode | null>(null);
   readonly signOffSaving = signal(false);
 
@@ -114,6 +151,44 @@ export class AttendanceTakeComponent {
       const change = pending[row.studentId];
       return change ? { ...row, status: change.status, excusedReason: change.reason } : row;
     });
+  });
+
+  /** Phones default to the card view; the switch overrides it from then on. */
+  private readonly isWide = toSignal(
+    this.breakpoints.observe('(min-width: 40rem)').pipe(map((state) => state.matches)),
+    { initialValue: this.breakpoints.isMatched('(min-width: 40rem)') },
+  );
+  protected readonly viewOverride = signal<SheetView | null>(null);
+  readonly view = computed<SheetView>(
+    () => this.viewOverride() ?? (this.isWide() ? 'table' : 'cards'),
+  );
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as SheetView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as SheetView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
+
+  // Client-side pagination — the API returns the whole roster for the session.
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+  readonly pageCount = computed(() =>
+    Math.max(1, Math.ceil(this.filteredRows().length / this.pageSize())),
+  );
+  readonly pageSafe = computed(() => Math.min(this.page(), this.pageCount()));
+  readonly pagedRows = computed(() => {
+    const start = (this.pageSafe() - 1) * this.pageSize();
+    return this.filteredRows().slice(start, start + this.pageSize());
   });
 
   constructor() {
@@ -169,7 +244,7 @@ export class AttendanceTakeComponent {
     return `${Math.round((part / total) * 100)}%`;
   }
 
-  /** Rows shown follow the card filter — counters always cover everything. */
+  /** Rows shown follow the counter filter — counters always cover everything. */
   readonly filteredRows = computed(() => {
     const f = this.filterStatus();
     if (f === null) return this.sheet();
@@ -177,9 +252,22 @@ export class AttendanceTakeComponent {
     return this.sheet().filter((r) => r.status === f);
   });
 
-  /** Clicking a card toggles its filter. */
+  /** Clicking a counter toggles its filter; the list goes back to page one. */
   toggleStatusFilter(status: AttendanceStatus | 'unmarked') {
     this.filterStatus.update((v) => (v === status ? null : status));
+    this.page.set(1);
+  }
+
+  clearFilters() {
+    this.filterStatus.set(null);
+    this.page.set(1);
+  }
+
+  onPage(event: PaginatorState) {
+    const rows = event.rows ?? this.pageSize();
+    const first = event.first ?? 0;
+    this.pageSize.set(rows);
+    this.page.set(Math.floor(first / Math.max(rows, 1)) + 1);
   }
 
   load() {
@@ -204,8 +292,26 @@ export class AttendanceTakeComponent {
     this.sessionsApi.get(id).subscribe({ next: (s) => this.session.set(s) });
   }
 
+  /** "Excused" is the only status with a reason, so it opens the excuse dialog. */
   onMark(m: AttendanceMark) {
+    if (!this.canMark()) return;
+    if (m.status === AttendanceStatus.Excused) {
+      const row = this.sheet().find((r) => r.studentId === m.studentId);
+      this.excuseTarget.set({
+        studentId: m.studentId,
+        name: row?.name ?? '',
+        reason: row?.excusedReason ?? null,
+      });
+      return;
+    }
     this.stage(m);
+  }
+
+  submitExcuse(reason: string) {
+    const target = this.excuseTarget();
+    if (!target) return;
+    this.stage({ studentId: target.studentId, status: AttendanceStatus.Excused, reason });
+    this.excuseTarget.set(null);
   }
 
   /** Stage one row. Staging back to the saved value clears the change instead of keeping it. */
@@ -283,7 +389,7 @@ export class AttendanceTakeComponent {
 
   openGuest() {
     if (this.cancelled() || this.closed()) return;
-    this.showGuestModal.set(true);
+    this.guestOpen.set(true);
   }
 
   submitGuest(studentId: string) {
@@ -292,7 +398,7 @@ export class AttendanceTakeComponent {
     this.api.mark(this.sessionId(), studentId, AttendanceStatus.Present, null).subscribe({
       next: () => {
         this.guestSaving.set(false);
-        this.showGuestModal.set(false);
+        this.guestOpen.set(false);
         this.load();
       },
       error: () => {
@@ -332,5 +438,9 @@ export class AttendanceTakeComponent {
         this.signOffSaving.set(false);
       },
     });
+  }
+
+  protected sessionSeverity(status: SessionStatus) {
+    return sessionStatusSeverity(status);
   }
 }

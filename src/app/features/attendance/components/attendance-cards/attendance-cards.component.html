@@ -1,72 +1,89 @@
-@for (row of rows(); track row.studentId) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.name }}</span>
-        <span class="m-card-sub" dir="ltr">{{ row.universityCode ?? '' }}</span>
-      </div>
-      <div class="m-card-side">
-        @if (row.rate !== undefined) {
-          <span
-            class="badge badge-ghost badge-sm"
-            [title]="
-              'attendance.rateHint'
-                | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
-            "
-            >{{ row.rate }}%</span
-          >
-        }
-        @if (isDirty(row)) {
-          <span class="badge badge-warning badge-sm">{{
-            'attendance.unsavedRow' | translate
-          }}</span>
-        }
-        @if (row.isGuest) {
-          <span class="badge badge-soft badge-warning">{{ 'attendance.guest' | translate }}</span>
-        }
-      </div>
-    </div>
-    @if (isExcusedWithReason(row)) {
-      <div class="text-xs opacity-70">{{ row.excusedReason }}</div>
-    }
-    @if (canMark()) {
-      <div class="flex flex-wrap items-center gap-1.5">
-        @for (st of statuses(); track st) {
-          <button
-            type="button"
-            appDisableWhenArchived
-            (click)="setStatus(row, st)"
-            class="btn btn-sm"
-            [class.btn-primary]="row.status === st"
-            [class.btn-ghost]="row.status !== st"
-          >
-            {{ st | attendanceStatus | translate }}
-          </button>
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of rows(); track row.studentId) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
+        >
+          {{ row.name.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">{{ row.name }}</span>
+          <bdi dir="ltr" class="truncate text-xs tabular-nums text-muted-color">
+            {{ row.universityCode ?? '—' }}
+          </bdi>
+        </div>
+
+        @if (row.status) {
+          <p-tag
+            [value]="row.status | attendanceStatus | translate"
+            [severity]="severity(row.status)"
+            [rounded]="true"
+          />
+        } @else {
+          <p-tag
+            [value]="'attendance.stats.unmarked' | translate"
+            severity="secondary"
+            [rounded]="true"
+          />
         }
       </div>
-    } @else if (row.status) {
-      <span class="badge" [class]="row.status | attendanceBadgeClass">{{
-        row.status | attendanceStatus | translate
-      }}</span>
-    } @else {
-      <span class="badge badge-soft badge-neutral">{{
-        'attendance.stats.unmarked' | translate
-      }}</span>
-    }
-    @if (excuseTargetId() === row.studentId) {
-      <form [formRoot]="excuseForm" class="flex gap-2">
-        <input
-          [attr.aria-label]="'attendance.excuseReason' | translate"
-          type="text"
-          [formField]="excuseForm.reason"
-          [placeholder]="'attendance.excuseReason' | translate"
-          class="input w-full"
-        />
-        <button type="submit" appDisableWhenArchived class="btn btn-primary btn-sm">
-          {{ 'common.save' | translate }}
-        </button>
-      </form>
-    }
-  </article>
-}
+
+      @if (row.rate !== undefined || row.isGuest || isDirty(row)) {
+        <div class="flex flex-wrap items-center gap-1">
+          @if (row.rate !== undefined) {
+            <p-tag
+              [value]="row.rate + '%'"
+              severity="secondary"
+              [rounded]="true"
+              [pTooltip]="
+                'attendance.rateHint'
+                  | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
+              "
+              tooltipPosition="top"
+            />
+          }
+
+          @if (row.isGuest) {
+            <p-tag [value]="'attendance.guest' | translate" severity="warn" [rounded]="true" />
+          }
+
+          @if (isDirty(row)) {
+            <p-tag [value]="'attendance.unsavedRow' | translate" severity="info" [rounded]="true" />
+          }
+        </div>
+      }
+
+      @if (hasExcuseReason(row)) {
+        <span class="text-[0.6875rem] leading-snug text-muted-color">{{ row.excusedReason }}</span>
+      }
+
+      @if (canMark()) {
+        <div
+          class="mt-auto flex flex-wrap items-center gap-1.5"
+          role="group"
+          [attr.aria-label]="'attendance.registration' | translate"
+        >
+          @for (st of statuses(); track st) {
+            <button
+              pButton
+              type="button"
+              size="small"
+              [text]="row.status !== st"
+              [severity]="row.status === st ? severity(st) : 'secondary'"
+              [icon]="icon(st)"
+              [label]="st | attendanceStatus | translate"
+              [attr.aria-pressed]="row.status === st"
+              appDisableWhenArchived
+              (click)="markRow(row, st)"
+            ></button>
+          }
+        </div>
+      }
+    </article>
+  }
+</div>

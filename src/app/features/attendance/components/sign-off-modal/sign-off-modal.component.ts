@@ -1,16 +1,17 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /** Closing signs the sheet off; reopening asks why it has to move again. */
 export type SignOffMode = 'close' | 'reopen';
 
 /**
- * One dialog for both ends of the sign-off: the confirm is a single button, the reopen needs a
- * reason. They share the shell because the TA sees one of them at a time, on the same screen.
+ * One dialog for both ends of the sign-off: the confirm is a single button, the
+ * reopen needs a reason. They share the shell because the TA sees one of them
+ * at a time, on the same screen.
  */
 @Component({
   selector: 'app-sign-off-modal',
@@ -18,9 +19,9 @@ export type SignOffMode = 'close' | 'reopen';
     FormField,
     FormRoot,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
     DisableWhenArchivedDirective,
-    ModalComponent,
   ],
   templateUrl: './sign-off-modal.component.html',
 })
@@ -51,4 +52,8 @@ export class SignOffModalComponent {
       },
     },
   );
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

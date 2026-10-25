@@ -1,6 +1,13 @@
 // Shared enum: the app shell and the display pipes read it too, so it cannot live here.
 import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
+/** One row the TA changed but has not saved yet. */
+export interface AttendanceMark {
+  studentId: string;
+  status: AttendanceStatus;
+  reason: string | null;
+}
+
 export interface AttendanceRow {
   studentId: string;
   name: string;

@@ -1,34 +1,62 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">
-      {{ (mode() === 'close' ? 'attendance.approveTitle' : 'attendance.reopenTitle') | translate }}
-    </h3>
-    <p class="mt-2 text-sm opacity-80">
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="(mode() === 'close' ? 'attendance.approveTitle' : 'attendance.reopenTitle') | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  appendTo="body"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="signoff-form" [formRoot]="form" class="flex flex-col gap-3.5">
+    <p class="m-0 text-sm leading-relaxed text-muted-color">
       {{ (mode() === 'close' ? 'attendance.approveHint' : 'attendance.reopenHint') | translate }}
     </p>
-    <form [formRoot]="form" class="mt-4 flex flex-col gap-4">
-      @if (mode() === 'reopen') {
-        <fieldset class="fieldset">
-          <label class="label">{{ 'attendance.reopenReason' | translate }}</label>
-          <textarea
-            rows="3"
-            class="textarea w-full"
-            [formField]="form.reason"
-            [placeholder]="'attendance.reopenReasonPlaceholder' | translate"
-          ></textarea>
-        </fieldset>
-      }
-      <div class="modal-action">
-        <button type="button" class="btn btn-ghost" (click)="closed.emit()">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived class="btn btn-primary" [disabled]="saving()">
-          @if (saving()) {
-            <span class="loading loading-spinner loading-xs"></span>
-          }
-          {{ (mode() === 'close' ? 'attendance.approve' : 'attendance.reopen') | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+
+    @if (mode() === 'reopen') {
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{
+          'attendance.reopenReason' | translate
+        }}</span>
+        <!-- Signal forms and Optimus' `pTextarea` disagree over `NgControl`
+        (its `onInit` subscribes to a missing `valueChanges`), so the native
+        element borrows the InputText chrome instead. -->
+        <textarea
+          rows="3"
+          class="p-inputtext p-component w-full resize-y"
+          [formField]="form.reason"
+          [placeholder]="'attendance.reopenReasonPlaceholder' | translate"
+        ></textarea>
+      </label>
+    }
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="signoff-form"
+        [icon]="mode() === 'close' ? 'pi pi-check-circle' : 'pi pi-lock-open'"
+        [label]="(mode() === 'close' ? 'attendance.approve' : 'attendance.reopen') | translate"
+        [severity]="mode() === 'close' ? 'primary' : 'warn'"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

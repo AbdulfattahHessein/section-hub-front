@@ -1,24 +1,63 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'attendance.addGuest' | translate }}</h3>
-    <form [formRoot]="guestForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label class="label">{{ 'users.name' | translate }}</label>
-        <app-select
-          [formField]="guestForm.studentId"
-          [options]="studentOptions()"
-          [multiple]="false"
-          [placeholder]="'users.name' | translate"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'attendance.addGuest' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  appendTo="body"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <div class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'users.name' | translate }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="studentOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterBy]="'label'"
+        [filterPlaceholder]="'common.search' | translate"
+        [placeholder]="'users.name' | translate"
+        [ariaLabel]="'users.name' | translate"
+        [ngModel]="studentId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setStudent($event)"
+      />
+    </label>
+
+    <p class="m-0 text-xs leading-relaxed text-muted-color">
+      {{ 'attendance.guestHint' | translate }}
+    </p>
   </div>
-</app-modal>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-user-plus"
+        [label]="'attendance.addGuest' | translate"
+        [loading]="saving()"
+        [disabled]="saving() || !studentId()"
+        appDisableWhenArchived
+        (click)="submit()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
