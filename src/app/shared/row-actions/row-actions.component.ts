@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { AuthStore } from '../../core/auth/auth.store';
 import type { AppPermission } from '../../core/auth/permissions';
 
@@ -44,7 +45,7 @@ const VIEWPORT_MARGIN = 8;
 @Component({
   selector: 'app-row-actions',
 
-  imports: [TranslatePipe, Menu, MenuContent, MenuItem, MenuTrigger],
+  imports: [TranslatePipe, ButtonDirective, Menu, MenuContent, MenuItem, MenuTrigger],
   templateUrl: './row-actions.component.html',
 })
 export class RowActionsComponent {
