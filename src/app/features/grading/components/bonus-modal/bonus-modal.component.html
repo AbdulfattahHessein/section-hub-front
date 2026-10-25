@@ -1,40 +1,59 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'grading.addBonus' | translate }}</h3>
-    <p class="page-subtitle mb-4">{{ target().name }}</p>
-    <form [formRoot]="bonusForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="bonus-modal-grading-points" class="label">
-          {{ 'grading.points' | translate }}
-        </label>
-        <input
-          id="bonus-modal-grading-points"
-          type="number"
-          [formField]="bonusForm.points"
-          step="0.5"
-          dir="ltr"
-          class="input w-full text-left"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="bonus-modal-sections-reason" class="label">
-          {{ 'sections.reason' | translate }}
-        </label>
-        <input
-          id="bonus-modal-sections-reason"
-          type="text"
-          [formField]="bonusForm.reason"
-          class="input w-full"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'grading.addBonus' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '28rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="bonus-form" [formRoot]="bonusForm" class="flex flex-col gap-3.5">
+    <p class="m-0 text-xs text-muted-color">{{ target().name }}</p>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'grading.points' | translate }}</span>
+      <input
+        pInputText
+        type="number"
+        inputmode="decimal"
+        step="0.5"
+        dir="ltr"
+        class="text-start"
+        [formField]="bonusForm.points"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.reason' | translate }}</span>
+      <input pInputText type="text" autocomplete="off" [formField]="bonusForm.reason" />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="bonus-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

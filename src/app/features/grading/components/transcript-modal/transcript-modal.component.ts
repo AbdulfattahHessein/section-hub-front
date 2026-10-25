@@ -1,17 +1,30 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { TableModule } from '@openng/optimus-ui/table';
+import { Tag } from '@openng/optimus-ui/tag';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { Transcript } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 /** Student transcript viewer. Loads its own data and owns bonus revokes. */
 @Component({
   selector: 'app-transcript-modal',
 
-  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective, ModalComponent],
+  imports: [
+    TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    Skeleton,
+    TableModule,
+    Tag,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './transcript-modal.component.html',
 })
 export class TranscriptModalComponent implements OnInit {
@@ -52,5 +65,9 @@ export class TranscriptModalComponent implements OnInit {
         this.changed.emit();
       },
     });
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

@@ -1,11 +1,13 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
 import { GradebookRow } from '../../models/grading.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface BonusFormValue {
   points: number;
@@ -19,9 +21,11 @@ export interface BonusFormValue {
     FormField,
     FormRoot,
     TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    InputText,
     DynamicValidatorMessage,
     DisableWhenArchivedDirective,
-    ModalComponent,
   ],
   templateUrl: './bonus-modal.component.html',
 })
@@ -53,4 +57,8 @@ export class BonusModalComponent {
       },
     },
   );
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

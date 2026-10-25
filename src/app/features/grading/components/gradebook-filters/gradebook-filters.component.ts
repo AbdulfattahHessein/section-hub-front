@@ -1,12 +1,13 @@
 import { Component, computed, input, model } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Select } from '@openng/optimus-ui/select';
 import { OfferingOption, SectionOption } from '../../../../core/lookup/lookup.service';
-import { SelectComponent } from '../../../../shared/select/select.component';
 
 @Component({
   selector: 'app-gradebook-filters',
 
-  imports: [TranslatePipe, SelectComponent],
+  imports: [FormsModule, TranslatePipe, Select],
   templateUrl: './gradebook-filters.component.html',
 })
 export class GradebookFiltersComponent {

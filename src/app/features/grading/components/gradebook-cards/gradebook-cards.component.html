@@ -1,72 +1,97 @@
-@for (row of book().rows; track row.studentId) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
-      <div class="m-card-id">
-        <button
-          type="button"
-          (click)="openTranscript.emit(row)"
-          class="m-card-name text-start underline decoration-dotted underline-offset-2"
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of book().rows; track row.studentId) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
         >
-          {{ row.name }}
-        </button>
-        <span class="m-card-sub" dir="ltr">{{ row.universityCode ?? '' }}</span>
-      </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-primary">{{ row.cappedTotal }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      @for (item of book().items; track item.id) {
-        <div class="m-card-row">
-          <span class="m-card-label">{{ item.title }} ({{ item.maxScore }})</span>
-          <input
-            [attr.aria-label]="('grading.score' | translate) + ': ' + item.title + ' — ' + row.name"
-            type="number"
-            [value]="row.scores[item.id] ?? ''"
-            (change)="
-              cellSave.emit({
-                itemId: item.id,
-                max: item.maxScore,
-                row: row,
-                rawValue: $any($event.target).value,
-              })
-            "
-            [max]="item.maxScore"
-            min="0"
-            step="0.5"
-            dir="ltr"
-            [disabled]="!auth.has(P.gradesUpdate) || academic.isCurrentYearArchived()"
-            class="input w-full w-20 px-2 py-1 text-left"
-            [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
-          />
+          {{ row.name.charAt(0) }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <button
+            type="button"
+            class="truncate rounded px-0 text-start text-sm font-bold text-color underline decoration-dotted underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
+            (click)="openTranscript.emit(row)"
+          >
+            {{ row.name }}
+          </button>
+          <bdi dir="ltr" class="truncate text-xs tabular-nums text-muted-color">
+            {{ row.universityCode ?? '—' }}
+          </bdi>
         </div>
-      }
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'grading.bonus' | translate }}</span>
-        @if (row.bonusTotal > 0) {
-          <span class="badge badge-soft badge-success">+{{ row.bonusTotal }}</span>
-        } @else {
-          <span class="text-xs opacity-70">—</span>
+
+        <p-tag [value]="row.cappedTotal.toString()" severity="info" [rounded]="true" />
+      </div>
+
+      <div class="flex flex-col gap-1 text-xs">
+        @for (item of book().items; track item.id) {
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-muted-color">{{ item.title }} ({{ item.maxScore }})</span>
+            <input
+              pInputText
+              type="number"
+              [attr.aria-label]="
+                ('grading.score' | translate) + ': ' + item.title + ' — ' + row.name
+              "
+              [value]="row.scores[item.id] ?? ''"
+              [attr.max]="item.maxScore"
+              min="0"
+              step="0.5"
+              dir="ltr"
+              [disabled]="!auth.has(P.gradesUpdate) || academic.isCurrentYearArchived()"
+              class="w-16 shrink-0 text-center tabular-nums"
+              [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
+              (change)="
+                cellSave.emit({
+                  itemId: item.id,
+                  max: item.maxScore,
+                  row: row,
+                  rawValue: $any($event.target).value,
+                })
+              "
+            />
+          </div>
         }
-      </div>
-      <div class="m-card-row">
-        <span class="m-card-label"
-          >{{ 'grading.raw' | translate }} / {{ 'grading.capped' | translate }}</span
+
+        <div
+          class="flex items-center justify-between gap-2 border-t border-dashed border-surface pt-1.5"
         >
-        <span>{{ row.rawTotal }} / {{ row.cappedTotal }}</span>
+          <span class="text-muted-color">{{ 'grading.bonus' | translate }}</span>
+          @if (row.bonusTotal > 0) {
+            <p-tag [value]="'+' + row.bonusTotal" severity="success" [rounded]="true" />
+          } @else {
+            <span class="text-muted-color">—</span>
+          }
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-color">
+            {{ 'grading.raw' | translate }} / {{ 'grading.capped' | translate }}
+          </span>
+          <span class="font-semibold tabular-nums text-color">
+            {{ row.rawTotal }} / {{ row.cappedTotal }}
+          </span>
+        </div>
       </div>
-    </div>
-    <div class="m-card-actions">
-      <button
-        *appHasPermission="P.bonusCreate"
-        appDisableWhenArchived
-        type="button"
-        (click)="openBonus.emit(row)"
-        class="btn btn-ghost btn-sm"
-      >
-        {{ 'grading.addBonus' | translate }}
-      </button>
-    </div>
-  </article>
-}
+
+      <div class="mt-auto flex justify-end">
+        <button
+          *appHasPermission="P.bonusCreate"
+          appDisableWhenArchived
+          pButton
+          type="button"
+          [text]="true"
+          size="small"
+          severity="secondary"
+          icon="pi pi-plus-circle"
+          [label]="'grading.addBonus' | translate"
+          (click)="openBonus.emit(row)"
+        ></button>
+      </div>
+    </article>
+  }
+</div>

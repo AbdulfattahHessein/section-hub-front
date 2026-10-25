@@ -1,13 +1,18 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import {
   LookupService,
   OfferingOption,
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
-import { StatCardComponent } from '../../../../shared/stat-card/stat-card.component';
-import { ViewSwitchComponent } from '../../../../shared/view-switch/view-switch.component';
 import {
   BonusFormValue,
   BonusModalComponent,
@@ -22,13 +27,17 @@ import { TranscriptModalComponent } from '../../components/transcript-modal/tran
 import { Gradebook, GradebookRow } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
 
+type GradebookView = 'auto' | 'table' | 'cards';
+
 @Component({
   selector: 'app-gradebook',
 
   imports: [
+    FormsModule,
     TranslatePipe,
-    ViewSwitchComponent,
-    StatCardComponent,
+    SelectButton,
+    Skeleton,
+    Tooltip,
     GradebookFiltersComponent,
     GradebookTableComponent,
     GradebookCardsComponent,
@@ -42,7 +51,9 @@ export class GradebookComponent {
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   private readonly academic = inject(AcademicContextService);
-  readonly view = signal<'auto' | 'table' | 'cards'>('auto');
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  readonly view = signal<GradebookView>('auto');
 
   readonly offerings = signal<OfferingOption[]>([]);
   readonly sections = signal<SectionOption[]>([]);
@@ -58,6 +69,37 @@ export class GradebookComponent {
 
   readonly showTranscriptModal = signal(false);
   readonly transcriptTarget = signal<GradebookRow | null>(null);
+
+  /** Tailwind's `sm` breakpoint, so "auto" agrees with the cards' grid. */
+  private readonly isMobile = toSignal(
+    this.breakpoints.observe('(max-width: 639px)').pipe(map((state) => state.matches)),
+    { initialValue: false },
+  );
+
+  /** Forced mode, or table/cards by screen size in auto. */
+  readonly effectiveView = computed<'table' | 'cards'>(() => {
+    const mode = this.view();
+    return mode === 'auto' ? (this.isMobile() ? 'cards' : 'table') : mode;
+  });
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
+  protected readonly viewOptions = computed(() => {
+    this.langChanged();
+    return [
+      {
+        label: this.translate.instant('view.table'),
+        value: 'table' as GradebookView,
+        icon: 'pi pi-table',
+      },
+      {
+        label: this.translate.instant('view.cards'),
+        value: 'cards' as GradebookView,
+        icon: 'pi pi-th-large',
+      },
+    ];
+  });
 
   constructor() {
     // Offerings dropdown follows the global term; stale selection resets.
@@ -178,18 +220,16 @@ export class GradebookComponent {
     const oid = this.filterOfferingId();
     if (!target || !oid || this.bonusSaving()) return;
     this.bonusSaving.set(true);
-    this.api
-      .grantBonus(oid, target.studentId, Number(value.points), value.reason)
-      .subscribe({
-        next: () => {
-          this.bonusSaving.set(false);
-          this.showBonusModal.set(false);
-          this.load();
-        },
-        error: (err) => {
-          this.bonusSaving.set(false);
-        },
-      });
+    this.api.grantBonus(oid, target.studentId, Number(value.points), value.reason).subscribe({
+      next: () => {
+        this.bonusSaving.set(false);
+        this.showBonusModal.set(false);
+        this.load();
+      },
+      error: (err) => {
+        this.bonusSaving.set(false);
+      },
+    });
   }
 
   openTranscript(row: GradebookRow) {

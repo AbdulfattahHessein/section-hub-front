@@ -1,5 +1,8 @@
 import { Component, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Tag } from '@openng/optimus-ui/tag';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -11,7 +14,14 @@ import { GradeCellSave } from '../gradebook-table/gradebook-table.component';
 @Component({
   selector: 'app-gradebook-cards',
 
-  imports: [TranslatePipe, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [
+    TranslatePipe,
+    ButtonDirective,
+    InputText,
+    Tag,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './gradebook-cards.component.html',
 })
 export class GradebookCardsComponent {
