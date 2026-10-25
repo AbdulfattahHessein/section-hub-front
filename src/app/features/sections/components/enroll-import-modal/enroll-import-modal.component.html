@@ -1,36 +1,53 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box max-w-2xl">
-    <h3 class="text-lg font-bold">{{ 'sections.enrollImport.title' | translate }}</h3>
-    <p class="py-2 text-sm opacity-70">{{ 'sections.enrollImport.hint' | translate }}</p>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'sections.enrollImport.title' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '44rem' }"
+  [breakpoints]="{ '768px': '94vw' }"
+>
+  <div class="flex flex-col gap-3">
+    <p class="m-0 text-sm leading-relaxed text-muted-color">
+      {{ 'sections.enrollImport.hint' | translate }}
+    </p>
 
     <div class="flex flex-wrap items-center gap-2">
       <button
+        pButton
         type="button"
-        class="btn btn-outline btn-sm"
+        size="small"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-download"
+        [label]="'sections.enrollImport.downloadTemplate' | translate"
+        [loading]="downloadingTemplate()"
         [disabled]="downloadingTemplate()"
         (click)="downloadTemplate()"
-      >
-        @if (downloadingTemplate()) {
-          <span class="loading loading-spinner loading-xs"></span>
-        }
-        {{ 'sections.enrollImport.downloadTemplate' | translate }}
-      </button>
+      ></button>
+
       <input
         type="file"
         accept=".xlsx"
-        class="file-input file-input-bordered file-input-sm w-full max-w-xs"
+        class="block w-full max-w-xs cursor-pointer rounded-md border border-surface bg-(--p-content-background) p-1 text-xs text-muted-color file:me-2 file:cursor-pointer file:rounded file:border-0 file:bg-emphasis file:px-2 file:py-1 file:text-xs file:font-semibold file:text-color"
         [attr.aria-label]="'common.chooseFile' | translate"
         (change)="onFileSelected($event)"
       />
     </div>
 
-    @if (fileName()) {
-      <p class="mt-2 text-sm" dir="ltr">{{ fileName() }}</p>
+    @if (fileName(); as name) {
+      <p class="m-0 truncate text-xs text-muted-color" dir="ltr">{{ name }}</p>
     }
 
     @if (result(); as r) {
-      <div class="mt-4 alert alert-success">
-        <span>{{
+      <div
+        class="rounded-md border border-[color-mix(in_oklab,var(--tone-green)_35%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-green)_8%,var(--p-content-background))] px-3 py-2 text-xs leading-relaxed text-color"
+      >
+        {{
           'sections.enrollImport.summary'
             | translate
               : {
@@ -39,50 +56,62 @@
                   created: r.createdUsers,
                   skipped: r.skipped,
                 }
-        }}</span>
+        }}
       </div>
+
       @if (r.errors.length > 0) {
-        <div class="mt-3 max-h-64 overflow-auto rounded-box border border-base-200">
-          <table class="table table-sm">
-            <thead>
+        <div class="max-h-64 overflow-auto rounded-md border border-surface">
+          <p-table [value]="r.errors" dataKey="row" [stripedRows]="true" class="dt">
+            <ng-template pTemplate="header">
               <tr>
-                <th>{{ 'sections.enrollImport.row' | translate }}</th>
-                <th>{{ 'users.name' | translate }}</th>
-                <th>{{ 'users.universityCode' | translate }}</th>
-                <th>{{ 'sections.enrollImport.reason' | translate }}</th>
+                <th scope="col">{{ 'sections.enrollImport.row' | translate }}</th>
+                <th scope="col">{{ 'users.name' | translate }}</th>
+                <th scope="col">{{ 'users.universityCode' | translate }}</th>
+                <th scope="col">{{ 'sections.enrollImport.reason' | translate }}</th>
               </tr>
-            </thead>
-            <tbody>
-              @for (e of r.errors; track e.row) {
-                <tr>
-                  <td dir="ltr">{{ e.row }}</td>
-                  <td>{{ e.name }}</td>
-                  <td dir="ltr">{{ e.universityCode }}</td>
-                  <td>{{ e.reason }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-e>
+              <tr>
+                <td>
+                  <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{ e.row }}</bdi>
+                </td>
+                <td>{{ e.name }}</td>
+                <td>
+                  <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+                    {{ e.universityCode }}
+                  </bdi>
+                </td>
+                <td class="text-xs text-muted-color">{{ e.reason }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
         </div>
       }
     }
-
-    <div class="modal-action">
-      <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-        {{ 'common.close' | translate }}
-      </button>
-      <button
-        type="button"
-        appDisableWhenArchived
-        [disabled]="!fileName() || uploading()"
-        (click)="upload()"
-        class="btn btn-primary"
-      >
-        @if (uploading()) {
-          <span class="loading loading-spinner loading-xs"></span>
-        }
-        {{ 'sections.enrollImport.upload' | translate }}
-      </button>
-    </div>
   </div>
-</app-modal>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.close' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-upload"
+        [label]="'sections.enrollImport.upload' | translate"
+        [loading]="uploading()"
+        [disabled]="!fileName() || uploading()"
+        appDisableWhenArchived
+        (click)="upload()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

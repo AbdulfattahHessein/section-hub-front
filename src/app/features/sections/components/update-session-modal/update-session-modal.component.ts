@@ -1,14 +1,18 @@
-import { Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angular/forms/signals';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
-import { Session } from '../../models/section.models';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { Session } from '../../models/section.models';
 
 export interface UpdateSessionFormValue {
   venueId: string;
@@ -19,21 +23,41 @@ export interface UpdateSessionFormValue {
   changeReason: string;
 }
 
+/** Completed is system-set only, so manual choices exclude it. */
+const STATUS_KEYS = [
+  { value: SessionStatus.Scheduled, key: 'sections.scheduled' },
+  { value: SessionStatus.Rescheduled, key: 'sections.rescheduled' },
+  { value: SessionStatus.Cancelled, key: 'sections.cancelled' },
+  { value: SessionStatus.Makeup, key: 'sections.makeup' },
+];
+
+/**
+ * Reschedule / move a session: venue, date, time and status. A reason is
+ * required for any status except Scheduled (the backend enforces the same).
+ */
 @Component({
   selector: 'app-update-session-modal',
 
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
+    DynamicValidatorMessage,
   ],
   templateUrl: './update-session-modal.component.html',
 })
 export class UpdateSessionModalComponent implements OnInit {
+  private readonly translate = inject(TranslateService);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly target = input.required<Session>();
   readonly venues = input.required<VenueOption[]>();
   readonly saving = input<boolean>(false);
@@ -41,15 +65,12 @@ export class UpdateSessionModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<UpdateSessionFormValue>();
 
-  // Completed is system-set only; manual choices exclude it.
-  readonly statusOptions = [
-    { value: SessionStatus.Scheduled, label: 'Scheduled', labelKey: 'sections.scheduled' },
-    { value: SessionStatus.Rescheduled, label: 'Rescheduled', labelKey: 'sections.rescheduled' },
-    { value: SessionStatus.Cancelled, label: 'Cancelled', labelKey: 'sections.cancelled' },
-    { value: SessionStatus.Makeup, label: 'Makeup session', labelKey: 'sections.makeup' },
-  ];
+  protected readonly statusOptions = computed(() => {
+    this.langChanged();
+    return STATUS_KEYS.map((s) => ({ value: s.value, label: this.translate.instant(s.key) }));
+  });
 
-  readonly venueOptions = computed(() =>
+  protected readonly venueOptions = computed(() =>
     this.venues().map((v) => ({ value: v.id, label: v.name })),
   );
 
@@ -69,6 +90,10 @@ export class UpdateSessionModalComponent implements OnInit {
     changeReason: '',
   });
 
+  /** Optimus' selects are bound to plain values, not to form fields. */
+  protected readonly venueId = computed(() => this.model().venueId);
+  protected readonly status = computed(() => this.model().status);
+
   readonly updateForm = form(
     this.model,
     (p) => {
@@ -78,7 +103,6 @@ export class UpdateSessionModalComponent implements OnInit {
       required(p.endTime);
       timeRange(p.startTime, p.endTime);
       maxLength(p.changeReason, 500);
-      // Backend requires a reason for any status except Scheduled.
       applyWhen(
         p.changeReason,
         ({ valueOf }) => valueOf(p.status) !== SessionStatus.Scheduled,
@@ -115,5 +139,18 @@ export class UpdateSessionModalComponent implements OnInit {
       status: target.status === SessionStatus.Scheduled ? SessionStatus.Rescheduled : target.status,
       changeReason: target.changeReason ?? '',
     });
+  }
+
+  protected setVenue(value: string | null) {
+    this.model.update((m) => ({ ...m, venueId: value }));
+  }
+
+  protected setStatus(value: SessionStatus | null) {
+    if (value === null) return;
+    this.model.update((m) => ({ ...m, status: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

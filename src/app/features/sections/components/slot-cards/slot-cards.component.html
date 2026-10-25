@@ -1,39 +1,54 @@
-@for (row of slots(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{
-        (row.dayOfWeek | weekday | translate).charAt(0)
-      }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.dayOfWeek | weekday | translate }}</span>
-        <span class="m-card-sub" dir="ltr"
-          >{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</span
-        >
-      </div>
-      <div class="m-card-side">
-        <span class="badge badge-soft badge-neutral">{{ row.venueName }}</span>
-      </div>
-    </div>
-    <div class="m-card-actions" *appHasPermission="P.slotsUpdate">
-      <button type="button" appDisableWhenArchived (click)="edit.emit(row)" class="btn btn-ghost btn-sm">
-        {{ 'common.edit' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.slotsDelete"
-        appDisableWhenArchived
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
+<div class="grid gap-2 sm:grid-cols-2">
+  @for (row of slots(); track row.id) {
+    <article
+      class="flex items-center gap-3 rounded-border border border-surface bg-(--p-content-background) p-3"
+    >
+      <span
+        class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+        aria-hidden="true"
       >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+        {{ (row.dayOfWeek | weekday | translate).charAt(0) }}
+      </span>
+
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="truncate text-sm font-bold text-color">
+          {{ row.dayOfWeek | weekday | translate }}
+        </span>
+        <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+          {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+        </bdi>
+        <span class="truncate text-xs text-muted-color">{{ row.venueName }}</span>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          *appHasPermission="P.slotsUpdate"
+          pButton
+          type="button"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          icon="pi pi-pencil"
+          [attr.aria-label]="'common.edit' | translate"
+          [attr.title]="'common.edit' | translate"
+          appDisableWhenArchived
+          (click)="edit.emit(row)"
+        ></button>
+
+        <button
+          *appHasPermission="P.slotsDelete"
+          pButton
+          type="button"
+          [text]="true"
+          [rounded]="true"
+          severity="danger"
+          icon="pi pi-trash"
+          [attr.aria-label]="'common.delete' | translate"
+          [attr.title]="'common.delete' | translate"
+          appDisableWhenArchived
+          (click)="delete.emit(row)"
+        ></button>
+      </div>
+    </article>
+  }
+</div>

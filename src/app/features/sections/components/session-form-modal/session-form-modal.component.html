@@ -1,75 +1,105 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'sections.newSession' | translate }}</h3>
-    <form [formRoot]="sessionForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="session-form-modal-sections-week" class="label">
-          {{ 'sections.week' | translate }}
-        </label>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'sections.newSession' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="session-form" [formRoot]="sessionForm" class="flex flex-col gap-3.5">
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.week' | translate }}</span>
         <input
-          id="session-form-modal-sections-week"
+          pInputText
           type="number"
-          [formField]="sessionForm.weekNumber"
+          inputmode="numeric"
           dir="ltr"
-          class="input w-full text-left"
+          class="text-start"
+          [formField]="sessionForm.weekNumber"
         />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="session-form-modal-academic-startDate" class="label">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
           {{ 'academic.startDate' | translate }}
-        </label>
+        </span>
+        <input pInputText type="date" dir="ltr" class="text-start" [formField]="sessionForm.date" />
+      </label>
+    </div>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">
+        {{ 'venues.title' | translate }} ({{ 'sections.optional' | translate }})
+      </span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [showClear]="true"
+        [options]="venueOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterBy]="'label'"
+        [placeholder]="'venues.title' | translate"
+        [ariaLabel]="'venues.title' | translate"
+        [ngModel]="venueId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setVenue($event)"
+      />
+    </label>
+
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.from' | translate }}</span>
         <input
-          id="session-form-modal-academic-startDate"
-          type="date"
-          [formField]="sessionForm.date"
-          class="input w-full"
+          pInputText
+          type="time"
+          dir="ltr"
+          class="text-start"
+          [formField]="sessionForm.startTime"
         />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label"
-          >{{ 'venues.title' | translate }} ({{ 'sections.optional' | translate }})</label
-        >
-        <app-select
-          [formField]="sessionForm.venueId"
-          [options]="venueOptions()"
-          [multiple]="false"
-          [placeholder]="'venues.title' | translate"
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.to' | translate }}</span>
+        <input
+          pInputText
+          type="time"
+          dir="ltr"
+          class="text-start"
+          [formField]="sessionForm.endTime"
         />
-      </fieldset>
-      <div class="grid grid-cols-2 gap-3">
-        <fieldset class="fieldset">
-          <label for="session-form-modal-sections-from" class="label">
-            {{ 'sections.from' | translate }}
-          </label>
-          <input
-            id="session-form-modal-sections-from"
-            type="time"
-            [formField]="sessionForm.startTime"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label for="session-form-modal-sections-to" class="label">
-            {{ 'sections.to' | translate }}
-          </label>
-          <input
-            id="session-form-modal-sections-to"
-            type="time"
-            [formField]="sessionForm.endTime"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-      </div>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+      </label>
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="session-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

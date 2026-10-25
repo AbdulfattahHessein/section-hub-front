@@ -1,82 +1,111 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'sections.reschedule' | translate }}</h3>
-    <form [formRoot]="updateForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label class="label">{{ 'venues.title' | translate }}</label>
-        <app-select
-          [formField]="updateForm.venueId"
-          [options]="venueOptions()"
-          [multiple]="false"
-          [placeholder]="'venues.title' | translate"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="update-session-modal-academic-startDate" class="label">
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'sections.reschedule' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <form id="update-session-form" [formRoot]="updateForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'venues.title' | translate }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="venueOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterBy]="'label'"
+        [placeholder]="'venues.title' | translate"
+        [ariaLabel]="'venues.title' | translate"
+        [ngModel]="venueId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setVenue($event)"
+      />
+    </label>
+
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
           {{ 'academic.startDate' | translate }}
-        </label>
-        <input
-          id="update-session-modal-academic-startDate"
-          type="date"
-          [formField]="updateForm.date"
-          class="input w-full"
-        />
-      </fieldset>
-      <div class="grid grid-cols-2 gap-3">
-        <fieldset class="fieldset">
-          <label for="update-session-modal-sections-from" class="label">
-            {{ 'sections.from' | translate }}
-          </label>
-          <input
-            id="update-session-modal-sections-from"
-            type="time"
-            [formField]="updateForm.startTime"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label for="update-session-modal-sections-to" class="label">
-            {{ 'sections.to' | translate }}
-          </label>
-          <input
-            id="update-session-modal-sections-to"
-            type="time"
-            [formField]="updateForm.endTime"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-      </div>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'academic.status' | translate }}</label>
-        <app-select
-          [formField]="updateForm.status"
-          [options]="statusOptions"
-          [multiple]="false"
-          [searchable]="false"
+        </span>
+        <input pInputText type="date" dir="ltr" class="text-start" [formField]="updateForm.date" />
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'academic.status' | translate }}</span>
+        <p-select
+          class="w-full"
+          appendTo="body"
+          [options]="statusOptions()"
+          optionLabel="label"
+          optionValue="value"
           [placeholder]="'academic.status' | translate"
+          [ariaLabel]="'academic.status' | translate"
+          [ngModel]="status()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setStatus($event)"
         />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="update-session-modal-sections-reason" class="label">
-          {{ 'sections.reason' | translate }}
-        </label>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.from' | translate }}</span>
         <input
-          id="update-session-modal-sections-reason"
-          type="text"
-          [formField]="updateForm.changeReason"
-          class="input w-full"
+          pInputText
+          type="time"
+          dir="ltr"
+          class="text-start"
+          [formField]="updateForm.startTime"
         />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.to' | translate }}</span>
+        <input
+          pInputText
+          type="time"
+          dir="ltr"
+          class="text-start"
+          [formField]="updateForm.endTime"
+        />
+      </label>
+    </div>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.reason' | translate }}</span>
+      <input pInputText type="text" autocomplete="off" [formField]="updateForm.changeReason" />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="update-session-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

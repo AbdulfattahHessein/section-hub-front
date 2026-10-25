@@ -1,277 +1,546 @@
-<div class="mb-4">
-  <a routerLink="/sections" class="btn btn-ghost btn-sm">‹ {{ 'sections.title' | translate }}</a>
-</div>
-
 @if (loading() && !section()) {
-  <p class="flex items-center justify-center gap-2 py-10 text-sm opacity-70">
-    <span class="loading loading-spinner loading-sm"></span
-    ><span>{{ 'common.loading' | translate }}</span>
-  </p>
+  <section
+    class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+  >
+    <h1 class="sr-only">{{ 'sections.detailsTitle' | translate }}</h1>
+    <div
+      class="flex flex-col gap-3"
+      [attr.aria-busy]="true"
+      [attr.aria-label]="'sections.loadingSection' | translate"
+    >
+      <p-skeleton height="4.5rem" borderRadius="0.5rem" />
+      <p-skeleton height="2.25rem" width="20rem" borderRadius="0.375rem" />
+      <p-skeleton height="2.5rem" borderRadius="0.375rem" />
+      <p-skeleton height="14rem" borderRadius="0.5rem" />
+    </div>
+  </section>
 }
 
 @if (section(); as s) {
-  <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4">
-    <div class="page-head">
-      <div>
-        <h1 class="page-title">{{ s.courseCode }} — {{ s.sectionNumber }}</h1>
-        <p class="page-subtitle">
-          {{ 'sections.capacity' | translate }}: {{ s.maxCapacity }} •
-          {{ 'sections.staff' | translate }}:
-          @for (m of s.staff; track m.tA_UserId) {
-            {{ m.tA_Name }}
-            @if (m.isPrimary) {
-              ({{ 'sections.primary' | translate }})
-            }
-            @if (!$last) {
-              ،
-            }
+  <section
+    class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+  >
+    <h1 class="sr-only">{{ 'sections.detailsTitle' | translate }}</h1>
+
+    <header class="flex flex-wrap items-start gap-2">
+      <a
+        pButton
+        type="button"
+        [text]="true"
+        [rounded]="true"
+        severity="secondary"
+        icon="pi pi-arrow-right"
+        [routerLink]="['/sections']"
+        [attr.aria-label]="'sections.backToSections' | translate"
+        [attr.title]="'sections.backToSections' | translate"
+      ></a>
+
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <h2
+          class="m-0 flex flex-wrap items-center gap-2 text-xl leading-tight font-bold text-color"
+        >
+          <bdi dir="ltr">{{ s.courseCode }}</bdi>
+          <span class="text-muted-color" aria-hidden="true">—</span>
+          <span>{{ s.sectionNumber }}</span>
+        </h2>
+
+        <p class="m-0 text-xs text-muted-color">{{ s.courseTitle }}</p>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-color">
+          <span class="inline-flex items-center gap-1">
+            <i class="pi pi-calendar" aria-hidden="true"></i>
+            <bdi>{{ s.academicYearName }} — {{ s.termType | termType | translate }}</bdi>
+          </span>
+
+          <span class="inline-flex items-center gap-1">
+            <i class="pi pi-users" aria-hidden="true"></i>
+            <span>{{ 'sections.capacity' | translate }}:</span>
+            <bdi dir="ltr" class="font-semibold text-color"
+              >{{ s.enrolled }} / {{ s.maxCapacity }}</bdi
+            >
+          </span>
+
+          @if (s.maxCapacity > 0) {
+            <p-tag
+              [value]="
+                (s.enrolled >= s.maxCapacity ? 'sections.fullness.full' : 'sections.fullness.open')
+                  | translate
+              "
+              [severity]="s.enrolled >= s.maxCapacity ? 'danger' : 'success'"
+              [rounded]="true"
+            />
           }
-        </p>
+        </div>
+
+        @if (s.staff.length > 0) {
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-xs text-muted-color">{{ 'sections.staff' | translate }}:</span>
+            @for (m of s.staff; track m.tA_UserId) {
+              <p-tag
+                [value]="m.tA_Name"
+                [severity]="m.isPrimary ? 'success' : 'secondary'"
+                [rounded]="true"
+              />
+            }
+          </div>
+        }
       </div>
-    </div>
-  </section>
+    </header>
 
-  <div ngTabs>
-    <div
-      ngTabList
-      [selectedTab]="tab()"
-      (selectedTabChange)="tab.set($event ?? 'slots')"
-      class="tabs tabs-box border border-base-200 shadow-sm mb-4 max-w-full overflow-x-auto p-1.5 w-fit"
-    >
-      <button
-        type="button"
-        ngTab
-        value="slots"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'slots'"
-      >
-        {{ 'sections.slots' | translate }}
-      </button>
-      <button
-        type="button"
-        ngTab
-        value="roster"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'roster'"
-      >
-        {{ 'sections.roster' | translate }}
-        <span class="badge badge-sm">{{ roster().length }}</span>
-      </button>
-      <button
-        type="button"
-        ngTab
-        value="sessions"
-        class="tab gap-1.5 px-4 font-bold whitespace-nowrap"
-        [class.tab-active]="tab() === 'sessions'"
-      >
-        {{ 'sections.sessions' | translate }}
-      </button>
-    </div>
+    <div ngTabs class="flex flex-col gap-3">
+      @let tabButton =
+        'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-muted-color transition-colors hover:text-color focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color) aria-selected:bg-(--p-content-background) aria-selected:text-primary aria-selected:shadow-sm';
+      @let countChip =
+        'rounded-full bg-emphasis px-1.5 py-px text-[0.6875rem] font-bold tabular-nums text-muted-color';
 
-    <div ngTabPanel value="slots">
-      <ng-template ngTabContent>
-        <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
-          <div class="page-head">
-            <h2 class="page-title text-base">{{ 'sections.slots' | translate }}</h2>
-            <div class="flex items-center gap-2">
-              <app-view-switch [(mode)]="view" />
+      <div
+        ngTabList
+        [selectedTab]="tab()"
+        (selectedTabChange)="tab.set($event ?? 'slots')"
+        [attr.aria-label]="'sections.detailsTitle' | translate"
+        class="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-surface bg-emphasis p-0.5"
+      >
+        <button type="button" ngTab value="slots" [class]="tabButton">
+          <i class="pi pi-clock" aria-hidden="true"></i>
+          {{ 'sections.slots' | translate }}
+          <span [class]="countChip">{{ slots().length }}</span>
+        </button>
+
+        <button type="button" ngTab value="roster" [class]="tabButton">
+          <i class="pi pi-users" aria-hidden="true"></i>
+          {{ 'sections.roster' | translate }}
+          <span [class]="countChip">{{ roster().length }}</span>
+        </button>
+
+        <button type="button" ngTab value="sessions" [class]="tabButton">
+          <i class="pi pi-calendar" aria-hidden="true"></i>
+          {{ 'sections.sessions' | translate }}
+          <span [class]="countChip">{{ sessions().length }}</span>
+        </button>
+      </div>
+
+      <!-- Weekly slots -->
+      <div ngTabPanel value="slots">
+        <ng-template ngTabContent>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <p-selectbutton
+                class="view-switch"
+                [options]="viewOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [allowEmpty]="false"
+                [ariaLabel]="'view.mode' | translate"
+                [ngModel]="view()"
+                (ngModelChange)="viewOverride.set($event)"
+              >
+                <ng-template #item let-item>
+                  <i
+                    [class]="item.icon"
+                    [pTooltip]="item.label"
+                    tooltipPosition="bottom"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="sr-only">{{ item.label }}</span>
+                </ng-template>
+              </p-selectbutton>
+
               <button
+                pButton
+                type="button"
+                icon="pi pi-plus"
+                [label]="'sections.newSlot' | translate"
                 *appHasPermission="P.slotsCreate"
                 appDisableWhenArchived
-                type="button"
                 (click)="openSlotCreate()"
-                class="btn btn-primary btn-sm"
-              >
-                {{ 'sections.newSlot' | translate }}
-              </button>
+              ></button>
             </div>
-          </div>
-          @if (slots().length === 0) {
-            <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
-          } @else {
-            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
+
+            @if (slots().length === 0) {
+              <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                <span
+                  class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                  aria-hidden="true"
+                >
+                  <i class="pi pi-clock"></i>
+                </span>
+                <h3 class="m-0 text-sm font-semibold text-color">
+                  {{ 'sections.slotsEmptyTitle' | translate }}
+                </h3>
+                <p class="m-0 text-xs text-muted-color">
+                  {{ 'sections.slotsEmptyHint' | translate }}
+                </p>
+              </div>
+            } @else if (view() === 'table') {
               <app-slot-table
                 [slots]="slots()"
                 (edit)="openSlotEdit($event)"
-                (delete)="deleteSlot($event)"
+                (delete)="askDeleteSlot($event)"
               />
-            </div>
-            <app-slot-cards
-              class="m-cards sm:hidden"
-              [slots]="slots()"
-              (edit)="openSlotEdit($event)"
-              (delete)="deleteSlot($event)"
-            />
-          }
-        </section>
-      </ng-template>
-    </div>
-
-    <div ngTabPanel value="roster">
-      <ng-template ngTabContent>
-        <section class="card bg-base-100 p-4 shadow-sm sm:p-6 mb-4" [attr.data-view]="view()">
-          <div class="page-head">
-            <h2 class="page-title text-base">
-              {{ 'sections.roster' | translate }} ({{ roster().length }})
-            </h2>
-            <div class="flex items-center gap-2">
-              <app-view-switch [(mode)]="view" />
-              <button
-                *appHasPermission="P.enrollmentsCreate"
-                appDisableWhenArchived
-                type="button"
-                (click)="openEnrollImport()"
-                class="btn btn-outline btn-sm"
-              >
-                {{ 'sections.enrollImport.title' | translate }}
-              </button>
-              <button
-                *appHasPermission="P.enrollmentsCreate"
-                appDisableWhenArchived
-                type="button"
-                (click)="openEnroll()"
-                class="btn btn-primary btn-sm"
-              >
-                {{ 'sections.enroll' | translate }}
-              </button>
-            </div>
+            } @else {
+              <app-slot-cards
+                [slots]="slots()"
+                (edit)="openSlotEdit($event)"
+                (delete)="askDeleteSlot($event)"
+              />
+            }
           </div>
-          @if (roster().length === 0) {
-            <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
-          } @else {
-            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-              <app-roster-table [roster]="roster()" (unenroll)="unenroll($event)" />
-            </div>
-            <app-roster-cards
-              class="m-cards sm:hidden"
-              [roster]="roster()"
-              (unenroll)="unenroll($event)"
-            />
-          }
-        </section>
-      </ng-template>
-    </div>
+        </ng-template>
+      </div>
 
-    <div ngTabPanel value="sessions">
-      <ng-template ngTabContent>
-        <section class="card bg-base-100 p-4 shadow-sm sm:p-6" [attr.data-view]="view()">
-          <div class="page-head">
-            <h2 class="page-title text-base">{{ 'sections.sessions' | translate }}</h2>
-            <div class="flex items-center gap-2">
-              <app-view-switch [(mode)]="view" />
-              <div class="flex gap-2" *appHasPermission="P.sessionsCreate">
+      <!-- Roster -->
+      <div ngTabPanel value="roster">
+        <ng-template ngTabContent>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <p-selectbutton
+                class="view-switch"
+                [options]="viewOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [allowEmpty]="false"
+                [ariaLabel]="'view.mode' | translate"
+                [ngModel]="view()"
+                (ngModelChange)="viewOverride.set($event)"
+              >
+                <ng-template #item let-item>
+                  <i
+                    [class]="item.icon"
+                    [pTooltip]="item.label"
+                    tooltipPosition="bottom"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="sr-only">{{ item.label }}</span>
+                </ng-template>
+              </p-selectbutton>
+
+              <div
+                class="flex flex-wrap items-center gap-1.5"
+                *appHasPermission="P.enrollmentsCreate"
+              >
                 <button
+                  pButton
                   type="button"
+                  icon="pi pi-upload"
+                  severity="secondary"
+                  [outlined]="true"
+                  [label]="'sections.enrollImport.title' | translate"
                   appDisableWhenArchived
-                  (click)="openSessionCreate()"
-                  class="btn btn-ghost btn-sm"
-                >
-                  {{ 'sections.newSession' | translate }}
-                </button>
+                  (click)="openEnrollImport()"
+                ></button>
+
                 <button
+                  pButton
                   type="button"
+                  icon="pi pi-user-plus"
+                  [label]="'sections.enroll' | translate"
                   appDisableWhenArchived
-                  (click)="openMakeup()"
-                  class="btn btn-primary btn-sm"
-                >
-                  {{ 'sections.makeup' | translate }}
-                </button>
+                  (click)="openEnroll()"
+                ></button>
               </div>
             </div>
+
+            @if (roster().length === 0) {
+              <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                <span
+                  class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                  aria-hidden="true"
+                >
+                  <i class="pi pi-users"></i>
+                </span>
+                <h3 class="m-0 text-sm font-semibold text-color">
+                  {{ 'sections.rosterEmptyTitle' | translate }}
+                </h3>
+                <p class="m-0 text-xs text-muted-color">
+                  {{ 'sections.rosterEmptyHint' | translate }}
+                </p>
+              </div>
+            } @else {
+              @if (view() === 'table') {
+                <app-roster-table [roster]="pagedRoster()" (unenroll)="askUnenroll($event)" />
+              } @else {
+                <app-roster-cards [roster]="pagedRoster()" (unenroll)="askUnenroll($event)" />
+              }
+
+              <p-paginator
+                class="dt-paginator"
+                [first]="(rosterPageSafe() - 1) * rosterPageSize()"
+                [rows]="rosterPageSize()"
+                [totalRecords]="roster().length"
+                [rowsPerPageOptions]="[10, 20, 50]"
+                [showCurrentPageReport]="true"
+                [currentPageReportTemplate]="'sections.pageReport' | translate"
+                [dropdownAppendTo]="'body'"
+                (onPageChange)="onRosterPage($event)"
+              />
+            }
           </div>
-          @if (sessionStatsLoading()) {
-            <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
-                <div class="skeleton h-19 rounded-box"></div>
+        </ng-template>
+      </div>
+
+      <!-- Actual sessions -->
+      <div ngTabPanel value="sessions">
+        <ng-template ngTabContent>
+          <div class="flex flex-col gap-3">
+            <div
+              class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+              [attr.aria-busy]="sessionStatsLoading()"
+            >
+              @if (sessionStatsLoading() && !sessionStats()) {
+                @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+                  <p-skeleton height="3.25rem" borderRadius="0.375rem" />
+                }
+              } @else {
+                @let ss = sessionStats();
+                @let tile =
+                  'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
+                @let tileButton =
+                  tile +
+                  ' cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_5%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone) aria-pressed:border-(--tone) aria-pressed:bg-[color-mix(in_oklab,var(--tone)_10%,var(--p-content-background))]';
+                @let icon =
+                  'hidden size-6 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-[0.6875rem] text-(--tone) sm:grid';
+                @let body = 'flex min-w-0 flex-col gap-px';
+                @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
+                @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
+                @let noteBox = 'ms-auto hidden shrink-0 items-center xl:flex';
+                @let noteLabel = 'text-xs leading-[1.3] text-muted-color';
+
+                <div [class]="tile" style="--tone: var(--p-primary-color)">
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.stats.total' | translate }}</span>
+                    <span [class]="value">{{ ss?.total ?? 0 }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{ 'sections.stats.sessions' | translate }}</span>
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--tone-blue)"
+                  [attr.aria-pressed]="filterStatus() === SessionStatus.Scheduled"
+                  (click)="toggleStatusFilter(SessionStatus.Scheduled)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-clock"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.scheduled' | translate }}</span>
+                    <span [class]="value">{{ ss?.scheduledCount ?? 0 }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share'
+                        | translate: { percent: share(ss?.scheduledCount ?? 0) }
+                    }}</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--tone-amber)"
+                  [attr.aria-pressed]="filterStatus() === SessionStatus.Rescheduled"
+                  (click)="toggleStatusFilter(SessionStatus.Rescheduled)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar-plus"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.rescheduled' | translate }}</span>
+                    <span [class]="value">{{ ss?.rescheduledCount ?? 0 }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share'
+                        | translate: { percent: share(ss?.rescheduledCount ?? 0) }
+                    }}</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--color-error)"
+                  [attr.aria-pressed]="filterStatus() === SessionStatus.Cancelled"
+                  (click)="toggleStatusFilter(SessionStatus.Cancelled)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-times-circle"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.cancelled' | translate }}</span>
+                    <span [class]="value">{{ ss?.cancelledCount ?? 0 }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share'
+                        | translate: { percent: share(ss?.cancelledCount ?? 0) }
+                    }}</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--tone-purple)"
+                  [attr.aria-pressed]="filterStatus() === SessionStatus.Makeup"
+                  (click)="toggleStatusFilter(SessionStatus.Makeup)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-replay"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.makeup' | translate }}</span>
+                    <span [class]="value">{{ ss?.makeupCount ?? 0 }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share' | translate: { percent: share(ss?.makeupCount ?? 0) }
+                    }}</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--tone-green)"
+                  [attr.aria-pressed]="filterStatus() === SessionStatus.Completed"
+                  (click)="toggleStatusFilter(SessionStatus.Completed)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-check-circle"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.completed' | translate }}</span>
+                    <span [class]="value">{{ ss?.completedCount ?? 0 }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share'
+                        | translate: { percent: share(ss?.completedCount ?? 0) }
+                    }}</span>
+                  </span>
+                </button>
               }
             </div>
-          } @else if (sessionStats()) {
-            @let ss = sessionStats()!;
-            <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <app-stat-card
-                [labelKey]="'sections.stats.total'"
-                [value]="ss.total"
-                tone="primary"
-                [hintKey]="'sections.stats.sessions'"
-              />
-              <app-stat-card
-                [labelKey]="'sections.scheduled'"
-                [value]="ss.scheduledCount"
-                tone="secondary"
-                [hintKey]="'sections.stats.share'"
-                [hintParams]="{ percent: share(ss.scheduledCount) }"
-                [interactive]="true"
-                [active]="filterStatus() === SessionStatus.Scheduled"
-                (select)="toggleStatusFilter(SessionStatus.Scheduled)"
-              />
-              <app-stat-card
-                [labelKey]="'sections.rescheduled'"
-                [value]="ss.rescheduledCount"
-                tone="warning"
-                [hintKey]="'sections.stats.share'"
-                [hintParams]="{ percent: share(ss.rescheduledCount) }"
-                [interactive]="true"
-                [active]="filterStatus() === SessionStatus.Rescheduled"
-                (select)="toggleStatusFilter(SessionStatus.Rescheduled)"
-              />
-              <app-stat-card
-                [labelKey]="'sections.cancelled'"
-                [value]="ss.cancelledCount"
-                tone="error"
-                [hintKey]="'sections.stats.share'"
-                [hintParams]="{ percent: share(ss.cancelledCount) }"
-                [interactive]="true"
-                [active]="filterStatus() === SessionStatus.Cancelled"
-                (select)="toggleStatusFilter(SessionStatus.Cancelled)"
-              />
-              <app-stat-card
-                [labelKey]="'sections.makeup'"
-                [value]="ss.makeupCount"
-                tone="accent"
-                [hintKey]="'sections.stats.share'"
-                [hintParams]="{ percent: share(ss.makeupCount) }"
-                [interactive]="true"
-                [active]="filterStatus() === SessionStatus.Makeup"
-                (select)="toggleStatusFilter(SessionStatus.Makeup)"
-              />
-              <app-stat-card
-                [labelKey]="'sections.completed'"
-                [value]="ss.completedCount"
-                tone="success"
-                [hintKey]="'sections.stats.share'"
-                [hintParams]="{ percent: share(ss.completedCount) }"
-                [interactive]="true"
-                [active]="filterStatus() === SessionStatus.Completed"
-                (select)="toggleStatusFilter(SessionStatus.Completed)"
-              />
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <p-selectbutton
+                class="view-switch"
+                [options]="viewOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [allowEmpty]="false"
+                [ariaLabel]="'view.mode' | translate"
+                [ngModel]="view()"
+                (ngModelChange)="viewOverride.set($event)"
+              >
+                <ng-template #item let-item>
+                  <i
+                    [class]="item.icon"
+                    [pTooltip]="item.label"
+                    tooltipPosition="bottom"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="sr-only">{{ item.label }}</span>
+                </ng-template>
+              </p-selectbutton>
+
+              <div class="flex flex-wrap items-center gap-1.5" *appHasPermission="P.sessionsCreate">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-plus"
+                  severity="secondary"
+                  [outlined]="true"
+                  [label]="'sections.newSession' | translate"
+                  appDisableWhenArchived
+                  (click)="openSessionCreate()"
+                ></button>
+
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-replay"
+                  [label]="'sections.makeup' | translate"
+                  appDisableWhenArchived
+                  (click)="openMakeup()"
+                ></button>
+              </div>
             </div>
-          }
-          @if (sessions().length === 0) {
-            <p class="text-xs opacity-70">{{ 'common.empty' | translate }}</p>
-          } @else {
-            <div class="d-table overflow-x-auto rounded-box border border-base-200 hidden sm:block">
-              <app-session-table
-                [sessions]="sessions()"
-                (reschedule)="openUpdate($event)"
-                (substitute)="openSubstitute($event)"
-                (makeup)="openMakeup($event)"
-                (delete)="deleteSession($event)"
+
+            @if (sessions().length === 0) {
+              <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                <span
+                  class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+                  aria-hidden="true"
+                >
+                  <i
+                    class="pi"
+                    [class.pi-filter]="filterStatus() !== null"
+                    [class.pi-calendar]="filterStatus() === null"
+                  ></i>
+                </span>
+
+                @if (filterStatus() !== null) {
+                  <h3 class="m-0 text-sm font-semibold text-color">
+                    {{ 'sections.sessionsFilterEmptyTitle' | translate }}
+                  </h3>
+                  <p class="m-0 text-xs text-muted-color">
+                    {{ 'sections.sessionsFilterEmptyHint' | translate }}
+                  </p>
+                  <button
+                    pButton
+                    type="button"
+                    [outlined]="true"
+                    severity="secondary"
+                    icon="pi pi-filter-slash"
+                    [label]="'sections.clearFilters' | translate"
+                    (click)="filterStatus.set(null)"
+                  ></button>
+                } @else {
+                  <h3 class="m-0 text-sm font-semibold text-color">
+                    {{ 'sections.sessionsEmptyTitle' | translate }}
+                  </h3>
+                  <p class="m-0 text-xs text-muted-color">
+                    {{ 'sections.sessionsEmptyHint' | translate }}
+                  </p>
+                }
+              </div>
+            } @else {
+              @if (view() === 'table') {
+                <app-session-table
+                  [sessions]="pagedSessions()"
+                  [allSessions]="sessions()"
+                  (reschedule)="openUpdate($event)"
+                  (substitute)="openSubstitute($event)"
+                  (makeup)="openMakeup($event)"
+                  (delete)="askDeleteSession($event)"
+                />
+              } @else {
+                <app-session-cards
+                  [sessions]="pagedSessions()"
+                  [allSessions]="sessions()"
+                  (reschedule)="openUpdate($event)"
+                  (substitute)="openSubstitute($event)"
+                  (makeup)="openMakeup($event)"
+                  (delete)="askDeleteSession($event)"
+                />
+              }
+
+              <p-paginator
+                class="dt-paginator"
+                [first]="(sessionsPageSafe() - 1) * sessionsPageSize()"
+                [rows]="sessionsPageSize()"
+                [totalRecords]="sessions().length"
+                [rowsPerPageOptions]="[10, 20, 50]"
+                [showCurrentPageReport]="true"
+                [currentPageReportTemplate]="'sections.pageReport' | translate"
+                [dropdownAppendTo]="'body'"
+                (onPageChange)="onSessionsPage($event)"
               />
-            </div>
-            <app-session-cards
-              class="m-cards sm:hidden"
-              [sessions]="sessions()"
-              (reschedule)="openUpdate($event)"
-              (substitute)="openSubstitute($event)"
-              (makeup)="openMakeup($event)"
-              (delete)="deleteSession($event)"
-            />
-          }
-        </section>
-      </ng-template>
+            }
+          </div>
+        </ng-template>
+      </div>
     </div>
-  </div>
+  </section>
 }
+
+<p-confirmDialog [appendTo]="'body'" styleClass="vn-confirm" />
 
 @if (modal() === 'slot') {
   <app-slot-form-modal

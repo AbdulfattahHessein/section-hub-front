@@ -1,5 +1,6 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -12,6 +13,7 @@ import { Slot } from '../../models/section.models';
 
   imports: [
     TranslatePipe,
+    ButtonDirective,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     ShortTimePipe,
@@ -21,18 +23,9 @@ import { Slot } from '../../models/section.models';
 })
 export class SlotCardsComponent {
   readonly slots = input.required<Slot[]>();
+
   protected readonly P = AppPermissions;
-  protected readonly pendingDeleteId = signal<string | null>(null);
 
   readonly edit = output<Slot>();
   readonly delete = output<Slot>();
-
-  confirmDelete(row: Slot) {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
-    this.delete.emit(row);
-  }
 }

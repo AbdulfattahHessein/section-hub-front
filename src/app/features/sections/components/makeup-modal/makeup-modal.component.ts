@@ -1,13 +1,16 @@
 import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { SelectComponent } from '../../../../shared/select/select.component';
-import { timeRange } from '../../../../shared/signal-forms/time-range';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
+import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { Session } from '../../models/section.models';
 
 export interface MakeupFormValue {
@@ -21,18 +24,25 @@ export interface MakeupFormValue {
   makeupForSessionId: string | null;
 }
 
+/**
+ * Makeup session. When opened from a session row the week is seeded from it so
+ * the two rows read as a pair; the TA can still move it to a later week.
+ */
 @Component({
   selector: 'app-makeup-modal',
 
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    LocalizedDatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
+    DynamicValidatorMessage,
+    LocalizedDatePipe,
   ],
   templateUrl: './makeup-modal.component.html',
 })
@@ -45,7 +55,7 @@ export class MakeupModalComponent {
   readonly closed = output<void>();
   readonly submitted = output<MakeupFormValue>();
 
-  readonly venueOptions = computed(() =>
+  protected readonly venueOptions = computed(() =>
     this.venues().map((v) => ({ value: v.id, label: v.name })),
   );
 
@@ -67,9 +77,11 @@ export class MakeupModalComponent {
 
   private seeded = false;
 
+  /** Optimus' select is bound to a plain value, not to a form field. */
+  protected readonly venueId = computed(() => this.model().venueId);
+
   constructor() {
-    // The week starts on the compensated session's week so the two rows read as a pair; the
-    // TA can still move it (a makeup is often held in a later week).
+    // The week starts on the compensated session's week so the two rows read as a pair.
     effect(() => {
       const original = this.original();
       if (!original || this.seeded) return;
@@ -109,4 +121,12 @@ export class MakeupModalComponent {
       },
     },
   );
+
+  protected setVenue(value: string | null) {
+    this.model.update((m) => ({ ...m, venueId: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

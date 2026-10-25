@@ -1,53 +1,80 @@
-<table class="table min-w-180">
-  <thead>
+<p-table [value]="sessions()" dataKey="id" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'sections.week' | translate }}</th>
-      <th>{{ 'academic.startDate' | translate }}</th>
-      <th>{{ 'sections.time' | translate }}</th>
-      <th>{{ 'venues.title' | translate }}</th>
-      <th>{{ 'sections.effectiveTA' | translate }}</th>
-      <th>{{ 'academic.status' | translate }}</th>
-      <th>
+      <th scope="col">{{ 'sections.week' | translate }}</th>
+      <th scope="col">{{ 'academic.startDate' | translate }}</th>
+      <th scope="col">{{ 'sections.time' | translate }}</th>
+      <th scope="col" class="min-w-32">{{ 'venues.title' | translate }}</th>
+      <th scope="col" class="min-w-32">{{ 'sections.effectiveTA' | translate }}</th>
+      <th scope="col" class="min-w-32">{{ 'academic.status' | translate }}</th>
+      <th scope="col" class="w-32 text-center">
         <span class="sr-only">{{ 'common.actions' | translate }}</span>
       </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of sessions(); track row.id) {
-      <tr>
-        <td>
-          <span class="badge badge-soft badge-primary">{{ row.weekNumber }}</span>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td>
+        <div class="flex flex-col items-start gap-1">
+          <p-tag [value]="row.weekNumber" severity="info" [rounded]="true" />
           @if (originalWeek(row); as week) {
-            <div class="text-xs opacity-70 mt-1">
+            <span class="text-[0.6875rem] leading-snug text-muted-color">
               {{ 'sections.makeupFor' | translate: { week } }}
-            </div>
+            </span>
           }
-        </td>
-        <td>{{ row.date | localDate }}</td>
-        <td dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</td>
-        <td>{{ row.venueName }}</td>
-        <td>{{ row.effectiveTA_Name }}</td>
-        <td>
-          <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
-            row.status | sessionStatus | translate
-          }}</span>
+        </div>
+      </td>
+
+      <td class="whitespace-nowrap">{{ row.date | localDate }}</td>
+
+      <td>
+        <bdi dir="ltr" class="text-xs tabular-nums whitespace-nowrap text-muted-color">
+          {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+        </bdi>
+      </td>
+
+      <td class="min-w-32">{{ row.venueName }}</td>
+
+      <td class="min-w-32">{{ row.effectiveTA_Name }}</td>
+
+      <td class="min-w-32">
+        <div class="flex flex-col items-start gap-1">
+          <p-tag
+            [value]="row.status | sessionStatus | translate"
+            [severity]="statusSeverity(row.status)"
+            [rounded]="true"
+          />
           @if (row.changeReason) {
-            <div class="text-xs opacity-70 mt-1">{{ row.changeReason }}</div>
+            <span class="max-w-48 text-[0.6875rem] leading-snug text-muted-color">
+              {{ row.changeReason }}
+            </span>
           }
-        </td>
-        <td>
-          <div class="flex items-center gap-1">
-            <a
-              *appHasPermission="P.attendanceView"
-              [routerLink]="['/attendance', row.id]"
-              class="btn btn-primary btn-sm"
-            >
-              {{ 'attendance.title' | translate }}
-            </a>
-            <app-row-actions [items]="actionsFor(row)" (picked)="pick($event, row)" />
-          </div>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+        </div>
+      </td>
+
+      <td class="w-32">
+        <div class="flex items-center justify-end gap-1">
+          <a
+            *appHasPermission="P.attendanceView"
+            pButton
+            [routerLink]="['/attendance', row.id]"
+            size="small"
+            [outlined]="true"
+            icon="pi pi-check-square"
+            [label]="'attendance.title' | translate"
+          ></a>
+
+          <app-session-actions-menu
+            [session]="row"
+            [canMakeup]="canMakeup(row)"
+            (reschedule)="reschedule.emit(row)"
+            (substitute)="substitute.emit(row)"
+            (makeup)="makeup.emit(row)"
+            (delete)="delete.emit(row)"
+          />
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

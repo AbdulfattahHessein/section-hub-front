@@ -1,87 +1,68 @@
-@for (row of sessions(); track row.id) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.weekNumber }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.date | localDate }}</span>
-        <span class="m-card-sub" dir="ltr"
-          >{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }} •
-          {{ row.venueName }}</span
+<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+  @for (row of sessions(); track row.id) {
+    <article
+      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
+    >
+      <div class="flex items-center gap-3">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+          aria-hidden="true"
         >
-      </div>
-      <div class="m-card-side">
-        <span class="badge" [class]="row.status | sessionStatusBadgeClass">{{
-          row.status | sessionStatus | translate
-        }}</span>
-      </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'sections.effectiveTA' | translate }}</span>
-        <span>{{ row.effectiveTA_Name }}</span>
-      </div>
-      @if (originalWeek(row); as week) {
-        <div class="text-xs opacity-70">
-          {{ 'sections.makeupFor' | translate: { week } }}
+          {{ row.weekNumber }}
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color">{{ row.date | localDate }}</span>
+          <bdi dir="ltr" class="truncate text-xs tabular-nums text-muted-color">
+            {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+          </bdi>
+          <span class="truncate text-xs text-muted-color">{{ row.venueName }}</span>
         </div>
-      }
-      @if (row.changeReason) {
-        <div class="text-xs opacity-70">{{ row.changeReason }}</div>
-      }
-    </div>
-    <div class="m-card-actions">
-      <a
-        *appHasPermission="P.attendanceView"
-        [routerLink]="['/attendance', row.id]"
-        class="btn btn-primary btn-sm"
-      >
-        {{ 'attendance.title' | translate }}
-      </a>
-      <button
-        *appHasPermission="P.sessionsUpdate"
-        appDisableWhenArchived
-        type="button"
-        (click)="reschedule.emit(row)"
-        class="btn btn-ghost btn-sm"
-      >
-        {{ 'sections.reschedule' | translate }}
-      </button>
-      <button
-        *appHasPermission="P.sessionsUpdate"
-        appDisableWhenArchived
-        type="button"
-        (click)="substitute.emit(row)"
-        class="btn btn-ghost btn-sm"
-      >
-        {{ 'sections.substitute' | translate }}
-      </button>
-      @if (canMakeup(row)) {
-        <button
-          *appHasPermission="P.sessionsUpdate"
-          appDisableWhenArchived
-          type="button"
-          (click)="makeup.emit(row)"
-          class="btn btn-ghost btn-sm"
-        >
-          {{ 'sections.makeup' | translate }}
-        </button>
-      }
-      <button
-        *appHasPermission="P.sessionsDelete"
-        appDisableWhenArchived
-        type="button"
-        (click)="confirmDelete(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingDeleteId() === row.id"
-        [class.btn-error]="pendingDeleteId() === row.id"
-        [class.btn-ghost]="pendingDeleteId() !== row.id"
-      >
-        {{
-          pendingDeleteId() === row.id
-            ? ('common.confirmYes' | translate)
-            : ('common.delete' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+
+        <p-tag
+          [value]="row.status | sessionStatus | translate"
+          [severity]="statusSeverity(row.status)"
+          [rounded]="true"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="shrink-0 text-muted-color">{{ 'sections.effectiveTA' | translate }}</span>
+          <span class="truncate font-semibold text-color">{{ row.effectiveTA_Name }}</span>
+        </div>
+
+        @if (originalWeek(row); as week) {
+          <span class="text-[0.6875rem] leading-snug text-muted-color">
+            {{ 'sections.makeupFor' | translate: { week } }}
+          </span>
+        }
+
+        @if (row.changeReason) {
+          <span class="text-[0.6875rem] leading-snug text-muted-color">{{ row.changeReason }}</span>
+        }
+      </div>
+
+      <div class="mt-auto flex items-center justify-between gap-2">
+        <a
+          *appHasPermission="P.attendanceView"
+          pButton
+          [routerLink]="['/attendance', row.id]"
+          size="small"
+          [outlined]="true"
+          icon="pi pi-check-square"
+          [label]="'attendance.title' | translate"
+        ></a>
+
+        <app-session-actions-menu
+          [session]="row"
+          [canMakeup]="canMakeup(row)"
+          (reschedule)="reschedule.emit(row)"
+          (substitute)="substitute.emit(row)"
+          (makeup)="makeup.emit(row)"
+          (delete)="delete.emit(row)"
+        />
+      </div>
+    </article>
+  }
+</div>

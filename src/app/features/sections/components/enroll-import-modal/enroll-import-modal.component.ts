@@ -1,13 +1,19 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { TableModule } from '@openng/optimus-ui/table';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { EnrollImportResult } from '../../models/section.models';
 import { EnrollmentsService } from '../../services/enrollments.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
+/**
+ * Bulk enrolment from an xlsx sheet. The result (summary + rejected rows) stays
+ * in the dialog so the user can fix the file and retry without reopening it.
+ */
 @Component({
   selector: 'app-enroll-import-modal',
-  imports: [TranslatePipe, DisableWhenArchivedDirective, ModalComponent],
+  imports: [TranslatePipe, ButtonDirective, Dialog, TableModule, DisableWhenArchivedDirective],
   templateUrl: './enroll-import-modal.component.html',
 })
 export class EnrollImportModalComponent {
@@ -61,5 +67,9 @@ export class EnrollImportModalComponent {
       },
       error: () => this.uploading.set(false),
     });
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }

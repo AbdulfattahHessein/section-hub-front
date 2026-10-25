@@ -1,23 +1,28 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { FormsModule } from '@angular/forms';
+import { FormRoot, form, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Select } from '@openng/optimus-ui/select';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 
+/**
+ * Enrol one student. Optimus' select is bound to a plain value (it does not take
+ * `[formField]`), so the form validates a model signal the select writes into.
+ */
 @Component({
   selector: 'app-enroll-modal',
 
   imports: [
-    FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
   ],
   templateUrl: './enroll-modal.component.html',
 })
@@ -30,7 +35,9 @@ export class EnrollModalComponent {
 
   private readonly model = signal<{ studentId: string | null }>({ studentId: null });
 
-  readonly studentOptions = computed(() =>
+  protected readonly studentId = computed(() => this.model().studentId);
+
+  protected readonly studentOptions = computed(() =>
     this.students().map((s) => ({ value: s.id, label: `${s.name} (${s.email})` })),
   );
 
@@ -41,11 +48,19 @@ export class EnrollModalComponent {
     },
     {
       submission: {
-        action: async (f) => {
-          this.submitted.emit(f().value().studentId ?? '');
+        action: async () => {
+          this.submitted.emit(this.model().studentId ?? '');
           return undefined;
         },
       },
     },
   );
+
+  protected setStudent(value: string | null) {
+    this.model.update((m) => ({ ...m, studentId: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

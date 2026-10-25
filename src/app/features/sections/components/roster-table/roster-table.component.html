@@ -1,37 +1,46 @@
-<table class="table min-w-140">
-  <thead>
+<p-table [value]="roster()" dataKey="studentId" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'users.name' | translate }}</th>
-      <th>{{ 'users.email' | translate }}</th>
-      <th>{{ 'users.universityCode' | translate }}</th>
-      <th>{{ 'common.actions' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'users.name' | translate }}</th>
+      <th scope="col" class="min-w-48">{{ 'users.email' | translate }}</th>
+      <th scope="col">{{ 'users.universityCode' | translate }}</th>
+      <th scope="col" class="w-16 text-center">
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
+      </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of roster(); track row.studentId) {
-      <tr>
-        <td class="font-medium">{{ row.name }}</td>
-        <td dir="ltr">{{ row.email }}</td>
-        <td dir="ltr">{{ row.universityCode ?? '—' }}</td>
-        <td>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="min-w-40 font-semibold text-color">{{ row.name }}</td>
+
+      <td class="min-w-48">
+        <bdi dir="ltr" class="text-xs text-muted-color">{{ row.email }}</bdi>
+      </td>
+
+      <td>
+        <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+          {{ row.universityCode ?? '—' }}
+        </bdi>
+      </td>
+
+      <td class="w-16">
+        <div class="flex items-center justify-center">
           <button
             *appHasPermission="P.enrollmentsDelete"
-            appDisableWhenArchived
+            pButton
             type="button"
-            (click)="confirmUnenroll(row)"
-            class="btn btn-sm"
-            [class.btn-soft]="pendingUnenrollId() === row.studentId"
-            [class.btn-error]="pendingUnenrollId() === row.studentId"
-            [class.btn-ghost]="pendingUnenrollId() !== row.studentId"
-          >
-            {{
-              pendingUnenrollId() === row.studentId
-                ? ('common.confirmYes' | translate)
-                : ('sections.unenroll' | translate)
-            }}
-          </button>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+            [text]="true"
+            [rounded]="true"
+            severity="danger"
+            icon="pi pi-user-minus"
+            [attr.aria-label]="'sections.unenroll' | translate"
+            [attr.title]="'sections.unenroll' | translate"
+            appDisableWhenArchived
+            (click)="unenroll.emit(row)"
+          ></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

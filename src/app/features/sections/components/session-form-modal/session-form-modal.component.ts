@@ -1,12 +1,15 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, form, min, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
-import { timeRange } from '../../../../shared/signal-forms/time-range';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
+import { timeRange } from '../../../../shared/signal-forms/time-range';
 
 export interface SessionFormValue {
   weekNumber: number;
@@ -16,17 +19,24 @@ export interface SessionFormValue {
   endTime: string | null;
 }
 
+/**
+ * One-off session for the section. The venue is optional; when left empty the
+ * backend falls back to the section's weekly slot venue.
+ */
 @Component({
   selector: 'app-session-form-modal',
 
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
+    DynamicValidatorMessage,
   ],
   templateUrl: './session-form-modal.component.html',
 })
@@ -37,7 +47,7 @@ export class SessionFormModalComponent {
   readonly closed = output<void>();
   readonly submitted = output<SessionFormValue>();
 
-  readonly venueOptions = computed(() =>
+  protected readonly venueOptions = computed(() =>
     this.venues().map((v) => ({ value: v.id, label: v.name })),
   );
 
@@ -54,6 +64,9 @@ export class SessionFormModalComponent {
     startTime: '',
     endTime: '',
   });
+
+  /** Optimus' select is bound to a plain value, not to a form field. */
+  protected readonly venueId = computed(() => this.model().venueId);
 
   readonly sessionForm = form(
     this.model,
@@ -79,4 +92,12 @@ export class SessionFormModalComponent {
       },
     },
   );
+
+  protected setVenue(value: string | null) {
+    this.model.update((m) => ({ ...m, venueId: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

@@ -1,90 +1,114 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'sections.makeup' | translate }}</h3>
-    @if (original(); as o) {
-      <p class="text-sm opacity-80">
-        {{ 'sections.makeupFor' | translate: { week: o.weekNumber } }} ·
-        {{ o.date | localDate }}
-      </p>
-    }
-    <form [formRoot]="makeupForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label for="makeup-modal-sections-week" class="label">
-          {{ 'sections.week' | translate }}
-        </label>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'sections.makeup' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  @if (original(); as o) {
+    <p class="m-0 mb-3 text-sm text-muted-color">
+      {{ 'sections.makeupFor' | translate: { week: o.weekNumber } }} ·
+      {{ o.date | localDate }}
+    </p>
+  }
+
+  <form id="makeup-form" [formRoot]="makeupForm" class="flex flex-col gap-3.5">
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.week' | translate }}</span>
         <input
-          id="makeup-modal-sections-week"
+          pInputText
           type="number"
-          [formField]="makeupForm.weekNumber"
+          inputmode="numeric"
           dir="ltr"
-          class="input w-full text-left"
+          class="text-start"
+          [formField]="makeupForm.weekNumber"
         />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label class="label">{{ 'venues.title' | translate }}</label>
-        <app-select
-          [formField]="makeupForm.venueId"
-          [options]="venueOptions()"
-          [multiple]="false"
-          [placeholder]="'venues.title' | translate"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="makeup-modal-academic-startDate" class="label">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
           {{ 'academic.startDate' | translate }}
-        </label>
+        </span>
+        <input pInputText type="date" dir="ltr" class="text-start" [formField]="makeupForm.date" />
+      </label>
+    </div>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'venues.title' | translate }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="venueOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterBy]="'label'"
+        [placeholder]="'venues.title' | translate"
+        [ariaLabel]="'venues.title' | translate"
+        [ngModel]="venueId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setVenue($event)"
+      />
+    </label>
+
+    <div class="grid grid-cols-2 gap-3">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.from' | translate }}</span>
         <input
-          id="makeup-modal-academic-startDate"
-          type="date"
-          [formField]="makeupForm.date"
-          class="input w-full"
+          pInputText
+          type="time"
+          dir="ltr"
+          class="text-start"
+          [formField]="makeupForm.startTime"
         />
-      </fieldset>
-      <div class="grid grid-cols-2 gap-3">
-        <fieldset class="fieldset">
-          <label for="makeup-modal-sections-from" class="label">
-            {{ 'sections.from' | translate }}
-          </label>
-          <input
-            id="makeup-modal-sections-from"
-            type="time"
-            [formField]="makeupForm.startTime"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <label for="makeup-modal-sections-to" class="label">
-            {{ 'sections.to' | translate }}
-          </label>
-          <input
-            id="makeup-modal-sections-to"
-            type="time"
-            [formField]="makeupForm.endTime"
-            dir="ltr"
-            class="input w-full text-left"
-          />
-        </fieldset>
-      </div>
-      <fieldset class="fieldset">
-        <label for="makeup-modal-sections-reason" class="label">
-          {{ 'sections.reason' | translate }}
-        </label>
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">{{ 'sections.to' | translate }}</span>
         <input
-          id="makeup-modal-sections-reason"
-          type="text"
-          [formField]="makeupForm.changeReason"
-          class="input w-full"
+          pInputText
+          type="time"
+          dir="ltr"
+          class="text-start"
+          [formField]="makeupForm.endTime"
         />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+      </label>
+    </div>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.reason' | translate }}</span>
+      <input pInputText type="text" autocomplete="off" [formField]="makeupForm.changeReason" />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="makeup-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,14 +1,17 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Tag } from '@openng/optimus-ui/tag';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { SessionStatusBadgeClassPipe } from '../../../../shared/pipes/session-status-class.pipe';
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
+import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { Session } from '../../models/section.models';
+import { sessionStatusSeverity } from '../../utils/session-status';
+import { SessionActionsMenuComponent } from '../session-actions-menu/session-actions-menu.component';
 
 @Component({
   selector: 'app-session-cards',
@@ -16,19 +19,22 @@ import { Session } from '../../models/section.models';
   imports: [
     RouterLink,
     TranslatePipe,
-    LocalizedDatePipe,
+    ButtonDirective,
+    Tag,
     HasPermissionDirective,
-    DisableWhenArchivedDirective,
+    LocalizedDatePipe,
     SessionStatusPipe,
-    SessionStatusBadgeClassPipe,
     ShortTimePipe,
+    SessionActionsMenuComponent,
   ],
   templateUrl: './session-cards.component.html',
 })
 export class SessionCardsComponent {
   readonly sessions = input.required<Session[]>();
+  /** The whole filtered list — a page slice alone cannot resolve makeup links. */
+  readonly allSessions = input.required<Session[]>();
+
   protected readonly P = AppPermissions;
-  protected readonly pendingDeleteId = signal<string | null>(null);
 
   readonly reschedule = output<Session>();
   readonly substitute = output<Session>();
@@ -37,16 +43,9 @@ export class SessionCardsComponent {
 
   /** Sessions that may host a makeup: not a makeup themselves, and not already compensated. */
   private readonly compensable = computed(() => {
-    const linked = new Set(
-      this.sessions()
-        .map((s) => s.makeupForSessionId)
-        .filter((id): id is string => !!id),
-    );
-    return new Set(
-      this.sessions()
-        .filter((s) => !s.makeupForSessionId && !linked.has(s.id))
-        .map((s) => s.id),
-    );
+    const all = this.allSessions();
+    const linked = new Set(all.map((s) => s.makeupForSessionId).filter((id): id is string => !!id));
+    return new Set(all.filter((s) => !s.makeupForSessionId && !linked.has(s.id)).map((s) => s.id));
   });
 
   protected canMakeup(row: Session) {
@@ -56,15 +55,10 @@ export class SessionCardsComponent {
   /** The week of the session this makeup stands in for, read from the same list. */
   protected originalWeek(row: Session): number | null {
     if (!row.makeupForSessionId) return null;
-    return this.sessions().find((s) => s.id === row.makeupForSessionId)?.weekNumber ?? null;
+    return this.allSessions().find((s) => s.id === row.makeupForSessionId)?.weekNumber ?? null;
   }
 
-  confirmDelete(row: Session) {
-    if (this.pendingDeleteId() !== row.id) {
-      this.pendingDeleteId.set(row.id);
-      return;
-    }
-    this.pendingDeleteId.set(null);
-    this.delete.emit(row);
+  protected statusSeverity(status: SessionStatus | number) {
+    return sessionStatusSeverity(status);
   }
 }

@@ -1,27 +1,60 @@
-<table class="table min-w-140">
-  <thead>
+<p-table [value]="slots()" dataKey="id" [stripedRows]="true" class="dt">
+  <ng-template pTemplate="header">
     <tr>
-      <th>{{ 'sections.day' | translate }}</th>
-      <th>{{ 'sections.time' | translate }}</th>
-      <th>{{ 'venues.title' | translate }}</th>
-      <th>
+      <th scope="col">{{ 'sections.day' | translate }}</th>
+      <th scope="col">{{ 'sections.time' | translate }}</th>
+      <th scope="col" class="min-w-40">{{ 'venues.title' | translate }}</th>
+      <th scope="col" class="w-24 text-center">
         <span class="sr-only">{{ 'common.actions' | translate }}</span>
       </th>
     </tr>
-  </thead>
-  <tbody>
-    @for (row of slots(); track row.id) {
-      <tr>
-        <td class="font-medium">{{ row.dayOfWeek | weekday | translate }}</td>
-        <td dir="ltr">{{ row.startTime | shortTime }} - {{ row.endTime | shortTime }}</td>
-        <td>{{ row.venueName }}</td>
-        <td>
-          <app-row-actions
-            [items]="pendingDeleteId() === row.id ? confirmActions() : actions()"
-            (picked)="pick($event, row)"
-          />
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td class="font-semibold whitespace-nowrap text-color">
+        {{ row.dayOfWeek | weekday | translate }}
+      </td>
+
+      <td>
+        <bdi dir="ltr" class="text-xs tabular-nums whitespace-nowrap text-muted-color">
+          {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+        </bdi>
+      </td>
+
+      <td class="min-w-40">{{ row.venueName }}</td>
+
+      <td class="w-24">
+        <div class="flex items-center justify-end gap-1">
+          <button
+            *appHasPermission="P.slotsUpdate"
+            pButton
+            type="button"
+            [text]="true"
+            [rounded]="true"
+            severity="secondary"
+            icon="pi pi-pencil"
+            [attr.aria-label]="'common.edit' | translate"
+            [attr.title]="'common.edit' | translate"
+            appDisableWhenArchived
+            (click)="edit.emit(row)"
+          ></button>
+
+          <button
+            *appHasPermission="P.slotsDelete"
+            pButton
+            type="button"
+            [text]="true"
+            [rounded]="true"
+            severity="danger"
+            icon="pi pi-trash"
+            [attr.aria-label]="'common.delete' | translate"
+            [attr.title]="'common.delete' | translate"
+            appDisableWhenArchived
+            (click)="delete.emit(row)"
+          ></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

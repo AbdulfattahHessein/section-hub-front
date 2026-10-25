@@ -1,35 +1,36 @@
-@for (row of roster(); track row.studentId) {
-  <article class="m-card">
-    <div class="m-card-top">
-      <span class="m-card-avatar" aria-hidden="true">{{ row.name.charAt(0) }}</span>
-      <div class="m-card-id">
-        <span class="m-card-name">{{ row.name }}</span>
-        <span class="m-card-sub" dir="ltr">{{ row.email }}</span>
+<div class="grid gap-2 sm:grid-cols-2">
+  @for (row of roster(); track row.studentId) {
+    <article
+      class="flex items-center gap-3 rounded-border border border-surface bg-(--p-content-background) p-3"
+    >
+      <span
+        class="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-base font-extrabold text-primary"
+        aria-hidden="true"
+      >
+        {{ row.name.charAt(0) }}
+      </span>
+
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="truncate text-sm font-bold text-color">{{ row.name }}</span>
+        <bdi dir="ltr" class="truncate text-xs text-muted-color">{{ row.email }}</bdi>
+        <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+          {{ row.universityCode ?? '—' }}
+        </bdi>
       </div>
-    </div>
-    <div class="m-card-meta">
-      <div class="m-card-row">
-        <span class="m-card-label">{{ 'users.universityCode' | translate }}</span>
-        <span dir="ltr">{{ row.universityCode ?? '—' }}</span>
-      </div>
-    </div>
-    <div class="m-card-actions">
+
       <button
         *appHasPermission="P.enrollmentsDelete"
-        appDisableWhenArchived
+        pButton
         type="button"
-        (click)="confirmUnenroll(row)"
-        class="btn btn-sm"
-        [class.btn-soft]="pendingUnenrollId() === row.studentId"
-        [class.btn-error]="pendingUnenrollId() === row.studentId"
-        [class.btn-ghost]="pendingUnenrollId() !== row.studentId"
-      >
-        {{
-          pendingUnenrollId() === row.studentId
-            ? ('common.confirmYes' | translate)
-            : ('sections.unenroll' | translate)
-        }}
-      </button>
-    </div>
-  </article>
-}
+        [text]="true"
+        [rounded]="true"
+        severity="danger"
+        icon="pi pi-user-minus"
+        [attr.aria-label]="'sections.unenroll' | translate"
+        [attr.title]="'sections.unenroll' | translate"
+        appDisableWhenArchived
+        (click)="unenroll.emit(row)"
+      ></button>
+    </article>
+  }
+</div>

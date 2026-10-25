@@ -1,36 +1,66 @@
-<app-modal (closed)="closed.emit()">
-  <div class="modal-box">
-    <h3 class="text-lg font-bold">{{ 'sections.substitute' | translate }}</h3>
-    <p class="page-subtitle mb-4">{{ target().effectiveTA_Name }}</p>
-    <form [formRoot]="substituteForm" class="flex flex-col gap-4">
-      <fieldset class="fieldset">
-        <label class="label">{{ 'sections.substituteTA' | translate }}</label>
-        <app-select
-          [formField]="substituteForm.taId"
-          [options]="taOptions()"
-          [multiple]="false"
-          [placeholder]="'sections.substituteTA' | translate"
-        />
-      </fieldset>
-      <fieldset class="fieldset">
-        <label for="substitute-modal-sections-reason" class="label">
-          {{ 'sections.reason' | translate }}
-        </label>
-        <input
-          id="substitute-modal-sections-reason"
-          type="text"
-          [formField]="substituteForm.changeReason"
-          class="input w-full"
-        />
-      </fieldset>
-      <div class="modal-action">
-        <button type="button" (click)="closed.emit()" class="btn btn-ghost">
-          {{ 'common.cancel' | translate }}
-        </button>
-        <button type="submit" appDisableWhenArchived [disabled]="saving()" class="btn btn-primary">
-          {{ 'common.save' | translate }}
-        </button>
-      </div>
-    </form>
-  </div>
-</app-modal>
+<p-dialog
+  [visible]="true"
+  (visibleChange)="onVisibleChange($event)"
+  [header]="'sections.substitute' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [focusOnShow]="true"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  <p class="m-0 mb-3 text-sm text-muted-color">{{ target().effectiveTA_Name }}</p>
+
+  <form id="substitute-form" [formRoot]="substituteForm" class="flex flex-col gap-3.5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{
+        'sections.substituteTA' | translate
+      }}</span>
+      <p-select
+        class="w-full"
+        appendTo="body"
+        [options]="taOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [filter]="true"
+        [filterBy]="'label'"
+        [placeholder]="'sections.substituteTA' | translate"
+        [ariaLabel]="'sections.substituteTA' | translate"
+        [ngModel]="taId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="setTa($event)"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-color">{{ 'sections.reason' | translate }}</span>
+      <input pInputText type="text" autocomplete="off" [formField]="substituteForm.changeReason" />
+    </label>
+  </form>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [text]="true"
+        severity="secondary"
+        [label]="'common.cancel' | translate"
+        (click)="closed.emit()"
+      ></button>
+
+      <button
+        pButton
+        type="submit"
+        form="substitute-form"
+        icon="pi pi-check"
+        [label]="'common.save' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+        appDisableWhenArchived
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

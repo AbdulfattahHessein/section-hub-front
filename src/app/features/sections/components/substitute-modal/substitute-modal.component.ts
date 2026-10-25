@@ -1,29 +1,36 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { PersonOption } from '../../../../core/lookup/lookup.service';
+import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Session } from '../../models/section.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SubstituteFormValue {
   taId: string;
   changeReason: string;
 }
 
+/** Hand one session to another TA without touching the section's own staff. */
 @Component({
   selector: 'app-substitute-modal',
 
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
+    DynamicValidatorMessage,
   ],
   templateUrl: './substitute-modal.component.html',
 })
@@ -40,7 +47,10 @@ export class SubstituteModalComponent {
     changeReason: '',
   });
 
-  readonly taOptions = computed(() =>
+  /** Optimus' select is bound to a plain value, not to a form field. */
+  protected readonly taId = computed(() => this.model().taId);
+
+  protected readonly taOptions = computed(() =>
     this.tas().map((t) => ({ value: t.id, label: `${t.name} (${t.email})` })),
   );
 
@@ -53,12 +63,20 @@ export class SubstituteModalComponent {
     },
     {
       submission: {
-        action: async (f) => {
-          const v = f().value();
+        action: async () => {
+          const v = this.model();
           this.submitted.emit({ taId: v.taId ?? '', changeReason: v.changeReason.trim() });
           return undefined;
         },
       },
     },
   );
+
+  protected setTa(value: string | null) {
+    this.model.update((m) => ({ ...m, taId: value }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
+  }
 }

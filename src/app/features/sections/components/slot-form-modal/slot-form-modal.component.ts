@@ -1,13 +1,17 @@
-import { Component, OnInit, computed, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
 import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
-import { SelectComponent } from '../../../../shared/select/select.component';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { Slot } from '../../models/section.models';
-import { ModalComponent } from '../../../../shared/modal/modal.component';
 
 export interface SlotFormValue {
   venueId: string;
@@ -16,21 +20,45 @@ export interface SlotFormValue {
   endTime: string;
 }
 
+/** System.DayOfWeek order (Sunday first), with its translation key. */
+const WEEKDAYS = [
+  { value: 0, key: 'days.sunday' },
+  { value: 1, key: 'days.monday' },
+  { value: 2, key: 'days.tuesday' },
+  { value: 3, key: 'days.wednesday' },
+  { value: 4, key: 'days.thursday' },
+  { value: 5, key: 'days.friday' },
+  { value: 6, key: 'days.saturday' },
+];
+
+/**
+ * Create/edit dialog for a weekly slot. Optimus' dialog owns the mask, focus
+ * trap and Escape handling; the page decides when it exists (`@if`). Selects
+ * are bound to plain values because Optimus' select does not take `[formField]`.
+ */
 @Component({
   selector: 'app-slot-form-modal',
 
   imports: [
     FormField,
     FormRoot,
+    FormsModule,
     TranslatePipe,
-    DynamicValidatorMessage,
+    ButtonDirective,
+    Dialog,
+    InputText,
+    Select,
     DisableWhenArchivedDirective,
-    SelectComponent,
-    ModalComponent,
+    DynamicValidatorMessage,
   ],
   templateUrl: './slot-form-modal.component.html',
 })
 export class SlotFormModalComponent implements OnInit {
+  private readonly translate = inject(TranslateService);
+
+  /** Labels are resolved with `instant`, so re-run when a file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
+
   readonly venues = input.required<VenueOption[]>();
   readonly editing = input<Slot | null>(null);
   readonly saving = input<boolean>(false);
@@ -38,19 +66,16 @@ export class SlotFormModalComponent implements OnInit {
   readonly closed = output<void>();
   readonly submitted = output<SlotFormValue>();
 
-  readonly venueOptions = computed(() =>
+  protected readonly isEditing = computed(() => !!this.editing());
+
+  protected readonly venueOptions = computed(() =>
     this.venues().map((v) => ({ value: v.id, label: v.name })),
   );
 
-  readonly dayOptions = [
-    { value: 0, label: 'Sunday', labelKey: 'days.sunday' },
-    { value: 1, label: 'Monday', labelKey: 'days.monday' },
-    { value: 2, label: 'Tuesday', labelKey: 'days.tuesday' },
-    { value: 3, label: 'Wednesday', labelKey: 'days.wednesday' },
-    { value: 4, label: 'Thursday', labelKey: 'days.thursday' },
-    { value: 5, label: 'Friday', labelKey: 'days.friday' },
-    { value: 6, label: 'Saturday', labelKey: 'days.saturday' },
-  ];
+  protected readonly dayOptions = computed(() => {
+    this.langChanged();
+    return WEEKDAYS.map((d) => ({ value: d.value, label: this.translate.instant(d.key) }));
+  });
 
   private readonly model = signal<{
     venueId: string | null;
@@ -63,6 +88,10 @@ export class SlotFormModalComponent implements OnInit {
     startTime: '10:00',
     endTime: '12:00',
   });
+
+  /** Optimus' select is bound to plain values, not to a form field. */
+  protected readonly venueId = computed(() => this.model().venueId);
+  protected readonly dayOfWeek = computed(() => this.model().dayOfWeek);
 
   readonly slotForm = form(
     this.model,
@@ -94,5 +123,17 @@ export class SlotFormModalComponent implements OnInit {
         endTime: editing.endTime.slice(0, 5),
       });
     }
+  }
+
+  protected setVenue(value: string | null) {
+    this.model.update((m) => ({ ...m, venueId: value }));
+  }
+
+  protected setDay(value: number | null) {
+    this.model.update((m) => ({ ...m, dayOfWeek: value ?? m.dayOfWeek }));
+  }
+
+  protected onVisibleChange(visible: boolean) {
+    if (!visible) this.closed.emit();
   }
 }
