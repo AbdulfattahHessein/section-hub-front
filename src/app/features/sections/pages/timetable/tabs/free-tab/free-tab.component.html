@@ -11,7 +11,7 @@
             class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
             [class]="
               freeDays().includes(d)
-                ? 'border-primary bg-primary text-primary-contrast'
+                ? 'border-primary bg-primary text-primary-content'
                 : 'border-surface bg-(--p-content-background) text-color hover:bg-highlight-emphasis'
             "
             [attr.aria-pressed]="freeDays().includes(d)"
@@ -31,7 +31,7 @@
           class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
           [class]="
             freeType() === null
-              ? 'border-primary bg-primary text-primary-contrast'
+              ? 'border-primary bg-primary text-primary-content'
               : 'border-surface bg-(--p-content-background) text-color hover:bg-highlight-emphasis'
           "
           [attr.aria-pressed]="freeType() === null"
@@ -44,7 +44,7 @@
           class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
           [class]="
             freeType() === 1
-              ? 'border-primary bg-primary text-primary-contrast'
+              ? 'border-primary bg-primary text-primary-content'
               : 'border-surface bg-(--p-content-background) text-color hover:bg-highlight-emphasis'
           "
           [attr.aria-pressed]="freeType() === 1"
@@ -57,7 +57,7 @@
           class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
           [class]="
             freeType() === 2
-              ? 'border-primary bg-primary text-primary-contrast'
+              ? 'border-primary bg-primary text-primary-content'
               : 'border-surface bg-(--p-content-background) text-color hover:bg-highlight-emphasis'
           "
           [attr.aria-pressed]="freeType() === 2"
@@ -70,7 +70,7 @@
           class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
           [class]="
             freeType() === 3
-              ? 'border-primary bg-primary text-primary-contrast'
+              ? 'border-primary bg-primary text-primary-content'
               : 'border-surface bg-(--p-content-background) text-color hover:bg-highlight-emphasis'
           "
           [attr.aria-pressed]="freeType() === 3"

@@ -35,7 +35,6 @@
     "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.1",
     "@tailwindcss/postcss": "^4.1.12",
-    "daisyui": "^5.7.47",
     "jsdom": "^30.0.0",
     "playwright-core": "^1.63.0",
     "postcss": "^8.5.3",

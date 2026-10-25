@@ -8,12 +8,6 @@
    keeps in sync with the active theme. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@plugin "daisyui" {
-  themes:
-    sectionhub --default,
-    sectionhub-dark --prefersdark;
-}
-
 @theme {
   --font-sans: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
