@@ -174,7 +174,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vn-stat,
   .vn-chip {
     transition: none;
   }

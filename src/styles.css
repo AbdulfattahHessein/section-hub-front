@@ -15,19 +15,13 @@
 /* ---------- readable tone steps ----------
    Each tone colour doubles as a *fill* (buttons, solid badges) and as *text*
    (soft badges, menu items, stat values). As text on its own 5–12% tint the
-   fills miss WCAG AA on the light theme (primary 4.1:1, success 2.8:1, accent
-   2.5:1), so text picks a step of the same hue mixed toward the theme's own
-   base-content: darker on light themes, lighter on dark ones — which keeps
-   any registered theme correct without per-theme overrides. The ratios differ
-   per tone: light hues (accent, warning, info) need a bigger push than dark
-   ones (primary, error). */
+   fills miss WCAG AA on the light theme (success 2.8:1), so text picks a step
+   of the same hue mixed toward the theme's own base-content: darker on light
+   themes, lighter on dark ones — which keeps any registered theme correct
+   without per-theme overrides. The ratio differs per tone: the light success
+   green needs a bigger push than the already-dark error red. */
 :root {
-  --tone-primary-text: color-mix(in oklab, var(--color-primary) 78%, var(--color-base-content));
-  --tone-secondary-text: color-mix(in oklab, var(--color-secondary) 78%, var(--color-base-content));
-  --tone-accent-text: color-mix(in oklab, var(--color-accent) 55%, var(--color-base-content));
-  --tone-info-text: color-mix(in oklab, var(--color-info) 60%, var(--color-base-content));
   --tone-success-text: color-mix(in oklab, var(--color-success) 60%, var(--color-base-content));
-  --tone-warning-text: color-mix(in oklab, var(--color-warning) 40%, var(--color-base-content));
   --tone-error-text: color-mix(in oklab, var(--color-error) 85%, var(--color-base-content));
 
   /* Categorical tones for counters/stat tiles. The 500 steps are tuned for

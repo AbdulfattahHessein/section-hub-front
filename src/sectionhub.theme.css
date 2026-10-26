@@ -11,19 +11,12 @@
   --color-primary: #1a73e8;
   --color-primary-content: #ffffff;
   --color-secondary: #9334e6;
-  --color-secondary-content: #ffffff;
   --color-accent: #12b5cb;
-  --color-accent-content: #202124;
   --color-neutral: #3c4043;
-  --color-neutral-content: #e8eaed;
   --color-info: #669df6;
-  --color-info-content: #202124;
   --color-success: #34a853;
-  --color-success-content: #202124;
   --color-warning: #fbbc04;
-  --color-warning-content: #202124;
   --color-error: #d93025;
-  --color-error-content: #ffffff;
 }
 
 /* Dark palette. Unlayered on purpose: it must beat the `:root` tokens that
@@ -36,17 +29,10 @@
   --color-primary: #8ab4f8;
   --color-primary-content: #202124;
   --color-secondary: #c58af9;
-  --color-secondary-content: #202124;
   --color-accent: #78d9ec;
-  --color-accent-content: #202124;
   --color-neutral: #3c4043;
-  --color-neutral-content: #e8eaed;
   --color-info: #669df6;
-  --color-info-content: #202124;
   --color-success: #81c995;
-  --color-success-content: #202124;
   --color-warning: #fdd663;
-  --color-warning-content: #202124;
   --color-error: #f28b82;
-  --color-error-content: #202124;
 }
