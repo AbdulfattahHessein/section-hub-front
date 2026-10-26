@@ -1,7 +1,7 @@
 @if (store.user(); as user) {
   <button
     type="button"
-    class="um-trigger"
+    class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-transparent p-0 transition-colors hover:bg-(--p-content-hover-background) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
     [attr.aria-label]="user.name"
     [attr.aria-haspopup]="true"
     (click)="menu.toggle($event)"
@@ -11,13 +11,20 @@
 
   <p-menu #menu [popup]="true" [model]="items()" appendTo="body" styleClass="um-menu">
     <ng-template #start>
-      <div class="um-head">
+      <div class="flex min-w-0 gap-2.5 border-b border-surface px-3.5 pt-3.5 pb-3">
         <p-avatar [label]="initials()" shape="circle" size="large" />
-        <span class="um-head__text">
-          <span class="um-head__name">{{ user.name }}</span>
-          <span class="um-head__email" dir="ltr">{{ user.email }}</span>
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <span
+            class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.8125rem] font-bold"
+            >{{ user.name }}</span
+          >
+          <span
+            class="overflow-hidden text-ellipsis whitespace-nowrap text-[0.6875rem] text-muted-color"
+            dir="ltr"
+            >{{ user.email }}</span
+          >
           @if (userTypeKey() || user.universityCode) {
-            <span class="um-head__tags">
+            <span class="mt-1.5 flex flex-wrap gap-1">
               @if (userTypeKey(); as typeKey) {
                 <p-tag [value]="typeKey | translate" severity="success" />
               }
@@ -44,53 +51,59 @@
     [breakpoints]="{ '640px': '92vw' }"
     styleClass="um-dialog"
   >
-    <p class="um-dialog__who">{{ user.name }}</p>
+    <p class="m-0 mb-3.5 text-[0.8125rem] text-muted-color">{{ user.name }}</p>
 
     @if (passwordError(); as err) {
-      <p-message class="um-dialog__error" severity="error" [text]="err | translate" />
+      <p-message class="mb-3.5 block" severity="error" [text]="err | translate" />
     }
 
-    <form [formRoot]="passwordForm" class="um-form">
-      <label class="um-field" for="um-current">
-        <span class="um-field__label">{{ 'auth.changePassword.current' | translate }}</span>
+    <form [formRoot]="passwordForm" class="flex flex-col gap-3.5">
+      <label class="flex flex-col gap-1.5" for="um-current">
+        <span class="text-[0.8125rem] font-semibold">{{
+          'auth.changePassword.current' | translate
+        }}</span>
         <input
           pInputText
           id="um-current"
           type="password"
-          class="um-field__input"
+          class="w-full"
           dir="ltr"
           autocomplete="current-password"
           [formField]="passwordForm.currentPassword"
         />
       </label>
 
-      <label class="um-field" for="um-new">
-        <span class="um-field__label">{{ 'auth.changePassword.new' | translate }}</span>
+      <label class="flex flex-col gap-1.5" for="um-new">
+        <span class="text-[0.8125rem] font-semibold">{{
+          'auth.changePassword.new' | translate
+        }}</span>
         <input
           pInputText
           id="um-new"
           type="password"
-          class="um-field__input"
+          class="w-full"
           dir="ltr"
           autocomplete="new-password"
           [formField]="passwordForm.newPassword"
         />
       </label>
 
-      <label class="um-field" for="um-confirm">
-        <span class="um-field__label">{{ 'auth.changePassword.confirm' | translate }}</span>
+      <label class="flex flex-col gap-1.5" for="um-confirm">
+        <span class="text-[0.8125rem] font-semibold">{{
+          'auth.changePassword.confirm' | translate
+        }}</span>
         <input
           pInputText
           id="um-confirm"
           type="password"
-          class="um-field__input"
+          class="w-full"
           dir="ltr"
           autocomplete="new-password"
           [formField]="passwordForm.confirmPassword"
         />
       </label>
 
-      <div class="um-form__actions">
+      <div class="mt-1 flex justify-end gap-2">
         <button
           pButton
           type="button"

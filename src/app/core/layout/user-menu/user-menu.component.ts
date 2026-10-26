@@ -34,7 +34,6 @@ import { userInitial } from '../../../shared/utils/user-display';
     Tag,
   ],
   templateUrl: './user-menu.component.html',
-  styleUrl: './user-menu.component.css',
 })
 export class UserMenuComponent {
   readonly store = inject(AuthStore);
