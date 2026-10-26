@@ -68,8 +68,8 @@ interface ShellOption {
     UserMenuComponent,
   ],
   templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.css',
   host: {
+    class: 'block',
     // Escape is the expected way out of the phone drawer.
     '(document:keydown.escape)': 'closeSidebar()',
   },

@@ -1,38 +1,57 @@
 <div
-  class="shell"
-  [class.shell--dark]="theme.dark()"
-  [class.shell--rtl]="lang.isRtl()"
-  [class.shell--nav-open]="sidebarOpen()"
+  class="flex min-h-dvh bg-[var(--shell-page)] text-color [--shell-active-bg:color-mix(in_oklab,var(--p-primary-color)_15%,transparent)] [--shell-active-text:var(--p-primary-700)] [--shell-aside-hidden:-100%] [--shell-aside-w:17rem] [--shell-border:var(--p-content-border-color)] [--shell-hover:var(--p-content-hover-background)] [--shell-muted:var(--p-text-muted-color)] [--shell-page:color-mix(in_oklab,var(--p-content-background)_94%,var(--p-text-color))] [--shell-surface:var(--p-content-background)] dark:[--shell-active-text:var(--p-primary-color)] rtl:[--shell-aside-hidden:100%]"
 >
   @if (sidebarOpen()) {
-    <div class="shell__scrim" (click)="closeSidebar()"></div>
+    <div class="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-[1px] lg:hidden" (click)="closeSidebar()"></div>
   }
 
-  <aside class="shell__aside" #aside>
-    <a class="brand" routerLink="/" (click)="closeSidebar()">
-      <span class="brand__mark" aria-hidden="true"><i class="pi pi-graduation-cap"></i></span>
-      <span class="brand__text">
-        <span class="brand__name">{{ 'app.name' | translate }}</span>
-        <span class="brand__tagline">{{ 'app.tagline' | translate }}</span>
+  <aside
+    #aside
+    [attr.data-nav-open]="sidebarOpen()"
+    class="fixed inset-y-0 start-0 z-40 flex w-[min(var(--shell-aside-w),86vw)] flex-col border-e border-surface bg-[var(--shell-surface)] [translate:var(--shell-aside-hidden)_0] transition-[translate] duration-220 ease-[ease] data-[nav-open=true]:[translate:0_0] motion-reduce:transition-none lg:sticky lg:top-0 lg:h-dvh lg:w-[var(--shell-aside-w)] lg:flex-none lg:[translate:none] lg:transition-none"
+  >
+    <a
+      routerLink="/"
+      class="flex items-center gap-2.5 border-b border-surface px-4 pt-4 pb-3.5 text-inherit no-underline"
+      (click)="closeSidebar()"
+    >
+      <span
+        class="grid size-8 flex-none place-items-center rounded-[0.625rem] bg-[linear-gradient(155deg,var(--p-primary-600),var(--p-primary-800))] text-[0.9375rem] text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]"
+        aria-hidden="true"
+        ><i class="pi pi-graduation-cap"></i
+      ></span>
+      <span class="flex min-w-0 flex-col leading-tight">
+        <span class="text-[0.84375rem] font-extrabold tracking-[-0.01em]">{{
+          'app.name' | translate
+        }}</span>
+        <span
+          class="overflow-hidden text-[0.6875rem] text-ellipsis whitespace-nowrap text-[color:var(--shell-muted)]"
+          >{{ 'app.tagline' | translate }}</span
+        >
       </span>
     </a>
 
-    <section class="context">
+    <section class="context m-3 flex flex-col gap-2 rounded-xl bg-[var(--shell-page)] p-2.5 lg:hidden">
       <ng-container [ngTemplateOutlet]="contextPicker" />
     </section>
 
-    <nav class="nav" [attr.aria-label]="'nav.mainMenu' | translate">
+    <nav
+      class="flex-1 overflow-y-auto overscroll-contain px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      [attr.aria-label]="'nav.mainMenu' | translate"
+    >
       <p-panelmenu class="shell-nav" [model]="navModel()" [multiple]="true" />
     </nav>
   </aside>
 
-  <div class="shell__main">
-    <header class="topbar">
+  <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
+    <header
+      class="sticky top-0 z-20 flex h-15 items-center gap-1.5 border-b border-surface bg-[color-mix(in_oklab,var(--p-content-background)_88%,transparent)] px-2 backdrop-blur-[10px] lg:h-16 lg:px-6"
+    >
       <button
         pButton
         type="button"
         #burger
-        class="topbar__btn topbar__btn--icon shell__burger"
+        class="h-10 w-10 flex-none px-0 lg:hidden"
         [text]="true"
         [rounded]="true"
         severity="secondary"
@@ -42,19 +61,21 @@
         (click)="toggleSidebar()"
       ></button>
 
-      <span class="topbar__heading">
-        <span class="topbar__title">{{ currentTitle() | translate }}</span>
+      <span class="flex min-w-0 flex-1 flex-col gap-px leading-[1.2]">
+        <span class="overflow-hidden text-base font-bold tracking-[-0.01em] text-ellipsis whitespace-nowrap">{{
+          currentTitle() | translate
+        }}</span>
       </span>
 
       <div class="topbar__context">
         <ng-container [ngTemplateOutlet]="contextPicker" />
       </div>
 
-      <div class="topbar__actions">
+      <div class="ms-auto flex flex-none items-center gap-1">
         <button
           pButton
           type="button"
-          class="topbar__btn topbar__btn--icon"
+          class="h-10 w-10 flex-none px-0"
           [text]="true"
           [rounded]="true"
           severity="secondary"
@@ -68,7 +89,7 @@
         <button
           pButton
           type="button"
-          class="topbar__btn topbar__btn--text"
+          class="h-10 w-10 flex-none px-0 md:w-auto md:gap-1.5 md:px-2.5"
           [text]="true"
           [rounded]="true"
           severity="secondary"
@@ -78,14 +99,14 @@
           (click)="lang.toggle()"
         >
           <i class="pi pi-globe" aria-hidden="true"></i>
-          <span class="topbar__label">{{ 'lang.toggle' | translate }}</span>
+          <span class="hidden text-xs font-semibold md:inline">{{ 'lang.toggle' | translate }}</span>
         </button>
 
-        <span class="topbar__bell">
+        <span class="relative inline-flex flex-none">
           <a
             pButton
             routerLink="/notifications"
-            class="topbar__btn topbar__btn--icon"
+            class="h-10 w-10 flex-none px-0"
             [text]="true"
             [rounded]="true"
             severity="secondary"
@@ -126,8 +147,10 @@
 <!-- One authoring source for the academic context: it sits in the drawer on a
      phone and in the top bar once there is room for it. -->
 <ng-template #contextPicker>
-  <div class="context__field">
-    <span class="context__label">{{ 'academic.academicYear' | translate }}</span>
+  <div class="context__field flex flex-col gap-0.75 lg:flex-row lg:items-center lg:gap-1.5">
+    <span class="context__label text-[0.65625rem] font-semibold tracking-[0.01em] text-[color:var(--shell-muted)]">{{
+      'academic.academicYear' | translate
+    }}</span>
     <p-select
       [ariaLabel]="'academic.academicYear' | translate"
       [ngModel]="academic.yearId() || null"
@@ -139,8 +162,12 @@
       appendTo="body"
     />
   </div>
-  <div class="context__field context__field--wide">
-    <span class="context__label">{{ 'academic.term' | translate }}</span>
+  <div
+    class="context__field context__field--wide flex flex-col gap-0.75 lg:flex-row lg:items-center lg:gap-1.5"
+  >
+    <span class="context__label text-[0.65625rem] font-semibold tracking-[0.01em] text-[color:var(--shell-muted)]">{{
+      'academic.term' | translate
+    }}</span>
     <p-select
       [ariaLabel]="'academic.term' | translate"
       [ngModel]="academic.termId() || null"
