@@ -1,10 +1,10 @@
-<div class="vf">
-  <p-iconfield class="vf__search">
+<div class="vf grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_9rem] sm:items-center">
+  <p-iconfield class="w-full min-w-0">
     <p-inputicon class="pi pi-search" />
     <input
       pInputText
       type="search"
-      class="vf__search-input"
+      class="w-full min-w-0 pointer-coarse:min-h-11"
       [value]="search()"
       (input.debounce400)="onSearchInput($any($event.target).value)"
       [placeholder]="'common.search' | translate"
@@ -13,7 +13,7 @@
   </p-iconfield>
 
   <p-select
-    class="vf__type"
+    class="w-full min-w-0"
     appendTo="body"
     [showClear]="true"
     [options]="typeOptions()"
@@ -25,7 +25,7 @@
     (ngModelChange)="filterType.set($event ?? null)"
   />
 
-  <p-iconfield class="vf__cap">
+  <p-iconfield class="w-full min-w-0">
     <p-inputicon class="pi pi-users" />
     <input
       pInputText
@@ -33,7 +33,7 @@
       inputmode="numeric"
       min="0"
       dir="ltr"
-      class="vf__cap-input"
+      class="w-full min-w-0 pointer-coarse:min-h-11"
       [value]="minCapacity() ?? ''"
       (input.debounce400)="onCapacityInput($any($event.target).value)"
       [placeholder]="'venues.minCapacity' | translate"

@@ -23,7 +23,6 @@ import { VenueType } from '../../models/venue.models';
     Select,
   ],
   templateUrl: './venue-filters.component.html',
-  styleUrl: './venue-filters.component.css',
 })
 export class VenueFiltersComponent {
   private readonly translate = inject(TranslateService);

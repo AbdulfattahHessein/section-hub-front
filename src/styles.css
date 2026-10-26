@@ -417,10 +417,10 @@ textarea.p-textarea,
 }
 
 /* ---------- data tables (Optimus) ----------
-   Cells and controls a page authors are styled in its own component sheet.
-   The nodes below are built by Optimus, so they carry no page scope attribute
-   and can only be reached globally. `.dt` is the shared, compact table chrome
-   used by every migrated list; `.vn-` / `.vt-*` remain page-scoped. */
+   Cells and controls a page authors are styled in its own template with
+   utilities. The nodes below are built by Optimus, so they carry no page scope
+   attribute and can only be reached globally. `.dt` is the shared, compact
+   table chrome used by every migrated list; `.vt__*` are venue table rows. */
 .dt.p-datatable {
   border: 0;
   background: transparent;
@@ -522,22 +522,10 @@ textarea.p-textarea,
   inline-size: min(26rem, 92vw);
 }
 
-/* Touch targets: Optimus ships 40px controls; on coarse pointers the venues
-   actions, pager and toolbar fields grow to the 44px minimum. */
+/* Touch targets: Optimus ships 40px controls; on coarse pointers the controls
+   it renders internally grow to the 44px minimum. Buttons and inputs authored
+   in templates get the same treatment from `pointer-coarse:min-h-11`. */
 @media (pointer: coarse) {
-  .vn__tools .p-button,
-  .vn__empty .p-button,
-  .vt-bulk .p-button,
-  .vd-actions .p-button {
-    min-block-size: 2.75rem;
-  }
-
-  .vf .p-inputtext,
-  .vd .p-inputtext,
-  .vd .p-textarea {
-    min-block-size: 2.75rem;
-  }
-
   .vf .p-select .p-select-label,
   .vd .p-select .p-select-label {
     display: flex;

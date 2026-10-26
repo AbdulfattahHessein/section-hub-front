@@ -56,7 +56,6 @@ interface VenueFormModel {
     DynamicValidatorMessage,
   ],
   templateUrl: './venue-form-modal.component.html',
-  styleUrl: './venue-form-modal.component.css',
 })
 export class VenueFormModalComponent implements OnInit {
   private readonly translate = inject(TranslateService);

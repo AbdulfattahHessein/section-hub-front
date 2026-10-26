@@ -59,7 +59,6 @@ type VenueView = 'table' | 'cards';
     VenueFormModalComponent,
   ],
   templateUrl: './venues-list.component.html',
-  styleUrl: './venues-list.component.css',
   // Optimus' confirmation service is not `providedIn: 'root'`; scoping it to
   // this page keeps the dialog and its state local to the venues screen.
   providers: [ConfirmationService],

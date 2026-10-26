@@ -1,13 +1,18 @@
 <p-menu #rowMenu [popup]="true" [model]="menuItems()" appendTo="body" styleClass="vt-menu" />
 
 @if (selection().length) {
-  <div class="vt-bulk" role="status">
-    <span class="vt-bulk__count">
+  <div
+    class="mb-2.5 flex flex-wrap items-center gap-2 rounded-md border border-primary/35 bg-[color-mix(in_oklab,var(--p-primary-color)_8%,var(--p-content-background))] px-3 py-2"
+    role="status"
+  >
+    <span
+      class="inline-flex items-center gap-1.5 text-sm font-semibold text-color [&>i]:text-primary"
+    >
       <i class="pi pi-check-square" aria-hidden="true"></i>
       {{ 'venues.selected' | translate: { count: selection().length } }}
     </span>
 
-    <span class="vt-bulk__spacer"></span>
+    <span class="flex-auto"></span>
 
     <button
       pButton
@@ -15,6 +20,7 @@
       [text]="true"
       severity="secondary"
       [label]="'venues.clearSelection' | translate"
+      class="pointer-coarse:min-h-11"
       (click)="selection.set([])"
     ></button>
 
@@ -25,6 +31,7 @@
         severity="danger"
         icon="pi pi-trash"
         [label]="'venues.deleteSelected' | translate"
+        class="pointer-coarse:min-h-11"
         (click)="deleteMany.emit(selection())"
       ></button>
     }
@@ -39,36 +46,44 @@
   [(selection)]="selection"
   [stripedRows]="true"
   class="dt"
-  tableStyleClass="vt__table"
   (onRowExpand)="setExpanded($event.data.id, true)"
   (onRowCollapse)="setExpanded($event.data.id, false)"
 >
   <ng-template pTemplate="header">
     <tr>
-      <th scope="col" class="vt__select-col">
+      <th scope="col">
         <p-tableHeaderCheckbox [ariaLabel]="'common.selectAll' | translate" />
       </th>
       <th scope="col">{{ 'venues.name' | translate }}</th>
-      <th scope="col" class="vt__type-col">{{ 'venues.type' | translate }}</th>
-      <th scope="col" class="vt__cap-col">{{ 'venues.capacity' | translate }}</th>
-      <th scope="col" class="vt__eq-col">{{ 'venues.equipment' | translate }}</th>
-      <th scope="col" class="vt__actions-col">
-        <span class="vt__sr-only">{{ 'common.actions' | translate }}</span>
+      <th scope="col">{{ 'venues.type' | translate }}</th>
+      <th scope="col">{{ 'venues.capacity' | translate }}</th>
+      <th scope="col" class="hidden min-[56rem]:table-cell">
+        {{ 'venues.equipment' | translate }}
+      </th>
+      <th scope="col" class="w-12 text-center">
+        <span class="sr-only">{{ 'common.actions' | translate }}</span>
       </th>
     </tr>
   </ng-template>
 
   <ng-template pTemplate="body" let-row>
+    @let tone =
+      row.venueType === 1
+        ? 'text-(--p-blue-500) bg-[color-mix(in_oklab,var(--p-blue-500)_14%,transparent)]'
+        : row.venueType === 2
+          ? 'text-(--p-amber-500) bg-[color-mix(in_oklab,var(--p-amber-500)_16%,transparent)]'
+          : 'text-(--p-green-500) bg-[color-mix(in_oklab,var(--p-green-500)_14%,transparent)]';
+
     <tr [class.vt__row--open]="isExpanded(row)" [class.dt__row--selected]="isSelected(row)">
-      <td class="vt__select-col">
+      <td>
         <p-tableCheckbox [value]="row" />
       </td>
 
       <td>
-        <div class="vt__name">
+        <div class="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            class="vt__toggle"
+            class="grid size-6 shrink-0 cursor-pointer place-items-center rounded bg-transparent p-0 text-[0.625rem] text-muted-color transition-colors hover:bg-(--p-content-hover-background) hover:text-color focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary pointer-coarse:size-11"
             pRowToggler
             [pRowToggler]="row"
             [attr.aria-expanded]="isExpanded(row)"
@@ -82,22 +97,30 @@
             ></i>
           </button>
 
-          <span class="vt__badge" [attr.data-type]="row.venueType" aria-hidden="true">
+          <span
+            class="grid size-7.5 shrink-0 place-items-center rounded-md text-xs"
+            [class]="tone"
+            aria-hidden="true"
+          >
             <i [class]="typeIcon(row.venueType)"></i>
           </span>
 
-          <span class="vt__name-text">
-            <span class="vt__name-main">
+          <span class="flex min-w-0 flex-col gap-px">
+            <span
+              class="flex min-w-0 items-center gap-1.5 text-sm font-semibold leading-[1.3] text-color"
+            >
               {{ row.name }}
               @if (row.labDetails?.notes) {
                 <i
-                  class="pi pi-comment vt__note"
+                  class="pi pi-comment text-xs text-(--p-amber-500)"
                   [attr.title]="row.labDetails!.notes"
                   [attr.aria-label]="'venues.notes' | translate"
                 ></i>
               }
             </span>
-            <span class="vt__name-sub">
+            <span
+              class="flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-[1.3] text-muted-color"
+            >
               {{ row.building || '—' }}
               @if (row.floor) {
                 <span aria-hidden="true">•</span>
@@ -117,18 +140,26 @@
       </td>
 
       <td>
-        <div class="vt__cap">
-          <span class="vt__cap-value">{{ row.capacity }}</span>
-          <span class="vt__cap-unit">{{ 'venues.seats' | translate }}</span>
-          <span class="vt__cap-track" aria-hidden="true">
-            <span class="vt__cap-fill" [style.inline-size.%]="capacityPercent(row)"></span>
+        <div class="flex w-28 flex-wrap items-baseline gap-x-1 gap-y-1">
+          <span class="text-sm font-bold leading-[1.1] tabular-nums text-color">{{
+            row.capacity
+          }}</span>
+          <span class="text-xs font-medium text-muted-color">{{ 'venues.seats' | translate }}</span>
+          <span
+            class="block h-1 flex-[1_0_100%] overflow-hidden rounded-full bg-(--p-content-hover-background)"
+            aria-hidden="true"
+          >
+            <span
+              class="block h-full rounded-[inherit] bg-primary"
+              [style.inline-size.%]="capacityPercent(row)"
+            ></span>
           </span>
         </div>
       </td>
 
-      <td class="vt__eq-col">
+      <td class="hidden min-[56rem]:table-cell">
         @if (hasLabInfo(row)) {
-          <span class="vt__eq">
+          <span class="flex flex-wrap gap-1">
             @if (row.labDetails!.computersCount != null) {
               <p-tag
                 [value]="row.labDetails!.computersCount + ''"
@@ -155,15 +186,15 @@
             }
           </span>
         } @else {
-          <span class="vt__muted">—</span>
+          <span class="text-muted-color">—</span>
         }
       </td>
 
-      <td class="vt__actions-col">
+      <td class="w-12 text-center">
         <button
           pButton
           type="button"
-          class="vt__menu-btn"
+          class="size-8 p-0 pointer-coarse:size-11"
           [text]="true"
           [rounded]="true"
           severity="secondary"
@@ -179,48 +210,59 @@
 
   <ng-template pTemplate="expandedrow" let-row>
     <tr class="vt__detail">
-      <td colspan="6">        <div class="vt__detail-grid">
-          <div class="vt__detail-item">
-            <span class="vt__detail-key">{{ 'venues.building' | translate }}</span>
-            <span class="vt__detail-value">{{ row.building || '—' }}</span>
+      <td colspan="6">
+        <div class="grid grid-cols-2 gap-x-5 gap-y-3 lg:grid-cols-3">
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-xs font-semibold tracking-[0.02em] text-muted-color">{{
+              'venues.building' | translate
+            }}</span>
+            <span class="text-sm text-color wrap-anywhere">{{ row.building || '—' }}</span>
           </div>
-          <div class="vt__detail-item">
-            <span class="vt__detail-key">{{ 'venues.floor' | translate }}</span>
-            <span class="vt__detail-value">{{ row.floor || '—' }}</span>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-xs font-semibold tracking-[0.02em] text-muted-color">{{
+              'venues.floor' | translate
+            }}</span>
+            <span class="text-sm text-color wrap-anywhere">{{ row.floor || '—' }}</span>
           </div>
-          <div class="vt__detail-item">
-            <span class="vt__detail-key">{{ 'venues.capacity' | translate }}</span>
-            <span class="vt__detail-value">
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-xs font-semibold tracking-[0.02em] text-muted-color">{{
+              'venues.capacity' | translate
+            }}</span>
+            <span class="text-sm text-color wrap-anywhere">
               {{ row.capacity }} {{ 'venues.seats' | translate }}
             </span>
           </div>
           @if (row.labDetails; as lab) {
-            <div class="vt__detail-item">
-              <span class="vt__detail-key">{{ 'venues.computers' | translate }}</span>
-              <span class="vt__detail-value">{{ lab.computersCount ?? '—' }}</span>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-xs font-semibold tracking-[0.02em] text-muted-color">{{
+                'venues.computers' | translate
+              }}</span>
+              <span class="text-sm text-color wrap-anywhere">{{ lab.computersCount ?? '—' }}</span>
             </div>
-            <div class="vt__detail-item">
-              <span class="vt__detail-key">{{ 'venues.projector' | translate }}</span>
-              <span class="vt__detail-value">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-xs font-semibold tracking-[0.02em] text-muted-color">{{
+                'venues.projector' | translate
+              }}</span>
+              <span class="text-sm text-color wrap-anywhere">
                 <i
                   class="pi"
                   [class.pi-check-circle]="lab.hasProjector"
                   [class.pi-times-circle]="!lab.hasProjector"
-                  [class.vt__yes]="lab.hasProjector"
-                  [class.vt__no]="!lab.hasProjector"
+                  [class]="lab.hasProjector ? 'text-(--p-green-500)' : 'text-muted-color'"
                   [attr.aria-label]="(lab.hasProjector ? 'common.yes' : 'common.no') | translate"
                 ></i>
               </span>
             </div>
-            <div class="vt__detail-item">
-              <span class="vt__detail-key">{{ 'venues.internet' | translate }}</span>
-              <span class="vt__detail-value">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-xs font-semibold tracking-[0.02em] text-muted-color">{{
+                'venues.internet' | translate
+              }}</span>
+              <span class="text-sm text-color wrap-anywhere">
                 <i
                   class="pi"
                   [class.pi-check-circle]="lab.hasInternet"
                   [class.pi-times-circle]="!lab.hasInternet"
-                  [class.vt__yes]="lab.hasInternet"
-                  [class.vt__no]="!lab.hasInternet"
+                  [class]="lab.hasInternet ? 'text-(--p-green-500)' : 'text-muted-color'"
                   [attr.aria-label]="(lab.hasInternet ? 'common.yes' : 'common.no') | translate"
                 ></i>
               </span>
@@ -229,7 +271,9 @@
         </div>
 
         @if (row.labDetails?.notes; as notes) {
-          <p class="vt__detail-notes">
+          <p
+            class="m-0 mt-3.5 flex items-start gap-2 rounded border-s-2 border-primary bg-(--p-content-hover-background) px-3 py-2 text-sm leading-normal text-color [&>i]:mt-0.5 [&>i]:text-(--p-amber-500)"
+          >
             <i class="pi pi-comment" aria-hidden="true"></i>
             <span>{{ notes }}</span>
           </p>

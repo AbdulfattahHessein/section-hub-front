@@ -13,22 +13,28 @@
   [style]="{ width: '34rem' }"
   [breakpoints]="{ '640px': '92vw' }"
 >
-  <form id="venue-form" [formRoot]="venueForm" class="vd-form">
-    <label class="vd-field">
-      <span class="vd-label">{{ 'venues.name' | translate }}</span>
+  <form id="venue-form" [formRoot]="venueForm" class="flex flex-col gap-3">
+    <label class="flex min-w-0 flex-col gap-1.25">
+      <span class="text-xs font-semibold leading-[1.3] text-color">{{
+        'venues.name' | translate
+      }}</span>
       <input
         pInputText
         type="text"
         autocomplete="off"
+        class="w-full min-w-0"
         [formField]="venueForm.name"
         [placeholder]="'venues.name' | translate"
       />
     </label>
 
-    <div class="vd-row">
-      <label class="vd-field">
-        <span class="vd-label">{{ 'venues.type' | translate }}</span>
+    <div class="grid grid-cols-1 gap-3 min-[30rem]:grid-cols-2">
+      <label class="flex min-w-0 flex-col gap-1.25">
+        <span class="text-xs font-semibold leading-[1.3] text-color">{{
+          'venues.type' | translate
+        }}</span>
         <p-select
+          class="w-full min-w-0"
           appendTo="body"
           [options]="typeOptions()"
           optionLabel="label"
@@ -41,37 +47,45 @@
         />
       </label>
 
-      <label class="vd-field">
-        <span class="vd-label">{{ 'venues.capacity' | translate }}</span>
+      <label class="flex min-w-0 flex-col gap-1.25">
+        <span class="text-xs font-semibold leading-[1.3] text-color">{{
+          'venues.capacity' | translate
+        }}</span>
         <input
           pInputText
           type="number"
           inputmode="numeric"
           dir="ltr"
-          class="vd-number"
+          class="w-full min-w-0 text-start"
           [formField]="venueForm.capacity"
         />
       </label>
     </div>
 
-    <div class="vd-row">
-      <label class="vd-field">
-        <span class="vd-label">{{ 'venues.building' | translate }}</span>
+    <div class="grid grid-cols-1 gap-3 min-[30rem]:grid-cols-2">
+      <label class="flex min-w-0 flex-col gap-1.25">
+        <span class="text-xs font-semibold leading-[1.3] text-color">{{
+          'venues.building' | translate
+        }}</span>
         <input
           pInputText
           type="text"
           autocomplete="off"
+          class="w-full min-w-0"
           [formField]="venueForm.building"
           [placeholder]="'venues.building' | translate"
         />
       </label>
 
-      <label class="vd-field">
-        <span class="vd-label">{{ 'venues.floor' | translate }}</span>
+      <label class="flex min-w-0 flex-col gap-1.25">
+        <span class="text-xs font-semibold leading-[1.3] text-color">{{
+          'venues.floor' | translate
+        }}</span>
         <input
           pInputText
           type="text"
           autocomplete="off"
+          class="w-full min-w-0"
           [formField]="venueForm.floor"
           [placeholder]="'venues.floor' | translate"
         />
@@ -79,23 +93,31 @@
     </div>
 
     @if (isLabSelected()) {
-      <fieldset class="vd-lab">
-        <legend class="vd-lab__legend">{{ 'venues.labDetails' | translate }}</legend>
+      <fieldset
+        class="m-0 flex flex-col gap-3 rounded-md border border-surface bg-[color-mix(in_oklab,var(--p-primary-color)_4%,var(--p-content-background))] p-3"
+      >
+        <legend class="px-1.5 text-xs font-bold text-muted-color">
+          {{ 'venues.labDetails' | translate }}
+        </legend>
 
-        <label class="vd-field">
-          <span class="vd-label">{{ 'venues.computers' | translate }}</span>
+        <label class="flex min-w-0 flex-col gap-1.25">
+          <span class="text-xs font-semibold leading-[1.3] text-color">{{
+            'venues.computers' | translate
+          }}</span>
           <input
             pInputText
             type="number"
             inputmode="numeric"
             dir="ltr"
-            class="vd-number"
+            class="w-full min-w-0 text-start"
             [formField]="venueForm.computersCount"
           />
         </label>
 
-        <div class="vd-checks">
-          <label class="vd-check">
+        <div class="flex flex-wrap gap-x-5 gap-y-2">
+          <label
+            class="inline-flex cursor-pointer items-center gap-2 text-sm text-color pointer-coarse:min-h-11"
+          >
             <p-checkbox
               [binary]="true"
               [ngModel]="hasProjector()"
@@ -106,7 +128,9 @@
             <span>{{ 'venues.projector' | translate }}</span>
           </label>
 
-          <label class="vd-check">
+          <label
+            class="inline-flex cursor-pointer items-center gap-2 text-sm text-color pointer-coarse:min-h-11"
+          >
             <p-checkbox
               [binary]="true"
               [ngModel]="hasInternet()"
@@ -118,12 +142,14 @@
           </label>
         </div>
 
-        <label class="vd-field">
-          <span class="vd-label">{{ 'venues.notes' | translate }}</span>
+        <label class="flex min-w-0 flex-col gap-1.25">
+          <span class="text-xs font-semibold leading-[1.3] text-color">{{
+            'venues.notes' | translate
+          }}</span>
           <textarea
             pTextarea
             rows="2"
-            class="vd-notes"
+            class="w-full min-w-0 resize-y"
             [placeholder]="'venues.notes' | translate"
             [ngModel]="notes()"
             [ngModelOptions]="{ standalone: true }"
@@ -135,13 +161,14 @@
   </form>
 
   <ng-template #footer>
-    <div class="vd-actions">
+    <div class="flex w-full justify-end gap-2">
       <button
         pButton
         type="button"
         [text]="true"
         severity="secondary"
         [label]="'common.cancel' | translate"
+        class="pointer-coarse:min-h-11"
         (click)="closed.emit()"
       ></button>
 
@@ -151,6 +178,7 @@
         form="venue-form"
         icon="pi pi-check"
         [label]="'common.save' | translate"
+        class="pointer-coarse:min-h-11"
         [loading]="saving()"
         [disabled]="saving()"
       ></button>

@@ -1,5 +1,0 @@
-/* The tiles are laid out with utilities shared with the users strip; nothing
-   component-specific is left besides the host box. */
-:host {
-  display: block;
-}

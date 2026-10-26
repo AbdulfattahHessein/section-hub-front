@@ -11,7 +11,6 @@ import { VenueStats, VenueType } from '../../models/venue.models';
   selector: 'app-venue-stats',
   imports: [TranslatePipe, Skeleton],
   templateUrl: './venue-stats.component.html',
-  styleUrl: './venue-stats.component.css',
 })
 export class VenueStatsComponent {
   readonly stats = input<VenueStats | null>(null);

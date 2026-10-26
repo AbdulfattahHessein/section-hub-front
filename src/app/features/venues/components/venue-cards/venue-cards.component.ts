@@ -17,7 +17,6 @@ import { Venue, VenueType } from '../../models/venue.models';
   selector: 'app-venue-cards',
   imports: [TranslatePipe, ButtonDirective, Menu, Tag],
   templateUrl: './venue-cards.component.html',
-  styleUrl: './venue-cards.component.css',
 })
 export class VenueCardsComponent {
   private readonly auth = inject(AuthStore);

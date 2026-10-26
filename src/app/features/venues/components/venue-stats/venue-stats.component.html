@@ -1,7 +1,4 @@
-<div
-  class="grid grid-cols-2 gap-2 sm:grid-cols-4"
-  [attr.aria-busy]="loading()"
->
+<div class="grid grid-cols-2 gap-2 sm:grid-cols-4" [attr.aria-busy]="loading()">
   @if (loading() && !stats()) {
     @for (item of [1, 2, 3, 4]; track item) {
       <p-skeleton height="3.25rem" borderRadius="0.375rem" />
