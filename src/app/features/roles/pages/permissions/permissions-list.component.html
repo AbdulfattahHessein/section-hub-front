@@ -265,7 +265,7 @@
         [rowsPerPageOptions]="[10, 20, 50]"
         [showCurrentPageReport]="true"
         [currentPageReportTemplate]="'roles.permissionsPageReport' | translate"
-        [dropdownAppendTo]="'body'"
+        appendTo="body"
         (onPageChange)="onPageChange($event)"
       />
     }

@@ -97,7 +97,9 @@
           <button
             type="button"
             class="vn-chip"
-            [attr.aria-label]="'common.removeItem' | translate: { label: ('venues.minCapacity' | translate) }"
+            [attr.aria-label]="
+              'common.removeItem' | translate: { label: ('venues.minCapacity' | translate) }
+            "
             (click)="filterMinCapacity.set(null)"
           >
             <i class="pi pi-users" aria-hidden="true"></i>
@@ -177,7 +179,7 @@
         [rowsPerPageOptions]="[10, 20, 50]"
         [showCurrentPageReport]="true"
         [currentPageReportTemplate]="'venues.pageReport' | translate"
-        [dropdownAppendTo]="'body'"
+        appendTo="body"
         (onPageChange)="onPageChange($event)"
       />
     }

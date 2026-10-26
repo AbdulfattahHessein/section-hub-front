@@ -25,12 +25,34 @@
 
     <label class="flex flex-col gap-1.5">
       <span class="text-sm font-semibold text-color">{{ 'academic.startDate' | translate }}</span>
-      <input pInputText type="date" [formField]="yearForm.startDate" />
+      <p-datepicker
+        [formField]="$any(yearForm.startDate)"
+        dataType="string"
+        dateFormat="yy-mm-dd"
+        [fluid]="true"
+        [showIcon]="true"
+        iconDisplay="input"
+        appendTo="body"
+        dir="ltr"
+        inputStyleClass="text-start"
+        [ariaLabel]="'academic.startDate' | translate"
+      />
     </label>
 
     <label class="flex flex-col gap-1.5">
       <span class="text-sm font-semibold text-color">{{ 'academic.endDate' | translate }}</span>
-      <input pInputText type="date" [formField]="yearForm.endDate" />
+      <p-datepicker
+        [formField]="$any(yearForm.endDate)"
+        dataType="string"
+        dateFormat="yy-mm-dd"
+        [fluid]="true"
+        [showIcon]="true"
+        iconDisplay="input"
+        appendTo="body"
+        dir="ltr"
+        inputStyleClass="text-start"
+        [ariaLabel]="'academic.endDate' | translate"
+      />
     </label>
   </form>
 

@@ -141,13 +141,16 @@
     </div>
   } @else {
     <app-notification-list [items]="items()" (read)="markRead($event)" />
-    <app-pager
-      [totalCount]="totalCount()"
-      [page]="page()"
-      [totalPages]="totalPages()"
-      (prev)="prevPage()"
-      (next)="nextPage()"
-      (goTo)="goToPage($event)"
+    <p-paginator
+      class="dt-paginator"
+      [first]="(page() - 1) * pageSize()"
+      [rows]="pageSize()"
+      [totalRecords]="totalCount()"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'notifications.pageReport' | translate"
+      appendTo="body"
+      (onPageChange)="onPageChange($event)"
     />
   }
 </section>

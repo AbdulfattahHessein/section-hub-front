@@ -2,6 +2,7 @@ import { Component, computed, inject, model } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
 import { DAY_KEYS, type TimeFilterState } from '../../timetable.helpers';
@@ -13,7 +14,7 @@ import { DAY_KEYS, type TimeFilterState } from '../../timetable.helpers';
  */
 @Component({
   selector: 'app-time-fields',
-  imports: [FormsModule, TranslatePipe, InputText, Select],
+  imports: [FormsModule, TranslatePipe, DatePicker, InputText, Select],
   templateUrl: './time-fields.component.html',
   styles: ':host { display: contents; }',
 })
@@ -63,7 +64,8 @@ export class TimeFieldsComponent {
   }
 
   /** A specific date implies its own weekday on the backend. */
-  setDate(v: string) {
-    this.filter.update((f) => ({ ...f, date: v, day: v ? null : f.day }));
+  setDate(v: string | null) {
+    const date = v ?? '';
+    this.filter.update((f) => ({ ...f, date, day: date ? null : f.day }));
   }
 }

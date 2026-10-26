@@ -6,6 +6,7 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { IconField } from '@openng/optimus-ui/iconfield';
 import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
+import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -16,7 +17,6 @@ import {
 } from '../../../../core/notifications/notification.models';
 import { NotificationsLiveService } from '../../../../core/notifications/notifications-live.service';
 import { NotificationsService } from '../../../../core/notifications/notifications.service';
-import { PagerComponent } from '../../../../shared/pager/pager.component';
 import { NotificationListComponent } from '../../components/notification-list/notification-list.component';
 
 @Component({
@@ -29,10 +29,10 @@ import { NotificationListComponent } from '../../components/notification-list/no
     IconField,
     InputIcon,
     InputText,
+    Paginator,
     Skeleton,
     HasPermissionDirective,
     NotificationListComponent,
-    PagerComponent,
   ],
   templateUrl: './notifications-list.component.html',
 })
@@ -50,7 +50,7 @@ export class NotificationsListComponent {
   readonly stats = signal<NotificationStats | null>(null);
   readonly statsLoading = signal(false);
   readonly page = signal(1);
-  readonly totalPages = signal(1);
+  readonly pageSize = signal(20);
   readonly totalCount = signal(0);
 
   share(part: number) {
@@ -97,12 +97,16 @@ export class NotificationsListComponent {
   load() {
     this.loading.set(true);
     this.api
-      .list(this.search() || undefined, this.page(), 20, this.filterRead() ?? undefined)
+      .list(
+        this.search() || undefined,
+        this.page(),
+        this.pageSize(),
+        this.filterRead() ?? undefined,
+      )
       .subscribe({
         next: (paged) => {
           this.items.set(paged.items);
           this.totalCount.set(paged.pagination.totalCount);
-          this.totalPages.set(Math.max(paged.pagination.totalPages, 1));
           this.loading.set(false);
         },
         error: (err) => {
@@ -111,25 +115,13 @@ export class NotificationsListComponent {
       });
   }
 
-  prevPage() {
-    if (this.page() > 1) {
-      this.page.update((p) => p - 1);
-      this.load();
-    }
-  }
-
-  nextPage() {
-    if (this.page() < this.totalPages()) {
-      this.page.update((p) => p + 1);
-      this.load();
-    }
-  }
-
-  goToPage(p: number) {
-    if (p !== this.page() && p >= 1 && p <= this.totalPages()) {
-      this.page.set(p);
-      this.load();
-    }
+  onPageChange(event: PaginatorState) {
+    const pageSize = event.rows ?? this.pageSize();
+    const page = Math.floor((event.first ?? 0) / Math.max(pageSize, 1)) + 1;
+    if (page === this.page() && pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize);
+    this.page.set(page);
+    this.load();
   }
 
   markRead(row: NotificationItem) {

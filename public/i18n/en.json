@@ -51,6 +51,7 @@
     },
     "markAll": "Mark all as read",
     "markedAll": "All notifications marked as read",
+    "pageReport": "Showing {first}–{last} of {totalRecords}",
     "settings": {
       "open": "Settings",
       "title": "Notification settings",

@@ -415,7 +415,7 @@
           [rowsPerPageOptions]="[10, 20, 50]"
           [showCurrentPageReport]="true"
           [currentPageReportTemplate]="'sections.pageReport' | translate"
-          [dropdownAppendTo]="'body'"
+          appendTo="body"
           (onPageChange)="onPage($event)"
         />
       }

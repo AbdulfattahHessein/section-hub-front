@@ -206,7 +206,7 @@
         [rowsPerPageOptions]="[10, 20, 50]"
         [showCurrentPageReport]="true"
         [currentPageReportTemplate]="'users.pageReport' | translate"
-        [dropdownAppendTo]="'body'"
+        appendTo="body"
         (onPageChange)="onPageChange($event)"
       />
     }

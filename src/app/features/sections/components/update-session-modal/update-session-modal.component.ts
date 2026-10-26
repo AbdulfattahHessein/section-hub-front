@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { FormField, FormRoot, applyWhen, form, maxLength, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
@@ -44,6 +45,7 @@ const STATUS_KEYS = [
     FormsModule,
     TranslatePipe,
     ButtonDirective,
+    DatePicker,
     Dialog,
     InputText,
     Select,

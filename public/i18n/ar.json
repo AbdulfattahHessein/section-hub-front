@@ -51,6 +51,7 @@
     },
     "markAll": "تعليم الكل كمقروء",
     "markedAll": "تم تعليم كل الإشعارات كمقروءة",
+    "pageReport": "عرض {first}–{last} من {totalRecords}",
     "settings": {
       "open": "الإعدادات",
       "title": "إعدادات الإشعارات",

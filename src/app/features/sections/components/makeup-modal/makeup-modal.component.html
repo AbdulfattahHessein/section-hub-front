@@ -36,7 +36,18 @@
         <span class="text-sm font-semibold text-color">
           {{ 'academic.startDate' | translate }}
         </span>
-        <input pInputText type="date" dir="ltr" class="text-start" [formField]="makeupForm.date" />
+        <p-datepicker
+          [formField]="$any(makeupForm.date)"
+          dataType="string"
+          dateFormat="yy-mm-dd"
+          [fluid]="true"
+          [showIcon]="true"
+          iconDisplay="input"
+          appendTo="body"
+          dir="ltr"
+          inputStyleClass="text-start"
+          [ariaLabel]="'academic.startDate' | translate"
+        />
       </label>
     </div>
 

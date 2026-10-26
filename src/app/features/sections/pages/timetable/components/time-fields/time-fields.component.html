@@ -16,14 +16,20 @@
 
 <label class="flex flex-col gap-1.5" [attr.for]="uid + '-date'">
   <span class="text-xs font-semibold text-muted-color">{{ 'timetable.date' | translate }}</span>
-  <input
-    pInputText
-    [id]="uid + '-date'"
-    type="date"
+  <p-datepicker
+    [inputId]="uid + '-date'"
+    dataType="string"
+    dateFormat="yy-mm-dd"
+    [fluid]="true"
+    [showIcon]="true"
+    iconDisplay="input"
+    [showClear]="true"
+    appendTo="body"
     dir="ltr"
-    class="text-start"
-    [value]="filter().date"
-    (input)="setDate($any($event.target).value)"
+    inputStyleClass="text-start"
+    [ngModel]="filter().date"
+    (ngModelChange)="setDate($event)"
+    [ariaLabel]="'timetable.date' | translate"
   />
 </label>
 
