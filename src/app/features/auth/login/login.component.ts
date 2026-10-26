@@ -27,7 +27,7 @@ interface LoginFormModel {
     Message,
   ],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css',
+  host: { class: 'block' },
 })
 export class LoginComponent {
   readonly store = inject(AuthStore);

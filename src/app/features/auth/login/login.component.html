@@ -1,20 +1,30 @@
-<main class="login">
-  <aside class="login__brand">
-    <div class="login__brand-body">
-      <span class="login__mark" aria-hidden="true"><i class="pi pi-graduation-cap"></i></span>
-      <h1 class="login__app">{{ 'app.name' | translate }}</h1>
-      <p class="login__tagline">{{ 'app.tagline' | translate }}</p>
+<main
+  class="grid min-h-dvh bg-(--p-content-background) text-color min-[62rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]"
+>
+  <aside
+    class="relative hidden flex-col justify-between gap-8 overflow-hidden bg-[radial-gradient(70rem_32rem_at_110%_-10%,color-mix(in_oklab,var(--p-primary-300)_55%,transparent),transparent_62%),linear-gradient(155deg,var(--p-primary-600),var(--p-primary-900))] p-[clamp(1.5rem,5vw,4rem)] text-white before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(to_right,rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.06)_1px,transparent_1px)] before:bg-[length:3rem_3rem] before:content-[''] before:[mask-image:radial-gradient(120%_90%_at_0%_0%,#000_25%,transparent_75%)] min-[62rem]:flex"
+  >
+    <div class="relative my-auto flex max-w-[26rem] flex-col gap-4">
+      <span
+        class="grid size-13 place-items-center rounded-[var(--p-border-radius-lg)] border border-[rgb(255_255_255/0.28)] bg-white/14 text-2xl backdrop-blur-[6px]"
+        aria-hidden="true"
+        ><i class="pi pi-graduation-cap"></i
+      ></span>
+      <h1 class="m-0 text-[clamp(1.5rem,2.6vw,2rem)] font-extrabold tracking-[-0.01em]">
+        {{ 'app.name' | translate }}
+      </h1>
+      <p class="m-0 text-base leading-[1.7] text-white/82">{{ 'app.tagline' | translate }}</p>
 
-      <ul class="login__points">
-        <li>
+      <ul class="mt-5 mb-0 flex list-none flex-col gap-3.5 p-0">
+        <li class="flex items-center gap-3 text-[0.9375rem] text-white/90">
           <i class="pi pi-calendar" aria-hidden="true"></i>
           <span>{{ 'auth.heroSchedule' | translate }}</span>
         </li>
-        <li>
+        <li class="flex items-center gap-3 text-[0.9375rem] text-white/90">
           <i class="pi pi-check-circle" aria-hidden="true"></i>
           <span>{{ 'auth.heroAttendance' | translate }}</span>
         </li>
-        <li>
+        <li class="flex items-center gap-3 text-[0.9375rem] text-white/90">
           <i class="pi pi-chart-bar" aria-hidden="true"></i>
           <span>{{ 'auth.heroGrades' | translate }}</span>
         </li>
@@ -22,12 +32,12 @@
     </div>
   </aside>
 
-  <section class="login__panel">
-    <header class="login__toolbar">
+  <section class="flex flex-col bg-(--p-content-background) p-[clamp(1.25rem,3vw,2.5rem)]">
+    <header class="flex items-center justify-end gap-1.5">
       <button
         pButton
         type="button"
-        class="login__tool"
+        class="h-10 min-w-10 pointer-coarse:h-11 pointer-coarse:min-w-11"
         [text]="true"
         [rounded]="true"
         severity="secondary"
@@ -39,7 +49,7 @@
       <button
         pButton
         type="button"
-        class="login__tool"
+        class="h-10 min-w-10 pointer-coarse:h-11 pointer-coarse:min-w-11"
         [text]="true"
         [rounded]="true"
         severity="secondary"
@@ -49,41 +59,52 @@
       ></button>
     </header>
 
-    <div class="login__form-wrap">
-      <div class="login__compact">
-        <span class="login__mark login__mark--sm" aria-hidden="true">
+    <div
+      class="mx-auto w-full max-w-96 animate-[login-in_0.35s_ease_both] pt-6 pb-8 motion-reduce:animate-none min-[62rem]:my-auto"
+    >
+      <div class="mb-7 flex items-center gap-2.5 min-[62rem]:hidden">
+        <span
+          class="grid size-9 place-items-center rounded-[var(--p-border-radius-lg)] border border-transparent bg-[linear-gradient(155deg,var(--p-primary-600),var(--p-primary-800))] text-[1.05rem] text-white"
+          aria-hidden="true"
+        >
           <i class="pi pi-graduation-cap"></i>
         </span>
-        <span class="login__compact-name">{{ 'app.name' | translate }}</span>
+        <span class="font-bold">{{ 'app.name' | translate }}</span>
       </div>
 
-      <h2 class="login__title">{{ 'auth.title' | translate }}</h2>
-      <p class="login__subtitle">{{ 'auth.subtitle' | translate }}</p>
+      <h2 class="m-0 mb-1.5 text-[clamp(1.5rem,2.2vw,1.75rem)] font-bold tracking-[-0.01em]">
+        {{ 'auth.title' | translate }}
+      </h2>
+      <p class="m-0 mb-8 text-[0.9375rem] text-muted-color">{{ 'auth.subtitle' | translate }}</p>
 
-      <form [formRoot]="loginForm" class="login__form">
-        <div class="login__field">
-          <label for="login-email">{{ 'auth.email' | translate }}</label>
+      <form [formRoot]="loginForm" class="flex flex-col gap-5">
+        <div class="flex flex-col gap-2">
+          <label for="login-email" class="text-sm font-semibold text-color">{{
+            'auth.email' | translate
+          }}</label>
           <input
             pInputText
             id="login-email"
             type="email"
             [formField]="loginForm.email"
             dir="ltr"
-            class="login__input"
+            class="w-full pointer-coarse:min-h-11"
             placeholder="name@university.edu"
             autocomplete="username"
           />
         </div>
 
-        <div class="login__field">
-          <label for="login-password">{{ 'auth.password' | translate }}</label>
+        <div class="flex flex-col gap-2">
+          <label for="login-password" class="text-sm font-semibold text-color">{{
+            'auth.password' | translate
+          }}</label>
           <input
             pInputText
             id="login-password"
             type="password"
             [formField]="loginForm.password"
             dir="ltr"
-            class="login__input"
+            class="w-full pointer-coarse:min-h-11"
             placeholder="••••••••"
             autocomplete="current-password"
           />
@@ -96,17 +117,18 @@
         <button
           pButton
           type="submit"
-          class="login__submit"
+          class="h-11"
           [fluid]="true"
           [loading]="store.loading()"
           [disabled]="store.loading()"
         >
-          <span class="login__submit-label">{{
+          <span class="font-medium">{{
             (store.loading() ? 'auth.loading' : 'auth.submit') | translate
           }}</span>
           @if (!store.loading()) {
             <i
               [class]="lang.isRtl() ? 'pi pi-arrow-left' : 'pi pi-arrow-right'"
+              class="text-base leading-none"
               aria-hidden="true"
             ></i>
           }
