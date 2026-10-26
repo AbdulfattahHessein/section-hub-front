@@ -13,7 +13,7 @@ import { DashboardService, WeekDetailDto } from '../../services/dashboard.servic
   selector: 'app-week-detail',
   imports: [TranslatePipe, Skeleton, Tag],
   templateUrl: './week-detail.component.html',
-  styleUrl: './week-detail.component.css',
+  host: { class: 'block' },
 })
 export class WeekDetailComponent implements OnInit {
   readonly sectionId = input.required<string>();

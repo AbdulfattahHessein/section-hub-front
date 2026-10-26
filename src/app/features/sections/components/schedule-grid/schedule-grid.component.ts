@@ -34,10 +34,19 @@ function hash(s: string) {
 
   imports: [TranslatePipe, ShortTimePipe, WeekdayPipe],
   templateUrl: './schedule-grid.component.html',
-  styleUrl: './schedule-grid.component.css',
 })
 export class ScheduleGridComponent {
   readonly slots = input.required<Slot[]>();
+
+  /** Background tint per colour bucket. Static strings so Tailwind sees them. */
+  protected readonly tones = [
+    'bg-[color-mix(in_oklab,var(--color-primary)_16%,transparent)]',
+    'bg-[color-mix(in_oklab,var(--color-secondary)_18%,transparent)]',
+    'bg-[color-mix(in_oklab,var(--color-accent)_20%,transparent)]',
+    'bg-[color-mix(in_oklab,var(--color-info)_18%,transparent)]',
+    'bg-[color-mix(in_oklab,var(--color-success)_16%,transparent)]',
+    'bg-[color-mix(in_oklab,var(--color-warning)_20%,transparent)]',
+  ];
 
   protected readonly hours = Array.from(
     { length: END_HOUR - START_HOUR },

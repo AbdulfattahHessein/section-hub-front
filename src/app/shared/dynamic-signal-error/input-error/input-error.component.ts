@@ -7,7 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './input-error.component.html',
-  styleUrl: './input-error.component.css',
+  host: { class: 'relative block' },
 })
 export class InputErrorComponent {
   errors = input<ValidationError[]>();

@@ -1,5 +1,7 @@
 @for (error of errors(); track error.kind) {
-  <div class="error-message">
+  <div
+    class="mt-1 ps-2 text-xs font-medium text-[var(--p-form-field-invalid-border-color,var(--color-error))] animate-[slideDown_0.5s_ease_forwards]"
+  >
     {{ 'formErrors' + '.' + error.kind | translate: error }}
   </div>
 }

@@ -45,7 +45,8 @@
           >
             @for (b of row.blocks; track b.slot.id) {
               <div
-                class="slot-block slot-c{{ b.color }} rounded-lg px-2 py-1 text-[11px] leading-snug"
+                class="min-w-0 rounded-lg border border-[color-mix(in_oklab,var(--color-base-content)_14%,transparent)] px-2 py-1 text-[11px] leading-snug text-base-content"
+                [class]="tones[b.color]"
                 [style.grid-column]="b.colStart + ' / span ' + b.colSpan"
                 [title]="
                   b.slot.courseCode +
@@ -60,12 +61,12 @@
                 <div class="truncate font-bold">
                   {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
                 </div>
-                <div class="opacity-70">
+                <div class="opacity-85">
                   {{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}
                 </div>
-                <div class="truncate opacity-70">{{ b.slot.venueName }}</div>
+                <div class="truncate opacity-85">{{ b.slot.venueName }}</div>
                 @if (b.slot.taName) {
-                  <div class="truncate opacity-70">{{ b.slot.taName }}</div>
+                  <div class="truncate opacity-85">{{ b.slot.taName }}</div>
                 }
               </div>
             }
