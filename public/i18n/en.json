@@ -712,7 +712,6 @@
     "rolesLabel": "Roles",
     "userType": "User type",
     "userTypes": {
-      "none": "None",
       "student": "Student",
       "professor": "Professor",
       "teachingAssistant": "Teaching assistant"

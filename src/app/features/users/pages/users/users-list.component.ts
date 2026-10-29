@@ -341,8 +341,6 @@ export class UsersListComponent {
       ? 'users.userTypes.student'
       : type === UserType.Professor
         ? 'users.userTypes.professor'
-        : type === UserType.TeachingAssistant
-          ? 'users.userTypes.teachingAssistant'
-          : 'users.userTypes.none';
+        : 'users.userTypes.teachingAssistant';
   }
 }

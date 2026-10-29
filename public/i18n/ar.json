@@ -712,7 +712,6 @@
     "rolesLabel": "الأدوار",
     "userType": "نوع المستخدم",
     "userTypes": {
-      "none": "بدون نوع",
       "student": "طالب",
       "professor": "دكتور",
       "teachingAssistant": "معيد"

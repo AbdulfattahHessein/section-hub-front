@@ -6,7 +6,7 @@ export interface User {
   email: string;
   universityCode?: string | null;
   isActive: boolean;
-  userType?: UserType;
+  userType: UserType;
   roles: string[];
 }
 

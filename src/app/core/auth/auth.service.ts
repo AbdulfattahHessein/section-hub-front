@@ -9,7 +9,7 @@ export interface LoginResponse {
   id: string;
   name: string;
   email: string;
-  userType?: UserType;
+  userType: UserType;
   roles: string[];
 }
 
@@ -19,7 +19,7 @@ export interface MeUser {
   email: string;
   universityCode?: string | null;
   isActive: boolean;
-  userType?: UserType;
+  userType: UserType;
   roles: string[];
 }
 

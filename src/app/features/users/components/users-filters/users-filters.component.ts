@@ -34,7 +34,6 @@ export class UsersFiltersComponent {
   protected readonly userTypeOptions = computed(() => {
     this.langChanged();
     return [
-      { value: UserType.None, label: this.translate.instant('users.userTypes.none') },
       { value: UserType.Student, label: this.translate.instant('users.userTypes.student') },
       { value: UserType.Professor, label: this.translate.instant('users.userTypes.professor') },
       {

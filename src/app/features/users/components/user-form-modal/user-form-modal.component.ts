@@ -77,7 +77,6 @@ export class UserFormModalComponent implements OnInit {
   protected readonly userTypeOptions = computed(() => {
     this.langChanged();
     return [
-      { value: UserType.None, label: this.translate.instant('users.userTypes.none') },
       { value: UserType.Student, label: this.translate.instant('users.userTypes.student') },
       { value: UserType.Professor, label: this.translate.instant('users.userTypes.professor') },
       {
@@ -157,7 +156,7 @@ export class UserFormModalComponent implements OnInit {
         email: editing.email,
         password: '',
         roleName: editing.roles[0] ?? fallbackRole,
-        userType: editing.userType ?? UserType.None,
+        userType: editing.userType,
         universityCode: editing.universityCode ?? '',
       });
     } else {
