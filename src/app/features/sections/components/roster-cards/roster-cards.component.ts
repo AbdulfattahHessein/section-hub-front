@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -9,7 +10,13 @@ import { RosterEntry } from '../../models/section.models';
 @Component({
   selector: 'app-roster-cards',
 
-  imports: [TranslatePipe, ButtonDirective, HasPermissionDirective, DisableWhenArchivedDirective],
+  imports: [
+    Avatar,
+    TranslatePipe,
+    ButtonDirective,
+    HasPermissionDirective,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './roster-cards.component.html',
 })
 export class RosterCardsComponent {

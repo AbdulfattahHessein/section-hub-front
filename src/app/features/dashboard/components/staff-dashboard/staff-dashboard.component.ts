@@ -1,7 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionHeader,
+  AccordionPanel,
+} from '@openng/optimus-ui/accordion';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tag } from '@openng/optimus-ui/tag';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -23,13 +31,19 @@ import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/das
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
+    Accordion,
+    AccordionPanel,
+    AccordionHeader,
+    AccordionContent,
     ButtonDirective,
+    SelectButton,
     Skeleton,
     Tag,
     WeekDetailComponent,
     SessionStatusPipe,
     WeekdayPipe,
     ShortTimePipe,
+    FormsModule,
   ],
   templateUrl: './staff-dashboard.component.html',
 })
@@ -57,8 +71,9 @@ export class StaffDashboardComponent {
   /** Currently open row (accordion) — loads once and stays open. */
   readonly expandedKey = signal<string | null>(null);
 
-  toggleRow(key: string) {
-    this.expandedKey.set(this.expandedKey() === key ? null : key);
+  /** The accordion reports the open panel; keep the lazy detail in sync. */
+  onExpandedChange(value: string | number | string[] | number[] | null | undefined) {
+    this.expandedKey.set(typeof value === 'string' ? value : null);
   }
 
   /** Today's agenda kept permanently — basis for the current/next cards. */
@@ -187,21 +202,10 @@ export class StaffDashboardComponent {
   }
 
   /** Row tint: cancelled = red, running now = green, otherwise neutral. */
-  rowClass(row: TaAgendaRow): string {
-    const base = 'flex flex-col gap-2 rounded-border border px-3 py-2.5 transition-colors';
-    if (this.isCancelled(row)) {
-      return (
-        base +
-        ' border-[color-mix(in_oklab,var(--tone-error-text)_40%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-error-text)_6%,transparent)]'
-      );
-    }
-    if (this.isCurrentRow(row)) {
-      return (
-        base +
-        ' border-[color-mix(in_oklab,var(--tone-success-text)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-success-text)_6%,transparent)]'
-      );
-    }
-    return base + ' border-surface bg-(--p-content-background)';
+  rowState(row: TaAgendaRow): 'cancelled' | 'current' | 'normal' {
+    if (this.isCancelled(row)) return 'cancelled';
+    if (this.isCurrentRow(row)) return 'current';
+    return 'normal';
   }
 
   protected sessionSeverity(status: number): TagSeverity {

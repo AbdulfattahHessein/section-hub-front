@@ -1,6 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -17,6 +18,7 @@ import { SessionActionsMenuComponent } from '../session-actions-menu/session-act
   selector: 'app-session-cards',
 
   imports: [
+    Avatar,
     RouterLink,
     TranslatePipe,
     ButtonDirective,

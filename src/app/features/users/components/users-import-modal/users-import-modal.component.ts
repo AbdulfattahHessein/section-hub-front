@@ -2,6 +2,7 @@ import { Component, inject, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
+import { FileUpload, type FileSelectEvent } from '@openng/optimus-ui/fileupload';
 import { Message } from '@openng/optimus-ui/message';
 import { TableModule } from '@openng/optimus-ui/table';
 import { UserImportResult } from '../../models/user.models';
@@ -9,7 +10,7 @@ import { UsersService } from '../../services/users.service';
 
 @Component({
   selector: 'app-users-import-modal',
-  imports: [TranslatePipe, ButtonDirective, Dialog, Message, TableModule],
+  imports: [TranslatePipe, ButtonDirective, Dialog, FileUpload, Message, TableModule],
   templateUrl: './users-import-modal.component.html',
 })
 export class UsersImportModalComponent {
@@ -25,9 +26,8 @@ export class UsersImportModalComponent {
 
   private file: File | null = null;
 
-  protected onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const picked = input.files?.[0] ?? null;
+  protected onFileSelected(event: FileSelectEvent) {
+    const picked = event.files[0] ?? null;
     this.file = picked;
     this.fileName.set(picked?.name ?? null);
     this.result.set(null);

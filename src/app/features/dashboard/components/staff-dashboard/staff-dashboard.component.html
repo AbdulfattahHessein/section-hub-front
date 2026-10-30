@@ -12,7 +12,7 @@
   @let hintBox = 'ms-auto hidden shrink-0 flex-col items-end xl:flex';
   @let hintLabel = 'max-w-40 text-end text-xs leading-[1.3] text-muted-color';
 
-  <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+  <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 mb-2">
     <button
       type="button"
       [class]="i.pendingAttendanceSessionId ? tileButton : tile"
@@ -122,39 +122,26 @@
     <p class="m-0 text-xs text-muted-color">{{ 'dashboard.staff.agendaHint' | translate }}</p>
   </div>
 
-  @let chip =
-    'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors';
-  @let chipOff =
-    chip +
-    ' border-surface bg-(--p-content-background) text-muted-color hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:text-color';
-  @let chipOn =
-    chip + ' border-(--p-primary-color) bg-(--p-primary-color) text-(--p-primary-contrast-color)';
+  <p-selectbutton
+    class="day-switch"
+    [options]="days"
+    [ngModel]="day()"
+    (ngModelChange)="selectDay($event)"
+    [allowEmpty]="false"
+    [attr.aria-label]="'dashboard.staff.agenda' | translate"
+  >
+    <ng-template #item let-d>
+      {{ d | weekday | translate }}
 
-  <div class="flex flex-wrap items-center gap-1.5">
-    @for (d of days; track d) {
-      <button
-        type="button"
-        (click)="selectDay(d)"
-        [class]="day() === d ? chipOn : chipOff"
-        [attr.aria-pressed]="day() === d"
-      >
-        {{ d | weekday | translate }}
-
-        @if (d === todayDay) {
-          <span
-            class="rounded-full px-1.5 text-[0.625rem] leading-4 font-bold"
-            [class]="
-              day() === d
-                ? 'bg-[color-mix(in_oklab,var(--p-primary-contrast-color)_25%,transparent)]'
-                : 'bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-primary'
-            "
-          >
-            {{ 'dashboard.staff.today' | translate }}
-          </span>
-        }
-      </button>
-    }
-  </div>
+      @if (d === todayDay) {
+        <span
+          class="rounded-full bg-[color-mix(in_oklab,currentColor_18%,transparent)] px-1.5 text-[0.625rem] leading-4 font-bold"
+        >
+          {{ 'dashboard.staff.today' | translate }}
+        </span>
+      }
+    </ng-template>
+  </p-selectbutton>
 
   @if (agendaLoading()) {
     <div class="flex flex-col gap-2" [attr.aria-busy]="true">
@@ -173,21 +160,16 @@
       <p class="m-0 text-xs text-muted-color">{{ 'dashboard.staff.noAgenda' | translate }}</p>
     </div>
   } @else {
-    <ul class="m-0 flex list-none flex-col gap-2 p-0">
+    <p-accordion
+      styleClass="agenda-accordion"
+      [value]="expandedKey()"
+      (valueChange)="onExpandedChange($event)"
+    >
       @for (row of agenda(); track row.sectionId + row.startTime) {
-        <li [class]="rowClass(row)">
-          <div
-            class="flex cursor-pointer flex-wrap items-start justify-between gap-2 select-none"
-            (click)="toggleRow(rowKey(row))"
-          >
-            <div class="flex min-w-0 flex-col gap-0.5">
+        <p-accordion-panel [value]="rowKey(row)" [attr.data-agenda-row]="rowState(row)">
+          <p-accordion-header>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <div class="flex flex-wrap items-center gap-1.5">
-                <i
-                  class="pi pi-angle-down text-[0.625rem] text-muted-color transition-transform"
-                  [class.rotate-180]="expandedKey() === rowKey(row)"
-                  aria-hidden="true"
-                ></i>
-
                 <span class="truncate text-sm font-semibold text-color">
                   {{ row.courseTitle }}
                 </span>
@@ -235,60 +217,62 @@
                 </span>
               }
             </div>
+          </p-accordion-header>
 
-            <div class="flex flex-wrap items-center gap-1.5" (click)="$event.stopPropagation()">
-              @if (row.session; as s) {
-                <p-tag
-                  [value]="s.status | sessionStatus | translate"
-                  [severity]="sessionSeverity(s.status)"
-                  [rounded]="true"
-                />
-              }
+          <div class="agenda-actions flex flex-wrap items-center gap-1.5">
+            @if (row.session; as s) {
+              <p-tag
+                [value]="s.status | sessionStatus | translate"
+                [severity]="sessionSeverity(s.status)"
+                [rounded]="true"
+              />
+            }
 
-              @if (row.session && hasActiveSession(row)) {
-                <a
-                  *appHasPermission="P.attendanceView"
-                  [routerLink]="['/attendance', row.session!.id]"
-                  pButton
-                  size="small"
-                  icon="pi pi-check-square"
-                  [label]="'dashboard.staff.viewAttendance' | translate"
-                ></a>
-              } @else {
-                <button
-                  *appHasPermission="P.sessionsCreate"
-                  pButton
-                  type="button"
-                  size="small"
-                  icon="pi pi-plus"
-                  [label]="'dashboard.staff.createSession' | translate"
-                  [loading]="savingKey() === rowKey(row)"
-                  (click)="createSession(row)"
-                ></button>
-              }
-
+            @if (row.session && hasActiveSession(row)) {
               <a
-                *appHasPermission="P.sectionsView"
-                [routerLink]="['/sections', row.sectionId]"
+                *appHasPermission="P.attendanceView"
+                [routerLink]="['/attendance', row.session!.id]"
                 pButton
-                [text]="true"
                 size="small"
-                severity="secondary"
-                icon="pi pi-cog"
-                [label]="'sections.manage' | translate"
+                icon="pi pi-check-square"
+                [label]="'dashboard.staff.viewAttendance' | translate"
               ></a>
-            </div>
+            } @else {
+              <button
+                *appHasPermission="P.sessionsCreate"
+                pButton
+                type="button"
+                size="small"
+                icon="pi pi-plus"
+                [label]="'dashboard.staff.createSession' | translate"
+                [loading]="savingKey() === rowKey(row)"
+                (click)="createSession(row)"
+              ></button>
+            }
+
+            <a
+              *appHasPermission="P.sectionsView"
+              [routerLink]="['/sections', row.sectionId]"
+              pButton
+              [text]="true"
+              size="small"
+              severity="secondary"
+              icon="pi pi-cog"
+              [label]="'sections.manage' | translate"
+            ></a>
           </div>
 
-          @if (expandedKey() === rowKey(row)) {
-            <app-week-detail
-              [sectionId]="row.sectionId"
-              [weekNumber]="row.weekNumber"
-              [staff]="true"
-            />
-          }
-        </li>
+          <p-accordion-content>
+            @if (expandedKey() === rowKey(row)) {
+              <app-week-detail
+                [sectionId]="row.sectionId"
+                [weekNumber]="row.weekNumber"
+                [staff]="true"
+              />
+            }
+          </p-accordion-content>
+        </p-accordion-panel>
       }
-    </ul>
+    </p-accordion>
   }
 </section>

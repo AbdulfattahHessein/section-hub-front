@@ -1,5 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionHeader,
+  AccordionPanel,
+} from '@openng/optimus-ui/accordion';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tag } from '@openng/optimus-ui/tag';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
@@ -21,6 +29,11 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
 
   imports: [
     TranslatePipe,
+    Accordion,
+    AccordionPanel,
+    AccordionHeader,
+    AccordionContent,
+    SelectButton,
     Skeleton,
     Tag,
     WeekDetailComponent,
@@ -28,6 +41,7 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
     SessionStatusPipe,
     WeekdayPipe,
     ShortTimePipe,
+    FormsModule,
   ],
   templateUrl: './student-dashboard.component.html',
 })
@@ -50,8 +64,9 @@ export class StudentDashboardComponent {
   /** Currently open row (accordion). */
   readonly expandedKey = signal<string | null>(null);
 
-  toggleRow(key: string) {
-    this.expandedKey.set(this.expandedKey() === key ? null : key);
+  /** The accordion reports the open panel; keep the lazy detail in sync. */
+  onExpandedChange(value: string | number | string[] | number[] | null | undefined) {
+    this.expandedKey.set(typeof value === 'string' ? value : null);
   }
 
   // ================= Attendance cards =================
@@ -122,6 +137,11 @@ export class StudentDashboardComponent {
     return row.session?.status === SessionStatus.Cancelled;
   }
 
+  /** Whether the row has a status chip at all (empty cluster = dead gutter). */
+  hasRowStatus(row: TaAgendaRow): boolean {
+    return this.isCancelled(row) || row.attendanceStatus !== null || this.hasActiveSession(row);
+  }
+
   /** The slot running now — badge next to the row in today's agenda. */
   isCurrent(row: TaAgendaRow): boolean {
     if (this.day() !== this.todayDay || this.isCancelled(row)) return false;
@@ -130,21 +150,10 @@ export class StudentDashboardComponent {
   }
 
   /** Row tint: cancelled = red, running now = green, otherwise neutral. */
-  rowClass(row: TaAgendaRow): string {
-    const base = 'flex flex-col gap-2 rounded-border border px-3 py-2.5 transition-colors';
-    if (this.isCancelled(row)) {
-      return (
-        base +
-        ' border-[color-mix(in_oklab,var(--tone-error-text)_40%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-error-text)_6%,transparent)]'
-      );
-    }
-    if (this.isCurrent(row)) {
-      return (
-        base +
-        ' border-[color-mix(in_oklab,var(--tone-success-text)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-success-text)_6%,transparent)]'
-      );
-    }
-    return base + ' border-surface bg-(--p-content-background)';
+  rowState(row: TaAgendaRow): 'cancelled' | 'current' | 'normal' {
+    if (this.isCancelled(row)) return 'cancelled';
+    if (this.isCurrent(row)) return 'current';
+    return 'normal';
   }
 
   protected sessionSeverity(status: number): TagSeverity {

@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { TermType } from '../../../../shared/models/academic.enums';
 import { Offering } from '../../models/academic.models';
@@ -8,7 +9,7 @@ import { OfferingActionsMenuComponent } from '../offering-actions-menu/offering-
 @Component({
   selector: 'app-offering-cards',
 
-  imports: [TranslatePipe, Tag, OfferingActionsMenuComponent],
+  imports: [Avatar, TranslatePipe, Tag, OfferingActionsMenuComponent],
   templateUrl: './offering-cards.component.html',
 })
 export class OfferingCardsComponent {

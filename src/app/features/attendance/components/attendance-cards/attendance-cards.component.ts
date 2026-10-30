@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
@@ -20,6 +21,7 @@ import {
   selector: 'app-attendance-cards',
 
   imports: [
+    Avatar,
     TranslatePipe,
     ButtonDirective,
     Tag,

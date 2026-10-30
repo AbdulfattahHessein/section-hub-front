@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { TermTypePipe } from '../../../../shared/pipes/term-type.pipe';
@@ -12,6 +13,7 @@ import { SectionActionsMenuComponent } from '../section-actions-menu/section-act
   selector: 'app-section-cards',
 
   imports: [
+    Avatar,
     RouterLink,
     TranslatePipe,
     Tag,

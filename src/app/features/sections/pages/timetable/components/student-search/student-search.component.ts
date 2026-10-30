@@ -1,9 +1,6 @@
-import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
-import { Listbox, Option } from '@angular/aria/listbox';
 import { Component, inject, model, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ButtonDirective } from '@openng/optimus-ui/button';
-import { InputText } from '@openng/optimus-ui/inputtext';
+import { AutoComplete } from '@openng/optimus-ui/autocomplete';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { UserType } from '../../../../../../core/auth/user-type';
 import { LookupService, type PersonOption } from '../../../../../../core/lookup/lookup.service';
@@ -14,17 +11,7 @@ import { LookupService, type PersonOption } from '../../../../../../core/lookup/
  */
 @Component({
   selector: 'app-student-search',
-  imports: [
-    TranslatePipe,
-    Combobox,
-    ComboboxPopup,
-    ComboboxWidget,
-    Listbox,
-    Option,
-    ButtonDirective,
-    InputText,
-    Skeleton,
-  ],
+  imports: [TranslatePipe, AutoComplete, Skeleton],
   templateUrl: './student-search.component.html',
 })
 export class StudentSearchComponent {
@@ -34,46 +21,28 @@ export class StudentSearchComponent {
 
   readonly students = signal<PersonOption[]>([]);
   readonly studentsLoading = signal(false);
-  readonly studentSearch = signal('');
-  /** Bound to the combobox `expanded` state, so aria owns the popup lifecycle. */
-  readonly studentMenuOpen = signal(false);
-  readonly selectedIds = signal<string[]>([]);
-  readonly pickedStudent = signal<PersonOption | null>(null);
 
-  /** Runs after the user stops typing; the combobox already tracks the text itself. */
-  onQuery(value: string) {
-    this.pickedStudent.set(null);
-    this.selectedId.set(null);
-    this.selectedIds.set([]);
-    if (!value.trim()) {
-      this.students.set([]);
-      this.studentMenuOpen.set(false);
-      return;
+  /** A new query never keeps the previous pick. */
+  onQuery(query: string) {
+    this.searchStudents(query);
+  }
+
+  /** Typing invalidates the pick; arrow keys (reopening the list) must not. */
+  onTyping(event: KeyboardEvent) {
+    if (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete') {
+      this.selectedId.set(null);
     }
-    this.studentMenuOpen.set(true);
-    this.searchStudents(value);
   }
 
-  /** The listbox reports the selected ids; the popup closes itself. */
-  onPicked(ids: string[]) {
-    const picked = this.students().find((s) => s.id === ids[0]);
-    if (!picked) return;
-    this.pickedStudent.set(picked);
+  /** The autocomplete reports the chosen option. */
+  onPicked(picked: PersonOption) {
     this.selectedId.set(picked.id);
-    this.studentMenuOpen.set(false);
   }
 
-  clearPickedStudent() {
-    this.pickedStudent.set(null);
+  /** Clear icon or empty input. */
+  onCleared() {
     this.selectedId.set(null);
-    this.studentSearch.set('');
     this.students.set([]);
-    this.selectedIds.set([]);
-    this.studentMenuOpen.set(false);
-  }
-
-  studentLabel(s: PersonOption): string {
-    return s.universityCode ? `${s.name} — ${s.universityCode}` : `${s.name} — ${s.email}`;
   }
 
   private searchStudents(term: string) {

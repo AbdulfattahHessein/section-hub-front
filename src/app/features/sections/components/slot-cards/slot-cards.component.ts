@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -12,6 +13,7 @@ import { Slot } from '../../models/section.models';
   selector: 'app-slot-cards',
 
   imports: [
+    Avatar,
     TranslatePipe,
     ButtonDirective,
     HasPermissionDirective,

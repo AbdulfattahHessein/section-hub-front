@@ -1,5 +1,8 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Chip } from '@openng/optimus-ui/chip';
+import { Message } from '@openng/optimus-ui/message';
+import { Panel } from '@openng/optimus-ui/panel';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tag } from '@openng/optimus-ui/tag';
 import { DashboardService, WeekDetailDto } from '../../services/dashboard.service';
@@ -11,7 +14,7 @@ import { DashboardService, WeekDetailDto } from '../../services/dashboard.servic
  */
 @Component({
   selector: 'app-week-detail',
-  imports: [TranslatePipe, Skeleton, Tag],
+  imports: [TranslatePipe, Skeleton, Tag, Chip, Message, Panel],
   templateUrl: './week-detail.component.html',
   host: { class: 'block' },
 })

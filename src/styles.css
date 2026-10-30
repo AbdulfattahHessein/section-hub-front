@@ -416,6 +416,196 @@ textarea.p-textarea,
   font-size: 0.875rem;
 }
 
+/* ---------- day switch (agenda weekday filter) ----------
+   Same flat segmented language as `.view-switch`, but each segment carries a
+   weekday label instead of an icon. The theme's track + raised chips would
+   read as a second card inside the agenda section, and the fixed icon width
+   would clip the labels, so the group sizes to its text and wraps. */
+.day-switch.p-selectbutton {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 0.1875rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 9999px;
+  background: var(--p-content-background);
+  box-shadow: none;
+}
+
+.day-switch .p-togglebutton {
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.day-switch .p-togglebutton:hover {
+  background: var(--p-content-hover-background);
+  color: var(--p-text-color);
+}
+
+.day-switch .p-togglebutton.p-togglebutton-checked,
+.day-switch .p-togglebutton.p-togglebutton-checked:hover {
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+}
+
+.day-switch .p-togglebutton .p-togglebutton-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+/* ---------- week resources (dashboard) ----------
+   `p-chip` has no link API, so the anchor owns navigation and this hover
+   keeps the whole chip reacting as it did before it was a component. */
+.week-resource:hover p-chip.p-chip {
+  border-color: color-mix(in oklab, var(--p-primary-color) 45%, var(--p-content-border-color));
+  color: var(--p-primary-color);
+}
+
+/* ---------- avatar initials (card lists) ----------
+   Every list card opens with the same 2.5rem tinted disc — a course code, a
+   weekday letter, a week number — while `p-avatar` ships at 2rem. */
+.avatar-initials.p-avatar {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex-shrink: 0;
+  background: color-mix(in oklab, var(--p-primary-color) 12%, transparent);
+  color: var(--p-primary-color);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- week panel (dashboard) ----------
+   The expanded week content is a `p-panel` inside the agenda card; the card
+   itself already draws border and background, so the panel runs chrome-free
+   and its title takes the old row-heading scale. */
+.week-panel.p-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.week-panel .p-panel-header {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--p-text-color);
+}
+
+.week-panel .p-panel-title {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.week-panel .p-panel-header-actions {
+  gap: 0.5rem;
+}
+
+.week-panel .p-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+/* ---------- day agenda (dashboard) ----------
+   `p-accordion` replaces the hand-rolled disclosure. Each panel keeps the old
+   row card (border + tint by state), and Aura's roomy header/content padding is
+   tightened back to the agenda rhythm. */
+.agenda-accordion.p-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.agenda-accordion .p-accordionpanel {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  border-radius: var(--p-content-border-radius);
+  border-color: var(--p-content-border-color);
+  background: var(--p-content-background);
+}
+
+.agenda-accordion .p-accordionpanel[data-agenda-row='cancelled'] {
+  border-color: color-mix(in oklab, var(--tone-error-text) 40%, var(--p-content-border-color));
+  background: color-mix(in oklab, var(--tone-error-text) 6%, transparent);
+}
+
+.agenda-accordion .p-accordionpanel[data-agenda-row='current'] {
+  border-color: color-mix(in oklab, var(--tone-success-text) 45%, var(--p-content-border-color));
+  background: color-mix(in oklab, var(--tone-success-text) 6%, transparent);
+}
+
+.agenda-accordion .p-accordionheader {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+/* The action cluster is a sibling of the header, not a child: the header is a
+   `role="button"`, whose descendants are presentational, so buttons inside it
+   would disappear from the accessibility tree. */
+.agenda-accordion .agenda-actions {
+  flex: 0 1 auto;
+  padding: 0.625rem 0.75rem;
+}
+
+.agenda-accordion .p-accordioncontent {
+  flex-basis: 100%;
+}
+
+.agenda-accordion .p-accordionheader,
+.agenda-accordion .p-accordionheader:hover,
+.agenda-accordion .p-accordionpanel-active > .p-accordionheader,
+.agenda-accordion .p-accordionpanel-active > .p-accordionheader:hover {
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.agenda-accordion .p-accordionheader:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* Chevron first, as it was in the hand-rolled row; the toggle icon is the only
+   child that follows the projected title block. */
+.agenda-accordion .p-accordionheader-toggle-icon,
+.agenda-accordion .p-accordionheader svg {
+  order: -1;
+  flex-shrink: 0;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-inline-end: 0.375rem;
+  color: var(--p-text-muted-color) !important;
+}
+
+.agenda-accordion .p-accordioncontent-content {
+  padding: 0 0.75rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+
 /* ---------- data tables (Optimus) ----------
    Cells and controls a page authors are styled in its own template with
    utilities. The nodes below are built by Optimus, so they carry no page scope

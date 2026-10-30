@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
@@ -13,7 +14,7 @@ import { ProfileAttendanceItem } from '../../models/student-profile.models';
 @Component({
   selector: 'app-profile-history-cards',
 
-  imports: [TranslatePipe, Tag, LocalizedDatePipe, AttendanceStatusPipe],
+  imports: [Avatar, TranslatePipe, Tag, LocalizedDatePipe, AttendanceStatusPipe],
   templateUrl: './profile-history-cards.component.html',
 })
 export class ProfileHistoryCardsComponent {

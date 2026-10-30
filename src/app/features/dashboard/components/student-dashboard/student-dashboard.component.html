@@ -55,39 +55,26 @@
     <p class="m-0 text-xs text-muted-color">{{ 'dashboard.student.agendaHint' | translate }}</p>
   </div>
 
-  @let chip =
-    'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors';
-  @let chipOff =
-    chip +
-    ' border-surface bg-(--p-content-background) text-muted-color hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:text-color';
-  @let chipOn =
-    chip + ' border-(--p-primary-color) bg-(--p-primary-color) text-(--p-primary-contrast-color)';
+  <p-selectbutton
+    class="day-switch"
+    [options]="days"
+    [ngModel]="day()"
+    (ngModelChange)="selectDay($event)"
+    [allowEmpty]="false"
+    [attr.aria-label]="'dashboard.student.agenda' | translate"
+  >
+    <ng-template #item let-d>
+      {{ d | weekday | translate }}
 
-  <div class="flex flex-wrap items-center gap-1.5">
-    @for (d of days; track d) {
-      <button
-        type="button"
-        (click)="selectDay(d)"
-        [class]="day() === d ? chipOn : chipOff"
-        [attr.aria-pressed]="day() === d"
-      >
-        {{ d | weekday | translate }}
-
-        @if (d === todayDay) {
-          <span
-            class="rounded-full px-1.5 text-[0.625rem] leading-4 font-bold"
-            [class]="
-              day() === d
-                ? 'bg-[color-mix(in_oklab,var(--p-primary-contrast-color)_25%,transparent)]'
-                : 'bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] text-primary'
-            "
-          >
-            {{ 'dashboard.student.today' | translate }}
-          </span>
-        }
-      </button>
-    }
-  </div>
+      @if (d === todayDay) {
+        <span
+          class="rounded-full bg-[color-mix(in_oklab,currentColor_18%,transparent)] px-1.5 text-[0.625rem] leading-4 font-bold"
+        >
+          {{ 'dashboard.student.today' | translate }}
+        </span>
+      }
+    </ng-template>
+  </p-selectbutton>
 
   @if (agendaLoading()) {
     <div class="flex flex-col gap-2" [attr.aria-busy]="true">
@@ -106,21 +93,16 @@
       <p class="m-0 text-xs text-muted-color">{{ 'dashboard.student.noAgenda' | translate }}</p>
     </div>
   } @else {
-    <ul class="m-0 flex list-none flex-col gap-2 p-0">
+    <p-accordion
+      styleClass="agenda-accordion"
+      [value]="expandedKey()"
+      (valueChange)="onExpandedChange($event)"
+    >
       @for (row of agenda(); track row.sectionId + row.startTime) {
-        <li [class]="rowClass(row)">
-          <div
-            class="flex cursor-pointer flex-wrap items-start justify-between gap-2 select-none"
-            (click)="toggleRow(rowKey(row))"
-          >
-            <div class="flex min-w-0 flex-col gap-0.5">
+        <p-accordion-panel [value]="rowKey(row)" [attr.data-agenda-row]="rowState(row)">
+          <p-accordion-header>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <div class="flex flex-wrap items-center gap-1.5">
-                <i
-                  class="pi pi-angle-down text-[0.625rem] text-muted-color transition-transform"
-                  [class.rotate-180]="expandedKey() === rowKey(row)"
-                  aria-hidden="true"
-                ></i>
-
                 <span class="truncate text-sm font-semibold text-color">
                   {{ row.courseTitle }}
                 </span>
@@ -158,8 +140,10 @@
                 </span>
               }
             </div>
+          </p-accordion-header>
 
-            <div class="flex flex-wrap items-center gap-1.5">
+          @if (hasRowStatus(row)) {
+            <div class="agenda-actions flex flex-wrap items-center gap-1.5">
               @if (isCancelled(row)) {
                 <p-tag
                   [value]="row.session!.status | sessionStatus | translate"
@@ -180,17 +164,19 @@
                 />
               }
             </div>
-          </div>
-
-          @if (expandedKey() === rowKey(row)) {
-            <app-week-detail
-              [sectionId]="row.sectionId"
-              [weekNumber]="row.weekNumber"
-              [staff]="false"
-            />
           }
-        </li>
+
+          <p-accordion-content>
+            @if (expandedKey() === rowKey(row)) {
+              <app-week-detail
+                [sectionId]="row.sectionId"
+                [weekNumber]="row.weekNumber"
+                [staff]="false"
+              />
+            }
+          </p-accordion-content>
+        </p-accordion-panel>
       }
-    </ul>
+    </p-accordion>
   }
 </section>

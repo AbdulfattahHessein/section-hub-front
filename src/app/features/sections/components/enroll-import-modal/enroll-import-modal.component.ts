@@ -2,6 +2,7 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
+import { FileUpload, type FileSelectEvent } from '@openng/optimus-ui/fileupload';
 import { TableModule } from '@openng/optimus-ui/table';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { EnrollImportResult } from '../../models/section.models';
@@ -13,7 +14,14 @@ import { EnrollmentsService } from '../../services/enrollments.service';
  */
 @Component({
   selector: 'app-enroll-import-modal',
-  imports: [TranslatePipe, ButtonDirective, Dialog, TableModule, DisableWhenArchivedDirective],
+  imports: [
+    TranslatePipe,
+    ButtonDirective,
+    Dialog,
+    FileUpload,
+    TableModule,
+    DisableWhenArchivedDirective,
+  ],
   templateUrl: './enroll-import-modal.component.html',
 })
 export class EnrollImportModalComponent {
@@ -31,9 +39,8 @@ export class EnrollImportModalComponent {
 
   private file: File | null = null;
 
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const picked = input.files?.[0] ?? null;
+  onFileSelected(event: FileSelectEvent) {
+    const picked = event.files[0] ?? null;
     this.file = picked;
     this.fileName.set(picked?.name ?? null);
     this.result.set(null);

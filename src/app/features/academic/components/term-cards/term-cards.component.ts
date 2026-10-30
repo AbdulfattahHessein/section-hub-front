@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { TermType } from '../../../../shared/models/academic.enums';
@@ -9,7 +10,7 @@ import { TermActionsMenuComponent } from '../term-actions-menu/term-actions-menu
 @Component({
   selector: 'app-term-cards',
 
-  imports: [TranslatePipe, Tag, LocalizedDatePipe, TermActionsMenuComponent],
+  imports: [Avatar, TranslatePipe, Tag, LocalizedDatePipe, TermActionsMenuComponent],
   templateUrl: './term-cards.component.html',
 })
 export class TermCardsComponent {

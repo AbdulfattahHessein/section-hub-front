@@ -1,5 +1,6 @@
 import { Component, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Tag } from '@openng/optimus-ui/tag';
@@ -15,6 +16,7 @@ import { GradeCellSave } from '../gradebook-table/gradebook-table.component';
   selector: 'app-gradebook-cards',
 
   imports: [
+    Avatar,
     TranslatePipe,
     ButtonDirective,
     InputText,
