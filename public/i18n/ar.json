@@ -183,6 +183,7 @@
     "confirmDelete": "تأكيد الحذف؟",
     "confirmYes": "نعم، احذف",
     "total": "الإجمالي",
+    "ofTotal": "من الإجمالي",
     "perPage": "في الصفحة",
     "select": "اختر...",
     "chooseFile": "اختر ملف",

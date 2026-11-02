@@ -183,6 +183,7 @@
     "confirmDelete": "Confirm delete?",
     "confirmYes": "Yes, delete",
     "total": "Total",
+    "ofTotal": "of total",
     "perPage": "Per page",
     "select": "Select...",
     "chooseFile": "Choose file",
