@@ -5,6 +5,7 @@ import { MenuItem } from '@openng/optimus-ui/api';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Tag } from '@openng/optimus-ui/tag';
+import { Card } from '@openng/optimus-ui/card';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { Venue, VenueType } from '../../models/venue.models';
@@ -15,7 +16,7 @@ import { Venue, VenueType } from '../../models/venue.models';
  */
 @Component({
   selector: 'app-venue-cards',
-  imports: [TranslatePipe, ButtonDirective, Menu, Tag],
+  imports: [Card, TranslatePipe, ButtonDirective, Menu, Tag],
   templateUrl: './venue-cards.component.html',
 })
 export class VenueCardsComponent {
@@ -94,7 +95,9 @@ export class VenueCardsComponent {
 
   protected hasLabInfo(row: Venue) {
     const details = row.labDetails;
-    return !!details && (details.computersCount != null || details.hasProjector || details.hasInternet);
+    return (
+      !!details && (details.computersCount != null || details.hasProjector || details.hasInternet)
+    );
   }
 
   protected capacityPercent(row: Venue) {

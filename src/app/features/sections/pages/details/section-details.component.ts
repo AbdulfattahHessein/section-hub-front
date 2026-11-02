@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from '@openng/optimus-ui/tabs';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -81,7 +81,7 @@ type SectionView = 'table' | 'cards';
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     Tab,
-    TabContent,
+    TabPanels,
     TabList,
     TabPanel,
     Tabs,

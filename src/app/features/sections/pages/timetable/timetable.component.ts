@@ -1,4 +1,4 @@
-import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from '@openng/optimus-ui/tabs';
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -14,7 +14,7 @@ import { VenueTabComponent } from './tabs/venue-tab/venue-tab.component';
   imports: [
     TranslatePipe,
     Tab,
-    TabContent,
+    TabPanels,
     TabList,
     TabPanel,
     Tabs,

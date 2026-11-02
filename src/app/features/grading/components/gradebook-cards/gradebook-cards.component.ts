@@ -4,6 +4,7 @@ import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Tag } from '@openng/optimus-ui/tag';
+import { Card } from '@openng/optimus-ui/card';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -16,6 +17,7 @@ import { GradeCellSave } from '../gradebook-table/gradebook-table.component';
   selector: 'app-gradebook-cards',
 
   imports: [
+    Card,
     Avatar,
     TranslatePipe,
     ButtonDirective,

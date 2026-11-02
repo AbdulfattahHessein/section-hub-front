@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
+import { Card } from '@openng/optimus-ui/card';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -13,6 +14,7 @@ import { AssessmentCategory } from '../../../../shared/models/grading.enums';
   selector: 'app-item-cards',
 
   imports: [
+    Card,
     Avatar,
     TranslatePipe,
     ButtonDirective,

@@ -87,41 +87,38 @@
       </div>
     </header>
 
-    <div ngTabs class="flex flex-col gap-3">
-      @let tabButton =
-        'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-muted-color transition-colors hover:text-color focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color) aria-selected:bg-(--p-content-background) aria-selected:text-primary aria-selected:shadow-sm';
+    <p-tabs
+      class="tab-pills"
+      [value]="tab()"
+      [lazy]="true"
+      (valueChange)="tab.set($any($event) ?? 'slots')"
+    >
       @let countChip =
         'rounded-full bg-emphasis px-1.5 py-px text-[0.6875rem] font-bold tabular-nums text-muted-color';
 
-      <div
-        ngTabList
-        [selectedTab]="tab()"
-        (selectedTabChange)="tab.set($event ?? 'slots')"
-        [attr.aria-label]="'sections.detailsTitle' | translate"
-        class="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-surface bg-emphasis p-0.5"
-      >
-        <button type="button" ngTab value="slots" [class]="tabButton">
+      <p-tablist>
+        <p-tab value="slots">
           <i class="pi pi-clock" aria-hidden="true"></i>
           {{ 'sections.slots' | translate }}
           <span [class]="countChip">{{ slots().length }}</span>
-        </button>
+        </p-tab>
 
-        <button type="button" ngTab value="roster" [class]="tabButton">
+        <p-tab value="roster">
           <i class="pi pi-users" aria-hidden="true"></i>
           {{ 'sections.roster' | translate }}
           <span [class]="countChip">{{ roster().length }}</span>
-        </button>
+        </p-tab>
 
-        <button type="button" ngTab value="sessions" [class]="tabButton">
+        <p-tab value="sessions">
           <i class="pi pi-calendar" aria-hidden="true"></i>
           {{ 'sections.sessions' | translate }}
           <span [class]="countChip">{{ sessions().length }}</span>
-        </button>
-      </div>
+        </p-tab>
+      </p-tablist>
 
-      <!-- Weekly slots -->
-      <div ngTabPanel value="slots">
-        <ng-template ngTabContent>
+      <p-tabpanels>
+        <!-- Weekly slots -->
+        <p-tabpanel value="slots">
           <div class="flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <p-selectbutton
@@ -185,12 +182,10 @@
               />
             }
           </div>
-        </ng-template>
-      </div>
+        </p-tabpanel>
 
-      <!-- Roster -->
-      <div ngTabPanel value="roster">
-        <ng-template ngTabContent>
+        <!-- Roster -->
+        <p-tabpanel value="roster">
           <div class="flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <p-selectbutton
@@ -275,12 +270,10 @@
               />
             }
           </div>
-        </ng-template>
-      </div>
+        </p-tabpanel>
 
-      <!-- Actual sessions -->
-      <div ngTabPanel value="sessions">
-        <ng-template ngTabContent>
+        <!-- Actual sessions -->
+        <p-tabpanel value="sessions">
           <div class="flex flex-col gap-3">
             <div
               class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
@@ -534,9 +527,9 @@
               />
             }
           </div>
-        </ng-template>
-      </div>
-    </div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
   </section>
 }
 

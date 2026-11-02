@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Select } from '@openng/optimus-ui/select';
+import { TableModule } from '@openng/optimus-ui/table';
 import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
 import { LookupService, type VenueOption } from '../../../../../../core/lookup/lookup.service';
 import type { VenueScheduleRow } from '../../../../models/section.models';
@@ -21,6 +22,7 @@ import { TimetableActionsComponent } from '../../components/timetable-actions/ti
 @Component({
   selector: 'app-venue-tab',
   imports: [
+    TableModule,
     FormsModule,
     TranslatePipe,
     Select,

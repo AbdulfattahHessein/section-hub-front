@@ -32,55 +32,52 @@
 </div>
 
 <app-search-results [loading]="loading()" [searched]="searched()" [count]="rows().length">
-  <div class="overflow-x-auto rounded-border border border-surface">
-    <table class="w-full border-collapse text-sm">
-      <thead>
-        <tr class="bg-emphasis text-xs">
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.day' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.time' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.venue' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.section' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.course' | translate }}
-          </th>
-          <th scope="col" class="w-px px-2.5 py-2">
-            <span class="sr-only">{{ 'academic.status' | translate }}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (r of rows(); track r.sectionId + r.dayOfWeek + r.startTime + r.venueId) {
-          <tr class="border-t border-surface transition-colors hover:bg-highlight-emphasis">
-            <td class="px-2.5 py-2 whitespace-nowrap">{{ dayKey(r.dayOfWeek) | translate }}</td>
-            <td class="px-2.5 py-2 whitespace-nowrap">
-              <bdi dir="ltr" class="tabular-nums">
-                {{ shortTime(r.startTime) }}–{{ shortTime(r.endTime) }}
-              </bdi>
-            </td>
-            <td class="px-2.5 py-2">{{ r.venueName }}</td>
-            <td class="px-2.5 py-2">{{ r.sectionNumber }}</td>
-            <td class="px-2.5 py-2 whitespace-nowrap">
-              <bdi dir="ltr" class="font-semibold text-color">{{ r.courseCode }}</bdi>
-              — {{ r.courseTitle }}
-            </td>
-            <td class="px-2.5 py-2">
-              <app-status-badges
-                [isPrimary]="r.isPrimary"
-                [isActual]="r.isActual"
-                [sessionStatus]="r.sessionStatus"
-              />
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  <p-table [value]="rows()" class="tt">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.day' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.time' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.venue' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.section' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.course' | translate }}
+        </th>
+        <th scope="col" class="w-px">
+          <span class="sr-only">{{ 'academic.status' | translate }}</span>
+        </th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-r>
+      <tr>
+        <td class="whitespace-nowrap">{{ dayKey(r.dayOfWeek) | translate }}</td>
+        <td class="whitespace-nowrap">
+          <bdi dir="ltr" class="tabular-nums">
+            {{ shortTime(r.startTime) }}–{{ shortTime(r.endTime) }}
+          </bdi>
+        </td>
+        <td>{{ r.venueName }}</td>
+        <td>{{ r.sectionNumber }}</td>
+        <td class="whitespace-nowrap">
+          <bdi dir="ltr" class="font-semibold text-color">{{ r.courseCode }}</bdi>
+          — {{ r.courseTitle }}
+        </td>
+        <td>
+          <app-status-badges
+            [isPrimary]="r.isPrimary"
+            [isActual]="r.isActual"
+            [sessionStatus]="r.sessionStatus"
+          />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 </app-search-results>

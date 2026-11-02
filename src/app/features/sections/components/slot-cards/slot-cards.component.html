@@ -1,8 +1,6 @@
 <div class="grid gap-2 sm:grid-cols-2">
   @for (row of slots(); track row.id) {
-    <article
-      class="flex items-center gap-3 rounded-border border border-surface bg-(--p-content-background) p-3"
-    >
+    <p-card class="list-card list-card--row" role="article">
       <p-avatar
         [label]="(row.dayOfWeek | weekday | translate).charAt(0)"
         shape="circle"
@@ -49,6 +47,6 @@
           (click)="delete.emit(row)"
         ></button>
       </div>
-    </article>
+    </p-card>
   }
 </div>

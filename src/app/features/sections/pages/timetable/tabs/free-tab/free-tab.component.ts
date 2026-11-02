@@ -2,6 +2,7 @@ import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
+import { TableModule } from '@openng/optimus-ui/table';
 import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
 import { VenueType } from '../../../../../venues/models/venue.models';
 import type { FreeVenue } from '../../../../models/section.models';
@@ -11,7 +12,7 @@ import { SearchResultsComponent } from '../../components/search-results/search-r
 
 @Component({
   selector: 'app-free-tab',
-  imports: [TranslatePipe, ButtonDirective, InputText, SearchResultsComponent],
+  imports: [TableModule, TranslatePipe, ButtonDirective, InputText, SearchResultsComponent],
   templateUrl: './free-tab.component.html',
 })
 export class FreeTabComponent {

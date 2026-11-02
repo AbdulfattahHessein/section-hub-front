@@ -4,53 +4,48 @@
   </h3>
 
   @if (mode() === 'table') {
-    <div class="overflow-x-auto rounded-border border border-surface">
-      <table class="w-full border-collapse text-sm">
-        <thead>
-          <tr class="bg-emphasis text-xs">
-            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-              {{ 'sections.time' | translate }}
-            </th>
-            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-              {{ 'academic.courses' | translate }}
-            </th>
-            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-              {{ 'sections.number' | translate }}
-            </th>
-            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-              {{ 'venues.title' | translate }}
-            </th>
-            <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-              {{ 'profile.taName' | translate }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of entries(); track row.id) {
-            <tr class="border-t border-surface transition-colors hover:bg-highlight-emphasis">
-              <td class="px-2.5 py-2 whitespace-nowrap">
-                <bdi dir="ltr" class="tabular-nums">
-                  {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
-                </bdi>
-              </td>
-              <td class="px-2.5 py-2 whitespace-nowrap">
-                <bdi dir="ltr" class="font-semibold text-color">{{ row.courseCode }}</bdi>
-                — {{ row.courseTitle }}
-              </td>
-              <td class="px-2.5 py-2">{{ row.sectionNumber }}</td>
-              <td class="px-2.5 py-2">{{ row.venueName }}</td>
-              <td class="px-2.5 py-2">{{ row.taName || '—' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <p-table [value]="entries()" class="tt">
+      <ng-template pTemplate="header">
+        <tr>
+          <th scope="col" class="font-semibold whitespace-nowrap">
+            {{ 'sections.time' | translate }}
+          </th>
+          <th scope="col" class="font-semibold whitespace-nowrap">
+            {{ 'academic.courses' | translate }}
+          </th>
+          <th scope="col" class="font-semibold whitespace-nowrap">
+            {{ 'sections.number' | translate }}
+          </th>
+          <th scope="col" class="font-semibold whitespace-nowrap">
+            {{ 'venues.title' | translate }}
+          </th>
+          <th scope="col" class="font-semibold whitespace-nowrap">
+            {{ 'profile.taName' | translate }}
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td class="whitespace-nowrap">
+            <bdi dir="ltr" class="tabular-nums">
+              {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+            </bdi>
+          </td>
+          <td class="whitespace-nowrap">
+            <bdi dir="ltr" class="font-semibold text-color">{{ row.courseCode }}</bdi>
+            — {{ row.courseTitle }}
+          </td>
+          <td>{{ row.sectionNumber }}</td>
+          <td>{{ row.venueName }}</td>
+          <td>{{ row.taName || '—' }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
   } @else {
     <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       @for (row of entries(); track row.id) {
-        <article
-          class="flex flex-col gap-2 rounded-border border border-surface bg-(--p-content-background) p-3"
-        >
+        <p-card class="list-card list-card--compact" role="article">
           <div class="flex items-center justify-between gap-2">
             <bdi dir="ltr" class="text-sm font-bold tabular-nums text-color">
               {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
@@ -73,7 +68,7 @@
               <dd class="m-0 truncate font-semibold text-color">{{ row.taName || '—' }}</dd>
             </div>
           </dl>
-        </article>
+        </p-card>
       }
     </div>
   }

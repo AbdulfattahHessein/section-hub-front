@@ -9,9 +9,7 @@
           ? 'text-(--p-amber-500) bg-[color-mix(in_oklab,var(--p-amber-500)_16%,transparent)]'
           : 'text-(--p-green-500) bg-[color-mix(in_oklab,var(--p-green-500)_14%,transparent)]';
 
-    <article
-      class="flex flex-col gap-2.5 rounded-lg border border-surface bg-(--p-content-background) p-3 transition-colors hover:border-primary/35 motion-reduce:transition-none"
-    >
+    <p-card class="list-card list-card--hover" role="article">
       <header class="flex min-w-0 items-start gap-2">
         <span
           class="grid size-9 shrink-0 place-items-center rounded-md text-sm"
@@ -116,6 +114,6 @@
           <span>{{ notes }}</span>
         </p>
       }
-    </article>
+    </p-card>
   }
 </div>

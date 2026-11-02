@@ -142,34 +142,31 @@
 </div>
 
 <app-search-results [loading]="loading()" [searched]="searched()" [count]="rows().length">
-  <div class="overflow-x-auto rounded-border border border-surface">
-    <table class="w-full border-collapse text-sm">
-      <thead>
-        <tr class="bg-emphasis text-xs">
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.venue' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.type' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.capacity' | translate }}
-          </th>
-          <th scope="col" class="px-2.5 py-2 text-start font-semibold whitespace-nowrap">
-            {{ 'timetable.building' | translate }}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (v of rows(); track v.id) {
-          <tr class="border-t border-surface transition-colors hover:bg-highlight-emphasis">
-            <td class="px-2.5 py-2 font-semibold text-color">{{ v.name }}</td>
-            <td class="px-2.5 py-2">{{ venueTypeKey(v.venueType) | translate }}</td>
-            <td class="px-2.5 py-2 tabular-nums">{{ v.capacity }}</td>
-            <td class="px-2.5 py-2">{{ v.building ?? '—' }} / {{ v.floor ?? '—' }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  <p-table [value]="rows()" class="tt">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.venue' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.type' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.capacity' | translate }}
+        </th>
+        <th scope="col" class="font-semibold whitespace-nowrap">
+          {{ 'timetable.building' | translate }}
+        </th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-v>
+      <tr>
+        <td class="font-semibold text-color">{{ v.name }}</td>
+        <td>{{ venueTypeKey(v.venueType) | translate }}</td>
+        <td class="tabular-nums">{{ v.capacity }}</td>
+        <td>{{ v.building ?? '—' }} / {{ v.floor ?? '—' }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
 </app-search-results>

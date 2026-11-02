@@ -10,6 +10,7 @@ import { TableModule } from '@openng/optimus-ui/table';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from '@openng/optimus-ui/tabs';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { Card } from '@openng/optimus-ui/card';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
@@ -36,6 +37,7 @@ type ProfileView = 'auto' | 'table' | 'cards';
   selector: 'app-student-profile',
 
   imports: [
+    Card,
     FormsModule,
     TranslatePipe,
     SelectButton,

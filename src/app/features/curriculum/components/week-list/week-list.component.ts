@@ -1,5 +1,11 @@
 import { Component, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionHeader,
+  AccordionPanel,
+} from '@openng/optimus-ui/accordion';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -13,6 +19,10 @@ import { ResourceType } from '../../../../shared/models/curriculum.enums';
   selector: 'app-week-list',
 
   imports: [
+    Accordion,
+    AccordionPanel,
+    AccordionHeader,
+    AccordionContent,
     TranslatePipe,
     ButtonDirective,
     Tag,
@@ -29,7 +39,12 @@ export class WeekListComponent {
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
 
-  readonly toggled = output<string>();
+  readonly toggled = output<string | null>();
+
+  /** The accordion emits the raw panel value; weeks are keyed by id (string). */
+  onValueChange(value: unknown) {
+    this.toggled.emit(typeof value === 'string' ? value : null);
+  }
   readonly editWeek = output<CurriculumWeek>();
   readonly publishToggled = output<CurriculumWeek>();
   readonly deleteWeek = output<CurriculumWeek>();

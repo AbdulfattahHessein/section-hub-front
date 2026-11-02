@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
@@ -63,14 +63,18 @@ export class CurriculumListComponent {
   private readonly noticesApi = inject(SectionNoticesService);
   private readonly academic = inject(AcademicContextService);
   private readonly lookup = inject(LookupService);
-  private readonly translate = inject(TranslateService);
   readonly P = AppPermissions;
 
   readonly weeks = signal<CurriculumWeek[]>([]);
   readonly offerings = signal<OfferingOption[]>([]);
   readonly sections = signal<SectionOption[]>([]);
-  readonly notices = signal<SectionNotice[]>([]);
+  /** Notices are cached per week and only fetched when that week is expanded. */
+  readonly noticesByWeek = signal<Record<string, SectionNotice[]>>({});
+  readonly notices = computed(() => Object.values(this.noticesByWeek()).flat());
   readonly loading = signal(false);
+  readonly offeringsLoading = signal(false);
+  /** True while the offering menu is open (used to refresh it after a term switch). */
+  readonly offeringsOpen = signal(false);
   readonly filterOfferingId = signal<string | null>(null);
   readonly filterPublished = signal<boolean | null>(null);
   readonly stats = signal<CurriculumStats | null>(null);
@@ -84,24 +88,42 @@ export class CurriculumListComponent {
   readonly editingNotice = signal<SectionNotice | null>(null);
   readonly saving = signal(false);
 
+  /** Term whose offerings are already cached (undefined = not loaded yet). */
+  private offeringsTerm: string | undefined;
+  private offeringsRequest = 0;
+  /** Offering whose sections are already cached (undefined = not loaded yet). */
+  private sectionsOffering: string | undefined;
+  private readonly loadedNoticeWeeks = new Set<string>();
+  private readonly loadingNoticeWeeks = new Set<string>();
+  private lastOfferingId: string | null = null;
+
   constructor() {
+    // A term switch invalidates the offering cache; the select refetches on open.
     effect(() => {
-      const t = this.academic.termId();
-      this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
-        next: (o) => {
-          this.offerings.set(o);
-          if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
-            this.filterOfferingId.set('');
-          }
-        },
+      const term = this.academic.termId();
+      untracked(() => {
+        if (this.offeringsTerm === term) return;
+        const wasOpen = this.offeringsOpen();
+        this.offeringsTerm = undefined;
+        this.offeringsRequest++;
+        this.offeringsLoading.set(false);
+        this.offerings.set([]);
+        if (this.filterOfferingId()) this.filterOfferingId.set(null);
+        if (wasOpen) this.loadOfferings();
       });
     });
     // Any filter change resets the open item + reload (covers first load).
     effect(() => {
-      this.filterOfferingId();
+      const offeringId = this.filterOfferingId();
       this.filterPublished();
       this.expandedWeekId.set(null);
-      untracked(() => this.load());
+      untracked(() => {
+        if (offeringId !== this.lastOfferingId) {
+          this.lastOfferingId = offeringId;
+          this.resetWeekData();
+        }
+        this.load();
+      });
     });
     // Counters belong to the selected offering, so they refresh with it only.
     effect(() => {
@@ -118,44 +140,105 @@ export class CurriculumListComponent {
     this.offerings().map((o) => ({ value: o.id, label: this.offeringLabel(o) })),
   );
 
-  load() {
-    this.loading.set(true);
-    this.weeksApi
-      .list(this.filterOfferingId() || undefined, this.filterPublished() ?? undefined)
-      .subscribe({
-        next: (rows) => {
-          this.weeks.set(rows);
-          this.loading.set(false);
-          this.loadSectionsAndNotices();
-        },
-        error: (err) => {
-          this.loading.set(false);
-        },
-      });
+  /** The offering menu was opened: fetch its options on first use. */
+  openOfferings() {
+    this.offeringsOpen.set(true);
+    this.loadOfferings();
   }
 
-  loadSectionsAndNotices() {
-    const oid = this.filterOfferingId();
-    if (!oid) {
-      this.sections.set([]);
-      this.notices.set([]);
-      return;
-    }
-    this.lookup.sections(oid).subscribe({
-      next: (s) => {
-        this.sections.set(s);
-        this.notices.set([]);
-        for (const sec of s) {
-          this.noticesApi.list(sec.id).subscribe({
-            next: (rows) => this.notices.update((all) => [...all, ...rows]),
-          });
+  /** Fetch the offering menu options on first open (and after a term switch). */
+  loadOfferings() {
+    const term = this.academic.termId();
+    // The term drives the list; wait for the academic context to resolve.
+    if (!term || this.offeringsTerm === term) return;
+    const token = ++this.offeringsRequest;
+    this.offeringsTerm = term;
+    this.offeringsLoading.set(true);
+    this.lookup.offerings({ termId: term }).subscribe({
+      next: (rows) => {
+        if (token !== this.offeringsRequest) return;
+        this.offeringsLoading.set(false);
+        this.offerings.set(rows);
+        const current = this.filterOfferingId();
+        if (current && !rows.some((x) => x.id === current)) {
+          this.filterOfferingId.set(null);
         }
+      },
+      error: () => {
+        if (token !== this.offeringsRequest) return;
+        this.offeringsLoading.set(false);
+        this.offeringsTerm = undefined;
       },
     });
   }
 
-  toggleWeek(id: string) {
-    this.expandedWeekId.update((cur) => (cur === id ? null : id));
+  load() {
+    const offeringId = this.filterOfferingId();
+    if (!offeringId) {
+      this.weeks.set([]);
+      this.loading.set(false);
+      return;
+    }
+    this.loading.set(true);
+    this.weeksApi.list(offeringId, this.filterPublished() ?? undefined).subscribe({
+      next: (rows) => {
+        this.weeks.set(rows);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+      },
+    });
+  }
+
+  /** Sections are only needed by the notice form, so they load when it opens. */
+  ensureSections() {
+    const offeringId = this.filterOfferingId();
+    if (!offeringId) {
+      this.sections.set([]);
+      return;
+    }
+    if (this.sectionsOffering === offeringId) return;
+    this.sectionsOffering = offeringId;
+    this.lookup.sections(offeringId).subscribe({
+      next: (rows) => {
+        if (this.sectionsOffering !== offeringId) return;
+        this.sections.set(rows);
+      },
+      error: () => {
+        if (this.sectionsOffering === offeringId) this.sectionsOffering = undefined;
+      },
+    });
+  }
+
+  toggleWeek(id: string | null) {
+    this.expandedWeekId.set(id);
+    if (id) this.ensureWeekNotices(id);
+  }
+
+  /** A week's notices load the first time it is expanded. */
+  private ensureWeekNotices(weekId: string, force = false) {
+    if (!force && this.loadedNoticeWeeks.has(weekId)) return;
+    if (this.loadingNoticeWeeks.has(weekId)) return;
+    this.loadingNoticeWeeks.add(weekId);
+    this.noticesApi.list(undefined, weekId).subscribe({
+      next: (rows) => {
+        this.loadingNoticeWeeks.delete(weekId);
+        this.loadedNoticeWeeks.add(weekId);
+        this.noticesByWeek.update((map) => ({ ...map, [weekId]: rows }));
+      },
+      error: () => {
+        this.loadingNoticeWeeks.delete(weekId);
+      },
+    });
+  }
+
+  private resetWeekData() {
+    this.sectionsOffering = undefined;
+    this.sections.set([]);
+    this.noticesByWeek.set({});
+    this.loadedNoticeWeeks.clear();
+    this.loadingNoticeWeeks.clear();
   }
 
   share(part: number) {
@@ -294,6 +377,7 @@ export class CurriculumListComponent {
   openNoticeCreate(week: CurriculumWeek) {
     this.targetWeek.set(week);
     this.editingNotice.set(null);
+    this.ensureSections();
     this.modal.set('notice');
   }
 
@@ -304,16 +388,21 @@ export class CurriculumListComponent {
 
   submitNotice(value: NoticeFormValue) {
     const week = this.targetWeek();
-    if (this.saving()) return;
+    if (!week || this.saving()) return;
     this.saving.set(true);
-    const req: Observable<unknown> = this.editingNotice()
-      ? this.noticesApi.update(this.editingNotice()!.id, value.content)
-      : this.noticesApi.create(value.sectionIds, week!.id, value.content);
+    const editing = this.editingNotice();
+    const req: Observable<unknown> = editing
+      ? this.noticesApi.update(editing.id, value.content)
+      : this.noticesApi.create(value.sectionIds, week.id, value.content);
     req.subscribe({
       next: () => {
         this.saving.set(false);
         this.modal.set(null);
-        this.loadSectionsAndNotices();
+        if (editing) {
+          this.patchCachedNotice(editing.id, value.content);
+        } else {
+          this.ensureWeekNotices(week.id, true);
+        }
       },
       error: (err) => {
         this.saving.set(false);
@@ -323,7 +412,27 @@ export class CurriculumListComponent {
 
   deleteNotice(n: SectionNotice) {
     this.noticesApi.delete(n.id).subscribe({
-      next: () => this.loadSectionsAndNotices(),
+      next: () => this.removeCachedNotice(n.id),
+    });
+  }
+
+  private patchCachedNotice(id: string, content: string) {
+    this.noticesByWeek.update((map) => {
+      const next: Record<string, SectionNotice[]> = {};
+      for (const [weekId, rows] of Object.entries(map)) {
+        next[weekId] = rows.map((n) => (n.id === id ? { ...n, content } : n));
+      }
+      return next;
+    });
+  }
+
+  private removeCachedNotice(id: string) {
+    this.noticesByWeek.update((map) => {
+      const next: Record<string, SectionNotice[]> = {};
+      for (const [weekId, rows] of Object.entries(map)) {
+        next[weekId] = rows.filter((n) => n.id !== id);
+      }
+      return next;
     });
   }
 

@@ -158,6 +158,9 @@ export class StaffDashboardComponent {
     if (this.day() === day) return;
     this.day.set(day);
     this.agendaDate.set(this.isoOf(day));
+    // Each day starts collapsed: the key is day-agnostic (section + start time),
+    // so a leftover key could silently re-open a matching row on the new day.
+    this.expandedKey.set(null);
     this.loadAgenda();
   }
 

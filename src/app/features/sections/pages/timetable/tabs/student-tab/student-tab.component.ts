@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { TableModule } from '@openng/optimus-ui/table';
 import { AcademicContextService } from '../../../../../../core/academic/academic-context.service';
 import type { StudentScheduleRow } from '../../../../models/section.models';
 import { TimetableService } from '../../../../services/timetable.service';
@@ -20,6 +21,7 @@ import { TimetableActionsComponent } from '../../components/timetable-actions/ti
   selector: 'app-student-tab',
   imports: [
     TranslatePipe,
+    TableModule,
     StudentSearchComponent,
     TimeFieldsComponent,
     TimetableActionsComponent,

@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Tag } from '@openng/optimus-ui/tag';
+import { Card } from '@openng/optimus-ui/card';
+import { TableModule } from '@openng/optimus-ui/table';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { Slot } from '../../models/section.models';
@@ -8,7 +10,7 @@ import { Slot } from '../../models/section.models';
 @Component({
   selector: 'app-schedule-day',
 
-  imports: [TranslatePipe, Tag, ShortTimePipe, WeekdayPipe],
+  imports: [TableModule, Card, TranslatePipe, Tag, ShortTimePipe, WeekdayPipe],
   templateUrl: './schedule-day.component.html',
 })
 export class ScheduleDayComponent {

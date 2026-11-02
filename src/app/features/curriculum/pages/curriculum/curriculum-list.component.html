@@ -35,10 +35,13 @@
       [filter]="true"
       filterBy="label"
       [showClear]="true"
+      [loading]="offeringsLoading()"
       [placeholder]="'curriculum.selectOffering' | translate"
       [ariaLabel]="'curriculum.selectOffering' | translate"
       [ngModel]="filterOfferingId()"
       (ngModelChange)="filterOfferingId.set($event ?? null)"
+      (onShow)="openOfferings()"
+      (onHide)="offeringsOpen.set(false)"
     />
   </label>
 

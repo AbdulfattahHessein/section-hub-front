@@ -4,6 +4,7 @@ import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { Card } from '@openng/optimus-ui/card';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
@@ -21,6 +22,7 @@ import {
   selector: 'app-attendance-cards',
 
   imports: [
+    Card,
     Avatar,
     TranslatePipe,
     ButtonDirective,

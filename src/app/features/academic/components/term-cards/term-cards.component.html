@@ -1,8 +1,6 @@
 <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
   @for (row of terms(); track row.id) {
-    <article
-      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
-    >
+    <p-card class="list-card" role="article">
       <div class="flex items-center gap-3">
         <p-avatar
           [label]="row.academicYearName.charAt(0)"
@@ -46,6 +44,6 @@
           <span class="font-semibold tabular-nums text-color">{{ row.offeringsCount }}</span>
         </div>
       </div>
-    </article>
+    </p-card>
   }
 </div>

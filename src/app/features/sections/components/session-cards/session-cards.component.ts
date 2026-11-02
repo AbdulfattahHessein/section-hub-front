@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Avatar } from '@openng/optimus-ui/avatar';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
+import { Card } from '@openng/optimus-ui/card';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
@@ -18,6 +19,7 @@ import { SessionActionsMenuComponent } from '../session-actions-menu/session-act
   selector: 'app-session-cards',
 
   imports: [
+    Card,
     Avatar,
     RouterLink,
     TranslatePipe,

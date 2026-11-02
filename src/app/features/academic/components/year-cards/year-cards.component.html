@@ -1,8 +1,6 @@
 <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
   @for (row of years(); track row.id) {
-    <article
-      class="flex flex-col gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3.5"
-    >
+    <p-card class="list-card" role="article">
       <div class="flex items-center gap-3">
         <p-avatar
           [label]="row.name.charAt(0)"
@@ -50,6 +48,6 @@
           <bdi class="font-semibold tabular-nums text-color">{{ row.endDate | localDate }}</bdi>
         </div>
       </div>
-    </article>
+    </p-card>
   }
 </div>

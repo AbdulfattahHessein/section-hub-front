@@ -1,8 +1,6 @@
 <div class="grid gap-2 sm:grid-cols-2">
   @for (row of roster(); track row.studentId) {
-    <article
-      class="flex items-center gap-3 rounded-border border border-surface bg-(--p-content-background) p-3"
-    >
+    <p-card class="list-card list-card--row" role="article">
       <p-avatar
         [label]="row.name.charAt(0)"
         shape="circle"
@@ -31,6 +29,6 @@
         appDisableWhenArchived
         (click)="unenroll.emit(row)"
       ></button>
-    </article>
+    </p-card>
   }
 </div>
