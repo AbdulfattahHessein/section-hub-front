@@ -1,10 +1,14 @@
 <p-table [value]="offerings()" dataKey="id" [stripedRows]="true" class="dt">
   <ng-template pTemplate="header">
     <tr>
-      <th scope="col" class="min-w-40">{{ 'academic.course' | translate }}</th>
-      <th scope="col" class="hidden md:table-cell">{{ 'academic.term' | translate }}</th>
-      <th scope="col" class="min-w-40">{{ 'academic.instructor' | translate }}</th>
-      <th scope="col">{{ 'academic.maxScore' | translate }}</th>
+      <th scope="col" class="w-full min-w-40">{{ 'academic.course' | translate }}</th>
+      <th scope="col" class="hidden whitespace-nowrap md:table-cell">
+        {{ 'academic.term' | translate }}
+      </th>
+      <th scope="col" class="min-w-40 whitespace-nowrap">
+        {{ 'academic.instructor' | translate }}
+      </th>
+      <th scope="col" class="w-28 whitespace-nowrap">{{ 'academic.maxScore' | translate }}</th>
       <th scope="col" class="w-12 text-center">
         <span class="sr-only">{{ 'common.actions' | translate }}</span>
       </th>
@@ -19,17 +23,17 @@
         </span>
       </td>
 
-      <td class="hidden md:table-cell">
+      <td class="hidden whitespace-nowrap md:table-cell">
         <span class="text-xs text-muted-color">
           {{ row.academicYearName }} — {{ termTypeKey(row.termType) | translate }}
         </span>
       </td>
 
-      <td class="min-w-40">
+      <td class="min-w-40 whitespace-nowrap">
         <span class="text-xs text-color">{{ row.leadInstructorName }}</span>
       </td>
 
-      <td>
+      <td class="w-28">
         <p-tag [value]="row.yearWorkMaxScore.toString()" severity="info" [rounded]="true" />
       </td>
 

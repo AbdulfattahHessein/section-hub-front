@@ -862,8 +862,8 @@ textarea.p-textarea,
   white-space: nowrap;
 }
 
-/* Checkbox column: a narrow, centred gutter. */
-.dt .p-datatable-thead > tr > th:first-child {
+/* Checkbox gutter: only tables with a row-selection column. */
+.dt--select .p-datatable-thead > tr > th:first-child {
   inline-size: 2.5rem;
   text-align: center;
 }
@@ -874,7 +874,7 @@ textarea.p-textarea,
   vertical-align: middle;
 }
 
-.dt .p-datatable-tbody > tr > td:first-child {
+.dt--select .p-datatable-tbody > tr > td:first-child {
   text-align: center;
 }
 
