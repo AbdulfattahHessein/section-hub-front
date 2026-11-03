@@ -39,7 +39,7 @@ export class ScheduleListComponent {
 
   readonly slots = signal<Slot[]>([]);
   readonly loading = signal(false);
-  readonly display = signal<'list' | 'grid'>('grid');
+  readonly display = signal<'list' | 'grid'>('list');
 
   /** Tailwind's `sm` breakpoint, so "auto" agrees with the cards' grid. */
   private readonly isMobile = toSignal(
@@ -69,8 +69,8 @@ export class ScheduleListComponent {
   protected readonly displayOptions = computed(() => {
     this.langChanged();
     return [
-      { label: this.translate.instant('sections.gridView'), value: 'grid' as const },
       { label: this.translate.instant('sections.listView'), value: 'list' as const },
+      { label: this.translate.instant('sections.gridView'), value: 'grid' as const },
     ];
   });
 
