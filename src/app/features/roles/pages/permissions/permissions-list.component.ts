@@ -9,6 +9,7 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { PERMISSION_RESOURCE_KEYS } from '../../../../shared/pipes/permission-resource.pipe';
 import { PermissionCardsComponent } from '../../components/permission-cards/permission-cards.component';
 import { PermissionFiltersComponent } from '../../components/permission-filters/permission-filters.component';
@@ -47,6 +48,7 @@ export class PermissionsListComponent {
   private readonly api = inject(PermissionsService);
   private readonly translate = inject(TranslateService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -199,6 +201,24 @@ export class PermissionsListComponent {
     if (page === this.page() && pageSize === this.pageSize()) return;
     this.pageSize.set(pageSize);
     this.page.set(page);
+  }
+
+  /** Exports every permission that matches the current filters, not just this page. */
+  exportCsv() {
+    const headers = ['roles.displayName', 'roles.codeName', 'roles.resource', 'roles.action'].map(
+      (key) => this.translate.instant(key),
+    );
+
+    this.csv.download(
+      'permissions',
+      headers,
+      this.items().map((row) => [
+        row.displayName,
+        row.name,
+        this.translate.instant(PERMISSION_RESOURCE_KEYS[row.resource] ?? row.resource),
+        row.action,
+      ]),
+    );
   }
 
   openEdit(row: Permission) {

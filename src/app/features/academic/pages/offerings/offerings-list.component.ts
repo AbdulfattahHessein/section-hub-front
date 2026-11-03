@@ -15,12 +15,14 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
+import { TermType } from '../../../../shared/models/academic.enums';
 import {
   CourseOption,
   PersonOption as LookupPerson,
   LookupService,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { OfferingCardsComponent } from '../../components/offering-cards/offering-cards.component';
 import {
   OfferingFormModalComponent,
@@ -69,6 +71,7 @@ export class OfferingsListComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
   readonly academic = inject(AcademicContextService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
@@ -169,6 +172,27 @@ export class OfferingsListComponent {
     this.page.set(page);
   }
 
+  /** Exports the term-courses of the selected year and term. */
+  exportCsv() {
+    const headers = [
+      'academic.course',
+      'academic.term',
+      'academic.instructor',
+      'academic.maxScore',
+    ].map((key) => this.translate.instant(key));
+
+    this.csv.download(
+      'academic-offerings',
+      headers,
+      this.items().map((row) => [
+        this.offeringLabel(row),
+        `${row.academicYearName} — ${this.translate.instant(this.termTypeKey(row.termType))}`,
+        row.leadInstructorName,
+        row.yearWorkMaxScore,
+      ]),
+    );
+  }
+
   openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
@@ -251,5 +275,13 @@ export class OfferingsListComponent {
   /** `CS101 — Introduction to Computing`, used where a row needs a readable name. */
   private offeringLabel(row: Offering): string {
     return `${row.courseCode} — ${row.courseTitle}`;
+  }
+
+  private termTypeKey(type: TermType) {
+    return type === TermType.Fall
+      ? 'academic.fall'
+      : type === TermType.Spring
+        ? 'academic.spring'
+        : 'academic.summer';
   }
 }

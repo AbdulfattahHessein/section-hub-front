@@ -184,6 +184,7 @@
     "confirmYes": "Yes, delete",
     "total": "Total",
     "ofTotal": "of total",
+    "exportCsv": "Export CSV",
     "perPage": "Per page",
     "select": "Select...",
     "chooseFile": "Choose file",
@@ -520,6 +521,7 @@
       "students": "Registered students"
     },
     "status": "Status",
+    "rate": "Attendance rate",
     "registration": "Mark",
     "present": "Present",
     "absent": "Absent",

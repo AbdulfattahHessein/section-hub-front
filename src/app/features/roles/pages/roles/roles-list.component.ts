@@ -16,6 +16,7 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { RoleCardsComponent } from '../../components/role-cards/role-cards.component';
 import {
   RoleFormModalComponent,
@@ -62,6 +63,7 @@ export class RolesListComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -154,6 +156,24 @@ export class RolesListComponent {
     if (page === this.page() && pageSize === this.pageSize()) return;
     this.pageSize.set(pageSize);
     this.page.set(page);
+  }
+
+  /** Exports every role that matches the current search, not just this page. */
+  exportCsv() {
+    const headers = ['roles.name', 'roles.description', 'roles.users', 'roles.permissions'].map(
+      (key) => this.translate.instant(key),
+    );
+
+    this.csv.download(
+      'roles',
+      headers,
+      this.items().map((row) => [
+        row.name,
+        row.description ?? '',
+        row.usersCount,
+        row.permissionsCount,
+      ]),
+    );
   }
 
   openCreate() {

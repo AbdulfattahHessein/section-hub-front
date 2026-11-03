@@ -8,10 +8,11 @@ import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { map, forkJoin, type Observable } from 'rxjs';
+import { EMPTY, expand, map, forkJoin, reduce, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import {
   UserFormModalComponent,
   UserFormValue,
@@ -56,6 +57,7 @@ export class UsersListComponent {
   private readonly rolesApi = inject(RolesService);
   private readonly translate = inject(TranslateService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -220,6 +222,53 @@ export class UsersListComponent {
     this.load();
   }
 
+  /** Exports every user that matches the current filters, fetching beyond this page. */
+  exportCsv() {
+    const headers = [
+      'users.name',
+      'users.email',
+      'users.universityCode',
+      'users.rolesLabel',
+      'users.status',
+    ].map((key) => this.translate.instant(key));
+
+    const filter = {
+      searchTerm: this.search(),
+      roleName: this.filterRole(),
+      userType: this.filterUserType(),
+      isActive: this.filterActive(),
+    };
+
+    this.api
+      .list({ ...filter, page: 1, pageSize: 1000 })
+      .pipe(
+        expand((paged) =>
+          paged.pagination.hasNextPage
+            ? this.api.list({
+                ...filter,
+                page: paged.pagination.pageNumber + 1,
+                pageSize: 1000,
+              })
+            : EMPTY,
+        ),
+        reduce((rows, paged) => [...rows, ...paged.items], [] as User[]),
+      )
+      .subscribe({
+        next: (rows) =>
+          this.csv.download(
+            'users',
+            headers,
+            rows.map((row) => [
+              row.name,
+              row.email,
+              row.universityCode ?? '',
+              row.roles.join(', '),
+              this.translate.instant(row.isActive ? 'users.active' : 'users.inactive'),
+            ]),
+          ),
+      });
+  }
+
   openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
@@ -325,15 +374,17 @@ export class UsersListComponent {
     if (ids.length === 0 || this.bulkSaving()) return;
 
     this.bulkSaving.set(true);
-    forkJoin(ids.map((id) => (active ? this.api.activate(id) : this.api.deactivate(id)))).subscribe({
-      next: () => {
-        this.bulkSaving.set(false);
-        this.refresh();
+    forkJoin(ids.map((id) => (active ? this.api.activate(id) : this.api.deactivate(id)))).subscribe(
+      {
+        next: () => {
+          this.bulkSaving.set(false);
+          this.refresh();
+        },
+        error: () => {
+          this.bulkSaving.set(false);
+        },
       },
-      error: () => {
-        this.bulkSaving.set(false);
-      },
-    });
+    );
   }
 
   private typeKey(type: UserType) {

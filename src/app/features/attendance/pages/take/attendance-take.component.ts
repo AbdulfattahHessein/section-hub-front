@@ -21,6 +21,7 @@ import {
   LookupService,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
@@ -95,6 +96,7 @@ export class AttendanceTakeComponent {
   private readonly translate = inject(TranslateService);
   private readonly toast = inject(HotToastService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
   readonly auth = inject(AuthStore);
   readonly P = AppPermissions;
   readonly AttendanceStatus = AttendanceStatus;
@@ -442,5 +444,45 @@ export class AttendanceTakeComponent {
 
   protected sessionSeverity(status: SessionStatus) {
     return sessionStatusSeverity(status);
+  }
+
+  /** Exports the sheet rows the current status filter is showing. */
+  exportCsv() {
+    const headers = [
+      'users.name',
+      'users.universityCode',
+      'attendance.status',
+      'attendance.rate',
+      'attendance.excuseReason',
+    ].map((key) => this.translate.instant(key));
+
+    this.csv.download(
+      'attendance',
+      headers,
+      this.filteredRows().map((row) => [
+        row.name,
+        row.universityCode ?? '',
+        row.status
+          ? this.translate.instant(this.statusKey(row.status))
+          : this.translate.instant('attendance.stats.unmarked'),
+        row.rate === undefined ? '' : `${row.rate}%`,
+        row.excusedReason ?? '',
+      ]),
+    );
+  }
+
+  private statusKey(status: AttendanceStatus) {
+    switch (status) {
+      case AttendanceStatus.Present:
+        return 'attendance.present';
+      case AttendanceStatus.Absent:
+        return 'attendance.absent';
+      case AttendanceStatus.Late:
+        return 'attendance.late';
+      case AttendanceStatus.Excused:
+        return 'attendance.excused';
+      default:
+        return 'attendance.absent';
+    }
   }
 }

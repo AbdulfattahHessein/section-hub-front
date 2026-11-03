@@ -290,26 +290,41 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-1.5">
-        <p-selectbutton
-          class="view-switch"
-          [options]="viewOptions()"
-          optionLabel="label"
-          optionValue="value"
-          [allowEmpty]="false"
-          [ariaLabel]="'view.mode' | translate"
-          [ngModel]="view()"
-          (ngModelChange)="viewOverride.set($event)"
-        >
-          <ng-template #item let-item>
-            <i
-              [class]="item.icon"
-              [pTooltip]="item.label"
-              tooltipPosition="bottom"
-              aria-hidden="true"
-            ></i>
-            <span class="sr-only">{{ item.label }}</span>
-          </ng-template>
-        </p-selectbutton>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <p-selectbutton
+            class="view-switch"
+            [options]="viewOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [allowEmpty]="false"
+            [ariaLabel]="'view.mode' | translate"
+            [ngModel]="view()"
+            (ngModelChange)="viewOverride.set($event)"
+          >
+            <ng-template #item let-item>
+              <i
+                [class]="item.icon"
+                [pTooltip]="item.label"
+                tooltipPosition="bottom"
+                aria-hidden="true"
+              ></i>
+              <span class="sr-only">{{ item.label }}</span>
+            </ng-template>
+          </p-selectbutton>
+
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-download"
+            [attr.aria-label]="'common.exportCsv' | translate"
+            [pTooltip]="'common.exportCsv' | translate"
+            tooltipPosition="bottom"
+            class="shrink-0"
+            (click)="exportCsv()"
+          ></button>
+        </div>
 
         <div class="flex flex-wrap items-center gap-1.5" *appHasPermission="P.attendanceCreate">
           @if (!cancelled()) {

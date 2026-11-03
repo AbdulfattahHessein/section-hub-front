@@ -6,6 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import {
@@ -26,6 +27,7 @@ import {
 import { TranscriptModalComponent } from '../../components/transcript-modal/transcript-modal.component';
 import { Gradebook, GradebookRow } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 
 type GradebookView = 'auto' | 'table' | 'cards';
 
@@ -38,6 +40,7 @@ type GradebookView = 'auto' | 'table' | 'cards';
     SelectButton,
     Skeleton,
     Tooltip,
+    ButtonDirective,
     GradebookFiltersComponent,
     GradebookTableComponent,
     GradebookCardsComponent,
@@ -52,6 +55,7 @@ export class GradebookComponent {
   private readonly translate = inject(TranslateService);
   private readonly academic = inject(AcademicContextService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   readonly view = signal<GradebookView>('auto');
 
@@ -235,5 +239,31 @@ export class GradebookComponent {
   openTranscript(row: GradebookRow) {
     this.transcriptTarget.set(row);
     this.showTranscriptModal.set(true);
+  }
+
+  /** Exports the loaded sheet: a column per assessment item, then the totals. */
+  exportCsv() {
+    const book = this.book();
+    if (!book) return;
+
+    const headers = [
+      this.translate.instant('users.name'),
+      ...book.items.map((item) => `${item.title} (${item.maxScore})`),
+      this.translate.instant('grading.bonus'),
+      this.translate.instant('grading.raw'),
+      `${this.translate.instant('grading.capped')} (${book.yearWorkMaxScore})`,
+    ];
+
+    this.csv.download(
+      'gradebook',
+      headers,
+      book.rows.map((row) => [
+        row.name,
+        ...book.items.map((item) => row.scores[item.id] ?? ''),
+        row.bonusTotal,
+        row.rawTotal,
+        row.cappedTotal,
+      ]),
+    );
   }
 }

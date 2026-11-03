@@ -14,7 +14,7 @@ import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { map, type Observable } from 'rxjs';
+import { EMPTY, expand, map, reduce, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -26,6 +26,7 @@ import {
   VenueOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { SectionCardsComponent } from '../../components/section-cards/section-cards.component';
 import {
   SectionFormModalComponent,
@@ -78,6 +79,7 @@ export class SectionsListComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -303,6 +305,53 @@ export class SectionsListComponent {
     this.filterFull.set(null);
   }
 
+  /** Exports every section that matches the current filters, fetching beyond this page. */
+  exportCsv() {
+    const headers = [
+      'academic.course',
+      'sections.number',
+      'sections.slots',
+      'sections.capacity',
+      'sections.staff',
+    ].map((key) => this.translate.instant(key));
+
+    const { courseOfferingId, termId, searchTerm, venueId, tAUserId, isFull } = this.buildFilter();
+    const filter = { courseOfferingId, termId, searchTerm, venueId, tAUserId, isFull };
+    this.api
+      .paged({ ...filter, page: 1, pageSize: 1000 })
+      .pipe(
+        expand((paged) =>
+          paged.pagination.hasNextPage
+            ? this.api.paged({
+                ...filter,
+                page: paged.pagination.pageNumber + 1,
+                pageSize: 1000,
+              })
+            : EMPTY,
+        ),
+        reduce((rows, paged) => [...rows, ...paged.items], [] as Section[]),
+      )
+      .subscribe({
+        next: (rows) =>
+          this.csv.download(
+            'sections',
+            headers,
+            rows.map((row) => [
+              `${row.courseCode} — ${row.courseTitle}`,
+              row.sectionNumber,
+              row.slots
+                .map(
+                  (slot) =>
+                    `${this.translate.instant(this.dayKey(slot.dayOfWeek))} ${slot.startTime}–${slot.endTime} · ${slot.venueName}`,
+                )
+                .join('; '),
+              `${row.enrolled} / ${row.maxCapacity}`,
+              row.staff.map((member) => member.tA_Name).join(', '),
+            ]),
+          ),
+      });
+  }
+
   openCreate() {
     this.editing.set(null);
     this.showModal.set(true);
@@ -370,5 +419,20 @@ export class SectionsListComponent {
   /** `CS101 — S1`, used where a row needs a readable name. */
   private sectionLabel(row: Section): string {
     return `${row.courseCode} — ${row.sectionNumber}`;
+  }
+
+  /** Translation key of a DayOfWeek number (0-6). */
+  private dayKey(day: number): string {
+    return (
+      [
+        'days.sunday',
+        'days.monday',
+        'days.tuesday',
+        'days.wednesday',
+        'days.thursday',
+        'days.friday',
+        'days.saturday',
+      ][day] ?? ''
+    );
   }
 }

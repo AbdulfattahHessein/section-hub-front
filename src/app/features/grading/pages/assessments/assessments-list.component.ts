@@ -14,6 +14,8 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
+import { AssessmentCategory } from '../../../../shared/models/grading.enums';
 import { TermType } from '../../../../shared/models/academic.enums';
 import { ItemCardsComponent } from '../../components/item-cards/item-cards.component';
 import {
@@ -51,6 +53,7 @@ export class AssessmentsListComponent {
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   readonly view = signal<ItemsView>('auto');
   readonly P = AppPermissions;
@@ -146,6 +149,27 @@ export class AssessmentsListComponent {
     }
   }
 
+  /** Exports the assessment items of the selected offering. */
+  exportCsv() {
+    const headers = [
+      'grading.itemTitle',
+      'grading.category',
+      'sections.week',
+      'grading.maxScore',
+    ].map((key) => this.translate.instant(key));
+
+    this.csv.download(
+      'assessment-items',
+      headers,
+      this.items().map((row) => [
+        row.title,
+        this.translate.instant(this.categoryKey(row.category)),
+        row.weekNumber ?? '',
+        row.maxScore,
+      ]),
+    );
+  }
+
   openCreate() {
     if (!this.filterOfferingId()) return;
     this.editing.set(null);
@@ -194,5 +218,18 @@ export class AssessmentsListComponent {
     this.api.delete(row.id).subscribe({
       next: () => this.load(),
     });
+  }
+
+  private categoryKey(category: AssessmentCategory) {
+    switch (category) {
+      case AssessmentCategory.Quiz:
+        return 'grading.quiz';
+      case AssessmentCategory.LabTask:
+        return 'grading.labTask';
+      case AssessmentCategory.Project:
+        return 'grading.project';
+      case AssessmentCategory.Oral:
+        return 'grading.oral';
+    }
   }
 }

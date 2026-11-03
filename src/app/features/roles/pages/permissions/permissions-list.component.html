@@ -156,6 +156,19 @@
             <span class="sr-only">{{ item.label }}</span>
           </ng-template>
         </p-selectbutton>
+
+        <button
+          pButton
+          type="button"
+          [outlined]="true"
+          severity="secondary"
+          icon="pi pi-download"
+          [attr.aria-label]="'common.exportCsv' | translate"
+          [pTooltip]="'common.exportCsv' | translate"
+          tooltipPosition="bottom"
+          class="shrink-0"
+          (click)="exportCsv()"
+        ></button>
       </div>
     </div>
 

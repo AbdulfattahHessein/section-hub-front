@@ -10,26 +10,42 @@
       </h2>
     </div>
 
-    <p-selectbutton
-      class="view-switch"
-      [options]="viewOptions()"
-      optionLabel="label"
-      optionValue="value"
-      [allowEmpty]="true"
-      [ariaLabel]="'view.mode' | translate"
-      [ngModel]="view() === 'auto' ? null : view()"
-      (ngModelChange)="view.set($event ?? 'auto')"
-    >
-      <ng-template #item let-item>
-        <i
-          [class]="item.icon"
-          [pTooltip]="item.label"
-          tooltipPosition="bottom"
-          aria-hidden="true"
-        ></i>
-        <span class="sr-only">{{ item.label }}</span>
-      </ng-template>
-    </p-selectbutton>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button
+        pButton
+        type="button"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-download"
+        [attr.aria-label]="'common.exportCsv' | translate"
+        [pTooltip]="'common.exportCsv' | translate"
+        tooltipPosition="bottom"
+        class="shrink-0"
+        [disabled]="!book()"
+        (click)="exportCsv()"
+      ></button>
+
+      <p-selectbutton
+        class="view-switch"
+        [options]="viewOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="true"
+        [ariaLabel]="'view.mode' | translate"
+        [ngModel]="view() === 'auto' ? null : view()"
+        (ngModelChange)="view.set($event ?? 'auto')"
+      >
+        <ng-template #item let-item>
+          <i
+            [class]="item.icon"
+            [pTooltip]="item.label"
+            tooltipPosition="bottom"
+            aria-hidden="true"
+          ></i>
+          <span class="sr-only">{{ item.label }}</span>
+        </ng-template>
+      </p-selectbutton>
+    </div>
   </header>
 
   <app-gradebook-filters

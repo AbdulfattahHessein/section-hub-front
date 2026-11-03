@@ -15,6 +15,7 @@ import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { YearCardsComponent } from '../../components/year-cards/year-cards.component';
 import {
   YearFormModalComponent,
@@ -56,6 +57,7 @@ export class YearsListComponent {
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -192,6 +194,33 @@ export class YearsListComponent {
     if (page === this.page() && pageSize === this.pageSize()) return;
     this.pageSize.set(pageSize);
     this.page.set(page);
+  }
+
+  /** Exports every row that matches the current filters, not just this page. */
+  exportCsv() {
+    const headers = [
+      'academic.name',
+      'academic.startDate',
+      'academic.endDate',
+      'academic.status',
+      'academic.termsCount',
+    ].map((key) => this.translate.instant(key));
+
+    this.csv.download(
+      'academic-years',
+      headers,
+      this.items().map((row) => [
+        row.name,
+        row.startDate.slice(0, 10),
+        row.endDate.slice(0, 10),
+        row.isActive
+          ? this.translate.instant('academic.active')
+          : row.isArchived
+            ? this.translate.instant('academic.archived')
+            : '',
+        row.termsCount,
+      ]),
+    );
   }
 
   openCreate() {

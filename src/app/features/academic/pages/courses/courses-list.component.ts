@@ -16,6 +16,7 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { CourseCardsComponent } from '../../components/course-cards/course-cards.component';
 import {
   CourseFormModalComponent,
@@ -62,6 +63,7 @@ export class CoursesListComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -147,6 +149,29 @@ export class CoursesListComponent {
     if (page === this.page() && pageSize === this.pageSize()) return;
     this.pageSize.set(pageSize);
     this.page.set(page);
+  }
+
+  /** Exports every course that matches the current search, not just this page. */
+  exportCsv() {
+    const headers = [
+      'academic.code',
+      'academic.courseTitle',
+      'academic.department',
+      'academic.level',
+      'academic.offeringsCount',
+    ].map((key) => this.translate.instant(key));
+
+    this.csv.download(
+      'academic-courses',
+      headers,
+      this.items().map((row) => [
+        row.code,
+        row.title,
+        row.department,
+        row.academicLevel,
+        row.offeringsCount,
+      ]),
+    );
   }
 
   openCreate() {

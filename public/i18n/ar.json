@@ -184,6 +184,7 @@
     "confirmYes": "نعم، احذف",
     "total": "الإجمالي",
     "ofTotal": "من الإجمالي",
+    "exportCsv": "تصدير CSV",
     "perPage": "في الصفحة",
     "select": "اختر...",
     "chooseFile": "اختر ملف",
@@ -520,6 +521,7 @@
       "students": "طالب مسجّل"
     },
     "status": "الحالة",
+    "rate": "نسبة الحضور",
     "registration": "التسجيل",
     "present": "حاضر",
     "absent": "غائب",

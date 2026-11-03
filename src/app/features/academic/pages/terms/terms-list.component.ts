@@ -14,6 +14,7 @@ import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { TermType } from '../../../../shared/models/academic.enums';
 import { TermCardsComponent } from '../../components/term-cards/term-cards.component';
@@ -61,6 +62,7 @@ export class TermsListComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -211,14 +213,41 @@ export class TermsListComponent {
     });
   }
 
+  /** Exports every term of the selected academic year. */
+  exportCsv() {
+    const headers = [
+      'academic.termType',
+      'academic.academicYear',
+      'academic.startDate',
+      'academic.endDate',
+      'academic.status',
+      'academic.offeringsCount',
+    ].map((key) => this.translate.instant(key));
+
+    this.csv.download(
+      'academic-terms',
+      headers,
+      this.items().map((row) => [
+        this.translate.instant(this.termTypeKey(row.termType)),
+        row.academicYearName,
+        row.startDate.slice(0, 10),
+        row.endDate.slice(0, 10),
+        row.isCurrent ? this.translate.instant('academic.current') : '',
+        row.offeringsCount,
+      ]),
+    );
+  }
+
   /** `2026/2027 — Fall`, used where a row needs a human-readable name. */
   private termLabel(row: Term): string {
-    const key =
-      row.termType === TermType.Fall
-        ? 'academic.fall'
-        : row.termType === TermType.Spring
-          ? 'academic.spring'
-          : 'academic.summer';
-    return `${row.academicYearName} — ${this.translate.instant(key)}`;
+    return `${row.academicYearName} — ${this.translate.instant(this.termTypeKey(row.termType))}`;
+  }
+
+  private termTypeKey(type: TermType) {
+    return type === TermType.Fall
+      ? 'academic.fall'
+      : type === TermType.Spring
+        ? 'academic.spring'
+        : 'academic.summer';
   }
 }

@@ -1,5 +1,4 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { DOCUMENT } from '@angular/common';
 import {
   Component,
   computed,
@@ -22,6 +21,7 @@ import { HotToastService } from '@ngxpert/hot-toast';
 import { forkJoin, map, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
+import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { VenueCardsComponent } from '../../components/venue-cards/venue-cards.component';
 import { VenueFiltersComponent } from '../../components/venue-filters/venue-filters.component';
 import {
@@ -69,7 +69,7 @@ export class VenuesListComponent {
   private readonly toast = inject(HotToastService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
-  private readonly doc = inject(DOCUMENT);
+  private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -355,17 +355,7 @@ export class VenuesListComponent {
       ];
     });
 
-    const csv = [columns, ...lines]
-      .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-      .join('\r\n');
-
-    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = this.doc.createElement('a');
-    anchor.href = url;
-    anchor.download = `venues-${new Date().toISOString().slice(0, 10)}.csv`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    this.csv.download('venues', columns, lines);
   }
 
   private typeKey(type: VenueType) {
