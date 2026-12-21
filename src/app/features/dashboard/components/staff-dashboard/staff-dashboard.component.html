@@ -1,18 +1,18 @@
 @if (insights(); as i) {
   @let tile =
-    'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
+    'flex w-full flex-col gap-2.5 rounded-xl border border-surface bg-(--p-content-background) p-4 text-start text-color';
   @let tileButton =
     tile +
-    ' cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_5%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone) disabled:cursor-default';
+    ' cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone) disabled:cursor-default';
   @let icon =
-    'hidden size-6 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-[0.6875rem] text-(--tone) sm:grid';
-  @let body = 'flex min-w-0 flex-col gap-px';
+    'grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-sm text-(--tone)';
+  @let body = 'flex min-w-0 flex-col gap-0.5';
   @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
-  @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
-  @let hintBox = 'ms-auto hidden shrink-0 flex-col items-end xl:flex';
-  @let hintLabel = 'max-w-40 text-end text-xs leading-[1.3] text-muted-color';
+  @let value = 'text-2xl leading-none font-bold tabular-nums text-(--tone)';
+  @let hintBox = 'ms-auto hidden shrink-0 items-center xl:flex';
+  @let hintLabel = 'max-w-40 text-end text-[0.6875rem] leading-[1.3] font-medium text-muted-color';
 
-  <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 mb-2">
+  <div class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
     <button
       type="button"
       [class]="i.pendingAttendanceSessionId ? tileButton : tile"
@@ -20,50 +20,54 @@
       [disabled]="!i.pendingAttendanceSessionId"
       (click)="openPending()"
     >
-      <span [class]="icon" aria-hidden="true"><i class="pi pi-clock"></i></span>
-      <span [class]="body">
-        <span [class]="label">{{ 'dashboard.staff.pending' | translate }}</span>
-        <span [class]="value">{{ i.pendingAttendanceCount }}</span>
+      <span class="flex items-center justify-between gap-2">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-clock"></i></span>
+        <span [class]="hintBox"><span [class]="hintLabel">{{ 'dashboard.staff.pendingHint' | translate }}</span></span>
       </span>
-      <span [class]="hintBox">
-        <span [class]="hintLabel">{{ 'dashboard.staff.pendingHint' | translate }}</span>
+      <span [class]="body">
+        <span [class]="value">{{ i.pendingAttendanceCount }}</span>
+        <span [class]="label">{{ 'dashboard.staff.pending' | translate }}</span>
       </span>
     </button>
 
     <div [class]="tile" [style.--tone]="lastAbsentTone()">
-      <span [class]="icon" aria-hidden="true"><i class="pi pi-user-minus"></i></span>
-      <span [class]="body">
-        <span [class]="label">{{ 'dashboard.staff.lastAbsent' | translate }}</span>
-        <span [class]="value">{{ i.lastSession?.absentCount ?? 0 }}</span>
-      </span>
-      <span [class]="hintBox">
-        <span [class]="hintLabel">
-          {{
-            (i.lastSession ? 'dashboard.staff.lastAbsentHint' : 'dashboard.staff.lastAbsentNone')
-              | translate: { label: lastSessionLabel() }
-          }}
+      <span class="flex items-center justify-between gap-2">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-user-minus"></i></span>
+        <span [class]="hintBox">
+          <span [class]="hintLabel">
+            {{
+              (i.lastSession ? 'dashboard.staff.lastAbsentHint' : 'dashboard.staff.lastAbsentNone')
+                | translate: { label: lastSessionLabel() }
+            }}
+          </span>
         </span>
+      </span>
+      <span [class]="body">
+        <span [class]="value">{{ i.lastSession?.absentCount ?? 0 }}</span>
+        <span [class]="label">{{ 'dashboard.staff.lastAbsent' | translate }}</span>
       </span>
     </div>
 
     <div [class]="tile" [style.--tone]="riskTone()">
-      <span [class]="icon" aria-hidden="true"><i class="pi pi-exclamation-triangle"></i></span>
-      <span [class]="body">
-        <span [class]="label">{{ 'dashboard.staff.risk' | translate }}</span>
-        <span [class]="value">{{ i.riskStudentsCount }}</span>
-      </span>
-      <span [class]="hintBox">
-        <span [class]="hintLabel">
-          {{ 'dashboard.staff.riskHint' | translate: { percent: 75 } }}
+      <span class="flex items-center justify-between gap-2">
+        <span [class]="icon" aria-hidden="true"><i class="pi pi-exclamation-triangle"></i></span>
+        <span [class]="hintBox">
+          <span [class]="hintLabel">
+            {{ 'dashboard.staff.riskHint' | translate: { percent: 75 } }}
+          </span>
         </span>
+      </span>
+      <span [class]="body">
+        <span [class]="value">{{ i.riskStudentsCount }}</span>
+        <span [class]="label">{{ 'dashboard.staff.risk' | translate }}</span>
       </span>
     </div>
   </div>
 }
 
-<div class="grid gap-2 sm:grid-cols-2">
+<div class="grid gap-3 sm:grid-cols-2">
   <div
-    class="flex flex-col gap-1.5 rounded-border border p-3"
+    class="flex flex-col gap-2 rounded-xl border p-4"
     [class]="
       currentRow()
         ? 'border-[color-mix(in_oklab,var(--tone-success-text)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-success-text)_6%,transparent)]'
@@ -92,7 +96,7 @@
     }
   </div>
 
-  <div class="flex flex-col gap-1.5 rounded-border border border-surface bg-emphasis p-3">
+  <div class="flex flex-col gap-2 rounded-xl border border-surface bg-emphasis p-4">
     <div class="flex flex-wrap items-center gap-1.5">
       <p-tag [value]="'dashboard.staff.next' | translate" severity="info" [rounded]="true" />
       @if (nextRow(); as row) {

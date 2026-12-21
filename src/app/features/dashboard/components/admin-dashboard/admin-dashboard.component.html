@@ -1,24 +1,22 @@
 @if (!overview()) {
-  <div class="grid grid-cols-2 gap-2 lg:grid-cols-4" [attr.aria-busy]="true">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" [attr.aria-busy]="true">
     @for (item of [1, 2, 3, 4]; track item) {
-      <p-skeleton height="3.25rem" borderRadius="0.375rem" />
+      <p-skeleton height="6.25rem" borderRadius="0.75rem" />
     }
   </div>
 } @else if (overview(); as o) {
   @let tile =
-    'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
+    'flex flex-col gap-3 rounded-xl border border-surface bg-(--p-content-background) p-4 text-color';
   @let tileLink =
     tile +
-    ' cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_5%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone)';
+    ' transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone)';
   @let icon =
-    'hidden size-6 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-[0.6875rem] text-(--tone) sm:grid';
-  @let body = 'flex min-w-0 flex-col gap-px';
-  @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
-  @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
-  @let hintBox = 'ms-auto hidden shrink-0 flex-col items-end xl:flex';
-  @let hintLabel = 'text-xs leading-[1.3] text-muted-color';
+    'grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-sm text-(--tone)';
+  @let hint = 'text-[0.6875rem] leading-[1.3] font-medium text-muted-color';
+  @let label = 'text-xs leading-[1.3] font-semibold text-muted-color';
+  @let value = 'text-2xl leading-none font-bold tabular-nums text-(--tone)';
 
-  <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
     @if (o.users) {
       <a
         *appHasPermission="P.usersView"
@@ -26,13 +24,13 @@
         [class]="tileLink"
         style="--tone: var(--p-primary-color)"
       >
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-users"></i></span>
-        <span [class]="body">
-          <span [class]="label">{{ 'users.stats.total' | translate }}</span>
-          <span [class]="value">{{ o.users.total }}</span>
+        <span class="flex items-center justify-between gap-2">
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-users"></i></span>
+          <span [class]="hint">{{ 'users.stats.accounts' | translate }}</span>
         </span>
-        <span [class]="hintBox">
-          <span [class]="hintLabel">{{ 'users.stats.accounts' | translate }}</span>
+        <span class="flex flex-col gap-0.5">
+          <span [class]="value">{{ o.users.total }}</span>
+          <span [class]="label">{{ 'users.stats.total' | translate }}</span>
         </span>
       </a>
     }
@@ -44,13 +42,13 @@
         [class]="tileLink"
         style="--tone: var(--tone-teal)"
       >
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-building"></i></span>
-        <span [class]="body">
-          <span [class]="label">{{ 'venues.stats.total' | translate }}</span>
-          <span [class]="value">{{ o.venues.total }}</span>
+        <span class="flex items-center justify-between gap-2">
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-building"></i></span>
+          <span [class]="hint">{{ 'venues.stats.places' | translate }}</span>
         </span>
-        <span [class]="hintBox">
-          <span [class]="hintLabel">{{ 'venues.stats.places' | translate }}</span>
+        <span class="flex flex-col gap-0.5">
+          <span [class]="value">{{ o.venues.total }}</span>
+          <span [class]="label">{{ 'venues.stats.total' | translate }}</span>
         </span>
       </a>
     }
@@ -62,13 +60,13 @@
         [class]="tileLink"
         style="--tone: var(--tone-green)"
       >
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
-        <span [class]="body">
-          <span [class]="label">{{ 'academic.stats.total' | translate }}</span>
-          <span [class]="value">{{ o.years.total }}</span>
+        <span class="flex items-center justify-between gap-2">
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
+          <span [class]="hint">{{ 'academic.stats.years' | translate }}</span>
         </span>
-        <span [class]="hintBox">
-          <span [class]="hintLabel">{{ 'academic.stats.years' | translate }}</span>
+        <span class="flex flex-col gap-0.5">
+          <span [class]="value">{{ o.years.total }}</span>
+          <span [class]="label">{{ 'academic.stats.total' | translate }}</span>
         </span>
       </a>
     }
@@ -80,28 +78,28 @@
         [class]="tileLink"
         style="--tone: var(--tone-purple)"
       >
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-key"></i></span>
-        <span [class]="body">
-          <span [class]="label">{{ 'roles.stats.total' | translate }}</span>
-          <span [class]="value">{{ o.permissions.total }}</span>
+        <span class="flex items-center justify-between gap-2">
+          <span [class]="icon" aria-hidden="true"><i class="pi pi-key"></i></span>
+          <span [class]="hint">{{ 'roles.stats.items' | translate }}</span>
         </span>
-        <span [class]="hintBox">
-          <span [class]="hintLabel">{{ 'roles.stats.items' | translate }}</span>
+        <span class="flex flex-col gap-0.5">
+          <span [class]="value">{{ o.permissions.total }}</span>
+          <span [class]="label">{{ 'roles.stats.total' | translate }}</span>
         </span>
       </a>
     }
   </div>
 }
 
-<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
   @for (link of links; track link.route) {
     <a
       *appHasPermission="link.permission"
       [routerLink]="link.route"
-      class="group flex items-start gap-2.5 rounded-border border border-surface bg-(--p-content-background) p-3 transition-colors hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--p-primary-color)_5%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
+      class="group flex items-start gap-3 rounded-xl border border-surface bg-(--p-content-background) p-3.5 transition-colors hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--p-primary-color)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
     >
       <span
-        class="grid size-8 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--p-primary-color)_10%,transparent)] text-xs text-primary"
+        class="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--p-primary-color)_10%,transparent)] text-sm text-primary"
         aria-hidden="true"
       >
         <i [class]="link.icon"></i>
@@ -115,7 +113,7 @@
       </span>
 
       <i
-        class="pi pi-arrow-up-right ms-auto hidden shrink-0 self-center text-xs text-muted-color sm:block"
+        class="pi pi-arrow-up-right ms-auto hidden shrink-0 self-center text-xs text-muted-color sm:block rtl:-scale-x-100"
         aria-hidden="true"
       ></i>
     </a>
