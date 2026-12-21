@@ -13,7 +13,7 @@
 >
   <form id="offering-score-form" [formRoot]="scoreForm" class="flex flex-col gap-3.5">
     <p class="m-0 text-sm text-muted-color">
-      <bdi dir="ltr">{{ target().courseCode }}</bdi> — {{ target().courseTitle }}
+      {{ target().courseTitle }} <bdi dir="ltr" class="text-[0.6875rem] font-normal text-muted-color">{{ target().courseCode }}</bdi>
     </p>
 
     <label class="flex flex-col gap-1.5">

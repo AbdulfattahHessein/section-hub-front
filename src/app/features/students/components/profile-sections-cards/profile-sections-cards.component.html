@@ -3,7 +3,7 @@
     <p-card class="list-card" role="article">
       <div class="flex items-center gap-3">
         <p-avatar
-          [label]="s.courseCode.charAt(0)"
+          [label]="s.courseTitle.charAt(0)"
           shape="circle"
           styleClass="avatar-initials"
           aria-hidden="true"
@@ -11,7 +11,7 @@
 
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="truncate text-sm font-bold text-color">
-            <bdi dir="ltr">{{ s.courseCode }}</bdi> — {{ s.courseTitle }}
+            {{ s.courseTitle }} <bdi dir="ltr" class="text-[0.6875rem] font-normal text-muted-color">{{ s.courseCode }}</bdi>
           </span>
           <span class="truncate text-xs text-muted-color">
             {{ 'profile.sessionsOf' | translate: { marked: s.marked, total: s.totalSessions } }}

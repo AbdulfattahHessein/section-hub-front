@@ -1,6 +1,6 @@
 import { Pipe } from '@angular/core';
 
-const WEEKDAY_KEYS = [
+export const WEEKDAY_KEYS = [
   'days.sunday',
   'days.monday',
   'days.tuesday',
