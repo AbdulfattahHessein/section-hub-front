@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -13,6 +14,7 @@ import { AssessmentCategory } from '../../../../shared/models/grading.enums';
   selector: 'app-item-table',
 
   imports: [
+    RouterLink,
     TranslatePipe,
     ButtonDirective,
     TableModule,

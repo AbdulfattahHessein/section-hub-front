@@ -18,6 +18,12 @@ export class AssessmentsService {
       .pipe(map((res) => res.data));
   }
 
+  get(id: string) {
+    return this.http
+      .get<ApiResponse<AssessmentItem>>(`${this.base}/${id}`)
+      .pipe(map((res) => res.data));
+  }
+
   create(payload: AssessmentPayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }

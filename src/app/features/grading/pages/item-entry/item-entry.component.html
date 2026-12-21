@@ -1,0 +1,92 @@
+<section
+  class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
+>
+  <header class="flex flex-wrap items-start gap-2">
+    <a
+      pButton
+      type="button"
+      [text]="true"
+      [rounded]="true"
+      severity="secondary"
+      icon="pi pi-arrow-right"
+      [routerLink]="['/grading/items']"
+      [attr.aria-label]="'common.back' | translate"
+      [attr.title]="'common.back' | translate"
+    ></a>
+
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <h1 class="m-0 flex flex-wrap items-center gap-2 text-xl leading-tight font-bold text-color">
+        {{ item()?.title ?? '' }}
+        @if (item(); as i) {
+          <p-tag [value]="i.maxScore.toString()" severity="info" [rounded]="true" />
+        }
+      </h1>
+      <p class="m-0 text-xs text-muted-color">{{ 'grading.entryHint' | translate }}</p>
+    </div>
+
+    <span
+      class="inline-flex items-center gap-1 rounded-full border border-surface px-2.5 py-1 text-xs font-semibold text-muted-color"
+    >
+      {{ 'grading.entryProgress' | translate: { done: entered(), total: total() } }}
+    </span>
+  </header>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+      @for (r of [1, 2, 3, 4, 5]; track r) {
+        <p-skeleton height="2.75rem" borderRadius="0.5rem" />
+      }
+    </div>
+  } @else if (rows().length === 0) {
+    <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-users"></i>
+      </span>
+      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+    </div>
+  } @else {
+    <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+      @for (row of rows(); track row.studentId; let i = $index) {
+        <li
+          class="flex flex-wrap items-center gap-2 rounded-lg border border-surface px-2.5 py-2"
+        >
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold text-color">
+            {{ row.name }}
+          </span>
+          <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
+            {{ row.universityCode ?? '—' }}
+          </bdi>
+
+          <input
+            #scoreInput
+            pInputText
+            type="number"
+            inputmode="decimal"
+            step="0.5"
+            min="0"
+            [attr.max]="item()?.maxScore"
+            dir="ltr"
+            class="w-24 text-center tabular-nums"
+            [value]="row.raw"
+            [disabled]="!auth.has(P.gradesUpdate)"
+            [attr.aria-label]="('grading.score' | translate) + ': ' + row.name"
+            (input)="onScoreInput(i, $any($event.target).value)"
+            (keydown.enter)="onEnter($event, i)"
+            (blur)="save(i)"
+          />
+
+          <span class="grid w-5 place-items-center" aria-hidden="true">
+            @if (row.saving) {
+              <i class="pi pi-spin pi-spinner text-xs text-muted-color"></i>
+            } @else if (row.saved) {
+              <i class="pi pi-check text-xs" style="color: var(--tone-success-text)"></i>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>

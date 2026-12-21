@@ -34,36 +34,48 @@
       </td>
 
       <td class="w-28">
-        <div
-          class="flex flex-wrap items-center justify-end gap-1"
-          *appHasPermission="P.itemsUpdate"
-        >
+        <div class="flex flex-wrap items-center justify-end gap-1">
           <button
             pButton
             type="button"
             [text]="true"
             size="small"
             severity="secondary"
-            icon="pi pi-pencil"
-            [label]="'common.edit' | translate"
+            icon="pi pi-check-square"
+            [label]="'grading.enterGrades' | translate"
+            *appHasPermission="P.gradesUpdate"
             appDisableWhenArchived
-            (click)="edit.emit(row)"
+            [routerLink]="['/grading/items', row.id]"
           ></button>
 
-          <button
-            *appHasPermission="P.itemsDelete"
-            pButton
-            type="button"
-            [text]="true"
-            size="small"
-            [severity]="pendingDeleteId() === row.id ? 'danger' : 'secondary'"
-            [icon]="pendingDeleteId() === row.id ? 'pi pi-check' : 'pi pi-trash'"
-            [label]="
-              (pendingDeleteId() === row.id ? 'common.confirmYes' : 'common.delete') | translate
-            "
-            appDisableWhenArchived
-            (click)="confirmDelete(row)"
-          ></button>
+          <div class="flex flex-wrap items-center justify-end gap-1" *appHasPermission="P.itemsUpdate">
+            <button
+              pButton
+              type="button"
+              [text]="true"
+              size="small"
+              severity="secondary"
+              icon="pi pi-pencil"
+              [label]="'common.edit' | translate"
+              appDisableWhenArchived
+              (click)="edit.emit(row)"
+            ></button>
+
+            <button
+              *appHasPermission="P.itemsDelete"
+              pButton
+              type="button"
+              [text]="true"
+              size="small"
+              [severity]="pendingDeleteId() === row.id ? 'danger' : 'secondary'"
+              [icon]="pendingDeleteId() === row.id ? 'pi pi-check' : 'pi pi-trash'"
+              [label]="
+                (pendingDeleteId() === row.id ? 'common.confirmYes' : 'common.delete') | translate
+              "
+              appDisableWhenArchived
+              (click)="confirmDelete(row)"
+            ></button>
+          </div>
         </div>
       </td>
     </tr>
