@@ -163,6 +163,11 @@ export class MainLayoutComponent {
           route: '/roles/permissions',
           perm: AppPermissions.permissionsView,
         },
+        {
+          labelKey: 'nav.settings',
+          route: '/settings',
+          perm: AppPermissions.attendanceSettings,
+        },
       ],
     },
     {

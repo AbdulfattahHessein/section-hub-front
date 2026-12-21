@@ -9,6 +9,7 @@
     "logout": "Logout",
     "mainMenu": "Main menu",
     "openMenu": "Open menu",
+    "settings": "Settings",
     "groups": {
       "academic": "Academic affairs",
       "teaching": "Sections & teaching",

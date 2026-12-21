@@ -60,6 +60,11 @@ export const routes: Routes = [
           import('./features/swaps/swaps.routes').then((m) => m.swapsRoutes),
       },
       {
+        path: 'settings',
+        loadChildren: () =>
+          import('./features/settings/settings.routes').then((m) => m.settingsRoutes),
+      },
+      {
         path: 'notifications',
         loadChildren: () =>
           import('./features/notifications/notifications.routes').then((m) => m.notificationsRoutes),

@@ -1,0 +1,76 @@
+<section
+  class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
+>
+  <h1 class="sr-only">{{ 'attendance.settings.title' | translate }}</h1>
+
+  <header class="flex min-w-0 flex-col gap-1">
+    <h2 class="m-0 text-xl leading-tight font-bold text-color">
+      {{ 'attendance.settings.title' | translate }}
+    </h2>
+    <p class="m-0 text-xs text-muted-color">{{ 'attendance.settings.hint' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+      @for (row of [1, 2, 3]; track row) {
+        <p-skeleton height="3.25rem" borderRadius="0.5rem" />
+      }
+    </div>
+  } @else {
+    <form [formRoot]="settingsForm" class="flex max-w-xl flex-col gap-3.5">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
+          {{ 'attendance.settings.warning' | translate }}
+        </span>
+        <input
+          pInputText
+          type="number"
+          inputmode="numeric"
+          dir="ltr"
+          class="text-start"
+          [formField]="settingsForm.warningAbsencePercent"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
+          {{ 'attendance.settings.denial' | translate }}
+        </span>
+        <input
+          pInputText
+          type="number"
+          inputmode="numeric"
+          dir="ltr"
+          class="text-start"
+          [formField]="settingsForm.denialAbsencePercent"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
+          {{ 'attendance.settings.risk' | translate }}
+        </span>
+        <input
+          pInputText
+          type="number"
+          inputmode="numeric"
+          dir="ltr"
+          class="text-start"
+          [formField]="settingsForm.riskAttendancePercent"
+        />
+      </label>
+
+      <div class="flex items-center justify-end gap-2">
+        <button
+          pButton
+          type="submit"
+          icon="pi pi-check"
+          [label]="'common.save' | translate"
+          [loading]="saving()"
+          [disabled]="saving()"
+          appDisableWhenArchived
+        ></button>
+      </div>
+    </form>
+  }
+</section>

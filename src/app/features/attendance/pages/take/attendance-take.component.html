@@ -36,20 +36,6 @@
         [attr.title]="'attendance.backToSection' | translate"
       ></a>
 
-      <button
-        pButton
-        type="button"
-        [text]="true"
-        [rounded]="true"
-        severity="secondary"
-        icon="pi pi-cog"
-        *appHasPermission="P.attendanceSettings"
-        [pTooltip]="'attendance.settings.title' | translate"
-        tooltipPosition="bottom"
-        [attr.aria-label]="'attendance.settings.title' | translate"
-        (click)="openSettings()"
-      ></button>
-
       <div class="flex min-w-0 flex-1 flex-col gap-1">
         <h2
           class="m-0 flex flex-wrap items-center gap-2 text-xl leading-tight font-bold text-color"
@@ -596,14 +582,5 @@
     [saving]="bonusSaving()"
     (closed)="bonusTarget.set(null)"
     (submitted)="submitBonus($event)"
-  />
-}
-
-@if (settingsOpen() && attendanceSettings(); as settings) {
-  <app-attendance-settings-modal
-    [settings]="settings"
-    [saving]="settingsSaving()"
-    (closed)="settingsOpen.set(false)"
-    (submitted)="submitSettings($event)"
   />
 }
