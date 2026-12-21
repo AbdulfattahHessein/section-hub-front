@@ -4,69 +4,70 @@ import Aura from '@openng/optimus-ui-themes/aura';
 /**
  * SectionHub brand on top of Aura.
  *
- * Aura ships an emerald primary and neutral zinc surfaces; SectionHub is blue
- * with Google's grey scale (see `src/sectionhub.theme.css`). Only the semantic
- * layer is overridden here, so component structure, radii and spacing stay
- * Aura's — the component CSS keeps working instead of being forked.
+ * Aura ships an emerald primary and neutral zinc surfaces; SectionHub is teal
+ * with a warm stone neutral scale (see `src/sectionhub.theme.css`). Only the
+ * semantic layer is overridden here, so component structure, radii and spacing
+ * stay Aura's - the component CSS keeps working instead of being forked.
  *
  * The light/dark values mirror the Tailwind palette in
  * `src/sectionhub.theme.css`, so the two layers stay one identity.
  */
 const surfaceLight = {
   0: '#ffffff',
-  50: '#f8f9fa',
-  100: '#f1f3f4',
-  200: '#e8eaed',
-  300: '#dadce0',
-  400: '#bdc1c6',
-  500: '#9aa0a6',
+  50: '#fafaf9',
+  100: '#f5f5f4',
+  200: '#e7e5e4',
+  300: '#d6d3d1',
+  400: '#a8a29e',
+  500: '#78716c',
   // 600+ double as secondary text (e.g. `p-tag` secondary), so they stay dark
   // enough for AA on the 50/100 surfaces.
-  600: '#5f6368',
-  700: '#3c4043',
-  800: '#202124',
-  900: '#171717',
-  950: '#171717',
+  600: '#57534e',
+  700: '#44403c',
+  800: '#292524',
+  900: '#1c1917',
+  950: '#0c0a09',
 };
 
 const surfaceDark = {
-  0: '#e8eaed',
-  50: '#f1f3f4',
-  100: '#e8eaed',
-  200: '#dadce0',
-  300: '#bdc1c6',
-  400: '#9aa0a6',
-  500: '#80868b',
-  600: '#5f6368',
-  700: '#3c4043',
-  800: '#333438',
-  900: '#292a2d',
-  950: '#202124',
+  0: '#fafaf9',
+  50: '#f5f5f4',
+  100: '#e7e5e4',
+  200: '#d6d3d1',
+  // 300 is the muted text step: #a8a29e stays ≈7:1 on the panel below.
+  300: '#a8a29e',
+  400: '#78716c',
+  500: '#57534e',
+  600: '#44403c',
+  700: '#33302d',
+  800: '#292624',
+  900: '#1f1c1a',
+  950: '#171412',
 };
 
 export const SectionHubPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '#e8f0fe',
-      100: '#d2e3fc',
-      200: '#aecbfa',
-      300: '#8ab4f8',
-      400: '#669df6',
-      500: '#1a73e8',
-      600: '#1765c8',
-      700: '#1257ad',
-      800: '#0b4a8f',
-      900: '#083b73',
-      950: '#062a52',
+      50: '#f0fdfa',
+      100: '#ccfbf1',
+      200: '#99f6e4',
+      300: '#5eead4',
+      400: '#2dd4bf',
+      500: '#14b8a6',
+      600: '#0d9488',
+      700: '#0f766e',
+      800: '#115e59',
+      900: '#134e4a',
+      950: '#042f2e',
     },
     colorScheme: {
       light: {
         surface: surfaceLight,
         primary: {
-          color: '{primary.500}',
+          color: '{primary.700}',
           contrastColor: '#ffffff',
-          hoverColor: '{primary.600}',
-          activeColor: '{primary.700}',
+          hoverColor: '{primary.800}',
+          activeColor: '{primary.900}',
         },
         highlight: {
           background: '{primary.50}',
@@ -79,15 +80,15 @@ export const SectionHubPreset = definePreset(Aura, {
           borderColor: surfaceLight[300],
           hoverBorderColor: surfaceLight[400],
           focusBorderColor: '{primary.color}',
-          color: '#202124',
-          placeholderColor: surfaceLight[700],
-          iconColor: surfaceLight[700],
+          color: '#1c1917',
+          placeholderColor: surfaceLight[500],
+          iconColor: surfaceLight[600],
         },
         text: {
-          color: '#202124',
-          hoverColor: '#111827',
-          mutedColor: surfaceLight[700],
-          hoverMutedColor: surfaceLight[800],
+          color: '#1c1917',
+          hoverColor: '#0c0a09',
+          mutedColor: surfaceLight[600],
+          hoverMutedColor: surfaceLight[700],
         },
         content: {
           background: '#ffffff',
@@ -118,8 +119,8 @@ export const SectionHubPreset = definePreset(Aura, {
         },
         formField: {
           background: surfaceDark[950],
-          borderColor: '#3f4043',
-          hoverBorderColor: surfaceDark[600],
+          borderColor: surfaceDark[600],
+          hoverBorderColor: surfaceDark[500],
           focusBorderColor: '{primary.color}',
           color: surfaceDark[0],
           placeholderColor: surfaceDark[400],

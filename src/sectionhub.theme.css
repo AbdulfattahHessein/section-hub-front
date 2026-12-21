@@ -1,38 +1,40 @@
 /* ---------- SectionHub identity: Tailwind theme tokens ----------
    The app owns its palette here. Utilities such as `text-primary`,
    `bg-base-100` or `border-base-300` read these variables, so the whole UI
-   follows them. `.dark` (kept on <html> by ThemeService) swaps the palette. */
+   follows them. `.dark` (kept on <html> by ThemeService) swaps the palette.
+   These values mirror the Optimus preset in
+   `src/app/core/optimus/sectionhub.preset.ts` - keep the two in step. */
 
 @theme static {
   --color-base-100: #ffffff;
-  --color-base-200: #f8f9fa;
-  --color-base-300: #e8eaed;
-  --color-base-content: #202124;
-  --color-primary: #1a73e8;
+  --color-base-200: #fafaf9;
+  --color-base-300: #e7e5e4;
+  --color-base-content: #1c1917;
+  --color-primary: #0f766e;
   --color-primary-content: #ffffff;
-  --color-secondary: #9334e6;
-  --color-accent: #12b5cb;
-  --color-neutral: #3c4043;
-  --color-info: #669df6;
-  --color-success: #34a853;
-  --color-warning: #fbbc04;
-  --color-error: #d93025;
+  --color-secondary: #57534e;
+  --color-accent: #d97706;
+  --color-neutral: #292524;
+  --color-info: #0284c7;
+  --color-success: #15803d;
+  --color-warning: #d97706;
+  --color-error: #b91c1c;
 }
 
 /* Dark palette. Unlayered on purpose: it must beat the `:root` tokens that
    `@theme` emits inside the theme layer. */
 .dark {
-  --color-base-100: #292a2d;
-  --color-base-200: #202124;
-  --color-base-300: #171717;
-  --color-base-content: #e8eaed;
-  --color-primary: #8ab4f8;
-  --color-primary-content: #202124;
-  --color-secondary: #c58af9;
-  --color-accent: #78d9ec;
-  --color-neutral: #3c4043;
-  --color-info: #669df6;
-  --color-success: #81c995;
-  --color-warning: #fdd663;
-  --color-error: #f28b82;
+  --color-base-100: #1f1c1a;
+  --color-base-200: #171412;
+  --color-base-300: #33302d;
+  --color-base-content: #f5f5f4;
+  --color-primary: #5eead4;
+  --color-primary-content: #1c1917;
+  --color-secondary: #d6d3d1;
+  --color-accent: #fbbf24;
+  --color-neutral: #44403c;
+  --color-info: #7dd3fc;
+  --color-success: #86efac;
+  --color-warning: #fcd34d;
+  --color-error: #fca5a5;
 }
