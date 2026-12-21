@@ -1,5 +1,5 @@
 <section
-  class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+  class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
 >
   <h1 class="sr-only">{{ 'academic.years' | translate }}</h1>
 
@@ -112,18 +112,21 @@
           </ng-template>
         </p-selectbutton>
 
-        <button
-          pButton
-          type="button"
-          [outlined]="true"
-          severity="secondary"
-          icon="pi pi-download"
-          [attr.aria-label]="'common.exportCsv' | translate"
-          [pTooltip]="'common.exportCsv' | translate"
-          tooltipPosition="bottom"
-          class="shrink-0"
-          (click)="exportCsv()"
-        ></button>
+        @if (view() === 'table') {
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-download"
+            [attr.aria-label]="'common.exportCsv' | translate"
+            [pTooltip]="'common.exportCsv' | translate"
+            tooltipPosition="bottom"
+            class="shrink-0"
+            [disabled]="items().length === 0"
+            (click)="exportCsv()"
+          ></button>
+        }
 
         <button
           pButton
@@ -239,6 +242,7 @@
       @if (view() === 'table') {
         <app-year-table
           [years]="pagedItems()"
+          [exportRows]="items()"
           (edit)="openEdit($event)"
           (setActive)="setActive($event)"
           (toggleArchive)="toggleArchive($event)"

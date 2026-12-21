@@ -1,4 +1,13 @@
-<p-table [value]="years()" dataKey="id" [stripedRows]="true" class="dt">
+<p-table
+  #yearsTable
+  [value]="years()"
+  [columns]="columns()"
+  [exportFilename]="exportFilename"
+  [exportFunction]="formatExportCell"
+  dataKey="id"
+  [stripedRows]="true"
+  class="dt"
+>
   <ng-template pTemplate="header">
     <tr>
       <th scope="col" class="min-w-40 whitespace-nowrap">{{ 'academic.name' | translate }}</th>
