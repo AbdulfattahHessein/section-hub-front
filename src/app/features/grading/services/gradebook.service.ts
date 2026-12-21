@@ -24,11 +24,11 @@ export class GradebookService {
       .pipe(map((res) => res.data));
   }
 
-  upsert(assessmentItemId: string, studentId: string, score: number) {
+  upsert(assessmentItemId: string, studentId: string, score: number, sessionId?: string | null) {
     return this.http.put<void>(`${this.base}/records`, {
       assessmentItemId,
       studentId,
-      sessionId: null,
+      sessionId: sessionId ?? null,
       score,
       notes: null,
     });
@@ -39,11 +39,12 @@ export class GradebookService {
     studentId: string,
     points: number,
     reason: string,
+    sessionId?: string | null,
   ) {
     return this.http.post(`${this.base}/bonus`, {
       studentId,
       courseOfferingId: offeringId,
-      sessionId: null,
+      sessionId: sessionId ?? null,
       points,
       reason,
     });

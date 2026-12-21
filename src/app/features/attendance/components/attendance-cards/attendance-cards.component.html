@@ -29,6 +29,23 @@
             [rounded]="true"
           />
         }
+
+        @if (canBonus()) {
+          <button
+            pButton
+            type="button"
+            size="small"
+            [rounded]="true"
+            [text]="true"
+            severity="warn"
+            icon="pi pi-star"
+            [pTooltip]="'grading.addBonus' | translate"
+            tooltipPosition="top"
+            [attr.aria-label]="'grading.addBonus' | translate"
+            appDisableWhenArchived
+            (click)="bonus.emit(row)"
+          ></button>
+        }
       </div>
 
       @if (row.rate !== undefined || row.isGuest || isDirty(row)) {

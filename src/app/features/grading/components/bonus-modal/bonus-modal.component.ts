@@ -7,7 +7,6 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { multipleOf } from '../../../../shared/signal-forms/multiple-of';
-import { GradebookRow } from '../../models/grading.models';
 
 export interface BonusFormValue {
   points: number;
@@ -30,7 +29,8 @@ export interface BonusFormValue {
   templateUrl: './bonus-modal.component.html',
 })
 export class BonusModalComponent {
-  readonly target = input.required<GradebookRow>();
+  /** The student the bonus goes to; the gradebook passes its row, the sheet its roster row. */
+  readonly target = input.required<{ studentId: string; name: string }>();
   readonly saving = input<boolean>(false);
 
   readonly closed = output<void>();

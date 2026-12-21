@@ -1,6 +1,6 @@
 @if (loading() && !session()) {
   <section
-    class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+    class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
   >
     <h1 class="sr-only">{{ 'attendance.title' | translate }}</h1>
     <div
@@ -18,7 +18,7 @@
 
 @if (session(); as s) {
   <section
-    class="flex flex-col gap-3.5 rounded-lg border border-surface bg-(--p-content-background) p-3 text-sm shadow-sm md:p-4"
+    class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
     [class.pb-24]="dirtyCount() > 0"
   >
     <h1 class="sr-only">{{ 'attendance.title' | translate }}</h1>
@@ -143,6 +143,64 @@
           </span>
         </div>
       </div>
+    }
+
+    @if (week(); as w) {
+      <section class="overflow-hidden rounded-md border border-surface">
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 px-3 py-2.5 text-start transition-colors hover:bg-(--p-content-hover-background)"
+          [attr.aria-expanded]="weekOpen()"
+          (click)="toggleWeek()"
+        >
+          <i class="pi pi-book text-sm text-primary" aria-hidden="true"></i>
+          <span class="min-w-0 flex-1 truncate text-sm font-bold text-color">
+            {{ 'attendance.weekContent' | translate }} {{ w.weekNumber }}: {{ w.title }}
+          </span>
+          <i
+            class="pi pi-chevron-down text-xs text-muted-color transition-transform"
+            [class.rotate-180]="weekOpen()"
+            aria-hidden="true"
+          ></i>
+        </button>
+
+        @if (weekOpen()) {
+          <div class="flex flex-col gap-2 border-t border-surface px-3 py-2.5">
+            @if (w.objectives) {
+              <p class="m-0 text-xs leading-relaxed text-muted-color">{{ w.objectives }}</p>
+            }
+
+            @if (w.resources.length) {
+              <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+                @for (r of w.resources; track r.id) {
+                  <li class="flex min-w-0 items-center gap-1.5">
+                    <i
+                      [class]="resourceIcon(r.resourceType) + ' text-xs text-muted-color'"
+                      aria-hidden="true"
+                    ></i>
+                    <a
+                      [href]="r.url"
+                      target="_blank"
+                      rel="noopener"
+                      class="truncate text-xs font-semibold text-primary hover:underline"
+                      >{{ r.title }}</a
+                    >
+                    @if (!r.isPublic) {
+                      <span
+                        class="shrink-0 rounded-full bg-emphasis px-1.5 py-0.5 text-[0.625rem] font-bold text-muted-color"
+                      >
+                        {{ 'curriculum.private' | translate }}
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+            }
+          </div>
+        }
+      </section>
     }
 
     @if (rows().length === 0) {
@@ -365,6 +423,17 @@
               <button
                 pButton
                 type="button"
+                icon="pi pi-times-circle"
+                severity="secondary"
+                [outlined]="true"
+                [label]="'attendance.markRemainingAbsent' | translate"
+                appDisableWhenArchived
+                (click)="markRemainingAbsent()"
+              ></button>
+
+              <button
+                pButton
+                type="button"
                 icon="pi pi-check-circle"
                 [label]="'attendance.approve' | translate"
                 [disabled]="!canApprove()"
@@ -410,7 +479,9 @@
             [statuses]="statuses"
             [dirtyIds]="dirtyIds()"
             [canMark]="canMark()"
+            [canBonus]="canMark() && auth.has(P.bonusCreate)"
             (mark)="onMark($event)"
+            (bonus)="openBonus($event)"
           />
         } @else {
           <app-attendance-cards
@@ -418,7 +489,9 @@
             [statuses]="statuses"
             [dirtyIds]="dirtyIds()"
             [canMark]="canMark()"
+            [canBonus]="canMark() && auth.has(P.bonusCreate)"
             (mark)="onMark($event)"
+            (bonus)="openBonus($event)"
           />
         }
 
@@ -500,5 +573,14 @@
     [saving]="signOffSaving()"
     (closed)="signOffMode.set(null)"
     (confirmed)="confirmSignOff($event)"
+  />
+}
+
+@if (bonusTarget(); as target) {
+  <app-bonus-modal
+    [target]="target"
+    [saving]="bonusSaving()"
+    (closed)="bonusTarget.set(null)"
+    (submitted)="submitBonus($event)"
   />
 }

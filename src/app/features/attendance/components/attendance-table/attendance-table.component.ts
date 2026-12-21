@@ -38,8 +38,10 @@ export class AttendanceTableComponent {
   /** Rows the TA changed but has not saved. */
   readonly dirtyIds = input<ReadonlySet<string>>(new Set<string>());
   readonly canMark = input<boolean>(false);
+  readonly canBonus = input<boolean>(false);
 
   readonly mark = output<AttendanceMark>();
+  readonly bonus = output<AttendanceRow>();
 
   protected readonly AttendanceStatus = AttendanceStatus;
 

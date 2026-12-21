@@ -85,6 +85,7 @@ export interface SlotPayload {
 export interface Session {
   id: string;
   sectionId: string;
+  courseOfferingId: string;
   sectionNumber: string;
   courseCode: string;
   courseTitle: string;

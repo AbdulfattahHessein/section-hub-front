@@ -23,10 +23,15 @@ import {
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
+import { ResourceType } from '../../../../shared/models/curriculum.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
+import { CurriculumWeek } from '../../../curriculum/models/curriculum.models';
+import { CurriculumWeeksService } from '../../../curriculum/services/curriculum-weeks.service';
+import { BonusFormValue, BonusModalComponent } from '../../../grading/components/bonus-modal/bonus-modal.component';
+import { GradebookService } from '../../../grading/services/gradebook.service';
 import { Session } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
 import { sessionStatusSeverity } from '../../../sections/utils/session-status';
@@ -85,6 +90,7 @@ interface ExcuseTarget {
     GuestModalComponent,
     ExcuseModalComponent,
     SignOffModalComponent,
+    BonusModalComponent,
   ],
   templateUrl: './attendance-take.component.html',
 })
@@ -93,6 +99,8 @@ export class AttendanceTakeComponent {
   private readonly api = inject(AttendanceService);
   private readonly sessionsApi = inject(SessionsService);
   private readonly lookup = inject(LookupService);
+  private readonly curriculum = inject(CurriculumWeeksService);
+  private readonly gradebook = inject(GradebookService);
   private readonly translate = inject(TranslateService);
   private readonly toast = inject(HotToastService);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -124,7 +132,9 @@ export class AttendanceTakeComponent {
   readonly canApprove = computed(() => {
     if (this.cancelled() || this.closed() || this.dirtyCount() > 0) return false;
     const c = this.counts();
-    return c.total > 0 && c.unmarked < c.total;
+    // A signed sheet publishes numbers, so it has to be complete: the backend
+    // refuses a roster row without a status.
+    return c.total > 0 && c.unmarked === 0;
   });
 
   readonly rows = signal<AttendanceRow[]>([]);
@@ -137,6 +147,14 @@ export class AttendanceTakeComponent {
   readonly excuseTarget = signal<ExcuseTarget | null>(null);
   readonly signOffMode = signal<SignOffMode | null>(null);
   readonly signOffSaving = signal(false);
+
+  /** The week's material, so the TA can see what they are about to teach. */
+  readonly week = signal<CurriculumWeek | null>(null);
+  readonly weekOpen = signal(true);
+
+  /** The student a bonus is being written for. */
+  readonly bonusTarget = signal<AttendanceRow | null>(null);
+  readonly bonusSaving = signal(false);
 
   /**
    * The sheet is edited locally and saved once. A session is mostly "everyone came":
@@ -291,7 +309,68 @@ export class AttendanceTakeComponent {
   loadSession() {
     const id = this.sessionId();
     if (!id) return;
-    this.sessionsApi.get(id).subscribe({ next: (s) => this.session.set(s) });
+    this.sessionsApi.get(id).subscribe({
+      next: (s) => {
+        this.session.set(s);
+        this.loadWeek(s);
+      },
+    });
+  }
+
+  /**
+   * The unified week content for this session's offering and week. A TA without the
+   * curriculum permission simply gets nothing (the API answers 403) - the sheet still works.
+   */
+  private loadWeek(session: Session) {
+    if (!session.courseOfferingId) return;
+    this.curriculum.list(session.courseOfferingId).subscribe({
+      next: (weeks) =>
+        this.week.set(weeks.find((w) => w.weekNumber === session.weekNumber) ?? null),
+      error: () => this.week.set(null),
+    });
+  }
+
+  toggleWeek() {
+    this.weekOpen.update((open) => !open);
+  }
+
+  resourceIcon(type: ResourceType) {
+    switch (type) {
+      case ResourceType.Pdf:
+        return 'pi pi-file-pdf';
+      case ResourceType.Slides:
+        return 'pi pi-images';
+      case ResourceType.Video:
+        return 'pi pi-video';
+      case ResourceType.Link:
+        return 'pi pi-link';
+      default:
+        return 'pi pi-file';
+    }
+  }
+
+  /** Bonus is a grade write, so it follows the sheet's state: open, not cancelled. */
+  openBonus(row: AttendanceRow) {
+    if (!this.canMark() || !this.auth.has(this.P.bonusCreate)) return;
+    this.bonusTarget.set(row);
+  }
+
+  submitBonus(value: BonusFormValue) {
+    const target = this.bonusTarget();
+    const session = this.session();
+    if (!target || !session || this.bonusSaving()) return;
+
+    this.bonusSaving.set(true);
+    this.gradebook
+      .grantBonus(session.courseOfferingId, target.studentId, value.points, value.reason, session.id)
+      .subscribe({
+        next: () => {
+          this.bonusSaving.set(false);
+          this.bonusTarget.set(null);
+          this.toast.success(this.translate.instant('attendance.bonusSaved'));
+        },
+        error: () => this.bonusSaving.set(false),
+      });
   }
 
   /** "Excused" is the only status with a reason, so it opens the excuse dialog. */
@@ -348,6 +427,24 @@ export class AttendanceTakeComponent {
       return next;
     });
     this.toast.success(this.translate.instant('attendance.stagedAll', { count: unmarked.length }));
+  }
+
+  /** One tap for the leftover rows: a sheet is signed off complete or not at all. */
+  markRemainingAbsent() {
+    if (!this.canMark()) return;
+    const unmarked = this.sheet().filter((r) => !r.status);
+    if (!unmarked.length) {
+      this.toast.success(this.translate.instant('attendance.markedNone'));
+      return;
+    }
+    this.pending.update((pending) => {
+      const next = { ...pending };
+      for (const row of unmarked) {
+        next[row.studentId] = { status: AttendanceStatus.Absent, reason: null };
+      }
+      return next;
+    });
+    this.toast.success(this.translate.instant('attendance.stagedAbsent', { count: unmarked.length }));
   }
 
   saveSheet() {
