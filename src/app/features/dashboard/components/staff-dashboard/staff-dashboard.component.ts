@@ -17,6 +17,7 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { isoOfDay, tomorrowOf } from '../../../../shared/utils/agenda-date';
 import type { TagSeverity } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
@@ -60,6 +61,10 @@ export class StaffDashboardComponent {
   private readonly today = new Date();
   readonly todayDay: number = this.today.getDay();
   readonly days = [0, 1, 2, 3, 4, 5, 6];
+
+  /** The day after today, loaded up front: "what is tomorrow" is the first question. */
+  readonly tomorrow = tomorrowOf(this.today);
+  readonly tomorrowAgenda = signal<TaAgendaRow[]>([]);
 
   /** Selected day chip (0..6) — defaults to today. */
   readonly day = signal(this.todayDay);
@@ -114,6 +119,10 @@ export class StaffDashboardComponent {
       error: () => this.insights.set(null),
     });
     this.reloadAgendas();
+
+    this.api.agenda(this.tomorrow.iso).subscribe({
+      next: (rows) => this.tomorrowAgenda.set(rows),
+    });
   }
 
   // ================= Daily-work cards =================
@@ -148,10 +157,7 @@ export class StaffDashboardComponent {
 
   /** Gregorian date of the selected day within the coming week (forward: today = today). */
   private isoOf(day: number): string {
-    const now = new Date();
-    const delta = (day - now.getDay() + 7) % 7;
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta);
-    return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+    return isoOfDay(day, this.today);
   }
 
   selectDay(day: number) {
