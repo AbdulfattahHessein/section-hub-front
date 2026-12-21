@@ -40,6 +40,7 @@ export class TranscriptModalComponent implements OnInit {
 
   protected readonly transcript = signal<Transcript | null>(null);
   protected readonly loading = signal(false);
+  protected readonly downloading = signal(false);
 
   ngOnInit() {
     this.load();
@@ -64,6 +65,24 @@ export class TranscriptModalComponent implements OnInit {
         this.load();
         this.changed.emit();
       },
+    });
+  }
+
+  /** Downloads the server-rendered PDF (the numbers come from the same handler). */
+  downloadPdf() {
+    if (this.downloading()) return;
+    this.downloading.set(true);
+    this.api.transcriptPdf(this.offeringId(), this.studentId()).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `transcript-${this.studentId()}.pdf`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        this.downloading.set(false);
+      },
+      error: () => this.downloading.set(false),
     });
   }
 

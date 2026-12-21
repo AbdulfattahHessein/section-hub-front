@@ -627,6 +627,7 @@
     "cappedNote": "Year-work cap applied",
     "allSections": "All sections",
     "transcript": "Transcript",
+    "downloadPdf": "Export PDF",
     "scoreRange": "Score must be between 0 and {{max}}",
     "halfStep": "Score must be a multiple of 0.5 (e.g. 1, 1.5, 2)"
   },

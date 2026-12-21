@@ -122,6 +122,15 @@
       <button
         pButton
         type="button"
+        [outlined]="true"
+        icon="pi pi-file-pdf"
+        [label]="'grading.downloadPdf' | translate"
+        [disabled]="downloading() || !transcript()"
+        (click)="downloadPdf()"
+      ></button>
+      <button
+        pButton
+        type="button"
         [text]="true"
         severity="secondary"
         [label]="'common.close' | translate"

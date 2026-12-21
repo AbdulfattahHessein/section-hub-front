@@ -24,6 +24,14 @@ export class GradebookService {
       .pipe(map((res) => res.data));
   }
 
+  /** The same transcript, rendered server-side as a printable PDF. */
+  transcriptPdf(offeringId: string, studentId: string) {
+    return this.http.get(
+      `${this.base}/offerings/${offeringId}/students/${studentId}/transcript.pdf`,
+      { responseType: 'blob' },
+    );
+  }
+
   upsert(assessmentItemId: string, studentId: string, score: number, sessionId?: string | null) {
     return this.http.put<void>(`${this.base}/records`, {
       assessmentItemId,
