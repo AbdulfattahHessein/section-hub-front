@@ -12,7 +12,8 @@
     "groups": {
       "academic": "Academic affairs",
       "teaching": "Sections & teaching",
-      "people": "Users & roles"
+      "people": "Users & roles",
+      "swaps": "Section swaps"
     }
   },
   "auth": {
@@ -169,6 +170,8 @@
   },
   "common": {
     "error": "An unexpected error occurred",
+    "back": "Back",
+    "status": "Status",
     "networkError": "Cannot reach the server",
     "tooManyRequests": "Too many requests, wait a moment and try again",
     "serverError": "Server error, please try again later",
@@ -550,6 +553,14 @@
     "unsaved": "Unsaved changes",
     "weekContent": "Week content",
     "bonusSaved": "Bonus added",
+    "settings": {
+      "title": "Absence warning settings",
+      "hint": "The absence rates that trigger the warning and the denial alert, and the attendance rate the staff dashboard treats as at risk.",
+      "warning": "Warning line (%)",
+      "denial": "Denial line (%)",
+      "risk": "Staff risk line (%)",
+      "saved": "Warning thresholds saved"
+    },
     "unsavedRow": "Unsaved",
     "save": "Save attendance",
     "discard": "Discard",
@@ -561,6 +572,8 @@
     "rateHint": "Course attendance from saved records — {{marked}} marked, {{absent}} absent.",
     "approve": "Approve session",
     "approveBlocked": "Mark every student and save the changes before approving",
+    "warningBanner": "Your absence rate is {{percent}}% — you reached the warning line. Review your attendance with your section TA.",
+    "denialBanner": "Your absence rate is {{percent}}% — you passed the denial line. Contact your section TA immediately.",
     "approveTitle": "Approve session attendance",
     "approveHint": "Approving freezes the sheet; it only moves again after the session is reopened with a reason.",
     "approved": "Session attendance approved",
@@ -636,6 +649,59 @@
     "downloadPdf": "Export PDF",
     "scoreRange": "Score must be between 0 and {{max}}",
     "halfStep": "Score must be a multiple of 0.5 (e.g. 1, 1.5, 2)"
+  },
+  "swaps": {
+    "title": "Section swaps",
+    "myRequests": "My requests",
+    "requestsHint": "Ask to move to another section of the same course; if a student wants yours, the exchange is matched automatically.",
+    "newRequest": "New swap request",
+    "mySection": "My current section",
+    "targetSection": "Wanted section",
+    "noTargets": "No other sections in this course.",
+    "submit": "Send request",
+    "noRequests": "No requests yet",
+    "noRequestsHint": "Pick your current section and the one you want to move to; the system looks for a student who wants yours.",
+    "cancelRequest": "Cancel request",
+    "priority": "Priority {{rank}} of {{total}}",
+    "expiresAt": "Expires",
+    "statuses": {
+      "pending": "Waiting for a match",
+      "inProposal": "In a proposal",
+      "fulfilled": "Swapped",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "proposalStatuses": {
+      "awaitingStudents": "Waiting for students",
+      "awaitingAdmin": "Waiting for administration",
+      "executed": "Executed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "responses": {
+      "pending": "No answer",
+      "confirmed": "Confirmed",
+      "rejected": "Declined"
+    },
+    "proposals": "Proposals",
+    "proposalsHint": "If a proposal names you, review the sections and accept or reject it. Nothing moves until everyone accepts and an administrator approves.",
+    "noProposals": "No proposals yet",
+    "noProposalsHint": "When the system finds another student who wants to swap with you, it shows up here.",
+    "confirmProposal": "Accept the swap",
+    "rejectProposal": "Reject",
+    "review": "Swap review",
+    "reviewHint": "Approve proposals every student accepted. Oldest first; approval executes the whole exchange at once.",
+    "approve": "Approve & execute",
+    "decline": "Decline",
+    "allStatuses": "All statuses",
+    "student": "Student",
+    "fromSection": "From",
+    "toSection": "To",
+    "response": "Answer",
+    "confirmedCount": "{{done}} of {{total}} confirmed",
+    "noQueue": "No proposals in this status"
   },
   "roles": {
     "title": "Roles",

@@ -1,0 +1,94 @@
+<section
+  class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
+>
+  <h1 class="sr-only">{{ 'swaps.proposals' | translate }}</h1>
+
+  <header class="flex min-w-0 flex-col gap-1">
+    <h2 class="m-0 text-xl leading-tight font-bold text-color">
+      {{ 'swaps.proposals' | translate }}
+    </h2>
+    <p class="m-0 text-xs text-muted-color">{{ 'swaps.proposalsHint' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+      @for (row of [1, 2]; track row) {
+        <p-skeleton height="6rem" borderRadius="0.5rem" />
+      }
+    </div>
+  } @else if (proposals().length === 0) {
+    <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-arrow-right-arrow-left"></i>
+      </span>
+      <h3 class="m-0 text-sm font-semibold text-color">{{ 'swaps.noProposals' | translate }}</h3>
+      <p class="m-0 text-xs text-muted-color">{{ 'swaps.noProposalsHint' | translate }}</p>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-3">
+      @for (p of proposals(); track p.id) {
+        <article class="flex flex-col gap-2.5 rounded-lg border border-surface p-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-bold text-color">{{ p.courseTitle }}</span>
+            <p-tag
+              [value]="statusKey(p.status) | translate"
+              [severity]="statusSeverity(p.status)"
+              [rounded]="true"
+            />
+            <span class="ms-auto text-xs text-muted-color">
+              {{ 'swaps.expiresAt' | translate }} {{ p.expiresAt | localDate }}
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            @for (x of p.participants; track x.studentId) {
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="min-w-0 flex-1 truncate font-semibold text-color">
+                  {{ x.studentName }}
+                </span>
+                <span class="flex items-center gap-1 text-muted-color">
+                  <bdi dir="ltr" class="tabular-nums"
+                    >{{ x.fromSectionNumber }} → {{ x.toSectionNumber }}</bdi
+                  >
+                </span>
+                <p-tag
+                  [value]="responseKey(x.response) | translate"
+                  [severity]="responseSeverity(x.response)"
+                  [rounded]="true"
+                />
+              </div>
+            }
+          </div>
+
+          @if (p.status === ProposalStatus.AwaitingStudents && p.myResponse === Response.Pending) {
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button
+                pButton
+                type="button"
+                [outlined]="true"
+                severity="danger"
+                icon="pi pi-times"
+                [label]="'swaps.rejectProposal' | translate"
+                appDisableWhenArchived
+                [disabled]="busyId() === p.id"
+                (click)="reject(p.id)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                [label]="'swaps.confirmProposal' | translate"
+                appDisableWhenArchived
+                [loading]="busyId() === p.id"
+                (click)="confirm(p.id)"
+              ></button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

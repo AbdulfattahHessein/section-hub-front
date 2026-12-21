@@ -165,6 +165,28 @@ export class MainLayoutComponent {
         },
       ],
     },
+    {
+      titleKey: 'nav.groups.swaps',
+      icon: 'pi pi-arrow-right-arrow-left',
+      items: [
+        {
+          labelKey: 'swaps.myRequests',
+          route: '/swaps',
+          perm: AppPermissions.swapsView,
+          exact: true,
+        },
+        {
+          labelKey: 'swaps.proposals',
+          route: '/swaps/proposals',
+          perm: AppPermissions.swapsView,
+        },
+        {
+          labelKey: 'swaps.review',
+          route: '/swaps/review',
+          perm: AppPermissions.swapsViewAll,
+        },
+      ],
+    },
   ];
 
   /** PanelMenu model: translated, permission-filtered, open by default. */

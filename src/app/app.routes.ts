@@ -55,6 +55,11 @@ export const routes: Routes = [
           import('./features/grading/grading.routes').then((m) => m.gradingRoutes),
       },
       {
+        path: 'swaps',
+        loadChildren: () =>
+          import('./features/swaps/swaps.routes').then((m) => m.swapsRoutes),
+      },
+      {
         path: 'notifications',
         loadChildren: () =>
           import('./features/notifications/notifications.routes').then((m) => m.notificationsRoutes),

@@ -75,6 +75,12 @@ export const AppPermissions = {
   bonusCreate: 'bonus:create',
   bonusDelete: 'bonus:delete',
   studentProfilesView: 'student-profiles:view',
+  attendanceSettings: 'attendance:settings',
+  swapsCreate: 'swaps:create',
+  swapsView: 'swaps:view',
+  swapsCancel: 'swaps:cancel',
+  swapsReview: 'swaps:review',
+  swapsViewAll: 'swaps:view-all',
 } as const;
 
 export type AppPermission = (typeof AppPermissions)[keyof typeof AppPermissions];
