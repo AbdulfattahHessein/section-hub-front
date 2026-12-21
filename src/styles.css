@@ -4,6 +4,20 @@
 @import '@ngxpert/hot-toast/styles.css';
 @import './sectionhub.theme.css';
 
+/* ============================================================
+   SectionHub - global layer
+   ------------------------------------------------------------------
+   Page markup is Tailwind utilities in each template. This file only
+   styles what a page cannot own: nodes Optimus renders into its own
+   DOM (no page scope attribute), and the shared rhythm every screen
+   follows.
+
+   Identity: "Modern Lab" - teal primary, warm stone neutrals,
+   Tajawal, hairline borders instead of heavy shadows.
+
+   The previous stylesheet is archived as styles.legacy.css.txt.
+   ============================================================ */
+
 /* `dark:` utilities follow the .dark class the ThemeService
    keeps in sync with the active theme. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -12,20 +26,17 @@
   --font-sans: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 
-/* ---------- readable tone steps ----------
-   Each tone colour doubles as a *fill* (buttons, solid badges) and as *text*
-   (soft badges, menu items, stat values). As text on its own 5–12% tint the
-   fills miss WCAG AA on the light theme (success 2.8:1), so text picks a step
-   of the same hue mixed toward the theme's own base-content: darker on light
-   themes, lighter on dark ones — which keeps any registered theme correct
-   without per-theme overrides. The ratio differs per tone: the light success
-   green needs a bigger push than the already-dark error red. */
+/* ---------- 1. base ---------- */
+
+/* Each tone doubles as a fill and as text. On its own tint the fill steps
+   miss AA (success on light is 2.8:1), so text picks a step of the same hue
+   mixed toward the theme's base-content: darker on light, lighter on dark. */
 :root {
   --tone-success-text: color-mix(in oklab, var(--color-success) 60%, var(--color-base-content));
   --tone-error-text: color-mix(in oklab, var(--color-error) 85%, var(--color-base-content));
 
-  /* Categorical tones for counters/stat tiles. The 500 steps are tuned for
-     dark surfaces, so light mode uses the 700 step to stay legible on white. */
+  /* Categorical tones for counters and stat tiles. 700 reads on white;
+     300 reads on the dark surfaces. */
   --tone-green: var(--p-green-700);
   --tone-amber: var(--p-amber-700);
   --tone-blue: var(--p-blue-700);
@@ -45,36 +56,61 @@ body {
 }
 
 ::selection {
-  background: #d2e3fc;
+  background: var(--p-primary-200);
+  color: var(--p-primary-900);
 }
 
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
+
 *::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-base-300);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-base-content);
+  background-clip: content-box;
+  opacity: 0.5;
+}
+
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.dark {
+  color-scheme: dark;
+
+  --tone-green: var(--p-green-300);
+  --tone-amber: var(--p-amber-300);
+  --tone-blue: var(--p-blue-300);
+  --tone-purple: var(--p-purple-300);
+  --tone-teal: var(--p-teal-300);
+}
+
+/* The toast paints its surface from the theme tokens but keeps its own text
+   step, which is unreadable on the dark surface. Drive it from the same token. */
+.hot-toast-bar-base {
+  --hot-toast-color: var(--color-base-content);
+}
+
+/* ---------- 2. page rhythm ---------- */
+
 @layer components {
-  /* Page rhythm is shared by every screen, so it already speaks Optimus: the
-     shell owns the chrome (main-layout.component.css), these own the content
-     column that pages render into. */
-  /* The column hugs the bar: `max-inline-size` is wide enough that the card
-     fills the screen on laptops, and from 64rem the side padding matches the
-     topbar's 1.5rem so card and chrome share one edge. */
+  /* Shared by every screen: the shell owns the chrome, this owns the content
+     column. Wide enough for the card to fill a laptop, and from 64rem the side
+     padding matches the topbar's so card and chrome share one edge. */
   .page-wrap {
     inline-size: 100%;
     max-inline-size: 96rem;
     margin-inline: auto;
     padding: 1rem 1rem 1.5rem;
   }
+
   @media (min-width: 64rem) {
     .page-wrap {
       padding: 1.25rem 1.5rem 2rem;
@@ -82,56 +118,46 @@ body {
   }
 }
 
-/* ---------- dark chrome tweaks (components follow data-theme) ---------- */
-.dark {
-  color-scheme: dark;
+/* ---------- 3. form errors (Optimus x signal forms) ---------- */
 
-  /* Dark surfaces need the light end of each hue. */
-  --tone-green: var(--p-green-300);
-  --tone-amber: var(--p-amber-300);
-  --tone-blue: var(--p-blue-300);
-  --tone-purple: var(--p-purple-300);
-  --tone-teal: var(--p-teal-300);
-}
-.dark *::-webkit-scrollbar-thumb {
-  background: #444746;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-/* Unlayered: hot-toast paints its surface with the theme tokens (passed in the
-   toast config) but keeps its own default text step (#363636), which is
-   unreadable on the dark surface. Drive the text from the same theme token. */
-.hot-toast-bar-base {
-  --hot-toast-color: var(--color-base-content);
-}
-
-/* ---------- Optimus x signal forms ----------
-   `[formField]` mirrors the validators onto the native control (a required
-   field gets the `required` attribute), so Optimus paints every empty required
-   field as invalid right away. DynamicValidatorMessage is the one place that
-   decides when an error is shown, and it stamps `data-error-visible` on the
-   control, so the red frame follows the message instead of the raw validity. */
+/* `[formField]` mirrors validators onto the native control, so Optimus paints
+   every empty required field as invalid right away. DynamicValidatorMessage
+   decides when an error is shown and stamps `data-error-visible`, so the red
+   frame follows the message instead of the raw validity. */
 .p-inputtext.p-invalid:not([data-error-visible]):not(:focus) {
   border-color: var(--p-form-field-border-color);
 }
 
-/* Once the message is due, the frame keeps saying "error" while the user is
-   typing in it; the preset's focus ring would otherwise repaint it green and
-   the only remaining signal would be the text below. */
+/* Once the message is due, keep the error frame while typing: the focus ring
+   would repaint it in the primary colour and the text below is the only
+   remaining signal. */
 .p-inputtext.p-invalid[data-error-visible]:focus {
   border-color: var(--p-form-field-invalid-border-color);
 }
 
-/* The placeholder is a hint, never a value: keep it muted in every state
-   instead of letting the invalid state paint it red. */
+/* The placeholder is a hint, never a value: keep it muted in every state. */
 .p-inputtext.p-invalid::placeholder {
   color: var(--p-form-field-placeholder-color, var(--p-text-muted-color));
 }
 
-/* ---------- shell navigation (Optimus panel menu) ----------
-   PanelMenu paints its own DOM, so the sidebar skin is global. The layout puts
-   the --shell-* custom properties on .shell and they inherit down here. */
+/* ---------- 4. control typography ----------
+   Optimus paints controls at 1rem; the app follows a 12/14/20 scale
+   (metadata / body / counter), so controls run at body size. */
+button.p-button,
+input.p-inputtext,
+textarea.p-inputtext,
+textarea.p-textarea,
+.p-select .p-select-label,
+.p-select-overlay .p-select-option,
+.p-menu .p-menu-item-label,
+.p-menu .p-menu-item-icon {
+  font-size: 0.875rem;
+}
+
+/* ---------- 5. shell ---------- */
+
+/* PanelMenu paints its own DOM, so the sidebar skin is global. The layout
+   component passes the --shell-* properties down. */
 .shell-nav .p-panelmenu,
 .shell-nav .p-panelmenu-panel,
 .shell-nav .p-panelmenu-content,
@@ -183,8 +209,8 @@ body {
   font-size: 0.75rem;
 }
 
-/* Optimus emits the chevron before the icon in the header markup; the shell
-   wants icon → label → chevron on both sides of the screen. */
+/* Optimus emits the chevron before the icon; the shell wants icon → label →
+   chevron on both sides of the screen. */
 .shell-nav .p-panelmenu-header-icon {
   order: 1;
 }
@@ -251,16 +277,8 @@ body {
   }
 }
 
-/* Touch screens: the drawer rows grow to a comfortable 44px. */
-@media (pointer: coarse) {
-  .shell-nav .p-panelmenu-header-link,
-  .shell-nav .p-panelmenu-item-link {
-    min-block-size: 2.75rem;
-  }
-}
-
-/* The academic context picker spans the drawer and stays touch sized; only on
-   a wide screen (where it is a persistent rail) it turns into a compact field. */
+/* The academic context picker spans the drawer and stays touch sized; in the
+   top bar (a wide screen) it turns into a compact field. */
 .context .p-select {
   inline-size: 100%;
   min-block-size: 2.75rem;
@@ -277,9 +295,8 @@ body {
   margin-block-end: 1rem;
 }
 
-/* The unread count hangs off the bell's shoulder, beside the button: the
-   button clips its own overflow, so a badge inside it loses the corner that
-   the rounded edge cuts away. */
+/* The unread count hangs off the bell's shoulder: the button clips its own
+   overflow, so a badge inside it loses the corner the rounded edge cuts. */
 .topbar__badge {
   position: absolute;
   top: -0.125rem;
@@ -287,8 +304,8 @@ body {
   pointer-events: none;
 }
 
-/* In the top bar the filters are compact, labelled inline, and never shrink
-   below a readable width. The bar itself only appears once there is room. */
+/* In the top bar the filters are compact and labelled inline. The bar only
+   appears once there is room for it. */
 .topbar__context {
   display: none;
 }
@@ -321,17 +338,15 @@ body {
   }
 }
 
-/* Between 64rem and 80rem the bar is tight: the filters drop their inline
-   labels, the values and the aria-labels still say what they are. */
+/* Between 64rem and 80rem the bar is tight: labels drop, the aria-labels and
+   values still say what the fields are. */
 @media (min-width: 64rem) and (max-width: 79.999rem) {
   .topbar__context .context__label {
     display: none;
   }
 }
 
-/* ---------- shell overlays ----------
-   The account menu is rendered by Optimus into <body>, outside the layout
-   component's encapsulation, so the shell-specific bits live here. */
+/* Overlays render into <body>, outside the layout's encapsulation. */
 .p-menu.um-menu {
   min-inline-size: 15rem;
   padding-block: 0.25rem;
@@ -345,35 +360,18 @@ body {
 .um-menu .um-menu__danger .p-menu-item-link:hover {
   background: color-mix(in oklab, var(--p-red-500) 12%, transparent);
 }
-/* ---------- control typography ----------
-   Optimus paints buttons, inputs and select labels at 1rem. The app's list
-   screens follow a 12/14/20 scale (metadata / body / counter), so controls
-   run at body size, 14px. Element+class selectors beat the theme's `.p-*`
-   rules regardless of the order the theme stylesheet is injected in. */
-button.p-button,
-input.p-inputtext,
-textarea.p-inputtext,
-textarea.p-textarea,
-.p-select .p-select-label,
-.p-select-overlay .p-select-option,
-.p-menu .p-menu-item-label,
-.p-menu .p-menu-item-icon {
-  font-size: 0.875rem;
-}
 
-/* ---------- view switch (segmented icon control) ----------
-   The theme draws selectbutton as a grey track holding white chips with their
-   own borders and shadows. Next to the toolbar buttons that reads as three
-   stacked containers with mismatched edges. Here it becomes one flat, bordered
-   group: same 38px height and 6px radius as its neighbours, no track colour,
-   and the active view marked by a primary tint (which also keeps the icon
-   legible in both themes). */
+/* ---------- 6. segmented controls ---------- */
+
+/* The theme draws selectbutton as a grey track holding raised chips with their
+   own borders. Next to the toolbar buttons that reads as stacked containers,
+   so the view switch is one flat bordered group instead. */
 .view-switch.p-selectbutton {
   display: inline-flex;
   align-items: stretch;
   padding: 0;
   border: 1px solid var(--p-button-outlined-secondary-border-color);
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   background: var(--p-content-background);
   box-shadow: none;
   overflow: hidden;
@@ -416,11 +414,8 @@ textarea.p-textarea,
   font-size: 0.875rem;
 }
 
-/* ---------- day switch (agenda weekday filter) ----------
-   Same flat segmented language as `.view-switch`, but each segment carries a
-   weekday label instead of an icon. The theme's track + raised chips would
-   read as a second card inside the agenda section, and the fixed icon width
-   would clip the labels, so the group sizes to its text and wraps. */
+/* Weekday filter: same flat language, but segments carry labels, so the group
+   sizes to its text and wraps. */
 .day-switch.p-selectbutton {
   display: flex;
   flex-wrap: wrap;
@@ -467,11 +462,8 @@ textarea.p-textarea,
   color: inherit;
 }
 
-/* ---------- page tabs (pill / segmented) ----------
-   The hand-rolled tab strip was a grey track holding white chips. Optimus'
-   default underline tabs would change that language, so `p-tabs` is restyled
-   back to one bordered, flush group: no underline bar, no panel chrome, and the
-   active tab lifted with the page surface + primary text. */
+/* Page tabs: one bordered group, no underline bar, the active tab lifted with
+   the page surface and the primary colour. */
 .tab-pills.p-tabs {
   gap: 0.75rem;
 }
@@ -481,7 +473,7 @@ textarea.p-textarea,
   max-inline-size: 100%;
   padding: 0.125rem;
   border: 1px solid var(--p-content-border-color);
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   background: var(--p-content-hover-background);
   overflow: hidden;
 }
@@ -501,7 +493,7 @@ textarea.p-textarea,
   gap: 0.375rem;
   padding: 0.375rem 0.75rem;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: 0.375rem;
   background: transparent;
   color: var(--p-text-muted-color);
   font-size: 0.875rem;
@@ -532,17 +524,17 @@ textarea.p-textarea,
   background: transparent;
 }
 
-/* ---------- week resources (dashboard) ----------
-   `p-chip` has no link API, so the anchor owns navigation and this hover keeps
-   the whole chip reacting as it did before it was a component. */
+/* ---------- 7. cards and disclosure ---------- */
+
+/* `p-chip` has no link API: the anchor owns navigation, this keeps the whole
+   chip reacting on hover. */
 .week-resource:hover p-chip.p-chip {
   border-color: color-mix(in oklab, var(--p-primary-color) 45%, var(--p-content-border-color));
   color: var(--p-primary-color);
 }
 
-/* ---------- avatar initials (card lists) ----------
-   Every list card opens with the same 2.5rem tinted disc — a course code, a
-   weekday letter, a week number — while `p-avatar` ships at 2rem. */
+/* Every list card opens with the same tinted disc (course code, weekday,
+   week number); `p-avatar` ships smaller. */
 .avatar-initials.p-avatar {
   inline-size: 2.5rem;
   block-size: 2.5rem;
@@ -554,14 +546,12 @@ textarea.p-textarea,
   line-height: 1;
 }
 
-/* ---------- list cards (p-card) ----------
-   Every list row used to be an `<article>` wearing the same border + surface
-   utilities. `p-card` now supplies root/body/content, so the chrome lives here:
-   no shadow (the page already sits on a card), one hairline border, and the old
-   14px rhythm. Modifiers keep the row/compact/venue variants identical. */
+/* List rows are `p-card`: no shadow (the page already sits on a card), one
+   hairline border, and the 14px rhythm. Modifiers keep the row/compact/venue
+   variants identical. */
 .list-card.p-card {
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
+  border-radius: 0.75rem;
   background: var(--p-content-background);
   box-shadow: none;
 }
@@ -596,7 +586,7 @@ textarea.p-textarea,
 }
 
 .list-card--hover.p-card {
-  border-radius: 0.5rem;
+  border-radius: 0.625rem;
   transition: border-color 150ms;
 }
 
@@ -608,16 +598,8 @@ textarea.p-textarea,
   border-color: color-mix(in oklab, var(--p-primary-color) 35%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .list-card--hover.p-card {
-    transition: none;
-  }
-}
-
-/* ---------- week panel (dashboard) ----------
-   The expanded week content is a `p-panel` inside the agenda card; the card
-   itself already draws border and background, so the panel runs chrome-free
-   and its title takes the old row-heading scale. */
+/* The expanded week content is a p-panel inside the agenda card: the card
+   already draws border and background, so the panel runs chrome-free. */
 .week-panel.p-panel {
   padding: 0;
   border: 0;
@@ -647,10 +629,8 @@ textarea.p-textarea,
   padding: 0;
 }
 
-/* ---------- day agenda (dashboard) ----------
-   `p-accordion` replaces the hand-rolled disclosure. Each panel keeps the old
-   row card (border + tint by state), and Aura's roomy header/content padding is
-   tightened back to the agenda rhythm. */
+/* Day agenda: each panel keeps the row card (border + tint by state) and
+   Aura's roomy padding is tightened back to the agenda rhythm. */
 .agenda-accordion.p-accordion {
   display: flex;
   flex-direction: column;
@@ -662,7 +642,7 @@ textarea.p-textarea,
   flex-direction: row;
   flex-wrap: wrap;
   align-items: flex-start;
-  border-radius: var(--p-content-border-radius);
+  border-radius: 0.75rem;
   border-color: var(--p-content-border-color);
   background: var(--p-content-background);
 }
@@ -682,16 +662,14 @@ textarea.p-textarea,
   min-inline-size: 0;
 }
 
-/* The action cluster is a sibling of the header, not a child: the header is a
-   `role="button"`, whose descendants are presentational, so buttons inside it
-   would disappear from the accessibility tree. */
+/* The action cluster is a sibling of the header: the header is a role=button
+   whose descendants are presentational, so buttons inside it would vanish
+   from the accessibility tree. */
 .agenda-accordion .agenda-actions {
   flex: 0 1 auto;
   padding: 0.625rem 0.75rem;
 }
 
-/* A row without any actions (permission-gated buttons included) must not leave
-   a padded gutter inside the card. */
 .agenda-accordion .agenda-actions:empty {
   display: none;
 }
@@ -717,8 +695,7 @@ textarea.p-textarea,
   box-shadow: none;
 }
 
-/* Chevron first, as it was in the hand-rolled row; the toggle icon is the only
-   child that follows the projected title block. */
+/* Chevron first, as in the old row. */
 .agenda-accordion .p-accordionheader-toggle-icon,
 .agenda-accordion .p-accordionheader svg {
   order: -1;
@@ -737,10 +714,7 @@ textarea.p-textarea,
   color: inherit;
 }
 
-/* ---------- weekly content rows (curriculum) ----------
-   Same disclosure motion as the dashboard agenda, but each week keeps the
-   flush list-card chrome: one hairline border, no shadow, and the header row
-   that used to be a hand-rolled <button>. */
+/* Weekly content rows: same disclosure motion, but flush list-card chrome. */
 .weeks-accordion.p-accordion {
   display: flex;
   flex-direction: column;
@@ -749,7 +723,7 @@ textarea.p-textarea,
 
 .weeks-accordion .p-accordionpanel {
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
+  border-radius: 0.75rem;
   background: var(--p-content-background);
   overflow: hidden;
 }
@@ -792,13 +766,13 @@ textarea.p-textarea,
   color: inherit;
 }
 
-/* ---------- timetable results (Optimus) ----------
-   The five search tabs and the day schedule share one compact grid. It replaces
-   the raw `<table>` chrome, so the border/radius, the tinted header and the
-   hairline row separators are rebuilt here instead of per-cell utilities. */
+/* ---------- 8. data tables ---------- */
+
+/* Timetable results: the five search tabs and the day schedule share one
+   compact grid (border/radius, tinted header, hairline row separators). */
 .tt.p-datatable {
   border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
+  border-radius: 0.75rem;
   overflow: hidden;
   background: var(--p-content-background);
 }
@@ -836,11 +810,8 @@ textarea.p-textarea,
   border-block-end: 0;
 }
 
-/* ---------- data tables (Optimus) ----------
-   Cells and controls a page authors are styled in its own template with
-   utilities. The nodes below are built by Optimus, so they carry no page scope
-   attribute and can only be reached globally. `.dt` is the shared, compact
-   table chrome used by every migrated list; `.vt__*` are venue table rows. */
+/* Shared compact table chrome (`.dt`) used by every migrated list.
+   `.vt__*` are the venue table's rows. */
 .dt.p-datatable {
   border: 0;
   background: transparent;
@@ -848,7 +819,7 @@ textarea.p-textarea,
 
 .dt .p-datatable-table-container {
   overflow-x: auto;
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
 }
 
 .dt .p-datatable-thead > tr > th {
@@ -928,10 +899,12 @@ textarea.p-textarea,
   background: transparent;
 }
 
-/* Venue form dialog: keep it inside the viewport and let the body scroll. */
+/* ---------- 9. dialogs ---------- */
+
+/* Venue form dialog: stay inside the viewport and let the body scroll. */
 .p-dialog.vd {
   max-block-size: 92dvh;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
 }
 
 .p-dialog.vd .p-dialog-content {
@@ -942,10 +915,16 @@ textarea.p-textarea,
   inline-size: min(26rem, 92vw);
 }
 
-/* Touch targets: Optimus ships 40px controls; on coarse pointers the controls
-   it renders internally grow to the 44px minimum. Buttons and inputs authored
-   in templates get the same treatment from `pointer-coarse:min-h-11`. */
+/* ---------- 10. touch targets ----------
+   Optimus ships 40px controls; on coarse pointers the ones it renders
+   internally grow to the 44px minimum. Template controls get the same
+   treatment from `pointer-coarse:min-h-11`. */
 @media (pointer: coarse) {
+  .shell-nav .p-panelmenu-header-link,
+  .shell-nav .p-panelmenu-item-link {
+    min-block-size: 2.75rem;
+  }
+
   .vf .p-select .p-select-label,
   .vd .p-select .p-select-label {
     display: flex;
@@ -970,8 +949,10 @@ textarea.p-textarea,
   }
 }
 
-/* ---------- form error slide-in ----------
-   The message itself is styled with utilities; only the keyframes live here. */
+/* ---------- 11. motion ---------- */
+
+/* Form error slide-in: the message is styled with utilities, only the
+   keyframes live here. */
 @keyframes slideDown {
   0% {
     opacity: 0;
@@ -988,8 +969,7 @@ textarea.p-textarea,
   }
 }
 
-/* ---------- login form entrance ----------
-   The form is styled with utilities; only the keyframes live here. */
+/* Login form entrance. */
 @keyframes login-in {
   from {
     opacity: 0;
@@ -999,5 +979,17 @@ textarea.p-textarea,
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .list-card--hover.p-card,
+  .tt .p-datatable-tbody > tr,
+  .weeks-accordion .p-accordionheader {
+    transition: none;
   }
 }
