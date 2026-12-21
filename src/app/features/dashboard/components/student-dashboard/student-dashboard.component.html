@@ -47,6 +47,16 @@
       </span>
     </div>
   </div>
+
+  @if (a.absenceLevel !== 'none') {
+    <p-message
+      [severity]="a.absenceLevel === 'denial' ? 'error' : 'warn'"
+      [text]="
+        (a.absenceLevel === 'denial' ? 'attendance.denialBanner' : 'attendance.warningBanner')
+          | translate: { percent: a.absencePercent }
+      "
+    />
+  }
 }
 
 <section class="flex flex-col gap-2.5 border-t border-surface pt-3">

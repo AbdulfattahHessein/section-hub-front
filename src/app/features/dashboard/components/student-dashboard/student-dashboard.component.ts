@@ -8,6 +8,7 @@ import {
   AccordionPanel,
 } from '@openng/optimus-ui/accordion';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
+import { Message } from '@openng/optimus-ui/message';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tag } from '@openng/optimus-ui/tag';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
@@ -34,6 +35,7 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
     AccordionHeader,
     AccordionContent,
     SelectButton,
+    Message,
     Skeleton,
     Tag,
     WeekDetailComponent,

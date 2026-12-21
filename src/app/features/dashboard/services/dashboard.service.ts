@@ -94,6 +94,9 @@ export interface StudentAttendanceStats {
   rate: number;
   totalSessions: number;
   unmarked: number;
+  /** Absence share and its level against the configured thresholds. */
+  absencePercent: number;
+  absenceLevel: 'none' | 'warning' | 'denial';
 }
 
 export interface StudentDashboard {

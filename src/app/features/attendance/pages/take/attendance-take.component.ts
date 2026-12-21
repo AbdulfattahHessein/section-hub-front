@@ -44,7 +44,9 @@ import {
   SignOffModalComponent,
 } from '../../components/sign-off-modal/sign-off-modal.component';
 import { AttendanceMark, AttendanceRow } from '../../models/attendance.models';
+import { AttendanceSettings } from '../../models/attendance.models';
 import { AttendanceService } from '../../services/attendance.service';
+import { AttendanceSettingsModalComponent } from '../../components/attendance-settings-modal/attendance-settings-modal.component';
 
 /** One row the TA has edited but not saved yet. */
 interface PendingMark {
@@ -91,6 +93,7 @@ interface ExcuseTarget {
     ExcuseModalComponent,
     SignOffModalComponent,
     BonusModalComponent,
+    AttendanceSettingsModalComponent,
   ],
   templateUrl: './attendance-take.component.html',
 })
@@ -155,6 +158,11 @@ export class AttendanceTakeComponent {
   /** The student a bonus is being written for. */
   readonly bonusTarget = signal<AttendanceRow | null>(null);
   readonly bonusSaving = signal(false);
+
+  /** The absence thresholds dialog (administrators only). */
+  readonly settingsOpen = signal(false);
+  readonly attendanceSettings = signal<AttendanceSettings | null>(null);
+  readonly settingsSaving = signal(false);
 
   /**
    * The sheet is edited locally and saved once. A session is mostly "everyone came":
@@ -508,6 +516,30 @@ export class AttendanceTakeComponent {
 
   openSignOff(mode: SignOffMode) {
     this.signOffMode.set(mode);
+  }
+
+  /** Opens the threshold dialog with the values the API currently uses. */
+  openSettings() {
+    this.api.getSettings().subscribe({
+      next: (settings) => {
+        this.attendanceSettings.set(settings);
+        this.settingsOpen.set(true);
+      },
+    });
+  }
+
+  submitSettings(value: AttendanceSettings) {
+    if (this.settingsSaving()) return;
+
+    this.settingsSaving.set(true);
+    this.api.updateSettings(value).subscribe({
+      next: () => {
+        this.settingsSaving.set(false);
+        this.settingsOpen.set(false);
+        this.toast.success(this.translate.instant('attendance.settings.saved'));
+      },
+      error: () => this.settingsSaving.set(false),
+    });
   }
 
   /** Close the sheet, or reopen it with the reason the dialog collected. */

@@ -3,7 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { AttendanceRow } from '../models/attendance.models';
+import { AttendanceRow, AttendanceSettings } from '../models/attendance.models';
 import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
 @Service()
@@ -60,5 +60,16 @@ export class AttendanceService {
         {},
       )
       .pipe(map((res) => res.data.markedCount));
+  }
+
+  /** The absence thresholds (admin-only endpoint). */
+  getSettings() {
+    return this.http
+      .get<ApiResponse<AttendanceSettings>>(`${this.base}/settings`)
+      .pipe(map((res) => res.data));
+  }
+
+  updateSettings(settings: AttendanceSettings) {
+    return this.http.put<void>(`${this.base}/settings`, settings);
   }
 }

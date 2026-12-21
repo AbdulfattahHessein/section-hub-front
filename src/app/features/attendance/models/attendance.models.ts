@@ -27,3 +27,10 @@ export interface AttendanceRow {
   /** Who wrote it last, from the audit fields every entity carries. */
   markedBy?: string | null;
 }
+
+/** The absence thresholds an administrator tunes (stored server-side). */
+export interface AttendanceSettings {
+  warningAbsencePercent: number;
+  denialAbsencePercent: number;
+  riskAttendancePercent: number;
+}
