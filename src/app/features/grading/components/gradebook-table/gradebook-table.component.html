@@ -23,7 +23,7 @@
     </tr>
   </ng-template>
 
-  <ng-template pTemplate="body" let-row>
+  <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
     <tr>
       <td class="min-w-40">
         <button
@@ -35,11 +35,12 @@
         </button>
       </td>
 
-      @for (item of book().items; track item.id) {
+      @for (item of book().items; track item.id; let col = $index) {
         <td>
           <input
             pInputText
             type="number"
+            [attr.data-cell]="rowIndex + ':' + col"
             [attr.aria-label]="('grading.score' | translate) + ': ' + item.title + ' — ' + row.name"
             [value]="row.scores[item.id] ?? ''"
             [attr.max]="item.maxScore"
@@ -49,6 +50,7 @@
             [disabled]="!auth.has(P.gradesUpdate) || academic.isCurrentYearArchived()"
             class="w-20 text-center tabular-nums"
             [class.opacity-50]="savingCell() === cellKey(item.id, row.studentId)"
+            (keydown)="onCellKeydown($event, rowIndex, col)"
             (change)="
               cellSave.emit({
                 itemId: item.id,
