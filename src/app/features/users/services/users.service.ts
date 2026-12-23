@@ -7,6 +7,7 @@ import {
   CreateUserPayload,
   UpdateUserPayload,
   User,
+  UserImportPreview,
   UserImportResult,
   UserStats,
   UsersFilter,
@@ -57,6 +58,14 @@ export class UsersService {
 
   resetPassword(id: string, newPassword: string) {
     return this.http.put<void>(`${this.base}/${id}/password`, { id, newPassword });
+  }
+
+  previewImport(file: File) {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http
+      .post<ApiResponse<UserImportPreview>>(`${this.base}/import/preview`, form)
+      .pipe(map((res) => res.data));
   }
 
   import(file: File) {
