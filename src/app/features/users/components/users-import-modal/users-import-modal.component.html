@@ -7,7 +7,7 @@
   [resizable]="false"
   [dismissableMask]="true"
   [closeOnEscape]="true"
-  [style]="{ width: '42rem' }"
+  [style]="{ width: '46rem' }"
   [breakpoints]="{ '720px': '92vw' }"
 >
   <p class="m-0 text-sm text-muted-color">{{ 'users.import.hint' | translate }}</p>
@@ -24,9 +24,24 @@
       [disabled]="downloadingTemplate()"
       (click)="downloadTemplate()"
     ></button>
+  </div>
+
+  <!-- Drop zone: the sheet can be dragged anywhere onto it, or chosen with the picker. -->
+  <div
+    class="mt-3 rounded-border border-2 border-dashed p-5 text-center transition-colors"
+    [class.border-primary]="dragging()"
+    [class.bg-primary-50]="dragging()"
+    [class.border-surface-300]="!dragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <i class="pi pi-cloud-upload text-3xl text-muted-color" aria-hidden="true"></i>
+    <p class="mt-2 mb-1 text-sm text-color">{{ 'users.import.dropHint' | translate }}</p>
+    <p class="m-0 text-xs text-muted-color">{{ 'users.import.or' | translate }}</p>
 
     <p-fileupload
-      class="block max-w-xs"
+      class="mt-2 inline-block"
       mode="basic"
       accept=".xlsx"
       [auto]="true"
@@ -39,7 +54,65 @@
   </div>
 
   @if (fileName(); as name) {
-    <p class="mt-2 mb-0 text-sm text-color" dir="ltr">{{ name }}</p>
+    <p class="mt-2 mb-0 text-sm text-color" dir="ltr">
+      <i class="pi pi-file-excel me-1" aria-hidden="true"></i>{{ name }}
+    </p>
+  }
+
+  @if (previewing()) {
+    <p class="mt-3 mb-0 text-sm text-muted-color">
+      <i class="pi pi-spin pi-spinner me-1" aria-hidden="true"></i>
+      {{ 'users.import.reading' | translate }}
+    </p>
+  }
+
+  @if (previewFailed()) {
+    <p-message
+      class="mt-3 block"
+      severity="error"
+      [text]="'users.import.unreadable' | translate"
+    />
+  }
+
+  @if (preview(); as p) {
+    <p-message
+      class="mt-3 block"
+      [severity]="p.willCreate > 0 ? 'info' : 'warn'"
+      [text]="
+        'users.import.previewSummary'
+          | translate: { total: p.total, created: p.willCreate, skipped: p.skipped }
+      "
+    />
+
+    <div class="mt-3 max-h-64 overflow-auto rounded-border border border-surface">
+      <p-table [value]="p.rows" size="small">
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">{{ 'users.import.row' | translate }}</th>
+            <th scope="col">{{ 'users.name' | translate }}</th>
+            <th scope="col">{{ 'users.universityCode' | translate }}</th>
+            <th scope="col">{{ 'users.email' | translate }}</th>
+            <th scope="col">{{ 'users.import.status' | translate }}</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td dir="ltr">{{ row.row }}</td>
+            <td>{{ row.name }}</td>
+            <td dir="ltr">{{ row.universityCode }}</td>
+            <td dir="ltr">{{ row.email }}</td>
+            <td>
+              @if (row.willCreate) {
+                <span class="text-green-600">{{ 'users.import.willCreate' | translate }}</span>
+              } @else {
+                <span class="text-red-500">{{ row.reason }}</span>
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
   }
 
   @if (result(); as r) {
@@ -94,7 +167,7 @@
         icon="pi pi-upload"
         [label]="'users.import.upload' | translate"
         [loading]="uploading()"
-        [disabled]="!fileName() || uploading()"
+        [disabled]="!preview() || uploading()"
         (click)="upload()"
       ></button>
     </div>
