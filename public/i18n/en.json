@@ -825,7 +825,14 @@
       "upload": "Upload and import",
       "summary": "Total: {{total}} — Created: {{created}} — Skipped: {{skipped}}",
       "row": "Row",
-      "reason": "Reason"
+      "reason": "Reason",
+      "dropHint": "Drag the Excel sheet and drop it here",
+      "or": "or choose the file from your device",
+      "reading": "Reading the sheet...",
+      "unreadable": "Could not read that file — make sure it is a valid xlsx.",
+      "previewSummary": "In the sheet: {{total}} rows — will be created: {{created}} — skipped: {{skipped}}",
+      "status": "Status",
+      "willCreate": "Will be created"
     }
   }
 }
