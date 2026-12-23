@@ -150,7 +150,7 @@ export class UserMenuComponent {
       },
       error: (err) => {
         this.saving.set(false);
-        if (err?.status === 401) {
+        if (err?.status === 401 || err?.status === 400 || err?.status === 422) {
           this.passwordError.set('auth.changePassword.wrongCurrent');
         }
       },
