@@ -5,7 +5,7 @@
     tile +
     ' cursor-pointer transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone) disabled:cursor-default';
   @let icon =
-    'grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-sm text-(--tone)';
+    'grid size-9 shrink-0 place-items-center rounded-lg text-sm text-(--tone)';
   @let body = 'flex min-w-0 flex-col gap-0.5';
   @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
   @let value = 'text-2xl leading-none font-bold tabular-nums text-(--tone)';
@@ -198,7 +198,7 @@
   } @else if (agenda().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
       <span
-        class="grid size-12 place-items-center rounded-full bg-emphasis text-xl text-muted-color"
+        class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
         aria-hidden="true"
       >
         <i class="pi pi-calendar"></i>

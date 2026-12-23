@@ -11,7 +11,7 @@
     tile +
     ' transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone)';
   @let icon =
-    'grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-sm text-(--tone)';
+    'grid size-9 shrink-0 place-items-center rounded-lg text-sm text-(--tone)';
   @let hint = 'text-[0.6875rem] leading-[1.3] font-medium text-muted-color';
   @let label = 'text-xs leading-[1.3] font-semibold text-muted-color';
   @let value = 'text-2xl leading-none font-bold tabular-nums text-(--tone)';
@@ -99,7 +99,7 @@
       class="group flex items-start gap-3 rounded-xl border border-surface bg-(--p-content-background) p-3.5 transition-colors hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--p-primary-color)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
     >
       <span
-        class="grid size-9 shrink-0 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--p-primary-color)_10%,transparent)] text-sm text-primary"
+        class="grid size-9 shrink-0 place-items-center rounded-lg text-sm text-primary"
         aria-hidden="true"
       >
         <i [class]="link.icon"></i>
