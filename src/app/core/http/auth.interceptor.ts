@@ -1,20 +1,40 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, switchMap, throwError } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 
-// Backend uses HttpOnly cookie (access_token) + CORS allowCredentials.
-// withCredentials is set globally via provideHttpClient(withHttpTransferCacheOptions...)
-// Actually set per-request here to guarantee cookies on every API call.
+/**
+ * Cookie-based auth (HttpOnly access + rotating refresh).
+ *
+ * A 401 on a normal API call is retried once after a silent refresh; the refresh
+ * itself is single-flight (see AuthService), so a page that fires several requests
+ * at once rotates the token once. The auth endpoints are exempt: a 401 there is a
+ * real answer (bad credentials, dead session), not something to retry.
+ */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const auth = inject(AuthService);
+
   const authed = req.clone({ withCredentials: true });
+  const isAuthEndpoint = /\/api\/auth\//.test(req.url);
+
   return next(authed).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 401 && !router.url.startsWith('/login')) {
-        router.navigateByUrl('/login');
+      if (err.status !== 401) return throwError(() => err);
+
+      if (isAuthEndpoint) {
+        if (!router.url.startsWith('/login')) router.navigateByUrl('/login');
+        return throwError(() => err);
       }
-      return throwError(() => err);
+
+      return auth.refresh().pipe(
+        switchMap(() => next(authed)),
+        catchError((refreshError) => {
+          router.navigateByUrl('/login');
+          return throwError(() => refreshError);
+        }),
+      );
     }),
   );
 };

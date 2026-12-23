@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { map } from 'rxjs';
+import { Observable, finalize, map, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../api/api-models';
 import { UserType } from './user-type';
@@ -52,6 +52,22 @@ export class AuthService {
 
   logout() {
     return this.http.post(`${this.base}/api/auth/logout`, {});
+  }
+
+  /**
+   * The in-flight rotation, shared by every 401 that arrives meanwhile: a second
+   * refresh with the same token would look like a stolen token to the server and
+   * end the whole session.
+   */
+  private refreshing$: Observable<unknown> | null = null;
+
+  refresh(): Observable<unknown> {
+    this.refreshing$ ??= this.http.post(`${this.base}/api/auth/refresh`, {}).pipe(
+      finalize(() => (this.refreshing$ = null)),
+      shareReplay(1),
+    );
+
+    return this.refreshing$;
   }
 
   changePassword(currentPassword: string, newPassword: string) {
