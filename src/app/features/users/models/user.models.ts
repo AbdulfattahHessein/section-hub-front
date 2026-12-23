@@ -74,3 +74,21 @@ export interface UserImportResult {
   skipped: number;
   errors: UserImportRowError[];
 }
+
+/** One row of the sheet as the preview read it, and what the import would do with it. */
+export interface UserImportPreviewRow {
+  row: number;
+  name: string;
+  universityCode: string;
+  email: string;
+  willCreate: boolean;
+  reason: string | null;
+}
+
+/** The sheet read without writing anything: what the import will do, before it does it. */
+export interface UserImportPreview {
+  total: number;
+  willCreate: number;
+  skipped: number;
+  rows: UserImportPreviewRow[];
+}
