@@ -5,7 +5,7 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { FileUpload, type FileSelectEvent } from '@openng/optimus-ui/fileupload';
 import { Message } from '@openng/optimus-ui/message';
 import { TableModule } from '@openng/optimus-ui/table';
-import { UserImportResult } from '../../models/user.models';
+import { UserImportPreview, UserImportResult } from '../../models/user.models';
 import { UsersService } from '../../services/users.service';
 
 @Component({
@@ -24,13 +24,68 @@ export class UsersImportModalComponent {
   readonly downloadingTemplate = signal(false);
   readonly result = signal<UserImportResult | null>(null);
 
+  /** What the sheet holds, read before anything is written. */
+  readonly preview = signal<UserImportPreview | null>(null);
+  readonly previewing = signal(false);
+  readonly previewFailed = signal(false);
+  /** True while a dragged file is over the drop zone. */
+  readonly dragging = signal(false);
+
   private file: File | null = null;
 
   protected onFileSelected(event: FileSelectEvent) {
-    const picked = event.files[0] ?? null;
-    this.file = picked;
-    this.fileName.set(picked?.name ?? null);
+    this.takeFile(event.files[0] ?? null);
+  }
+
+  protected onDragOver(event: DragEvent) {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    this.dragging.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    this.dragging.set(false);
+  }
+
+  protected onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.dragging.set(false);
+    this.takeFile(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  /** One entry point for both ways of choosing the sheet: the picker and the drop zone. */
+  private takeFile(file: File | null) {
     this.result.set(null);
+    this.preview.set(null);
+    this.previewFailed.set(false);
+
+    if (!file) {
+      this.file = null;
+      this.fileName.set(null);
+      return;
+    }
+
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      this.file = null;
+      this.fileName.set(file.name);
+      this.previewFailed.set(true);
+      return;
+    }
+
+    this.file = file;
+    this.fileName.set(file.name);
+    this.previewing.set(true);
+    this.api.previewImport(file).subscribe({
+      next: (res) => {
+        this.previewing.set(false);
+        this.preview.set(res);
+      },
+      error: () => {
+        this.previewing.set(false);
+        this.previewFailed.set(true);
+      },
+    });
   }
 
   protected downloadTemplate() {
@@ -57,6 +112,7 @@ export class UsersImportModalComponent {
       next: (res) => {
         this.uploading.set(false);
         this.result.set(res);
+        this.preview.set(null);
         if (res.created > 0) this.imported.emit();
       },
       error: () => this.uploading.set(false),
