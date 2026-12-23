@@ -1,7 +1,6 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Optimus } from '@openng/optimus-ui/config';
-import { tap } from 'rxjs';
 import { OPTIMUS_TRANSLATIONS } from '../optimus/optimus.translations';
 
 export type Lang = 'ar' | 'en';
@@ -22,14 +21,19 @@ export class LanguageService {
     this.apply();
   }
 
-  /** Called via provideAppInitializer — loads the saved language file. */
+  /**
+   * Called via provideAppInitializer — starts loading the saved language file
+   * without blocking bootstrap: the initializer returns immediately, first
+   * paint does not wait on the i18n round-trip, and translated strings pop in
+   * as soon as the file lands (the constructor already applied lang/dir).
+   */
   init() {
     const lang = this.langSig();
     this.apply();
-    return this.translate.use(lang).pipe(
-      tap(() => this.langSig.set(lang)),
-      tap({ error: () => this.langSig.set(lang) }),
-    );
+    this.translate.use(lang).subscribe({
+      next: () => this.langSig.set(lang),
+      error: () => this.langSig.set(lang),
+    });
   }
 
   toggle() {

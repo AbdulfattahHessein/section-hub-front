@@ -6,7 +6,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withInMemoryScrolling, withPreloading } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideHotToastConfig } from '@ngxpert/hot-toast';
@@ -15,11 +15,11 @@ import { OPTIMUS_TRANSLATIONS } from './core/optimus/optimus.translations';
 import { SectionHubPreset } from './core/optimus/sectionhub.preset';
 import { DEBOUNCE_EVENT_PLUGIN_PROVIDER } from './shared/events/debounce-event.plugin';
 import { routes } from './app.routes';
-import { AuthStore } from './core/auth/auth.store';
 import { authInterceptor } from './core/http/auth.interceptor';
 import { toastInterceptor } from './core/http/toast.interceptor';
 import { LanguageService } from './core/i18n/language.service';
 import { ThemeService } from './core/theme/theme.service';
+import { IdlePreloadingStrategy } from './core/routing/idle-preloading.strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -43,7 +43,13 @@ export const appConfig: ApplicationConfig = {
       // without every call site repeating `appendTo="body"`.
       overlayAppendTo: 'body',
     }),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
+    provideRouter(
+      routes,
+      // Lazy feature chunks are fetched while the browser is idle after first
+      // paint, so navigating to a page is instant without slowing the initial load.
+      withPreloading(IdlePreloadingStrategy),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+    ),
     provideHttpClient(withInterceptors([authInterceptor, toastInterceptor])),
     provideHotToastConfig({
       position: 'top-right',
@@ -67,9 +73,8 @@ export const appConfig: ApplicationConfig = {
       const theme = inject(ThemeService);
       theme.init();
     }),
-    provideAppInitializer(() => {
-      const store = inject(AuthStore);
-      return store.init();
-    }),
+    // No AuthStore initializer on purpose: awaiting GET /api/auth/me here used
+    // to stall the first paint of every visit (including the login page).
+    // The route guards trigger and await the probe instead (see auth.guard.ts).
   ],
 };

@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
-import { MainLayoutComponent } from './core/layout/main-layout.component';
 
 export const routes: Routes = [
   {
@@ -10,7 +9,10 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: MainLayoutComponent,
+    // Lazy like every feature below: the shell (panel menu, SignalR live
+    // notifications, ...) stays out of the bundle the login page ships with.
+    loadComponent: () =>
+      import('./core/layout/main-layout.component').then((m) => m.MainLayoutComponent),
     canActivate: [authGuard],
     children: [
       {

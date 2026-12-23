@@ -37,6 +37,12 @@ export class AuthStore {
     return this.api.me().pipe(
       catchError(() => of(null)),
       switchMap((user) => {
+        // A login that finished while /me was in flight wins: its result is
+        // newer than the session probe that started before it.
+        if (this.initializedSig()) {
+          return of(null);
+        }
+
         this.userSig.set(user);
 
         if (!user) {
