@@ -606,13 +606,13 @@ textarea.p-textarea,
   color: var(--p-primary-color);
 }
 
-/* Every list card opens with the same tinted disc (course code, weekday,
-   week number); `p-avatar` ships smaller. */
+/* Every list card opens with the same plain initials (course code, weekday,
+   week number); `p-avatar` ships smaller. No disc behind them. */
 .avatar-initials.p-avatar {
   inline-size: 2.5rem;
   block-size: 2.5rem;
   flex-shrink: 0;
-  background: color-mix(in oklab, var(--p-primary-color) 12%, transparent);
+  background: transparent;
   color: var(--p-primary-color);
   font-size: 1rem;
   font-weight: 800;

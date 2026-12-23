@@ -12,7 +12,7 @@
       @let tile =
         'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
       @let icon =
-        'hidden size-6 shrink-0 place-items-center rounded-sm bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-[0.6875rem] text-(--tone) sm:grid';
+        'hidden size-6 shrink-0 place-items-center rounded-sm text-[0.6875rem] text-(--tone) sm:grid';
       @let body = 'flex min-w-0 flex-col gap-px';
       @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
       @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
@@ -185,7 +185,7 @@
         @if (search().trim(); as term) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label: term }"
             (click)="search.set('')"
           >
@@ -198,7 +198,7 @@
         @if (offeringFilterLabel(); as label) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label }"
             (click)="filterOfferingId.set(null)"
           >
@@ -211,7 +211,7 @@
         @if (venueFilterLabel(); as label) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label }"
             (click)="filterVenueId.set(null)"
           >
@@ -224,7 +224,7 @@
         @if (taFilterLabel(); as label) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label }"
             (click)="filterTAId.set(null)"
           >
@@ -237,7 +237,7 @@
         @if (fullnessFilterLabel(); as label) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label }"
             (click)="filterFull.set(null)"
           >

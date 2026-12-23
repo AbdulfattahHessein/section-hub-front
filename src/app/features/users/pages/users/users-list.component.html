@@ -86,7 +86,7 @@
         @if (search().trim(); as term) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label: term }"
             (click)="search.set('')"
           >
@@ -99,7 +99,7 @@
         @if (filterRole(); as role) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label: role }"
             (click)="filterRole.set(null)"
           >
@@ -112,7 +112,7 @@
         @if (typeFilterKey(); as key) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
             (click)="filterUserType.set(null)"
           >
@@ -125,7 +125,7 @@
         @if (statusFilterKey(); as key) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-surface bg-emphasis px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
+            class="inline-flex items-center gap-1.5 rounded-full border border-surface px-2 py-1 text-xs text-color transition-colors hover:bg-highlight-emphasis"
             [attr.aria-label]="'common.removeItem' | translate: { label: (key | translate) }"
             (click)="filterActive.set(null)"
           >
