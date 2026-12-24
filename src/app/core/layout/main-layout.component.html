@@ -8,7 +8,7 @@
   <aside
     #aside
     [attr.data-nav-open]="sidebarOpen()"
-    class="fixed inset-y-0 start-0 z-40 flex w-[min(var(--shell-aside-w),86vw)] flex-col border-e border-surface bg-[var(--shell-surface)] [translate:var(--shell-aside-hidden)_0] transition-[translate] duration-220 ease-[ease] data-[nav-open=true]:[translate:0_0] motion-reduce:transition-none lg:sticky lg:top-0 lg:h-dvh lg:w-[var(--shell-aside-w)] lg:flex-none lg:[translate:none] lg:transition-none"
+    class="shell-aside fixed inset-y-0 start-0 z-40 flex w-[min(var(--shell-aside-w),86vw)] flex-col border-e border-surface bg-[var(--shell-surface)] [translate:var(--shell-aside-hidden)_0] transition-[translate] duration-220 ease-[ease] data-[nav-open=true]:[translate:0_0] motion-reduce:transition-none lg:sticky lg:top-0 lg:h-dvh lg:w-[var(--shell-aside-w)] lg:flex-none lg:[translate:none] lg:transition-none"
   >
     <!-- Height mirrors the topbar (h-15 lg:h-16) so the two bottom borders
          meet at the same line instead of stepping by a pixel at the junction. -->
@@ -53,7 +53,7 @@
 
   <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
     <header
-      class="sticky top-0 z-20 flex h-15 items-center gap-1.5 border-b border-surface bg-[color-mix(in_oklab,var(--p-content-background)_88%,transparent)] px-2 backdrop-blur-[10px] lg:h-16 lg:px-6"
+      class="shell-topbar sticky top-0 z-20 flex h-15 items-center gap-1.5 border-b border-surface bg-[color-mix(in_oklab,var(--p-content-background)_88%,transparent)] px-2 backdrop-blur-[10px] lg:h-16 lg:px-6"
     >
       <button
         pButton
