@@ -214,12 +214,43 @@
             class="flex flex-col gap-3 border-t border-surface px-3 py-3 sm:flex-row sm:items-start"
           >
             @if (checkIn()?.isOpen) {
-              <div class="flex shrink-0 justify-center">
+              <div class="relative flex shrink-0 items-center justify-center">
+                <!-- The countdown lives on the code itself: one ring, no separate bar to read. -->
+                <svg
+                  class="pointer-events-none absolute size-56 -rotate-90 sm:size-64"
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                >
+                  <circle cx="50" cy="50" r="47" fill="none" stroke="var(--p-content-border-color)" stroke-width="3" />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="47"
+                    fill="none"
+                    stroke="var(--p-primary-color)"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    [attr.stroke-dasharray]="295"
+                    [attr.stroke-dashoffset]="295 * (1 - ringProgress())"
+                    class="transition-[stroke-dashoffset] duration-1000 ease-linear"
+                  />
+                </svg>
                 <img
                   [src]="checkIn()!.qrDataUri"
                   [alt]="'attendance.qr.alt' | translate"
                   class="size-52 rounded-md bg-white p-1.5 sm:size-60"
                 />
+                @if (checkIn()!.isRotationPaused) {
+                  <span
+                    class="absolute -bottom-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold"
+                    style="
+                      color: var(--tone-amber-text, #8a5a00);
+                      background: color-mix(in oklab, var(--tone-amber, #d97706) 18%, white);
+                    "
+                  >
+                    {{ 'attendance.qr.rotationPaused' | translate }}
+                  </span>
+                }
               </div>
               <div class="flex min-w-0 flex-1 flex-col gap-2">
                 <p class="m-0 text-xs leading-relaxed text-muted-color">
@@ -228,28 +259,13 @@
                 <p class="m-0 text-xs font-semibold text-color">
                   {{ 'attendance.qr.openUntil' | translate: { time: qrExpiry() } }}
                 </p>
-                <div class="flex items-center gap-2">
-                  <span
-                    class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums"
-                    style="
-                      color: var(--p-primary-color);
-                      background: color-mix(in oklab, var(--p-primary-color) 12%, transparent);
-                    "
-                    [attr.aria-label]="'attendance.qr.rotatesIn' | translate: { seconds: secondsLeft() }"
-                    >{{ secondsLeft() }}</span
-                  >
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-[0.6875rem] text-muted-color">
-                      {{ 'attendance.qr.rotatesIn' | translate: { seconds: secondsLeft() } }}
-                    </span>
-                    <span class="mt-1 block h-1 overflow-hidden rounded-full bg-emphasis">
-                      <span
-                        class="block h-full rounded-full bg-primary transition-[width] duration-1000 ease-linear"
-                        [style.width.%]="(secondsLeft() / rotateSeconds()) * 100"
-                      ></span>
-                    </span>
-                  </span>
-                </div>
+                <p class="m-0 text-[0.6875rem] text-muted-color">
+                  @if (checkIn()!.isRotationPaused) {
+                    {{ 'attendance.qr.rotationPausedHint' | translate }}
+                  } @else {
+                    {{ 'attendance.qr.rotatesIn' | translate: { seconds: secondsLeft() } }}
+                  }
+                </p>
                 <div class="flex items-center gap-1.5">
                   <code
                     class="min-w-0 flex-1 truncate rounded-sm bg-emphasis px-2 py-1 text-[0.6875rem]"
@@ -290,6 +306,22 @@
                     [label]="'attendance.qr.rotate' | translate"
                     [loading]="qrBusy()"
                     (click)="openCheckIn()"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    [outlined]="true"
+                    [icon]="checkIn()!.isRotationPaused ? 'pi pi-play' : 'pi pi-pause'"
+                    [label]="
+                      (checkIn()!.isRotationPaused
+                        ? 'attendance.qr.resumeRotation'
+                        : 'attendance.qr.pauseRotation'
+                      ) | translate
+                    "
+                    [loading]="qrBusy()"
+                    (click)="toggleRotation()"
                   ></button>
                   <button
                     pButton

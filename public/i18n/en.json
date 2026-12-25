@@ -14,7 +14,8 @@
       "academic": "Academic affairs",
       "teaching": "Sections & teaching",
       "people": "Users & roles",
-      "swaps": "Section swaps"
+      "swaps": "Section swaps",
+      "settings": "Settings"
     }
   },
   "auth": {
@@ -143,7 +144,8 @@
   },
   "lang": {
     "toggle": "عربي",
-    "switch": "Switch language"
+    "switch": "Switch language",
+    "switchTo": "العربية"
   },
   "theme": {
     "toggle": "Dark / light mode",
@@ -625,7 +627,11 @@
       "rotatesIn": "Code changes in {{seconds}}s",
       "project": "Show the code large",
       "projectTitle": "Check-in code for the projector",
-      "projectClose": "Close the display"
+      "projectClose": "Close the display",
+      "pauseRotation": "Stop rotation",
+      "resumeRotation": "Resume rotation",
+      "rotationPaused": "Rotation paused",
+      "rotationPausedHint": "The code holds until you resume."
     },
     "warningBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You have reached the warning line — talk to your TA.",
     "denialBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You are past the denial line — contact your TA now.",
@@ -719,7 +725,14 @@
       "revert": "Revert",
       "revertTitle": "Revert to the previous score",
       "revertHint": "The old value is written as a new change with its own reason — nothing is deleted.",
-      "revertReason": "Write the reason for the revert (required)"
+      "revertReason": "Write the reason for the revert (required)",
+      "allStudents": "All students",
+      "allActors": "Anyone",
+      "export": "Export CSV",
+      "before": "Before",
+      "after": "After",
+      "showing": "Showing {{from}}–{{to}} of {{total}}",
+      "pageSize": "Per page"
     },
     "reason": {
       "title": "Why is this grade changing?",

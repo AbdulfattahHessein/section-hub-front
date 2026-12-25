@@ -617,6 +617,27 @@ export class AttendanceTakeComponent {
     return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   });
 
+  /** Freeze the code on screen, or put the rotation back in charge. */
+  toggleRotation() {
+    if (this.qrBusy() || !this.canMark()) return;
+    const paused = !this.checkIn()?.isRotationPaused;
+    this.qrBusy.set(true);
+    this.api.setRotationPaused(this.sessionId(), paused).subscribe({
+      next: () => {
+        this.qrBusy.set(false);
+        this.loadCheckIn();
+      },
+      error: () => this.qrBusy.set(false),
+    });
+  }
+
+  /** How much of the current rotation is left, for the ring drawn around the QR. */
+  readonly ringProgress = computed(() => {
+    const total = this.rotateSeconds();
+    if (this.checkIn()?.isRotationPaused) return 1;
+    return Math.min(1, Math.max(0, this.secondsLeft() / total));
+  });
+
   toggleQr() {
     this.qrOpen.update((open) => !open);
   }

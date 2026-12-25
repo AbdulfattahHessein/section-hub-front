@@ -33,24 +33,78 @@
       <label class="flex flex-col gap-1">
         <span class="text-xs text-muted-color">{{ 'grading.audit.from' | translate }}</span>
         <input
-          type="date"
-          class="rounded-md border border-surface bg-(--p-content-background) px-2 py-1.5 text-xs text-color"
-          [ngModel]="from()"
+          type="text"
+          inputmode="numeric"
+          dir="ltr"
+          placeholder="dd/mm/yyyy"
+          class="w-28 rounded-md border border-surface bg-(--p-content-background) px-2 py-1.5 text-center text-xs tabular-nums text-color"
+          [attr.aria-label]="'grading.audit.from' | translate"
+          [ngModel]="fromText()"
           [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="setFrom($event || null)"
+          (ngModelChange)="setFromText($event)"
         />
       </label>
 
       <label class="flex flex-col gap-1">
         <span class="text-xs text-muted-color">{{ 'grading.audit.to' | translate }}</span>
         <input
-          type="date"
-          class="rounded-md border border-surface bg-(--p-content-background) px-2 py-1.5 text-xs text-color"
-          [ngModel]="to()"
+          type="text"
+          inputmode="numeric"
+          dir="ltr"
+          placeholder="dd/mm/yyyy"
+          class="w-28 rounded-md border border-surface bg-(--p-content-background) px-2 py-1.5 text-center text-xs tabular-nums text-color"
+          [attr.aria-label]="'grading.audit.to' | translate"
+          [ngModel]="toText()"
           [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="setTo($event || null)"
+          (ngModelChange)="setToText($event)"
         />
       </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-muted-color">{{ 'grading.audit.student' | translate }}</span>
+        <p-select
+          appendTo="body"
+          [options]="studentOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label"
+          [showClear]="true"
+          [disabled]="!offeringId()"
+          [placeholder]="'grading.audit.allStudents' | translate"
+          [ariaLabel]="'grading.audit.student' | translate"
+          [ngModel]="studentId()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setStudent($event || null)"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-muted-color">{{ 'grading.audit.by' | translate }}</span>
+        <p-select
+          appendTo="body"
+          [options]="actorOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          [placeholder]="'grading.audit.allActors' | translate"
+          [ariaLabel]="'grading.audit.by' | translate"
+          [ngModel]="changedBy()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setChangedBy($event || null)"
+        />
+      </label>
+
+      <button
+        pButton
+        type="button"
+        size="small"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-download"
+        [label]="'grading.audit.export' | translate"
+        (click)="exportCsv()"
+      ></button>
     </div>
   </header>
 
@@ -111,7 +165,7 @@
           @for (row of rows(); track row.gradeRecordId + row.at) {
             <tr class="align-top">
               <td class="border-b border-surface px-2 py-2 whitespace-nowrap text-muted-color">
-                {{ row.at | date: 'yyyy-MM-dd HH:mm' }}
+                {{ whenLabel(row.at) }}
               </td>
               <td class="border-b border-surface px-2 py-2">
                 <span class="block text-color">{{ row.studentName }}</span>
@@ -124,15 +178,31 @@
               <td class="border-b border-surface px-2 py-2 text-color">{{ row.itemTitle }}</td>
               <td class="border-b border-surface px-2 py-2 whitespace-nowrap">
                 @if (row.action === 'Insert') {
-                  <span class="font-semibold text-color">{{ row.newScore ?? '—' }}</span>
-                  <span class="ms-1 text-muted-color">{{ 'grading.audit.created' | translate }}</span>
-                } @else if (row.oldScore === row.newScore) {
-                  <span class="text-muted-color">{{ row.newScore ?? '—' }}</span>
-                  <span class="ms-1">{{ 'grading.audit.unchanged' | translate }}</span>
+                  <span class="font-semibold text-color">
+                    {{ 'grading.audit.after' | translate }}
+                    <bdi dir="ltr" class="tabular-nums">{{ row.newScore ?? '—' }}</bdi>
+                  </span>
+                  <span class="ms-1 text-[0.6875rem] text-muted-color">{{
+                    'grading.audit.created' | translate
+                  }}</span>
                 } @else {
-                  <span class="text-muted-color">{{ row.oldScore ?? '—' }}</span>
-                  <span class="mx-1 text-muted-color">←</span>
-                  <span class="font-semibold text-color">{{ row.newScore ?? '—' }}</span>
+                  <span class="inline-flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                    <span class="text-[0.6875rem] text-muted-color">
+                      {{ 'grading.audit.before' | translate }}
+                      <bdi dir="ltr" class="tabular-nums line-through">{{
+                        row.oldScore ?? '—'
+                      }}</bdi>
+                    </span>
+                    <span class="text-color">
+                      {{ 'grading.audit.after' | translate }}
+                      <bdi dir="ltr" class="font-bold tabular-nums">{{ row.newScore ?? '—' }}</bdi>
+                    </span>
+                    @if (row.oldScore === row.newScore) {
+                      <span class="text-[0.6875rem] text-muted-color">{{
+                        'grading.audit.unchanged' | translate
+                      }}</span>
+                    }
+                  </span>
                 }
               </td>
               <td class="border-b border-surface px-2 py-2 text-color">{{ row.changedBy }}</td>
@@ -160,9 +230,26 @@
     </div>
 
     <footer class="flex flex-wrap items-center justify-between gap-2">
-      <span class="text-xs text-muted-color">
-        {{ 'grading.audit.total' | translate: { count: total() } }}
-      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-muted-color">
+          {{
+            'grading.audit.showing'
+              | translate
+                : { from: firstShown(), to: lastShown(), total: total() }
+          }}
+        </span>
+        <label class="flex items-center gap-1 text-xs text-muted-color">
+          <span>{{ 'grading.audit.pageSize' | translate }}</span>
+          <p-select
+            appendTo="body"
+            [options]="pageSizes"
+            [ngModel]="pageSize()"
+            [ngModelOptions]="{ standalone: true }"
+            [ariaLabel]="'grading.audit.pageSize' | translate"
+            (ngModelChange)="setPageSize($event)"
+          />
+        </label>
+      </div>
       <div class="flex items-center gap-1.5">
         <button
           pButton

@@ -12,9 +12,15 @@ export interface GradeChangeRow {
   reason: string | null;
 }
 
+export interface GradeChangeActor {
+  id: string;
+  name: string;
+}
+
 export interface GradeChangePage {
   rows: GradeChangeRow[];
   total: number;
   page: number;
   pageSize: number;
+  actors: GradeChangeActor[];
 }

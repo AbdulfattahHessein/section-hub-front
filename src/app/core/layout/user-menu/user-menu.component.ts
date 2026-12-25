@@ -12,6 +12,7 @@ import { Menu } from '@openng/optimus-ui/menu';
 import { Message } from '@openng/optimus-ui/message';
 import { Tag } from '@openng/optimus-ui/tag';
 import { AuthService } from '../../auth/auth.service';
+import { LanguageService } from '../../i18n/language.service';
 import { AuthStore } from '../../auth/auth.store';
 import { UserType } from '../../auth/user-type';
 import { DynamicValidatorMessage } from '../../../shared/dynamic-signal-error/dynamic-error-message.directive';
@@ -40,6 +41,7 @@ export class UserMenuComponent {
   private readonly api = inject(AuthService);
   private readonly toast = inject(HotToastService);
   private readonly translate = inject(TranslateService);
+  private readonly lang = inject(LanguageService);
 
   /** Emits once the new language file is in place, so `instant` is safe. */
   private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
@@ -84,6 +86,12 @@ export class UserMenuComponent {
   readonly items = computed<MenuItem[]>(() => {
     this.langChanged();
     return [
+      {
+        // Deliberate, not one stray tap away from the notification bell.
+        label: this.translate.instant('lang.switchTo'),
+        icon: 'pi pi-globe',
+        command: () => this.lang.toggle(),
+      },
       {
         label: this.translate.instant('auth.changePassword.title'),
         icon: 'pi pi-key',

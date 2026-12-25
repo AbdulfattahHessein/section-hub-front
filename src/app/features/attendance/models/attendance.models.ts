@@ -62,6 +62,8 @@ export interface CheckInCodeState {
   /** When the code on screen stops being current, and how long a rotation lasts. */
   rotatesAt?: string | null;
   rotateSeconds?: number;
+  /** True while the TA has stopped the rotation: the code holds until they resume. */
+  isRotationPaused?: boolean;
   checkedIn: number;
   roster: number;
 }

@@ -96,6 +96,11 @@ export class AttendanceService {
       .pipe(map((res) => res.data));
   }
 
+  /** Stops or restarts the rotation of the live code. */
+  setRotationPaused(sessionId: string, paused: boolean) {
+    return this.http.post(`${this.base}/sessions/${sessionId}/check-in-code/rotation`, { paused });
+  }
+
   /** Ends QR check-in. Rows already confirmed stay on the sheet. */
   closeCheckIn(sessionId: string) {
     return this.http.delete(`${this.base}/sessions/${sessionId}/check-in-code`);

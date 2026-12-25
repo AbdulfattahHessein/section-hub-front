@@ -15,6 +15,7 @@ export class GradeAuditService {
     studentId?: string | null;
     from?: string | null;
     to?: string | null;
+    changedBy?: string | null;
     page?: number;
     pageSize?: number;
   }) {
@@ -23,6 +24,7 @@ export class GradeAuditService {
     if (filter.studentId) params = params.set('studentId', filter.studentId);
     if (filter.from) params = params.set('from', filter.from);
     if (filter.to) params = params.set('to', filter.to);
+    if (filter.changedBy) params = params.set('changedBy', filter.changedBy);
     if (filter.page) params = params.set('page', String(filter.page));
     if (filter.pageSize) params = params.set('pageSize', String(filter.pageSize));
 

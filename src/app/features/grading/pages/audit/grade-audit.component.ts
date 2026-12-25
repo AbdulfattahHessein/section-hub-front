@@ -7,8 +7,9 @@ import { Select } from '@openng/optimus-ui/select';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { LookupService, OfferingOption } from '../../../../core/lookup/lookup.service';
-import { GradeChangeRow } from '../../models/audit.models';
+import { GradeChangeActor, GradeChangeRow } from '../../models/audit.models';
 import { GradeAuditService } from '../../services/grade-audit.service';
+import { GradebookService } from '../../services/gradebook.service';
 
 /**
  * The history of grade writes: who changed which score, from what to what, and when. The rows
@@ -21,12 +22,17 @@ import { GradeAuditService } from '../../services/grade-audit.service';
 })
 export class GradeAuditComponent {
   private readonly api = inject(GradeAuditService);
+  private readonly gradebook = inject(GradebookService);
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
 
-  readonly pageSize = 25;
+  /** Page sizes the reader can pick from; the footer says what slice is on screen. */
+  readonly pageSizes = [10, 25, 50, 100];
+  readonly pageSize = signal(25);
 
   readonly rows = signal<GradeChangeRow[]>([]);
+  readonly actors = signal<GradeChangeActor[]>([]);
+  readonly students = signal<{ value: string; label: string }[]>([]);
   readonly total = signal(0);
   readonly page = signal(1);
   readonly loading = signal(false);
@@ -40,10 +46,29 @@ export class GradeAuditComponent {
   readonly offerings = signal<OfferingOption[]>([]);
 
   readonly offeringId = signal<string | null>(null);
+  readonly studentId = signal<string | null>(null);
+  readonly changedBy = signal<string | null>(null);
   readonly from = signal<string | null>(null);
   readonly to = signal<string | null>(null);
+  /** The two date boxes as typed: dd/mm/yyyy, Arabic-Indic digits accepted. */
+  readonly fromText = signal('');
+  readonly toText = signal('');
 
-  readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
+  readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
+  readonly firstShown = computed(() =>
+    this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1,
+  );
+  readonly lastShown = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
+
+  readonly actorOptions = computed(() => [
+    { value: '', label: 'الكل' },
+    ...this.actors().map((a) => ({ value: a.id, label: a.name })),
+  ]);
+
+  readonly studentOptions = computed(() => [
+    { value: '', label: 'كل الطلاب' },
+    ...this.students(),
+  ]);
 
   readonly offeringOptions = computed(() =>
     this.offerings().map((o) => ({ value: o.id, label: `${o.courseCode} — ${o.courseTitle}` })),
@@ -59,9 +84,12 @@ export class GradeAuditComponent {
     effect(() => {
       const filter = {
         offeringId: this.offeringId(),
+        studentId: this.studentId(),
+        changedBy: this.changedBy(),
         from: this.from(),
         to: this.to(),
         page: this.page(),
+        pageSize: this.pageSize(),
       };
       untracked(() => this.load(filter));
     });
@@ -69,23 +97,29 @@ export class GradeAuditComponent {
 
   private load(filter: {
     offeringId: string | null;
+    studentId: string | null;
+    changedBy: string | null;
     from: string | null;
     to: string | null;
     page: number;
+    pageSize: number;
   }) {
     this.loading.set(true);
     this.api
       .list({
         offeringId: filter.offeringId,
+        studentId: filter.studentId,
+        changedBy: filter.changedBy,
         from: filter.from ? new Date(filter.from).toISOString() : null,
         to: filter.to ? new Date(`${filter.to}T23:59:59`).toISOString() : null,
         page: filter.page,
-        pageSize: this.pageSize,
+        pageSize: filter.pageSize,
       })
       .subscribe({
         next: (page) => {
           this.rows.set(page.rows);
           this.total.set(page.total);
+          this.actors.set(page.actors ?? []);
           this.loading.set(false);
         },
         error: (err: { status?: number }) => {
@@ -115,9 +149,12 @@ export class GradeAuditComponent {
         this.page.set(1);
         this.load({
           offeringId: this.offeringId(),
+          studentId: this.studentId(),
+          changedBy: this.changedBy(),
           from: this.from(),
           to: this.to(),
           page: 1,
+          pageSize: this.pageSize(),
         });
       },
       error: () => {
@@ -130,16 +167,87 @@ export class GradeAuditComponent {
   setOffering(id: string | null) {
     this.page.set(1);
     this.offeringId.set(id);
+    // The student list belongs to the offering, so it resets with it.
+    this.studentId.set(null);
+    this.students.set([]);
+    if (!id) return;
+
+    this.gradebook.get(id).subscribe({
+      next: (book) =>
+        this.students.set(
+          (book.rows ?? []).map((s) => ({
+            value: s.studentId,
+            label: s.universityCode ? `${s.name} — ${s.universityCode}` : s.name,
+          })),
+        ),
+    });
   }
 
-  setFrom(value: string | null) {
+  setStudent(id: string | null) {
     this.page.set(1);
-    this.from.set(value);
+    this.studentId.set(id);
   }
 
-  setTo(value: string | null) {
+  setChangedBy(id: string | null) {
     this.page.set(1);
-    this.to.set(value);
+    this.changedBy.set(id);
+  }
+
+  setPageSize(size: number) {
+    this.page.set(1);
+    this.pageSize.set(size);
+  }
+
+  /** Typed dd/mm/yyyy, in either digit set; anything unreadable leaves the filter alone. */
+  setFromText(text: string) {
+    this.fromText.set(text);
+    const iso = parseDayFirst(text);
+    this.page.set(1);
+    this.from.set(iso);
+  }
+
+  setToText(text: string) {
+    this.toText.set(text);
+    const iso = parseDayFirst(text);
+    this.page.set(1);
+    this.to.set(iso);
+  }
+
+  /** Dates read the way the rest of the app writes them: Arabic-Indic digits, day first. */
+  whenLabel(at: string): string {
+    const date = new Date(at);
+    return `${date.toLocaleDateString('ar-EG')} ${date.toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })}`;
+  }
+
+  /** The slice on screen, as a file a spreadsheet opens with the Arabic columns intact. */
+  exportCsv() {
+    const filters = {
+      offeringId: this.offeringId(),
+      studentId: this.studentId(),
+      changedBy: this.changedBy(),
+      from: this.from() ? new Date(this.from()!).toISOString() : null,
+      to: this.to() ? new Date(`${this.to()}T23:59:59`).toISOString() : null,
+    };
+
+    const collected: GradeChangeRow[] = [];
+    const grab = (page: number) => {
+      this.api.list({ ...filters, page, pageSize: 100 }).subscribe({
+        next: (res) => {
+          collected.push(...res.rows);
+          if (collected.length < res.total && res.rows.length > 0) {
+            grab(page + 1);
+            return;
+          }
+          saveCsv(collected);
+        },
+      });
+    };
+
+    grab(1);
   }
 
   next() {
@@ -150,4 +258,47 @@ export class GradeAuditComponent {
     if (this.page() > 1) this.page.set(this.page() - 1);
   }
 
+}
+
+/** dd/mm/yyyy (Arabic-Indic digits welcome) to an ISO date, or null when it is not a date. */
+function parseDayFirst(text: string): string | null {
+  const latin = text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).trim();
+  if (!latin) return null;
+  const match = latin.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (!match) return null;
+  const [, day, month, year] = match;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  if (Number.isNaN(date.getTime())) return null;
+  return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+}
+
+function saveCsv(rows: GradeChangeRow[]) {
+  const header = ['التاريخ', 'الطالب', 'الكود', 'البند', 'قبل', 'بعد', 'بواسطة', 'السبب'];
+  const cell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+  const lines = [
+    header.map(cell).join(','),
+    ...rows.map((r) =>
+      [
+        new Date(r.at).toLocaleString('ar-EG'),
+        r.studentName,
+        r.universityCode ?? '',
+        r.itemTitle,
+        r.oldScore ?? '',
+        r.newScore ?? '',
+        r.changedBy,
+        r.reason ?? '',
+      ]
+        .map(cell)
+        .join(','),
+    ),
+  ];
+
+  // The BOM is what makes Excel read the Arabic columns as UTF-8.
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `grade-history-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
 }

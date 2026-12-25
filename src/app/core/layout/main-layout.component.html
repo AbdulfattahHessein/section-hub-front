@@ -94,22 +94,6 @@
           (click)="theme.toggle()"
         ></button>
 
-        <button
-          pButton
-          type="button"
-          class="h-10 w-10 flex-none px-0 md:w-auto md:gap-1.5 md:px-2.5"
-          [text]="true"
-          [rounded]="true"
-          severity="secondary"
-          [attr.aria-label]="'lang.switch' | translate"
-          pTooltip="{{ 'lang.switch' | translate }}"
-          tooltipPosition="bottom"
-          (click)="lang.toggle()"
-        >
-          <i class="pi pi-globe" aria-hidden="true"></i>
-          <span class="hidden text-xs font-semibold md:inline">{{ 'lang.toggle' | translate }}</span>
-        </button>
-
         <span class="relative inline-flex flex-none">
           <a
             pButton

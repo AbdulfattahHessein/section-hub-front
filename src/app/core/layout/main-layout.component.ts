@@ -168,6 +168,14 @@ export class MainLayoutComponent {
           route: '/roles/permissions',
           perm: AppPermissions.permissionsView,
         },
+      ],
+    },
+    {
+      // Settings are their own group: they are where an administrator goes deliberately, not
+      // somewhere to scroll past on the way to a page they use every day.
+      titleKey: 'nav.groups.settings',
+      icon: 'pi pi-cog',
+      items: [
         {
           labelKey: 'nav.settings',
           route: '/settings',

@@ -14,7 +14,8 @@
       "academic": "الشؤون الأكاديمية",
       "teaching": "السكاشن والتدريس",
       "people": "المستخدمون والصلاحيات",
-      "swaps": "تبديل السكاشن"
+      "swaps": "تبديل السكاشن",
+      "settings": "الإعدادات"
     }
   },
   "auth": {
@@ -143,7 +144,8 @@
   },
   "lang": {
     "toggle": "EN",
-    "switch": "تغيير اللغة"
+    "switch": "تغيير اللغة",
+    "switchTo": "English"
   },
   "theme": {
     "toggle": "المظهر الداكن / الفاتح",
@@ -625,7 +627,11 @@
       "rotatesIn": "الكود هيتغير بعد {{seconds}} ثانية",
       "project": "اعرض الكود كبير",
       "projectTitle": "كود الحضور للعرض",
-      "projectClose": "إغلاق العرض"
+      "projectClose": "إغلاق العرض",
+      "pauseRotation": "أوقف الدوران",
+      "resumeRotation": "استئنف الدوران",
+      "rotationPaused": "الدوران متوقف",
+      "rotationPausedHint": "الكود ثابت لحد ما تستأنف الدوران."
     },
     "warningBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} من {{marked}} جلسة). وصلت لحد الإنذار — راجع معيد السكشن.",
     "denialBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} من {{marked}} جلسة). تجاوزت حد الحرمان — تواصل مع معيد السكشن فوراً.",
@@ -719,7 +725,14 @@
       "revert": "رجوع للدرجة السابقة",
       "revertTitle": "رجوع للدرجة السابقة",
       "revertHint": "القيمة القديمة بتتكتب كتعديل جديد بسبب لوحده — مفيش حاجة بتتمسح.",
-      "revertReason": "اكتب سبب الرجوع (مطلوب)"
+      "revertReason": "اكتب سبب الرجوع (مطلوب)",
+      "allStudents": "كل الطلاب",
+      "allActors": "كل اللي غيّروا",
+      "export": "تصدير CSV",
+      "before": "قبل",
+      "after": "بعد",
+      "showing": "عرض {{from}}–{{to}} من {{total}}",
+      "pageSize": "لكل صفحة"
     },
     "reason": {
       "title": "سبب تعديل الدرجة",
