@@ -634,7 +634,8 @@
     "reportExcel": "تنزيل كشف الحضور Excel",
     "reportFailed": "تعذر تنزيل الكشف — حاول مرة أخرى.",
     "searchPlaceholder": "ابحث بالاسم أو الكود",
-    "lastChanged": "آخر تعديل: {{who}}"
+    "lastChanged": "آخر تعديل: {{who}}",
+    "confirmedSelf": "أكد بنفسه {{when}}"
   },
   "profile": {
     "title": "ملف الطالب",

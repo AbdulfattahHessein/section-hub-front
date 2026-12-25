@@ -94,6 +94,18 @@
               <span>{{ 'attendance.lastChanged' | translate: { who: lastChange(row) } }}</span>
             </span>
           }
+
+          @if (confirmedLabel(row)) {
+            <span
+              class="flex items-center gap-1 text-[0.6875rem] leading-snug"
+              style="color: var(--tone-success-text)"
+            >
+              <i class="pi pi-qrcode text-[0.625rem]" aria-hidden="true"></i>
+              <span>{{
+                'attendance.confirmedSelf' | translate: { when: confirmedLabel(row) }
+              }}</span>
+            </span>
+          }
         </div>
       </td>
 

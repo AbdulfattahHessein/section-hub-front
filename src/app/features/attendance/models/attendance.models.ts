@@ -26,6 +26,8 @@ export interface AttendanceRow {
   markedAt?: string | null;
   /** Who wrote it last, from the audit fields every entity carries. */
   markedBy?: string | null;
+  /** When the student confirmed from their own phone; null if they never did. */
+  confirmedAt?: string | null;
   /** The address a QR confirmation came from — null for a row a TA wrote. */
   checkInIp?: string | null;
   /** True when another student on this sheet confirmed from the same address. */

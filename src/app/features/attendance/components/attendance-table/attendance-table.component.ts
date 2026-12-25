@@ -95,6 +95,17 @@ export class AttendanceTableComponent {
     return [who, when].filter(Boolean).join(' — ');
   }
 
+  /**
+   * The student's own confirmation, kept separate from who set the mark: the TA's line says
+   * who decided the status, this one says the student turned up and showed it.
+   */
+  protected confirmedLabel(row: AttendanceRow): string {
+    if (!row.confirmedAt) return '';
+    return `${new Date(row.confirmedAt).toLocaleDateString('ar-EG')} ${new Date(
+      row.confirmedAt,
+    ).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+  }
+
   protected markRow(row: AttendanceRow, status: AttendanceStatus) {
     this.mark.emit({ studentId: row.studentId, status, reason: null });
   }

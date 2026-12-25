@@ -634,7 +634,8 @@
     "reportExcel": "Download the sheet as Excel",
     "reportFailed": "Could not download the sheet — try again.",
     "searchPlaceholder": "Search by name or code",
-    "lastChanged": "Last changed: {{who}}"
+    "lastChanged": "Last changed: {{who}}",
+    "confirmedSelf": "Confirmed on their phone {{when}}"
   },
   "profile": {
     "title": "Student profile",
