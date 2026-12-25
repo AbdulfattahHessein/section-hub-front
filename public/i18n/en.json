@@ -572,9 +572,11 @@
       "risk": "Staff risk line (%)",
       "saved": "Warning thresholds saved",
       "checkInWindow": "QR check-in window (minutes)",
-      "checkInWindowHint": "The window closes by itself after this long. The code inside it changes every 30 seconds, so a screenshot is no use to anyone else.",
+      "checkInWindowHint": "After this the window closes. The code itself changes every time the rotation below says, so a screenshot is no use to anyone else.",
       "emailChannel": "Send absence notices by email",
-      "emailChannelHint": "Off means the notices stay inside the platform; no email leaves."
+      "emailChannelHint": "Off means the notices stay inside the platform; no email leaves.",
+      "rotateSeconds": "Code rotation (seconds)",
+      "rotateSecondsHint": "The code changes every this many seconds and the old one stops working. 15 to 300 — shorter is safer, longer is easier in a big room."
     },
     "unsavedRow": "Unsaved",
     "save": "Save attendance",

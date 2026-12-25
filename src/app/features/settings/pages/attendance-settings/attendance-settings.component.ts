@@ -43,6 +43,7 @@ export class AttendanceSettingsComponent {
     denialAbsencePercent: 25,
     riskAttendancePercent: 75,
     checkInWindowMinutes: 20,
+    checkInRotateSeconds: 30,
     emailNotificationsEnabled: true,
   });
 
@@ -68,6 +69,9 @@ export class AttendanceSettingsComponent {
       required(p.riskAttendancePercent);
       min(p.riskAttendancePercent, 1);
       max(p.riskAttendancePercent, 100);
+      required(p.checkInRotateSeconds);
+      min(p.checkInRotateSeconds, 15);
+      max(p.checkInRotateSeconds, 300);
     },
     {
       submission: {

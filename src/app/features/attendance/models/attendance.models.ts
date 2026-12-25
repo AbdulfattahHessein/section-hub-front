@@ -39,6 +39,8 @@ export interface AttendanceSettings {
   riskAttendancePercent: number;
   /** How long a QR check-in window stays open, in minutes. */
   checkInWindowMinutes: number;
+  /** How long one QR code stays current, in seconds. */
+  checkInRotateSeconds: number;
   /** Admin kill switch for the absence email copies. */
   emailNotificationsEnabled: boolean;
 }
