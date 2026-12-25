@@ -51,7 +51,7 @@
   @if (flagged().length) {
     <div class="flex flex-col gap-2">
       @for (row of flagged(); track row.sectionId) {
-        <a [routerLink]="['/sections', row.sectionId]" class="block no-underline">
+        <a [routerLink]="['/my-section', row.sectionId]" class="block no-underline">
           <p-message
             [severity]="row.level === 'denial' ? 'error' : 'warn'"
             [text]="

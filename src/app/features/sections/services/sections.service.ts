@@ -4,6 +4,7 @@ import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedList } from '../../../core/api/api-models';
 import {
+  MySection,
   Section,
   SectionsFilter,
   SectionPayload,
@@ -45,6 +46,16 @@ export class SectionsService {
 
   get(id: string) {
     return this.http.get<ApiResponse<Section>>(`${this.base}/${id}`).pipe(map((res) => res.data));
+  }
+
+  /**
+   * The student's own read of a section. Separate endpoint on purpose: the staff section
+   * endpoint needs `sections:view`, and this one answers only for a section the caller sits in.
+   */
+  mySection(id: string) {
+    return this.http
+      .get<ApiResponse<MySection>>(`${environment.apiBaseUrl}/api/my-sections/${id}`)
+      .pipe(map((res) => res.data));
   }
 
   create(payload: SectionPayload) {

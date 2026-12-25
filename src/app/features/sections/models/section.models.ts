@@ -1,5 +1,6 @@
 // Shared enum: the dashboards and the shared session-status pipes read it too, so it
 // cannot live here.
+import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 import { SessionStatus } from '../../../shared/models/sections.enums';
 
 /** System.DayOfWeek: Sunday=0 .. Saturday=6 */
@@ -222,4 +223,58 @@ export interface PersonOption {
   id: string;
   name: string;
   email: string;
+}
+
+// ===== The student's own view of a section (api/my-sections/{id}) =====
+
+/** A weekly meeting of the section: when and where it meets. */
+export interface MySectionSlot {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  venueName: string;
+}
+
+export interface MySectionStaff {
+  name: string;
+  isPrimary: boolean;
+}
+
+/** One session with the caller's own row on it; no other student's data is in this shape. */
+export interface MySectionSession {
+  id: string;
+  weekNumber: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  venueName: string;
+  status: SessionStatus;
+  myStatus: AttendanceStatus | null;
+  isClosed: boolean;
+}
+
+export interface MySectionStanding {
+  marked: number;
+  present: number;
+  late: number;
+  excused: number;
+  absent: number;
+  rate: number;
+  absencePercent: number;
+  level: 'none' | 'warning' | 'denial';
+  warningPercent: number;
+  denialPercent: number;
+  totalSessions: number;
+  unmarked: number;
+}
+
+export interface MySection {
+  sectionId: string;
+  sectionNumber: string;
+  courseCode: string;
+  courseTitle: string;
+  slots: MySectionSlot[];
+  staff: MySectionStaff[];
+  standing: MySectionStanding;
+  sessions: MySectionSession[];
 }

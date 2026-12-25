@@ -52,26 +52,6 @@ export const routes: Routes = [
           import('./features/sections/sections.routes').then((m) => m.sectionsRoutes),
       },
       {
-        path: 'academic',
-        loadChildren: () =>
-          import('./features/academic/academic.routes').then((m) => m.academicRoutes),
-      },
-      {
-        path: 'users',
-        loadChildren: () =>
-          import('./features/users/users.routes').then((m) => m.usersRoutes),
-      },
-      {
-        path: 'venues',
-        loadChildren: () =>
-          import('./features/venues/venues.routes').then((m) => m.venuesRoutes),
-      },
-      {
-        path: 'sections',
-        loadChildren: () =>
-          import('./features/sections/sections.routes').then((m) => m.sectionsRoutes),
-      },
-      {
         // The student's own section page. Outside the sections feature's permission guard on
         // purpose: a student has no sections:view, and this page carries no staff tools.
         path: 'my-section/:id',

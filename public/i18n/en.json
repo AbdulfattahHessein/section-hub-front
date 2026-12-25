@@ -876,5 +876,25 @@
       "notEnrolled": "You are not enrolled in this section.",
       "alreadyMarked": "Your row for this session is already set — talk to your TA."
     }
+  },
+  "mySection": {
+    "back": "Back to dashboard",
+    "unavailable": "This section is not available — you are not enrolled in it.",
+    "rate": "My attendance",
+    "rateHint": "of {{marked}} marked sessions",
+    "absent": "My absences",
+    "absencePercent": "{{percent}}% absent",
+    "sessions": "Section sessions",
+    "unmarked": "{{count}} session(s) not marked yet",
+    "limits": "Warning at {{warning}}% absence, denial at {{denial}}%.",
+    "schedule": "Meeting time",
+    "noSchedule": "No weekly meeting is set for this section.",
+    "staff": "Teaching assistant",
+    "primaryTa": "Primary",
+    "noStaff": "No TA is assigned to this section yet.",
+    "sessionsTitle": "Sessions",
+    "sessionsHint": "Your own row on each session — your data only.",
+    "notMarked": "Not marked",
+    "noSessions": "No sessions recorded yet."
   }
 }
