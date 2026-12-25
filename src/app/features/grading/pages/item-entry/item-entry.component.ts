@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, inject, signal, viewChildren } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
@@ -31,7 +32,7 @@ interface EntryRow {
 @Component({
   selector: 'app-item-entry',
 
-  imports: [RouterLink, TranslatePipe, ButtonDirective, InputText, Skeleton, Tag],
+  imports: [RouterLink, FormsModule, TranslatePipe, ButtonDirective, InputText, Skeleton, Tag],
   templateUrl: './item-entry.component.html',
 })
 export class ItemEntryComponent {
@@ -48,6 +49,10 @@ export class ItemEntryComponent {
   readonly loading = signal(true);
 
   private readonly scoreInputs = viewChildren<ElementRef<HTMLInputElement>>('scoreInput');
+
+  /** The save waiting on a reason, so the same dialog as the gradebook asks for it. */
+  readonly pendingSave = signal<{ index: number; studentName: string; score: number } | null>(null);
+  readonly reasonText = signal('');
 
   readonly entered = computed(() => this.rows().filter((r) => r.raw.trim() !== '').length);
   readonly total = computed(() => this.rows().length);
@@ -101,17 +106,29 @@ export class ItemEntryComponent {
     )
       return;
 
-    // A grade change carries a reason; without one the API refuses the write.
-    const reason = window.prompt(
-      this.translate.instant('grading.reason.prompt'),
-      this.translate.instant('grading.reason.placeholder'),
-    );
-    if (!reason || !reason.trim()) return;
+    // A grade change carries a reason; the dialog collects it before anything is written.
+    this.pendingSave.set({ index, studentName: row.name, score });
+    this.reasonText.set('');
+  }
 
-    this.patch(index, { saving: true });
-    this.gradebook.upsert(item.id, row.studentId, score, reason.trim()).subscribe({
-      next: () => this.patch(index, { saving: false, saved: true }),
-      error: () => this.patch(index, { saving: false }),
+  /** The reason arrived: write the row that was waiting for it. */
+  confirmReason() {
+    const pending = this.pendingSave();
+    const item = this.item();
+    const reason = this.reasonText().trim();
+    if (!pending || !item || !reason) return;
+
+    const row = this.rows()[pending.index];
+    if (!row) {
+      this.pendingSave.set(null);
+      return;
+    }
+
+    this.pendingSave.set(null);
+    this.patch(pending.index, { saving: true });
+    this.gradebook.upsert(item.id, row.studentId, pending.score, reason).subscribe({
+      next: () => this.patch(pending.index, { saving: false, saved: true }),
+      error: () => this.patch(pending.index, { saving: false }),
     });
   }
 

@@ -18,11 +18,12 @@ export const gradingRoutes: Routes = [
       import('./pages/item-entry/item-entry.component').then((m) => m.ItemEntryComponent),
   },
   {
-    // The page itself answers the refusal: a student who reaches it by URL sees a sentence,
-    // not an empty table. The nav entry stays hidden behind the stronger permission.
+    // No guard on the way in: the page asks the API and shows its refusal sentence when the
+    // answer is 403, which is a better answer than a silent bounce to the dashboard. The nav
+    // entry stays hidden behind the stronger permission, so it is still not advertised.
     path: 'audit',
     canActivate: [permissionGuard],
-    data: { permission: AppPermissions.gradeAuditView },
+    data: { permission: AppPermissions.gradesView },
     loadComponent: () =>
       import('./pages/audit/grade-audit.component').then((m) => m.GradeAuditComponent),
   },
