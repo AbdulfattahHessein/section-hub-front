@@ -616,7 +616,10 @@
     },
     "warningBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} من {{marked}} جلسة). وصلت لحد الإنذار — راجع معيد السكشن.",
     "denialBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} من {{marked}} جلسة). تجاوزت حد الحرمان — تواصل مع معيد السكشن فوراً.",
-    "watchHint": "نسبة حضورك في هذا السكشن {{rate}}%."
+    "watchHint": "نسبة حضورك في هذا السكشن {{rate}}%.",
+    "reportPdf": "تنزيل كشف الحضور PDF للطباعة",
+    "reportExcel": "تنزيل كشف الحضور Excel",
+    "reportFailed": "تعذر تنزيل الكشف — حاول مرة أخرى."
   },
   "profile": {
     "title": "ملف الطالب",

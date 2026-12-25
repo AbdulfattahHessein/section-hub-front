@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -106,6 +107,7 @@ export class AttendanceTakeComponent {
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly destroyRef = inject(DestroyRef);
   private readonly csv = inject(CsvExportService);
+  private readonly doc = inject(DOCUMENT);
   readonly auth = inject(AuthStore);
   readonly P = AppPermissions;
   readonly AttendanceStatus = AttendanceStatus;
@@ -677,6 +679,29 @@ export class AttendanceTakeComponent {
         row.excusedReason ?? '',
       ]),
     );
+  }
+
+  /**
+   * The sheet as a printable PDF or an Excel workbook, rendered by the server so the paper
+   * carries the Arabic/RTL layout and the same rows the screen shows.
+   */
+  exportReport(format: 'pdf' | 'xlsx') {
+    this.api.downloadReport(this.sessionId(), format).subscribe({
+      next: (res) => {
+        const blob = res.body;
+        if (!blob) return;
+        const named = /filename="?([^";]+)"?/.exec(
+          res.headers.get('content-disposition') ?? '',
+        )?.[1];
+        const url = URL.createObjectURL(blob);
+        const anchor = this.doc.createElement('a');
+        anchor.href = url;
+        anchor.download = named ?? `attendance.${format}`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.toast.error(this.translate.instant('attendance.reportFailed')),
+    });
   }
 
   private statusKey(status: AttendanceStatus) {

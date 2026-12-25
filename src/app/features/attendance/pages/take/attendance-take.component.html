@@ -505,6 +505,31 @@
             (click)="exportCsv()"
           ></button>
 
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-file-pdf"
+            [attr.aria-label]="'attendance.reportPdf' | translate"
+            [pTooltip]="'attendance.reportPdf' | translate"
+            tooltipPosition="bottom"
+            class="shrink-0"
+            (click)="exportReport('pdf')"
+          ></button>
+
+          <button
+            pButton
+            type="button"
+            [outlined]="true"
+            severity="secondary"
+            icon="pi pi-file-excel"
+            [attr.aria-label]="'attendance.reportExcel' | translate"
+            [pTooltip]="'attendance.reportExcel' | translate"
+            tooltipPosition="bottom"
+            class="shrink-0"
+            (click)="exportReport('xlsx')"
+          ></button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5" *appHasPermission="P.attendanceCreate">

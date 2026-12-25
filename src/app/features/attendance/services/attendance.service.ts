@@ -23,6 +23,17 @@ export class AttendanceService {
       .pipe(map((res) => res.data));
   }
 
+  /**
+   * The whole sheet as a file: PDF for printing, Excel for the TA's records. The server
+   * renders it (Arabic/RTL layout), so what is printed is exactly what the sheet holds.
+   */
+  downloadReport(sessionId: string, format: 'pdf' | 'xlsx') {
+    return this.http.get(`${this.base}/sessions/${sessionId}/report.${format}`, {
+      observe: 'response',
+      responseType: 'blob',
+    });
+  }
+
   mark(
     sessionId: string,
     studentId: string,

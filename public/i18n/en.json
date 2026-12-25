@@ -616,7 +616,10 @@
     },
     "warningBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You have reached the warning line — talk to your TA.",
     "denialBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You are past the denial line — contact your TA now.",
-    "watchHint": "Your attendance in this section is {{rate}}%."
+    "watchHint": "Your attendance in this section is {{rate}}%.",
+    "reportPdf": "Download the sheet as a printable PDF",
+    "reportExcel": "Download the sheet as Excel",
+    "reportFailed": "Could not download the sheet — try again."
   },
   "profile": {
     "title": "Student profile",
