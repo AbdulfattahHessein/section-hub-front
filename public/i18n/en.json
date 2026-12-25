@@ -633,7 +633,8 @@
     "reportPdf": "Download the sheet as a printable PDF",
     "reportExcel": "Download the sheet as Excel",
     "reportFailed": "Could not download the sheet — try again.",
-    "searchPlaceholder": "Search by name or code"
+    "searchPlaceholder": "Search by name or code",
+    "lastChanged": "Last changed: {{who}}"
   },
   "profile": {
     "title": "Student profile",
@@ -712,7 +713,17 @@
       "total": "{{count}} changes",
       "previous": "Previous",
       "next": "Next",
-      "forbidden": "You are not allowed to see this history"
+      "forbidden": "You are not allowed to see this history",
+      "reason": "Reason",
+      "revert": "Revert",
+      "revertTitle": "Revert to the previous score",
+      "revertHint": "The old value is written as a new change with its own reason — nothing is deleted.",
+      "revertReason": "Write the reason for the revert (required)"
+    },
+    "reason": {
+      "title": "Why is this grade changing?",
+      "placeholder": "Write the reason (required)",
+      "prompt": "Why is this grade changing?"
     }
   },
   "swaps": {

@@ -9,6 +9,7 @@ export interface GradeChangeRow {
   newScore: number | null;
   changedBy: string;
   action: string;
+  reason: string | null;
 }
 
 export interface GradeChangePage {

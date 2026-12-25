@@ -30,4 +30,9 @@ export class GradeAuditService {
       .get<ApiResponse<GradeChangePage>>(this.base, { params })
       .pipe(map((res) => res.data));
   }
+
+  /** Writes the previous value back as a new change; nothing is deleted. */
+  revert(gradeRecordId: string, reason: string) {
+    return this.http.post<void>(`${this.base}/${gradeRecordId}/revert`, { reason });
+  }
 }

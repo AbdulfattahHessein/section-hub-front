@@ -32,13 +32,20 @@ export class GradebookService {
     );
   }
 
-  upsert(assessmentItemId: string, studentId: string, score: number, sessionId?: string | null) {
+  upsert(
+    assessmentItemId: string,
+    studentId: string,
+    score: number,
+    reason: string,
+    sessionId?: string | null,
+  ) {
     return this.http.put<void>(`${this.base}/records`, {
       assessmentItemId,
       studentId,
       sessionId: sessionId ?? null,
       score,
       notes: null,
+      reason,
     });
   }
 

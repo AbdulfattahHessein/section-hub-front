@@ -67,6 +67,20 @@ export class GradebookComponent {
   readonly filterSectionId = signal<string | null>(null);
   readonly savingCell = signal<string | null>(null);
 
+  /**
+   * A grade change waits here until it has a reason: the API refuses a change without one, and
+   * the history it keeps is only worth having if it says why each number moved.
+   */
+  readonly pendingChange = signal<{
+    itemId: string;
+    studentId: string;
+    studentName: string;
+    itemTitle: string;
+    score: number;
+    previous: number | null;
+  } | null>(null);
+  readonly reasonText = signal('');
+
   readonly showBonusModal = signal(false);
   readonly bonusTarget = signal<GradebookRow | null>(null);
   readonly bonusSaving = signal(false);
@@ -219,14 +233,35 @@ export class GradebookComponent {
     }
     const current = row.scores[itemId];
     if (current !== null && current !== undefined && Number(current) === score) return;
-    const key = this.cellKey(itemId, row.studentId);
+    this.pendingChange.set({
+      itemId,
+      studentId: row.studentId,
+      studentName: row.name,
+      itemTitle: this.book()?.items.find((i) => i.id === itemId)?.title ?? '',
+      score,
+      previous: current ?? null,
+    });
+    this.reasonText.set('');
+    return;
+  }
+
+  /** The reason arrived: write the change the sheet was waiting on. */
+  confirmReason() {
+    const pending = this.pendingChange();
+    const reason = this.reasonText().trim();
+    if (!pending || !reason) return;
+
+    const { itemId, studentId, score } = pending;
+    this.pendingChange.set(null);
+
+    const key = this.cellKey(itemId, studentId);
     this.savingCell.set(key);
-    this.api.upsert(itemId, row.studentId, score).subscribe({
+    this.api.upsert(itemId, studentId, score, reason).subscribe({
       next: () => {
         this.book.update((b) => {
           if (!b) return b;
           const rows = b.rows.map((r) => {
-            if (r.studentId !== row.studentId) return r;
+            if (r.studentId !== studentId) return r;
             const scores = { ...r.scores, [itemId]: score };
             const raw =
               Object.values(scores).reduce<number>((a, v) => a + (v ?? 0), 0) + r.bonusTotal;

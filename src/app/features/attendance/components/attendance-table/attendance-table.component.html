@@ -87,6 +87,13 @@
               row.excusedReason
             }}</span>
           }
+
+          @if (lastChange(row)) {
+            <span class="flex items-center gap-1 text-[0.6875rem] leading-snug text-muted-color">
+              <i class="pi pi-clock text-[0.625rem]" aria-hidden="true"></i>
+              <span>{{ 'attendance.lastChanged' | translate: { who: lastChange(row) } }}</span>
+            </span>
+          }
         </div>
       </td>
 

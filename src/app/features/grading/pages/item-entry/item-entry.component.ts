@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, inject, signal, viewChildren } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
@@ -35,6 +35,8 @@ interface EntryRow {
   templateUrl: './item-entry.component.html',
 })
 export class ItemEntryComponent {
+  private readonly translate = inject(TranslateService);
+
   private readonly route = inject(ActivatedRoute);
   private readonly assessments = inject(AssessmentsService);
   private readonly gradebook = inject(GradebookService);
@@ -99,8 +101,15 @@ export class ItemEntryComponent {
     )
       return;
 
+    // A grade change carries a reason; without one the API refuses the write.
+    const reason = window.prompt(
+      this.translate.instant('grading.reason.prompt'),
+      this.translate.instant('grading.reason.placeholder'),
+    );
+    if (!reason || !reason.trim()) return;
+
     this.patch(index, { saving: true });
-    this.gradebook.upsert(item.id, row.studentId, score).subscribe({
+    this.gradebook.upsert(item.id, row.studentId, score, reason.trim()).subscribe({
       next: () => this.patch(index, { saving: false, saved: true }),
       error: () => this.patch(index, { saving: false }),
     });

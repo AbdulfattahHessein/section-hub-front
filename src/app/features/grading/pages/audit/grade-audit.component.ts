@@ -32,6 +32,11 @@ export class GradeAuditComponent {
   readonly loading = signal(false);
   /** Set when the API refuses the read, so the page says so instead of showing an empty table. */
   readonly forbidden = signal(false);
+
+  /** The row a revert is being written for, and the reason typed so far. */
+  readonly revertTarget = signal<GradeChangeRow | null>(null);
+  readonly revertReason = signal('');
+  readonly reverting = signal(false);
   readonly offerings = signal<OfferingOption[]>([]);
 
   readonly offeringId = signal<string | null>(null);
@@ -90,6 +95,36 @@ export class GradeAuditComponent {
           this.loading.set(false);
         },
       });
+  }
+
+  askRevert(row: GradeChangeRow) {
+    this.revertTarget.set(row);
+    this.revertReason.set('');
+  }
+
+  confirmRevert() {
+    const target = this.revertTarget();
+    const reason = this.revertReason().trim();
+    if (!target || !reason || this.reverting()) return;
+
+    this.reverting.set(true);
+    this.api.revert(target.gradeRecordId, reason).subscribe({
+      next: () => {
+        this.reverting.set(false);
+        this.revertTarget.set(null);
+        this.page.set(1);
+        this.load({
+          offeringId: this.offeringId(),
+          from: this.from(),
+          to: this.to(),
+          page: 1,
+        });
+      },
+      error: () => {
+        this.reverting.set(false);
+        this.revertTarget.set(null);
+      },
+    });
   }
 
   setOffering(id: string | null) {
