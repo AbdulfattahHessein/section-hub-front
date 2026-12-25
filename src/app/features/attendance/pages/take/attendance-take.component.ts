@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -43,7 +43,7 @@ import {
   SignOffMode,
   SignOffModalComponent,
 } from '../../components/sign-off-modal/sign-off-modal.component';
-import { AttendanceMark, AttendanceRow } from '../../models/attendance.models';
+import { AttendanceMark, AttendanceRow, CheckInCodeState } from '../../models/attendance.models';
 import { AttendanceService } from '../../services/attendance.service';
 
 /** One row the TA has edited but not saved yet. */
@@ -104,6 +104,7 @@ export class AttendanceTakeComponent {
   private readonly translate = inject(TranslateService);
   private readonly toast = inject(HotToastService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly csv = inject(CsvExportService);
   readonly auth = inject(AuthStore);
   readonly P = AppPermissions;
@@ -147,6 +148,15 @@ export class AttendanceTakeComponent {
   readonly excuseTarget = signal<ExcuseTarget | null>(null);
   readonly signOffMode = signal<SignOffMode | null>(null);
   readonly signOffSaving = signal(false);
+
+  /**
+   * QR check-in: the code this session has open, if any. Students confirm on their own phones
+   * and the rows land on the sheet below, so the panel polls while a window is live.
+   */
+  readonly checkIn = signal<CheckInCodeState | null>(null);
+  readonly qrOpen = signal(false);
+  readonly qrBusy = signal(false);
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
 
   /** The week's material, so the TA can see what they are about to teach. */
   readonly week = signal<CurriculumWeek | null>(null);
@@ -219,6 +229,8 @@ export class AttendanceTakeComponent {
       .people({ userType: UserType.Student })
       .subscribe({ next: (s) => this.students.set(s) });
     this.load();
+    this.loadCheckIn();
+    this.destroyRef.onDestroy(() => this.stopPolling());
   }
 
   get presentCount() {
@@ -290,10 +302,11 @@ export class AttendanceTakeComponent {
     this.page.set(Math.floor(first / Math.max(rows, 1)) + 1);
   }
 
-  load() {
+  /** `silent` skips the skeleton: a background refresh must not flash over a live sheet. */
+  load(silent = false) {
     const id = this.sessionId();
     if (!id) return;
-    this.loading.set(true);
+    if (!silent) this.loading.set(true);
     this.api.getSession(id).subscribe({
       next: (rows) => {
         this.rows.set(rows);
@@ -530,12 +543,110 @@ export class AttendanceTakeComponent {
         this.toast.success(
           this.translate.instant(mode === 'close' ? 'attendance.approved' : 'attendance.reopened'),
         );
+        // A signed sheet cannot take QR confirmations, so the window ends with it.
+        if (mode === 'close') {
+          this.stopPolling();
+          this.checkIn.set(null);
+        }
         this.loadSession();
         this.load();
       },
       error: () => {
         this.signOffSaving.set(false);
       },
+    });
+  }
+
+  // ---- QR check-in -------------------------------------------------------
+
+  /** Restores a window that is still live, so a reload keeps the QR on screen. */
+  loadCheckIn() {
+    const id = this.sessionId();
+    if (!id || !this.auth.has(this.P.attendanceCreate)) return;
+    this.api.getCheckIn(id).subscribe({
+      next: (state) => {
+        this.checkIn.set(state);
+        if (state.isOpen) this.startPolling();
+      },
+      error: () => this.checkIn.set(null),
+    });
+  }
+
+  /** The window's end, in the reader's own clock — the QR is on screen, not in a table. */
+  readonly qrExpiry = computed(() => {
+    const at = this.checkIn()?.expiresAt;
+    if (!at) return '';
+    return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  });
+
+  toggleQr() {
+    this.qrOpen.update((open) => !open);
+  }
+
+  /** Open the window, or rotate it — either way the previous code stops working. */
+  openCheckIn() {
+    if (this.qrBusy() || !this.canMark()) return;
+    this.qrBusy.set(true);
+    this.api.openCheckIn(this.sessionId()).subscribe({
+      next: (state) => {
+        this.qrBusy.set(false);
+        this.checkIn.set(state);
+        this.qrOpen.set(true);
+        this.startPolling();
+      },
+      error: () => this.qrBusy.set(false),
+    });
+  }
+
+  closeCheckIn() {
+    if (this.qrBusy()) return;
+    this.qrBusy.set(true);
+    this.api.closeCheckIn(this.sessionId()).subscribe({
+      next: () => {
+        this.qrBusy.set(false);
+        this.checkIn.set(null);
+        this.stopPolling();
+        this.load(true);
+      },
+      error: () => this.qrBusy.set(false),
+    });
+  }
+
+  copyCheckInLink() {
+    const url = this.checkIn()?.url;
+    if (!url) return;
+    void navigator.clipboard?.writeText(url).then(
+      () => this.toast.success(this.translate.instant('attendance.qr.copied')),
+      () => undefined,
+    );
+  }
+
+  private startPolling() {
+    if (this.pollTimer) return;
+    this.pollTimer = setInterval(() => this.refreshCheckIn(), 5000);
+  }
+
+  private stopPolling() {
+    if (this.pollTimer === null) return;
+    clearInterval(this.pollTimer);
+    this.pollTimer = null;
+  }
+
+  /**
+   * Rows confirmed from phones should appear without the TA touching anything — but never
+   * while they are mid-edit, where replacing the sheet under them would be a surprise.
+   */
+  private refreshCheckIn() {
+    this.api.getCheckIn(this.sessionId()).subscribe({
+      next: (state) => {
+        this.checkIn.set(state);
+        if (!state.isOpen) {
+          this.stopPolling();
+          return;
+        }
+        if (this.dirtyCount() === 0) this.load(true);
+      },
+      error: () => this.stopPolling(),
     });
   }
 

@@ -8,6 +8,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login.component').then((m) => m.LoginComponent),
   },
   {
+    // The page a QR opens. Outside the shell and outside the auth guard on purpose: a
+    // student scanning on their phone is usually signed out, and a redirect to /login
+    // would throw the code away before the page could keep it.
+    path: 'check-in/:token',
+    loadComponent: () =>
+      import('./features/attendance/pages/check-in/check-in.component').then(
+        (m) => m.CheckInComponent,
+      ),
+  },
+  {
     path: '',
     // Lazy like every feature below: the shell (panel menu, SignalR live
     // notifications, ...) stays out of the bundle the login page ships with.
@@ -40,6 +50,35 @@ export const routes: Routes = [
         path: 'sections',
         loadChildren: () =>
           import('./features/sections/sections.routes').then((m) => m.sectionsRoutes),
+      },
+      {
+        path: 'academic',
+        loadChildren: () =>
+          import('./features/academic/academic.routes').then((m) => m.academicRoutes),
+      },
+      {
+        path: 'users',
+        loadChildren: () =>
+          import('./features/users/users.routes').then((m) => m.usersRoutes),
+      },
+      {
+        path: 'venues',
+        loadChildren: () =>
+          import('./features/venues/venues.routes').then((m) => m.venuesRoutes),
+      },
+      {
+        path: 'sections',
+        loadChildren: () =>
+          import('./features/sections/sections.routes').then((m) => m.sectionsRoutes),
+      },
+      {
+        // The student's own section page. Outside the sections feature's permission guard on
+        // purpose: a student has no sections:view, and this page carries no staff tools.
+        path: 'my-section/:id',
+        loadComponent: () =>
+          import('./features/sections/pages/my-section/my-section.component').then(
+            (m) => m.MySectionComponent,
+          ),
       },
       {
         path: 'curriculum',

@@ -26,6 +26,10 @@ export interface AttendanceRow {
   markedAt?: string | null;
   /** Who wrote it last, from the audit fields every entity carries. */
   markedBy?: string | null;
+  /** The address a QR confirmation came from — null for a row a TA wrote. */
+  checkInIp?: string | null;
+  /** True when another student on this sheet confirmed from the same address. */
+  sharesCheckInIp?: boolean;
 }
 
 /** The absence thresholds an administrator tunes (stored server-side). */
@@ -33,4 +37,92 @@ export interface AttendanceSettings {
   warningAbsencePercent: number;
   denialAbsencePercent: number;
   riskAttendancePercent: number;
+  /** How long a QR check-in window stays open, in minutes. */
+  checkInWindowMinutes: number;
+}
+
+/**
+ * The QR window a session has open. `isOpen` false means there is nothing to show —
+ * either it was never opened or it has expired or been closed.
+ */
+export interface CheckInCodeState {
+  isOpen: boolean;
+  token?: string | null;
+  path?: string | null;
+  url?: string | null;
+  /** The code itself as an SVG data URI, so the panel needs no QR library. */
+  qrDataUri?: string | null;
+  expiresAt?: string | null;
+  checkedIn: number;
+  roster: number;
+}
+
+/** Why a student cannot confirm, as a code the page translates. */
+export type CheckInBlockedReason = 'expired' | 'closed' | 'notEnrolled' | 'alreadyMarked';
+
+/** What a student's phone shows after scanning the code. */
+export interface CheckInPreview {
+  courseCode: string;
+  courseTitle: string;
+  sectionNumber: string;
+  weekNumber: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  venueName?: string | null;
+  taName?: string | null;
+  isOpen: boolean;
+  expiresAt?: string | null;
+  myStatus?: AttendanceStatus | null;
+  canCheckIn: boolean;
+  blockedReason?: CheckInBlockedReason | null;
+}
+
+/** The row a confirmation wrote. */
+export interface CheckInResult {
+  status: AttendanceStatus;
+  checkedInAt: string;
+  courseCode: string;
+  sectionNumber: string;
+}
+
+/** A student's absence standing in one section (their own data). */
+export interface SectionAbsence {
+  sectionId: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionNumber: string;
+  marked: number;
+  absent: number;
+  rate: number;
+  absencePercent: number;
+  /** none | warning | denial — the thresholds live on the server. */
+  level: 'none' | 'warning' | 'denial';
+}
+
+export interface AbsenceWatch {
+  sections: SectionAbsence[];
+  warningPercent: number;
+  denialPercent: number;
+}
+
+/** One student at or past the absence line, in a section the caller teaches. */
+export interface FlaggedStudent {
+  studentId: string;
+  name: string;
+  universityCode?: string | null;
+  sectionId: string;
+  courseCode: string;
+  sectionNumber: string;
+  marked: number;
+  absent: number;
+  rate: number;
+  absencePercent: number;
+  level: 'none' | 'warning' | 'denial';
+}
+
+export interface FlaggedStudents {
+  students: FlaggedStudent[];
+  warningPercent: number;
+  denialPercent: number;
 }

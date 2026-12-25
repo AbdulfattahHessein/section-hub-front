@@ -87,6 +87,14 @@ export class AuthStore {
         tap((permissions) => {
           this.permissionsSig.set(permissions);
           this.initializedSig.set(true);
+          // A student who scanned a check-in code before signing in goes back to it: the
+          // scan is the reason they logged in, and landing on the dashboard loses it.
+          const pending = sessionStorage.getItem('sectionhub.checkIn');
+          if (pending) {
+            sessionStorage.removeItem('sectionhub.checkIn');
+            this.router.navigateByUrl(pending);
+            return;
+          }
           this.router.navigateByUrl('/');
         }),
         catchError(() => {

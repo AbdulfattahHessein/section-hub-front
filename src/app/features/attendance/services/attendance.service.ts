@@ -3,7 +3,13 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { AttendanceRow, AttendanceSettings } from '../models/attendance.models';
+import {
+  AbsenceWatch,
+  AttendanceRow,
+  AttendanceSettings,
+  CheckInCodeState,
+  FlaggedStudents,
+} from '../models/attendance.models';
 import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
 @Service()
@@ -60,6 +66,42 @@ export class AttendanceService {
         {},
       )
       .pipe(map((res) => res.data.markedCount));
+  }
+
+  /** Opens QR check-in for the session, retiring any code that was live before. */
+  openCheckIn(sessionId: string) {
+    return this.http
+      .post<ApiResponse<CheckInCodeState>>(
+        `${this.base}/sessions/${sessionId}/check-in-code`,
+        {},
+      )
+      .pipe(map((res) => res.data));
+  }
+
+  /** The code the session already has, so a reload keeps the QR on screen. */
+  getCheckIn(sessionId: string) {
+    return this.http
+      .get<ApiResponse<CheckInCodeState>>(`${this.base}/sessions/${sessionId}/check-in-code`)
+      .pipe(map((res) => res.data));
+  }
+
+  /** Ends QR check-in. Rows already confirmed stay on the sheet. */
+  closeCheckIn(sessionId: string) {
+    return this.http.delete(`${this.base}/sessions/${sessionId}/check-in-code`);
+  }
+
+  /** My own absence standing, one row per section (student's own data). */
+  absenceWatch() {
+    return this.http
+      .get<ApiResponse<AbsenceWatch>>(`${this.base}/absence-watch`)
+      .pipe(map((res) => res.data));
+  }
+
+  /** Students at or past the absence line in the sections I teach. */
+  flaggedStudents() {
+    return this.http
+      .get<ApiResponse<FlaggedStudents>>(`${this.base}/absence-watch/students`)
+      .pipe(map((res) => res.data));
   }
 
   /** The absence thresholds (admin-only endpoint). */

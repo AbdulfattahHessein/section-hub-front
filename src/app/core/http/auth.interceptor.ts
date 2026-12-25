@@ -19,19 +19,25 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authed = req.clone({ withCredentials: true });
   const isAuthEndpoint = /\/api\/auth\//.test(req.url);
 
+  // The QR check-in page is reached by a scan, often while signed out. It asks for the
+  // sign-in itself and keeps the scan, so a redirect here would throw the code away.
+  const isCheckInPage = router.url.startsWith('/check-in/');
+
   return next(authed).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status !== 401) return throwError(() => err);
 
       if (isAuthEndpoint) {
-        if (!router.url.startsWith('/login')) router.navigateByUrl('/login');
+        if (!isCheckInPage && !router.url.startsWith('/login')) {
+          router.navigateByUrl('/login');
+        }
         return throwError(() => err);
       }
 
       return auth.refresh().pipe(
         switchMap(() => next(authed)),
         catchError((refreshError) => {
-          router.navigateByUrl('/login');
+          if (!isCheckInPage) router.navigateByUrl('/login');
           return throwError(() => refreshError);
         }),
       );

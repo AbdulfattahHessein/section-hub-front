@@ -1,0 +1,156 @@
+<main
+  class="grid min-h-dvh place-items-center bg-(--p-content-background) p-4 text-color"
+>
+  <div class="flex w-full max-w-md flex-col gap-3">
+    <header class="flex items-center gap-2 px-1">
+      <span class="grid size-9 place-items-center text-xl text-primary" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" class="size-6">
+          <rect x="5" y="4.5" width="11" height="3.4" rx="1.7" fill="currentColor" opacity=".95" />
+          <rect x="5" y="10.3" width="14" height="3.4" rx="1.7" fill="currentColor" opacity=".8" />
+          <rect x="5" y="16.1" width="8" height="3.4" rx="1.7" fill="currentColor" opacity=".95" />
+          <circle cx="18.4" cy="17.8" r="2.1" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="text-sm font-extrabold text-color">{{ 'app.name' | translate }}</span>
+    </header>
+
+    <section
+      class="flex flex-col gap-3 rounded-xl border border-surface bg-(--p-content-background) p-4"
+    >
+      <h1 class="m-0 text-lg leading-tight font-bold text-color">
+        {{ 'checkIn.title' | translate }}
+      </h1>
+
+      @if (loading()) {
+        <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+          <p-skeleton height="1.5rem" borderRadius="0.375rem" />
+          <p-skeleton height="4rem" borderRadius="0.375rem" />
+          <p-skeleton height="2.75rem" borderRadius="0.375rem" />
+        </div>
+      } @else if (needsLogin()) {
+        <p class="m-0 text-xs leading-relaxed text-muted-color">
+          {{ 'checkIn.loginHint' | translate }}
+        </p>
+        <button
+          pButton
+          type="button"
+          class="w-full"
+          icon="pi pi-sign-in"
+          [label]="'checkIn.login' | translate"
+          (click)="signIn()"
+        ></button>
+      } @else if (errorMessage() && !preview()) {
+        <div
+          role="alert"
+          class="flex items-start gap-2 rounded-md border border-[color-mix(in_oklab,var(--color-error)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--color-error)_8%,var(--p-content-background))] p-2.5"
+        >
+          <i class="pi pi-times-circle mt-0.5 text-sm text-(--color-error)" aria-hidden="true"></i>
+          <span class="text-xs leading-relaxed text-color">{{ errorMessage() }}</span>
+        </div>
+      } @else if (done(); as d) {
+        <div class="flex flex-col items-center gap-2 py-4 text-center">
+          <span
+            class="grid size-14 place-items-center rounded-full text-2xl text-(--tone-green)"
+            style="
+              --tone: var(--tone-green);
+              background: color-mix(in oklab, var(--tone) 12%, transparent);
+            "
+            aria-hidden="true"
+          >
+            <i class="pi pi-check"></i>
+          </span>
+          <h2 class="m-0 text-base font-bold text-color">{{ 'checkIn.doneTitle' | translate }}</h2>
+          <p class="m-0 text-xs text-muted-color">
+            <bdi dir="ltr">{{ d.courseCode }}</bdi> — {{ d.sectionNumber }}
+          </p>
+          @if (doneTime()) {
+            <p class="m-0 text-xs text-muted-color">
+              {{ 'checkIn.doneHint' | translate: { time: doneTime() } }}
+            </p>
+          }
+        </div>
+      } @else if (preview(); as p) {
+        <div class="flex flex-col gap-1">
+          <h2 class="m-0 flex flex-wrap items-center gap-2 text-base leading-tight font-bold">
+            <bdi dir="ltr">{{ p.courseCode }}</bdi>
+            <span class="text-muted-color" aria-hidden="true">—</span>
+            <span>{{ p.sectionNumber }}</span>
+          </h2>
+          <p class="m-0 text-xs text-muted-color">{{ p.courseTitle }}</p>
+        </div>
+
+        <div
+          class="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-md border border-surface px-3 py-2.5 text-xs"
+        >
+          <span class="inline-flex items-center gap-1.5 text-muted-color">
+            <i class="pi pi-hashtag" aria-hidden="true"></i>
+            <span>{{ 'sections.week' | translate }} {{ p.weekNumber }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-muted-color">
+            <i class="pi pi-calendar" aria-hidden="true"></i>
+            <span>{{ p.date | localDate }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-muted-color">
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            <bdi dir="ltr" class="tabular-nums">
+              {{ p.startTime | shortTime }}–{{ p.endTime | shortTime }}
+            </bdi>
+          </span>
+          @if (p.venueName) {
+            <span class="inline-flex items-center gap-1.5 text-muted-color">
+              <i class="pi pi-map-marker" aria-hidden="true"></i>
+              <span class="truncate">{{ p.venueName }}</span>
+            </span>
+          }
+          @if (p.taName) {
+            <span class="inline-flex items-center gap-1.5 text-muted-color">
+              <i class="pi pi-user" aria-hidden="true"></i>
+              <span class="truncate">{{ p.taName }}</span>
+            </span>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div
+            role="alert"
+            class="flex items-start gap-2 rounded-md border border-[color-mix(in_oklab,var(--color-error)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--color-error)_8%,var(--p-content-background))] p-2.5"
+          >
+            <i
+              class="pi pi-times-circle mt-0.5 text-sm text-(--color-error)"
+              aria-hidden="true"
+            ></i>
+            <span class="text-xs leading-relaxed text-color">{{ errorMessage() }}</span>
+          </div>
+        }
+
+        @if (p.canCheckIn) {
+          <button
+            pButton
+            type="button"
+            class="w-full"
+            icon="pi pi-check-circle"
+            [label]="'checkIn.confirm' | translate"
+            [loading]="submitting()"
+            (click)="confirm()"
+          ></button>
+          @if (windowEndsAt()) {
+            <p class="m-0 text-center text-[0.6875rem] text-muted-color">
+              {{ 'checkIn.windowEnds' | translate: { time: windowEndsAt() } }}
+            </p>
+          }
+        } @else if (blockedKey(); as key) {
+          <div
+            role="status"
+            class="flex items-start gap-2 rounded-md border border-[color-mix(in_oklab,var(--tone-amber)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-amber)_8%,var(--p-content-background))] p-2.5"
+          >
+            <i
+              class="pi pi-exclamation-triangle mt-0.5 text-sm text-(--tone-amber)"
+              aria-hidden="true"
+            ></i>
+            <span class="text-xs leading-relaxed text-color">{{ key | translate }}</span>
+          </div>
+        }
+      }
+    </section>
+  </div>
+</main>

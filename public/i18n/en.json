@@ -112,7 +112,12 @@
       "noAgenda": "No sections on this day",
       "week": "Week {{num}}",
       "createSession": "New attendance session",
-      "viewAttendance": "Attendance"
+      "viewAttendance": "Attendance",
+      "flagged": "Students over the absence line",
+      "flaggedHint": "Click to see who",
+      "flaggedTitle": "Students over the absence line in your sections",
+      "flaggedEmpty": "Nobody in your sections is over the absence line.",
+      "flaggedPercent": "{{percent}}% absent ({{absent}} of {{marked}})"
     },
     "student": {
       "myRate": "My attendance rate",
@@ -560,7 +565,9 @@
       "warning": "Warning line (%)",
       "denial": "Denial line (%)",
       "risk": "Staff risk line (%)",
-      "saved": "Warning thresholds saved"
+      "saved": "Warning thresholds saved",
+      "checkInWindow": "QR check-in window (minutes)",
+      "checkInWindowHint": "The window closes by itself after this long. The code inside it changes every 30 seconds, so a screenshot is no use to anyone else."
     },
     "unsavedRow": "Unsaved",
     "save": "Save attendance",
@@ -589,7 +596,27 @@
     "reopenReasonPlaceholder": "For example: a late attendance sheet arrived",
     "reopened": "Session reopened for editing",
     "reopenActive": "Open again after approval — edit reason:",
-    "reopenActiveHint": "Approve the session again once the edits are done."
+    "reopenActiveHint": "Approve the session again once the edits are done.",
+    "qr": {
+      "title": "QR attendance",
+      "hint": "Show the code on screen. Students scan it from their phone and confirm, and their rows land on the sheet below.",
+      "open": "Open check-in",
+      "rotate": "New code",
+      "close": "Close check-in",
+      "openUntil": "Live until {{time}}",
+      "checkedIn": "{{count}} of {{total}} confirmed",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "alt": "Attendance check-in QR code",
+      "checkInWindow": "QR check-in window (minutes)",
+      "checkInWindowHint": "The window closes by itself after this long. The code inside it changes every 30 seconds, so a screenshot is no use to anyone else.",
+      "sharedIp": "Same network",
+      "sharedIpHint": "More than one student confirmed from the same address ({{ip}}) — worth a look.",
+      "rotates": "The code refreshes every 30 seconds"
+    },
+    "warningBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You have reached the warning line — talk to your TA.",
+    "denialBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You are past the denial line — contact your TA now.",
+    "watchHint": "Your attendance in this section is {{rate}}%."
   },
   "profile": {
     "title": "Student profile",
@@ -833,6 +860,21 @@
       "previewSummary": "In the sheet: {{total}} rows — will be created: {{created}} — skipped: {{skipped}}",
       "status": "Status",
       "willCreate": "Will be created"
+    }
+  },
+  "checkIn": {
+    "title": "Confirm attendance",
+    "loginHint": "Sign in first and we will bring you straight back here to confirm.",
+    "login": "Sign in",
+    "confirm": "Confirm my attendance",
+    "doneTitle": "Attendance recorded",
+    "doneHint": "It is on the TA's sheet, recorded at {{time}}.",
+    "windowEnds": "Open until {{time}}",
+    "blocked": {
+      "expired": "This code has expired — ask your TA for a fresh one.",
+      "closed": "Check-in is closed for this session.",
+      "notEnrolled": "You are not enrolled in this section.",
+      "alreadyMarked": "Your row for this session is already set — talk to your TA."
     }
   }
 }
