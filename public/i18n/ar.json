@@ -622,14 +622,18 @@
       "sharedIp": "نفس الشبكة",
       "sharedIpHint": "أكتر من طالب أكد الحضور من نفس العنوان ({{ip}}) — راجعهم.",
       "rotates": "الكود بيتجدد كل ٣٠ ثانية",
-      "rotatesIn": "الكود هيتغير بعد {{seconds}} ثانية"
+      "rotatesIn": "الكود هيتغير بعد {{seconds}} ثانية",
+      "project": "اعرض الكود كبير",
+      "projectTitle": "كود الحضور للعرض",
+      "projectClose": "إغلاق العرض"
     },
     "warningBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} من {{marked}} جلسة). وصلت لحد الإنذار — راجع معيد السكشن.",
     "denialBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} من {{marked}} جلسة). تجاوزت حد الحرمان — تواصل مع معيد السكشن فوراً.",
     "watchHint": "نسبة حضورك في هذا السكشن {{rate}}%.",
     "reportPdf": "تنزيل كشف الحضور PDF للطباعة",
     "reportExcel": "تنزيل كشف الحضور Excel",
-    "reportFailed": "تعذر تنزيل الكشف — حاول مرة أخرى."
+    "reportFailed": "تعذر تنزيل الكشف — حاول مرة أخرى.",
+    "searchPlaceholder": "ابحث بالاسم أو الكود"
   },
   "profile": {
     "title": "ملف الطالب",

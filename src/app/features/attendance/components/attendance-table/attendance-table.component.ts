@@ -58,6 +58,43 @@ export class AttendanceTableComponent {
     return attendanceStatusIcon(status);
   }
 
+  /**
+   * One segment of the status control: the current state is filled with its own colour, the
+   * others stay quiet, so the row reads as "this is the state" rather than three choices.
+   */
+  protected segmentClass(current: boolean) {
+    const base =
+      'grid size-8 place-items-center border-e border-surface text-xs transition-colors last:border-e-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2';
+
+    return current ? `${base} text-white` : `${base} text-muted-color hover:bg-emphasis`;
+  }
+
+  /** The fill for the segment that is the row's current state; nothing for the others. */
+  protected segmentTone(status: AttendanceStatus, current: AttendanceStatus | null | undefined) {
+    if (current !== status) return null;
+
+    return status === AttendanceStatus.Present
+      ? 'var(--tone-green)'
+      : status === AttendanceStatus.Absent
+        ? 'var(--color-error)'
+        : status === AttendanceStatus.Late
+          ? 'var(--tone-amber)'
+          : 'var(--p-primary-color)';
+  }
+
+  /** Who wrote this row last, for the hover on the status tag. */
+  protected lastChange(row: AttendanceRow): string {
+    if (!row.markedBy && !row.markedAt) return '';
+    const who = row.markedBy ?? '';
+    // Date in Arabic-Indic digits, clock time in Latin digits on the 24-hour clock.
+    const when = row.markedAt
+      ? `${new Date(row.markedAt).toLocaleDateString('ar-EG')} ${new Date(
+          row.markedAt,
+        ).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`
+      : '';
+    return [who, when].filter(Boolean).join(' — ');
+  }
+
   protected markRow(row: AttendanceRow, status: AttendanceStatus) {
     this.mark.emit({ studentId: row.studentId, status, reason: null });
   }

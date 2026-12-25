@@ -126,9 +126,12 @@
   }
 }
 
-<div class="grid gap-3 sm:grid-cols-2">
+<div [class]="currentRow() && nextRow() ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-2'">
   <div
-    class="flex flex-col gap-2 rounded-xl border p-4"
+    class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border"
+    [class.p-4]="!!currentRow()"
+    [class.p-2]="!currentRow()"
+    [class.flex-col]="!!currentRow()"
     [class]="
       currentRow()
         ? 'border-[color-mix(in_oklab,var(--tone-success-text)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-success-text)_6%,transparent)]'
@@ -157,7 +160,12 @@
     }
   </div>
 
-  <div class="flex flex-col gap-2 rounded-xl border border-surface bg-emphasis p-4">
+  <div
+    class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-surface bg-emphasis"
+    [class.p-4]="!!nextRow()"
+    [class.p-2]="!nextRow()"
+    [class.flex-col]="!!nextRow()"
+  >
     <div class="flex flex-wrap items-center gap-1.5">
       <p-tag [value]="'dashboard.staff.next' | translate" severity="info" [rounded]="true" />
       @if (nextRow(); as row) {

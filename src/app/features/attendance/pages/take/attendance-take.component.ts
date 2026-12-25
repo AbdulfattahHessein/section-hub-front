@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { map } from 'rxjs';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
@@ -78,6 +79,7 @@ interface ExcuseTarget {
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     ButtonDirective,
+    InputText,
     Paginator,
     SelectButton,
     Skeleton,
@@ -142,6 +144,9 @@ export class AttendanceTakeComponent {
 
   readonly rows = signal<AttendanceRow[]>([]);
   readonly filterStatus = signal<AttendanceStatus | 'unmarked' | null>(null);
+
+  /** Free text over the sheet: a name or a university code, whichever the TA remembers. */
+  readonly searchTerm = signal('');
   readonly students = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -166,6 +171,9 @@ export class AttendanceTakeComponent {
    * without the TA pressing anything.
    */
   readonly secondsLeft = signal(0);
+
+  /** The QR blown up to fill the screen, for a projector at the front of the room. */
+  readonly projecting = signal(false);
   readonly rotateSeconds = computed(() => this.checkIn()?.rotateSeconds ?? 30);
   private tickTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -293,9 +301,21 @@ export class AttendanceTakeComponent {
   /** Rows shown follow the counter filter — counters always cover everything. */
   readonly filteredRows = computed(() => {
     const f = this.filterStatus();
-    if (f === null) return this.sheet();
-    if (f === 'unmarked') return this.sheet().filter((r) => r.status == null);
-    return this.sheet().filter((r) => r.status === f);
+    const term = this.searchTerm().trim().toLowerCase();
+
+    let rows = this.sheet();
+    if (f === 'unmarked') rows = rows.filter((r) => r.status == null);
+    else if (f !== null) rows = rows.filter((r) => r.status === f);
+
+    if (term) {
+      rows = rows.filter(
+        (r) =>
+          r.name.toLowerCase().includes(term) ||
+          (r.universityCode ?? '').toLowerCase().includes(term),
+      );
+    }
+
+    return rows;
   });
 
   /** Clicking a counter toggles its filter; the list goes back to page one. */
@@ -306,6 +326,7 @@ export class AttendanceTakeComponent {
 
   clearFilters() {
     this.filterStatus.set(null);
+    this.searchTerm.set('');
     this.page.set(1);
   }
 

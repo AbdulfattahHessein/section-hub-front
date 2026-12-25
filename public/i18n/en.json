@@ -622,14 +622,18 @@
       "sharedIp": "Same network",
       "sharedIpHint": "More than one student confirmed from the same address ({{ip}}) — worth a look.",
       "rotates": "The code refreshes every 30 seconds",
-      "rotatesIn": "Code changes in {{seconds}}s"
+      "rotatesIn": "Code changes in {{seconds}}s",
+      "project": "Show the code large",
+      "projectTitle": "Check-in code for the projector",
+      "projectClose": "Close the display"
     },
     "warningBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You have reached the warning line — talk to your TA.",
     "denialBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} of {{marked}} sessions). You are past the denial line — contact your TA now.",
     "watchHint": "Your attendance in this section is {{rate}}%.",
     "reportPdf": "Download the sheet as a printable PDF",
     "reportExcel": "Download the sheet as Excel",
-    "reportFailed": "Could not download the sheet — try again."
+    "reportFailed": "Could not download the sheet — try again.",
+    "searchPlaceholder": "Search by name or code"
   },
   "profile": {
     "title": "Student profile",

@@ -81,6 +81,36 @@
           </span>
         </div>
       </div>
+
+      <div class="flex shrink-0 items-center gap-1.5" *appHasPermission="P.attendanceCreate">
+        @if (!cancelled()) {
+          @if (closed()) {
+            <button
+              pButton
+              type="button"
+              icon="pi pi-lock-open"
+              severity="secondary"
+              [outlined]="true"
+              [label]="'attendance.reopenAction' | translate"
+              appDisableWhenArchived
+              (click)="openSignOff('reopen')"
+            ></button>
+          } @else {
+            <button
+              pButton
+              type="button"
+              icon="pi pi-check-circle"
+              [label]="'attendance.approve' | translate"
+              [disabled]="!canApprove()"
+              [pTooltip]="'attendance.approveBlocked' | translate"
+              [tooltipDisabled]="canApprove()"
+              tooltipPosition="bottom"
+              appDisableWhenArchived
+              (click)="openSignOff('close')"
+            ></button>
+          }
+        }
+      </div>
     </header>
 
     @if (cancelled()) {
@@ -236,6 +266,17 @@
                     [attr.aria-label]="'attendance.qr.copyLink' | translate"
                     [attr.title]="'attendance.qr.copyLink' | translate"
                     (click)="copyCheckInLink()"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    [text]="true"
+                    [rounded]="true"
+                    severity="secondary"
+                    icon="pi pi-expand"
+                    [attr.aria-label]="'attendance.qr.project' | translate"
+                    [attr.title]="'attendance.qr.project' | translate"
+                    (click)="projecting.set(true)"
                   ></button>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -490,6 +531,22 @@
 
       <div class="flex flex-wrap items-center justify-between gap-1.5">
         <div class="flex flex-wrap items-center gap-1.5">
+          <div class="relative">
+            <i
+              class="pi pi-search pointer-events-none absolute inset-y-0 start-2.5 my-auto h-3 text-xs text-muted-color"
+              aria-hidden="true"
+            ></i>
+            <input
+              pInputText
+              type="search"
+              class="ps-8 text-xs"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
+              [placeholder]="'attendance.searchPlaceholder' | translate"
+              [attr.aria-label]="'attendance.searchPlaceholder' | translate"
+            />
+          </div>
+
           <p-selectbutton
             class="view-switch"
             [options]="viewOptions()"
@@ -554,16 +611,7 @@
         <div class="flex flex-wrap items-center gap-1.5" *appHasPermission="P.attendanceCreate">
           @if (!cancelled()) {
             @if (closed()) {
-              <button
-                pButton
-                type="button"
-                icon="pi pi-lock-open"
-                severity="secondary"
-                [outlined]="true"
-                [label]="'attendance.reopenAction' | translate"
-                appDisableWhenArchived
-                (click)="openSignOff('reopen')"
-              ></button>
+
             } @else {
               <button
                 pButton
@@ -598,18 +646,6 @@
                 (click)="markRemainingAbsent()"
               ></button>
 
-              <button
-                pButton
-                type="button"
-                icon="pi pi-check-circle"
-                [label]="'attendance.approve' | translate"
-                [disabled]="!canApprove()"
-                [pTooltip]="'attendance.approveBlocked' | translate"
-                [tooltipDisabled]="canApprove()"
-                tooltipPosition="top"
-                appDisableWhenArchived
-                (click)="openSignOff('close')"
-              ></button>
             }
           }
         </div>
@@ -750,4 +786,43 @@
     (closed)="bonusTarget.set(null)"
     (submitted)="submitBonus($event)"
   />
+}
+
+@if (projecting() && checkIn()?.isOpen) {
+  <div
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white p-6"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'attendance.qr.projectTitle' | translate"
+  >
+    <p class="m-0 text-lg font-bold text-black">
+      <bdi dir="ltr">{{ session()?.courseCode }} — {{ session()?.sectionNumber }}</bdi>
+      <span class="mx-2 text-neutral-400" aria-hidden="true">•</span>
+      <span>{{ 'sections.week' | translate }} {{ session()?.weekNumber }}</span>
+    </p>
+
+    <img
+      [src]="checkIn()!.qrDataUri"
+      [alt]="'attendance.qr.alt' | translate"
+      class="max-h-[70vh] w-auto max-w-[90vw] rounded-lg"
+    />
+
+    <p class="m-0 flex items-center gap-2 text-base font-semibold text-neutral-700">
+      <span
+        class="grid size-9 place-items-center rounded-full bg-neutral-100 text-sm font-bold tabular-nums text-black"
+        >{{ secondsLeft() }}</span
+      >
+      {{ 'attendance.qr.rotatesIn' | translate: { seconds: secondsLeft() } }}
+    </p>
+
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [outlined]="true"
+      icon="pi pi-times"
+      [label]="'attendance.qr.projectClose' | translate"
+      (click)="projecting.set(false)"
+    ></button>
+  </div>
 }

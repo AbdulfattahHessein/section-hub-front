@@ -105,6 +105,9 @@ export class GradebookComponent {
     ];
   });
 
+  /** The offering last opened on this browser, so the sheet does not start empty. */
+  private static readonly lastOfferingKey = 'sectionhub.grading.lastOfferingId';
+
   constructor() {
     // Offerings dropdown follows the global term; stale selection resets.
     effect(() => {
@@ -112,6 +115,14 @@ export class GradebookComponent {
       this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
         next: (o) => {
           this.offerings.set(o);
+
+          const remembered = this.readLastOffering();
+          if (!this.filterOfferingId() && remembered && o.some((x) => x.id === remembered)) {
+            this.filterOfferingId.set(remembered);
+            this.onFilterOffering();
+            return;
+          }
+
           if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
             this.filterOfferingId.set('');
             this.filterSectionId.set('');
@@ -121,6 +132,23 @@ export class GradebookComponent {
         },
       });
     });
+  }
+
+  private readLastOffering(): string | null {
+    try {
+      return localStorage.getItem(GradebookComponent.lastOfferingKey);
+    } catch {
+      return null;
+    }
+  }
+
+  private rememberOffering(id: string | null) {
+    try {
+      if (id) localStorage.setItem(GradebookComponent.lastOfferingKey, id);
+      else localStorage.removeItem(GradebookComponent.lastOfferingKey);
+    } catch {
+      // A browser that refuses storage simply loses the convenience, nothing else.
+    }
   }
 
   offeringLabel(o: OfferingOption) {
@@ -164,6 +192,7 @@ export class GradebookComponent {
 
   onFilterOffering() {
     this.filterSectionId.set(null);
+    this.rememberOffering(this.filterOfferingId());
     this.load();
   }
 
