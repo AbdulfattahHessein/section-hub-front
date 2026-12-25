@@ -160,6 +160,15 @@ export class AttendanceTakeComponent {
   readonly qrBusy = signal(false);
   private pollTimer: ReturnType<typeof setInterval> | null = null;
 
+  /**
+   * Seconds until the code on screen stops being current. The panel counts down to the step
+   * boundary and fetches the next code itself, so the QR swaps in place without a reload and
+   * without the TA pressing anything.
+   */
+  readonly secondsLeft = signal(0);
+  readonly rotateSeconds = computed(() => this.checkIn()?.rotateSeconds ?? 30);
+  private tickTimer: ReturnType<typeof setInterval> | null = null;
+
   /** The week's material, so the TA can see what they are about to teach. */
   readonly week = signal<CurriculumWeek | null>(null);
   readonly weekOpen = signal(true);
@@ -232,7 +241,10 @@ export class AttendanceTakeComponent {
       .subscribe({ next: (s) => this.students.set(s) });
     this.load();
     this.loadCheckIn();
-    this.destroyRef.onDestroy(() => this.stopPolling());
+    this.destroyRef.onDestroy(() => {
+      this.stopPolling();
+      this.stopTicking();
+    });
   }
 
   get presentCount() {
@@ -568,7 +580,10 @@ export class AttendanceTakeComponent {
     this.api.getCheckIn(id).subscribe({
       next: (state) => {
         this.checkIn.set(state);
-        if (state.isOpen) this.startPolling();
+        if (state.isOpen) {
+          this.startPolling();
+          this.startTicking();
+        }
       },
       error: () => this.checkIn.set(null),
     });
@@ -595,6 +610,7 @@ export class AttendanceTakeComponent {
         this.checkIn.set(state);
         this.qrOpen.set(true);
         this.startPolling();
+        this.startTicking();
       },
       error: () => this.qrBusy.set(false),
     });
@@ -608,6 +624,7 @@ export class AttendanceTakeComponent {
         this.qrBusy.set(false);
         this.checkIn.set(null);
         this.stopPolling();
+        this.stopTicking();
         this.load(true);
       },
       error: () => this.qrBusy.set(false),
@@ -622,6 +639,55 @@ export class AttendanceTakeComponent {
       () => undefined,
     );
   }
+
+  /** One second at a time, so the number the TA sees is the real time left. */
+  private startTicking() {
+    this.tick();
+    if (this.tickTimer) return;
+    this.tickTimer = setInterval(() => this.tick(), 1000);
+  }
+
+  private stopTicking() {
+    if (this.tickTimer !== null) {
+      clearInterval(this.tickTimer);
+      this.tickTimer = null;
+    }
+    this.secondsLeft.set(0);
+  }
+
+  private tick() {
+    const state = this.checkIn();
+    if (!state?.isOpen || !state.rotatesAt) {
+      this.secondsLeft.set(0);
+      return;
+    }
+
+    const left = Math.max(0, Math.ceil((new Date(state.rotatesAt).getTime() - Date.now()) / 1000));
+    this.secondsLeft.set(left);
+
+    // At the boundary the code on screen is stale; ask for the current one. The guard keeps a
+    // slow response from firing the same request again on the next tick.
+    if (left <= 0 && !this.rotating) {
+      this.rotating = true;
+      this.api.getCheckIn(this.sessionId()).subscribe({
+        next: (next) => {
+          this.rotating = false;
+          this.checkIn.set(next);
+          if (!next.isOpen) {
+            this.stopPolling();
+            this.stopTicking();
+          }
+        },
+        error: () => {
+          this.rotating = false;
+          this.stopPolling();
+          this.stopTicking();
+        },
+      });
+    }
+  }
+
+  private rotating = false;
 
   private startPolling() {
     if (this.pollTimer) return;
@@ -644,6 +710,7 @@ export class AttendanceTakeComponent {
         this.checkIn.set(state);
         if (!state.isOpen) {
           this.stopPolling();
+          this.stopTicking();
           return;
         }
         if (this.dirtyCount() === 0) this.load(true);

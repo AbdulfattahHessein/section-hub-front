@@ -55,6 +55,9 @@ export interface CheckInCodeState {
   /** The code itself as an SVG data URI, so the panel needs no QR library. */
   qrDataUri?: string | null;
   expiresAt?: string | null;
+  /** When the code on screen stops being current, and how long a rotation lasts. */
+  rotatesAt?: string | null;
+  rotateSeconds?: number;
   checkedIn: number;
   roster: number;
 }

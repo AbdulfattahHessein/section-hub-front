@@ -198,9 +198,28 @@
                 <p class="m-0 text-xs font-semibold text-color">
                   {{ 'attendance.qr.openUntil' | translate: { time: qrExpiry() } }}
                 </p>
-                <p class="m-0 text-[0.6875rem] text-muted-color">
-                  {{ 'attendance.qr.rotates' | translate }}
-                </p>
+                <div class="flex items-center gap-2">
+                  <span
+                    class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums"
+                    style="
+                      color: var(--p-primary-color);
+                      background: color-mix(in oklab, var(--p-primary-color) 12%, transparent);
+                    "
+                    [attr.aria-label]="'attendance.qr.rotatesIn' | translate: { seconds: secondsLeft() }"
+                    >{{ secondsLeft() }}</span
+                  >
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[0.6875rem] text-muted-color">
+                      {{ 'attendance.qr.rotatesIn' | translate: { seconds: secondsLeft() } }}
+                    </span>
+                    <span class="mt-1 block h-1 overflow-hidden rounded-full bg-emphasis">
+                      <span
+                        class="block h-full rounded-full bg-primary transition-[width] duration-1000 ease-linear"
+                        [style.width.%]="(secondsLeft() / rotateSeconds()) * 100"
+                      ></span>
+                    </span>
+                  </span>
+                </div>
                 <div class="flex items-center gap-1.5">
                   <code
                     class="min-w-0 flex-1 truncate rounded-sm bg-emphasis px-2 py-1 text-[0.6875rem]"
