@@ -53,6 +53,10 @@ import {
   UpdateSessionFormValue,
   UpdateSessionModalComponent,
 } from '../../components/update-session-modal/update-session-modal.component';
+import {
+  SectionAbsence,
+} from '../../../attendance/models/attendance.models';
+import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { RosterEntry, Section, Session, SessionStats, Slot } from '../../models/section.models';
 import { EnrollmentsService } from '../../services/enrollments.service';
 import { SectionsService } from '../../services/sections.service';
@@ -115,6 +119,13 @@ type SectionView = 'table' | 'cards';
 export class SectionDetailsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(SectionsService);
+  private readonly attendanceApi = inject(AttendanceService);
+
+  /**
+   * The student's own absence standing in this section. Empty for staff — the endpoint
+   * answers with the caller's own enrollments, and a TA has none.
+   */
+  readonly myAbsence = signal<SectionAbsence | null>(null);
   private readonly slotsApi = inject(SlotsService);
   private readonly sessionsApi = inject(SessionsService);
   private readonly enrollApi = inject(EnrollmentsService);
@@ -204,6 +215,7 @@ export class SectionDetailsComponent {
   constructor() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.sectionId.set(id);
+    this.loadMyAbsence(id);
     this.lookup.venues().subscribe({ next: (v) => this.venues.set(v) });
     this.lookup
       .people({ userType: UserType.TeachingAssistant })
@@ -509,5 +521,15 @@ export class SectionDetailsComponent {
   closeModal() {
     this.modal.set(null);
     this.makeupTarget.set(null);
+  }
+
+  /** The banner the student sees when this section is past the absence line. */
+  private loadMyAbsence(sectionId: string) {
+    if (!sectionId) return;
+    this.attendanceApi.absenceWatch().subscribe({
+      next: (watch) =>
+        this.myAbsence.set(watch.sections.find((s) => s.sectionId === sectionId) ?? null),
+      error: () => this.myAbsence.set(null),
+    });
   }
 }

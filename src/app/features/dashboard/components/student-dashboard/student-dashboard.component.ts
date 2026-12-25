@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
@@ -23,12 +24,18 @@ import {
 } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
+import {
+  AbsenceWatch,
+  SectionAbsence,
+} from '../../../attendance/models/attendance.models';
+import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-student-dashboard',
 
   imports: [
+    RouterLink,
     TranslatePipe,
     Accordion,
     AccordionPanel,
@@ -49,6 +56,16 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
 })
 export class StudentDashboardComponent {
   private readonly api = inject(DashboardService);
+  private readonly attendanceApi = inject(AttendanceService);
+
+  /**
+   * Absence per section. The dashboard warns where the absence actually is: a section the
+   * student is fine in never inherits another course's banner.
+   */
+  readonly watch = signal<AbsenceWatch | null>(null);
+  readonly flagged = computed<SectionAbsence[]>(
+    () => (this.watch()?.sections ?? []).filter((s) => s.level !== 'none'),
+  );
   readonly SessionStatus = SessionStatus;
 
   readonly data = signal<StudentDashboard | null>(null);
@@ -91,6 +108,10 @@ export class StudentDashboardComponent {
     this.api.student().subscribe({
       next: (d) => this.data.set(d),
       error: () => this.data.set(null),
+    });
+    this.attendanceApi.absenceWatch().subscribe({
+      next: (w) => this.watch.set(w),
+      error: () => this.watch.set(null),
     });
     this.loadAgenda();
   }

@@ -22,6 +22,49 @@
   >
     <h1 class="sr-only">{{ 'sections.detailsTitle' | translate }}</h1>
 
+    @if (myAbsence(); as a) {
+      @if (a.level !== 'none') {
+        <div
+          role="alert"
+          class="flex items-start gap-2 rounded-md border p-2.5"
+          [class]="
+            a.level === 'denial'
+              ? 'border-[color-mix(in_oklab,var(--color-error)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--color-error)_8%,var(--p-content-background))]'
+              : 'border-[color-mix(in_oklab,var(--tone-amber)_45%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--tone-amber)_8%,var(--p-content-background))]'
+          "
+        >
+          <i
+            class="mt-0.5 text-sm"
+            [class]="
+              a.level === 'denial'
+                ? 'pi pi-exclamation-circle text-(--color-error)'
+                : 'pi pi-exclamation-triangle text-(--tone-amber)'
+            "
+            aria-hidden="true"
+          ></i>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-sm font-semibold text-color">
+              {{
+                (a.level === 'denial'
+                  ? 'attendance.denialBannerSection'
+                  : 'attendance.warningBannerSection'
+                )
+                  | translate
+                    : {
+                        percent: a.absencePercent,
+                        absent: a.absent,
+                        marked: a.marked,
+                      }
+              }}
+            </span>
+            <span class="text-xs leading-relaxed text-muted-color">
+              {{ 'attendance.watchHint' | translate: { rate: a.rate } }}
+            </span>
+          </div>
+        </div>
+      }
+    }
+
     <header class="flex flex-wrap items-start gap-2">
       <a
         pButton

@@ -48,7 +48,31 @@
     </div>
   </div>
 
-  @if (a.absenceLevel !== 'none') {
+  @if (flagged().length) {
+    <div class="flex flex-col gap-2">
+      @for (row of flagged(); track row.sectionId) {
+        <a [routerLink]="['/sections', row.sectionId]" class="block no-underline">
+          <p-message
+            [severity]="row.level === 'denial' ? 'error' : 'warn'"
+            [text]="
+              (row.level === 'denial'
+                ? 'attendance.denialBannerSection'
+                : 'attendance.warningBannerSection'
+              )
+                | translate
+                  : {
+                      percent: row.absencePercent,
+                      course: row.courseCode,
+                      section: row.sectionNumber,
+                      absent: row.absent,
+                      marked: row.marked,
+                    }
+            "
+          />
+        </a>
+      }
+    </div>
+  } @else if (a.absenceLevel !== 'none') {
     <p-message
       [severity]="a.absenceLevel === 'denial' ? 'error' : 'warn'"
       [text]="

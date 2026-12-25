@@ -23,6 +23,8 @@ import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { SessionsService } from '../../../sections/services/sessions.service';
+import { FlaggedStudent } from '../../../attendance/models/attendance.models';
+import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/dashboard.service';
 
 @Component({
@@ -50,6 +52,15 @@ import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/das
 })
 export class StaffDashboardComponent {
   private readonly api = inject(DashboardService);
+  private readonly attendanceApi = inject(AttendanceService);
+
+  /**
+   * The names behind the at-risk counter. The count alone tells a TA something is wrong;
+   * the list tells them who to talk to.
+   */
+  readonly flagged = signal<FlaggedStudent[]>([]);
+  readonly flaggedOpen = signal(false);
+  readonly flaggedLoaded = signal(false);
   private readonly stubsApi = inject(SessionsService);
   private readonly router = inject(Router);
   readonly P = AppPermissions;
@@ -117,6 +128,13 @@ export class StaffDashboardComponent {
     this.api.staff().subscribe({
       next: (i) => this.insights.set(i),
       error: () => this.insights.set(null),
+    });
+    this.attendanceApi.flaggedStudents().subscribe({
+      next: (res) => {
+        this.flagged.set(res.students);
+        this.flaggedLoaded.set(true);
+      },
+      error: () => this.flaggedLoaded.set(true),
     });
     this.reloadAgendas();
 
@@ -257,5 +275,10 @@ export class StaffDashboardComponent {
   private nowMinutes(): number {
     const n = new Date();
     return n.getHours() * 60 + n.getMinutes();
+  }
+
+  /** Open the flagged list. The card is the count; the list is the work. */
+  toggleFlagged() {
+    this.flaggedOpen.update((open) => !open);
   }
 }
