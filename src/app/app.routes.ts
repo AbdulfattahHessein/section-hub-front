@@ -100,6 +100,12 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/students/students.routes').then((m) => m.studentsRoutes),
       },
+      {
+        // An address that matches nothing says so, instead of pretending to be the dashboard.
+        path: '**',
+        loadComponent: () =>
+          import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

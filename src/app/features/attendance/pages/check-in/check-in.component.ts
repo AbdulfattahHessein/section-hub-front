@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Tag } from '@openng/optimus-ui/tag';
 import { ButtonDirective } from '@openng/optimus-ui/button';
@@ -27,6 +27,7 @@ export const PENDING_CHECK_IN_KEY = 'sectionhub.checkIn';
 @Component({
   selector: 'app-check-in',
   imports: [
+    RouterLink,
     TranslatePipe,
     ButtonDirective,
     Skeleton,

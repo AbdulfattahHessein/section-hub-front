@@ -23,10 +23,10 @@
             dir="ltr"
             >{{ user.email }}</span
           >
-          @if (userTypeKey() || user.universityCode) {
+          @if (roleLabel() || user.universityCode) {
             <span class="mt-1.5 flex flex-wrap gap-1">
-              @if (userTypeKey(); as typeKey) {
-                <p-tag [value]="typeKey | translate" severity="success" />
+              @if (roleLabel(); as label) {
+                <p-tag [value]="label" severity="success" />
               }
               @if (user.universityCode) {
                 <p-tag [value]="user.universityCode" severity="secondary" />

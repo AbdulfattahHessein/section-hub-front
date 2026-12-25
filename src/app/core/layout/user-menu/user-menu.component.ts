@@ -63,6 +63,23 @@ export class UserMenuComponent {
     }
   });
 
+  /**
+   * The label under the name. The user type is a guess: the seeded administrator is stored as
+   * type 2, which the enum calls "professor", so an admin was announced as دكتور. The role the
+   * account actually carries is the truth; the type is only the fallback.
+   */
+  readonly roleLabel = computed(() => {
+    this.langChanged();
+    const role = this.store.user()?.roles?.find((r) => !!r?.trim());
+    if (role) {
+      const key = `users.roleNames.${role.trim().toLowerCase()}`;
+      const translated = this.translate.instant(key);
+      return translated === key ? role : translated;
+    }
+    const typeKey = this.userTypeKey();
+    return typeKey ? this.translate.instant(typeKey) : null;
+  });
+
   /** Menu entries announce their intent; the menu closes itself first. */
   readonly items = computed<MenuItem[]>(() => {
     this.langChanged();

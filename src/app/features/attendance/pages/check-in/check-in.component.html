@@ -159,6 +159,20 @@
           </div>
         }
       }
+
+      @if (preview()?.sectionId) {
+        <nav class="flex flex-wrap items-center justify-between gap-2 border-t border-surface pt-3 text-xs">
+          <a routerLink="/" class="font-semibold text-primary no-underline hover:underline">
+            {{ 'checkIn.home' | translate }}
+          </a>
+          <a
+            [routerLink]="['/my-section', preview()!.sectionId]"
+            class="font-semibold text-primary no-underline hover:underline"
+          >
+            {{ 'checkIn.mySection' | translate }}
+          </a>
+        </nav>
+      }
     </section>
   </div>
 </main>
