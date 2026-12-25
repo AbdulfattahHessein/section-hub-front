@@ -39,6 +39,7 @@ import { SessionsService } from '../../../sections/services/sessions.service';
 import { sessionStatusSeverity } from '../../../sections/utils/session-status';
 import { AttendanceCardsComponent } from '../../components/attendance-cards/attendance-cards.component';
 import { AttendanceTableComponent } from '../../components/attendance-table/attendance-table.component';
+import { QrProgressComponent } from '../../components/qr-progress/qr-progress.component';
 import { ExcuseModalComponent } from '../../components/excuse-modal/excuse-modal.component';
 import { GuestModalComponent } from '../../components/guest-modal/guest-modal.component';
 import {
@@ -89,6 +90,7 @@ interface ExcuseTarget {
     SessionStatusPipe,
     ShortTimePipe,
     AttendanceTableComponent,
+    QrProgressComponent,
     AttendanceCardsComponent,
     GuestModalComponent,
     ExcuseModalComponent,

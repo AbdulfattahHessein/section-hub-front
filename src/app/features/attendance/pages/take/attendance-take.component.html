@@ -214,35 +214,17 @@
             class="flex flex-col gap-3 border-t border-surface px-3 py-3 sm:flex-row sm:items-start"
           >
             @if (checkIn()?.isOpen) {
-              <div class="relative flex shrink-0 items-center justify-center">
-                <!-- The countdown lives on the code itself: one ring, no separate bar to read. -->
-                <svg
-                  class="pointer-events-none absolute size-56 -rotate-90 sm:size-64"
-                  viewBox="0 0 100 100"
-                  aria-hidden="true"
-                >
-                  <circle cx="50" cy="50" r="47" fill="none" stroke="var(--p-content-border-color)" stroke-width="3" />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="47"
-                    fill="none"
-                    stroke="var(--p-primary-color)"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                    [attr.stroke-dasharray]="295"
-                    [attr.stroke-dashoffset]="295 * (1 - ringProgress())"
-                    class="transition-[stroke-dashoffset] duration-1000 ease-linear"
-                  />
-                </svg>
+              <div class="relative flex size-56 shrink-0 items-center justify-center sm:size-64">
+                <!-- The countdown is the card's own border: same shape, same corners. -->
+                <app-qr-progress [progress]="ringProgress()" />
                 <img
                   [src]="checkIn()!.qrDataUri"
                   [alt]="'attendance.qr.alt' | translate"
-                  class="size-52 rounded-md bg-white p-1.5 sm:size-60"
+                  class="size-48 rounded-xl bg-white p-1.5 sm:size-56"
                 />
                 @if (checkIn()!.isRotationPaused) {
                   <span
-                    class="absolute -bottom-1 rounded-full px-2 py-0.5 text-[0.625rem] font-bold"
+                    class="absolute bottom-4 rounded-md px-2 py-0.5 text-[0.625rem] font-bold"
                     style="
                       color: var(--tone-amber-text, #8a5a00);
                       background: color-mix(in oklab, var(--tone-amber, #d97706) 18%, white);
@@ -833,11 +815,14 @@
       <span>{{ 'sections.week' | translate }} {{ session()?.weekNumber }}</span>
     </p>
 
-    <img
-      [src]="checkIn()!.qrDataUri"
-      [alt]="'attendance.qr.alt' | translate"
-      class="max-h-[70vh] w-auto max-w-[90vw] rounded-lg"
-    />
+    <div class="relative flex size-[min(70vh,90vw)] items-center justify-center">
+      <app-qr-progress [progress]="ringProgress()" [radius]="6" />
+      <img
+        [src]="checkIn()!.qrDataUri"
+        [alt]="'attendance.qr.alt' | translate"
+        class="size-[calc(100%-2rem)] rounded-2xl"
+      />
+    </div>
 
     <p class="m-0 flex items-center gap-2 text-base font-semibold text-neutral-700">
       <span
