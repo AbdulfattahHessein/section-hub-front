@@ -1,9 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Tag } from '@openng/optimus-ui/tag';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AuthStore } from '../../../../core/auth/auth.store';
+import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
+import { attendanceStatusSeverity } from '../../../../shared/utils/attendance-status';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { CheckInPreview, CheckInResult } from '../../models/attendance.models';
@@ -28,6 +32,8 @@ export const PENDING_CHECK_IN_KEY = 'sectionhub.checkIn';
     Skeleton,
     LocalizedDatePipe,
     ShortTimePipe,
+    Tag,
+    AttendanceStatusPipe,
   ],
   templateUrl: './check-in.component.html',
 })
@@ -36,6 +42,7 @@ export class CheckInComponent {
   private readonly router = inject(Router);
   private readonly api = inject(CheckInService);
   readonly auth = inject(AuthStore);
+  readonly statusSeverity = attendanceStatusSeverity;
 
   readonly token = signal(this.route.snapshot.paramMap.get('token') ?? '');
   readonly preview = signal<CheckInPreview | null>(null);
@@ -83,14 +90,20 @@ export class CheckInComponent {
       next: (preview) => {
         sessionStorage.removeItem(PENDING_CHECK_IN_KEY);
         this.preview.set(preview);
-        // A row already standing from a QR confirmation is the answer, not a block.
+        // A row already standing from a QR confirmation is the answer, not a block — but a
+        // row a TA marked absent or excused is not attendance, and saying "recorded" over it
+        // would tell the student the opposite of what the sheet says. Those stay on the
+        // blocked panel, which names the row that stands.
         if (preview.myStatus && preview.blockedReason === 'alreadyMarked') {
-          this.done.set({
-            status: preview.myStatus,
-            checkedInAt: '',
-            courseCode: preview.courseCode,
-            sectionNumber: preview.sectionNumber,
-          });
+          const status = preview.myStatus;
+          if (status === AttendanceStatus.Present || status === AttendanceStatus.Late) {
+            this.done.set({
+              status,
+              checkedInAt: '',
+              courseCode: preview.courseCode,
+              sectionNumber: preview.sectionNumber,
+            });
+          }
         }
         this.loading.set(false);
       },

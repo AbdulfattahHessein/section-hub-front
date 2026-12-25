@@ -147,7 +147,15 @@
               class="pi pi-exclamation-triangle mt-0.5 text-sm text-(--tone-amber)"
               aria-hidden="true"
             ></i>
-            <span class="text-xs leading-relaxed text-color">{{ key | translate }}</span>
+            <span class="flex flex-col items-start gap-1 text-xs leading-relaxed text-color">
+              <span>{{ key | translate }}</span>
+              @if (p.myStatus) {
+                <p-tag
+                  [value]="p.myStatus | attendanceStatus | translate"
+                  [severity]="statusSeverity(p.myStatus)"
+                />
+              }
+            </span>
           </div>
         }
       }
