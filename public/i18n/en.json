@@ -72,7 +72,12 @@
       "gradesHint": "Grade entries and year-work totals",
       "alwaysOn": "Login and system announcements always reach you and cannot be muted.",
       "channels": "Email and SMS are not wired up yet and stay off until they are — their switches will appear here when they ship.",
-      "saved": "Notification settings saved"
+      "saved": "Notification settings saved",
+      "email": "Email notifications",
+      "emailHint": "The same notices, sent to your mailbox - no need to open the platform to see them.",
+      "emailAddress": "Notification email",
+      "emailAddressHint": "Left empty, the login address is used. Put a mailbox you actually read.",
+      "emailPlaceholder": "name@example.com"
     }
   },
   "dashboard": {
@@ -567,7 +572,9 @@
       "risk": "Staff risk line (%)",
       "saved": "Warning thresholds saved",
       "checkInWindow": "QR check-in window (minutes)",
-      "checkInWindowHint": "The window closes by itself after this long. The code inside it changes every 30 seconds, so a screenshot is no use to anyone else."
+      "checkInWindowHint": "The window closes by itself after this long. The code inside it changes every 30 seconds, so a screenshot is no use to anyone else.",
+      "emailChannel": "Send absence notices by email",
+      "emailChannelHint": "Off means the notices stay inside the platform; no email leaves."
     },
     "unsavedRow": "Unsaved",
     "save": "Save attendance",
@@ -863,6 +870,9 @@
       "previewSummary": "In the sheet: {{total}} rows — will be created: {{created}} — skipped: {{skipped}}",
       "status": "Status",
       "willCreate": "Will be created"
+    },
+    "roleNames": {
+      "admin": "Administrator"
     }
   },
   "checkIn": {
@@ -878,7 +888,9 @@
       "closed": "Check-in is closed for this session.",
       "notEnrolled": "You are not enrolled in this section.",
       "alreadyMarked": "Your row for this session is already set — talk to your TA."
-    }
+    },
+    "home": "Home",
+    "mySection": "My section"
   },
   "mySection": {
     "back": "Back to dashboard",
@@ -899,5 +911,10 @@
     "sessionsHint": "Your own row on each session — your data only.",
     "notMarked": "Not marked",
     "noSessions": "No sessions recorded yet."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "hint": "The address you opened does not exist. The link may be old, or mistyped.",
+    "home": "Back to home"
   }
 }

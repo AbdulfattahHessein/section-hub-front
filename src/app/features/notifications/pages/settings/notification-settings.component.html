@@ -51,6 +51,47 @@
         />
       </div>
 
+      <div
+        class="flex items-start justify-between gap-3 rounded-border border border-surface px-3 py-2.5"
+      >
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <label for="notif-sendViaEmail" class="cursor-pointer text-sm font-semibold text-color">
+            {{ 'notifications.settings.email' | translate }}
+          </label>
+          <span class="text-xs text-muted-color">
+            {{ 'notifications.settings.emailHint' | translate }}
+          </span>
+        </div>
+
+        <p-toggleswitch
+          inputId="notif-sendViaEmail"
+          [ngModel]="s.sendViaEmail"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="!canEdit()"
+          (ngModelChange)="set('sendViaEmail', $event)"
+        />
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
+          {{ 'notifications.settings.emailAddress' | translate }}
+        </span>
+        <input
+          pInputText
+          type="email"
+          dir="ltr"
+          class="text-start"
+          [disabled]="!canEdit() || !s.sendViaEmail"
+          [ngModel]="s.notificationEmail ?? ''"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setNotificationEmail($event)"
+          [placeholder]="'notifications.settings.emailPlaceholder' | translate"
+        />
+        <span class="text-xs leading-relaxed text-muted-color">
+          {{ 'notifications.settings.emailAddressHint' | translate }}
+        </span>
+      </label>
+
       <h3 class="m-0 mt-1 text-xs font-bold tracking-wide text-muted-color uppercase">
         {{ 'notifications.settings.categories' | translate }}
       </h3>

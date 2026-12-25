@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -12,11 +13,17 @@ import { NotificationSettings } from '../../../../core/notifications/notificatio
 import { NotificationsService } from '../../../../core/notifications/notifications.service';
 
 /**
- * The switches this page owns. sendViaEmail / sendViaSms are deliberately absent: nothing
- * delivers those channels yet, so their stored values are carried through untouched.
+ * The switches this page owns. sendViaSms is deliberately absent: nothing delivers it, so its
+ * stored value is carried through untouched. Email is shown because the channel delivers now,
+ * and the address beside it is where those notices go.
  */
 type PreferenceKey =
-  'sendInSystem' | 'notifySession' | 'notifyAttendance' | 'notifyCurriculum' | 'notifyGrades';
+  | 'sendInSystem'
+  | 'sendViaEmail'
+  | 'notifySession'
+  | 'notifyAttendance'
+  | 'notifyCurriculum'
+  | 'notifyGrades';
 
 interface Preference {
   key: PreferenceKey;
@@ -26,7 +33,15 @@ interface Preference {
 
 @Component({
   selector: 'app-notification-settings',
-  imports: [FormsModule, TranslatePipe, RouterLink, ButtonDirective, Skeleton, ToggleSwitch],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    RouterLink,
+    ButtonDirective,
+    InputText,
+    Skeleton,
+    ToggleSwitch,
+  ],
   templateUrl: './notification-settings.component.html',
 })
 export class NotificationSettingsComponent {
@@ -76,6 +91,13 @@ export class NotificationSettingsComponent {
 
   set(key: PreferenceKey, value: boolean) {
     this.settings.update((settings) => (settings ? { ...settings, [key]: value } : settings));
+  }
+
+  /** The mailbox notices are copied to; an empty value falls back to the login address. */
+  setNotificationEmail(value: string) {
+    this.settings.update((settings) =>
+      settings ? { ...settings, notificationEmail: value } : settings,
+    );
   }
 
   save() {

@@ -39,6 +39,8 @@ export interface AttendanceSettings {
   riskAttendancePercent: number;
   /** How long a QR check-in window stays open, in minutes. */
   checkInWindowMinutes: number;
+  /** Admin kill switch for the absence email copies. */
+  emailNotificationsEnabled: boolean;
 }
 
 /**
@@ -62,6 +64,7 @@ export type CheckInBlockedReason = 'expired' | 'closed' | 'notEnrolled' | 'alrea
 
 /** What a student's phone shows after scanning the code. */
 export interface CheckInPreview {
+  sectionId: string;
   courseCode: string;
   courseTitle: string;
   sectionNumber: string;

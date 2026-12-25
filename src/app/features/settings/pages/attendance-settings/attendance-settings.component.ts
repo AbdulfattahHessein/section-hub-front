@@ -43,6 +43,7 @@ export class AttendanceSettingsComponent {
     denialAbsencePercent: 25,
     riskAttendancePercent: 75,
     checkInWindowMinutes: 20,
+    emailNotificationsEnabled: true,
   });
 
   constructor() {

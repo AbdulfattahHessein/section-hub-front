@@ -28,4 +28,6 @@ export interface NotificationSettings {
   sendInSystem: boolean;
   sendViaEmail: boolean;
   sendViaSms: boolean;
+  /** The mailbox notices are copied to; null keeps the login address in play. */
+  notificationEmail?: string | null;
 }
