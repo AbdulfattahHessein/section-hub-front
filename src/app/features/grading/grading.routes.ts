@@ -18,6 +18,13 @@ export const gradingRoutes: Routes = [
       import('./pages/item-entry/item-entry.component').then((m) => m.ItemEntryComponent),
   },
   {
+    path: 'audit',
+    canActivate: [permissionGuard],
+    data: { permission: AppPermissions.gradesView },
+    loadComponent: () =>
+      import('./pages/audit/grade-audit.component').then((m) => m.GradeAuditComponent),
+  },
+  {
     path: '',
     canActivate: [permissionGuard],
     data: { permission: AppPermissions.gradesView },

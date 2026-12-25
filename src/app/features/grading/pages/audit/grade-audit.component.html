@@ -1,0 +1,155 @@
+<section
+  class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
+>
+  <h1 class="sr-only">{{ 'grading.audit.title' | translate }}</h1>
+
+  <header class="flex flex-wrap items-start justify-between gap-2">
+    <div class="flex min-w-0 flex-col gap-1">
+      <h2 class="m-0 text-xl leading-tight font-bold text-color">
+        {{ 'grading.audit.title' | translate }}
+      </h2>
+      <p class="m-0 text-xs text-muted-color">{{ 'grading.audit.hint' | translate }}</p>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-muted-color">{{ 'grading.audit.offering' | translate }}</span>
+        <p-select
+          appendTo="body"
+          [options]="offeringOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterBy="label"
+          [showClear]="true"
+          [placeholder]="'grading.audit.allOfferings' | translate"
+          [ariaLabel]="'grading.audit.offering' | translate"
+          [ngModel]="offeringId()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setOffering($event ?? null)"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-muted-color">{{ 'grading.audit.from' | translate }}</span>
+        <input
+          type="date"
+          class="rounded-md border border-surface bg-(--p-content-background) px-2 py-1.5 text-xs text-color"
+          [ngModel]="from()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setFrom($event || null)"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-muted-color">{{ 'grading.audit.to' | translate }}</span>
+        <input
+          type="date"
+          class="rounded-md border border-surface bg-(--p-content-background) px-2 py-1.5 text-xs text-color"
+          [ngModel]="to()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setTo($event || null)"
+        />
+      </label>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <p-skeleton height="2rem" />
+      }
+    </div>
+  } @else if (!rows().length) {
+    <p class="m-0 rounded-lg border border-surface p-4 text-center text-xs text-muted-color">
+      {{ 'grading.audit.empty' | translate }}
+    </p>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-start text-xs">
+        <thead>
+          <tr class="text-muted-color">
+            <th class="border-b border-surface px-2 py-2 text-start font-semibold">
+              {{ 'grading.audit.when' | translate }}
+            </th>
+            <th class="border-b border-surface px-2 py-2 text-start font-semibold">
+              {{ 'grading.audit.student' | translate }}
+            </th>
+            <th class="border-b border-surface px-2 py-2 text-start font-semibold">
+              {{ 'grading.audit.item' | translate }}
+            </th>
+            <th class="border-b border-surface px-2 py-2 text-start font-semibold">
+              {{ 'grading.audit.change' | translate }}
+            </th>
+            <th class="border-b border-surface px-2 py-2 text-start font-semibold">
+              {{ 'grading.audit.by' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.gradeRecordId + row.at) {
+            <tr class="align-top">
+              <td class="border-b border-surface px-2 py-2 whitespace-nowrap text-muted-color">
+                {{ row.at | date: 'yyyy-MM-dd HH:mm' }}
+              </td>
+              <td class="border-b border-surface px-2 py-2">
+                <span class="block text-color">{{ row.studentName }}</span>
+                @if (row.universityCode) {
+                  <span class="block text-[0.6875rem] text-muted-color">{{
+                    row.universityCode
+                  }}</span>
+                }
+              </td>
+              <td class="border-b border-surface px-2 py-2 text-color">{{ row.itemTitle }}</td>
+              <td class="border-b border-surface px-2 py-2 whitespace-nowrap">
+                @if (row.action === 'Insert') {
+                  <span class="font-semibold text-color">{{ row.newScore ?? '—' }}</span>
+                  <span class="ms-1 text-muted-color">{{ 'grading.audit.created' | translate }}</span>
+                } @else if (row.oldScore === row.newScore) {
+                  <span class="text-muted-color">{{ row.newScore ?? '—' }}</span>
+                  <span class="ms-1">{{ 'grading.audit.unchanged' | translate }}</span>
+                } @else {
+                  <span class="text-muted-color">{{ row.oldScore ?? '—' }}</span>
+                  <span class="mx-1 text-muted-color">←</span>
+                  <span class="font-semibold text-color">{{ row.newScore ?? '—' }}</span>
+                }
+              </td>
+              <td class="border-b border-surface px-2 py-2 text-color">{{ row.changedBy }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs text-muted-color">
+        {{ 'grading.audit.total' | translate: { count: total() } }}
+      </span>
+      <div class="flex items-center gap-1.5">
+        <button
+          pButton
+          type="button"
+          size="small"
+          [outlined]="true"
+          severity="secondary"
+          icon="pi pi-angle-right"
+          [disabled]="page() <= 1"
+          [ariaLabel]="'grading.audit.previous' | translate"
+          (click)="previous()"
+        ></button>
+        <span class="text-xs text-muted-color">{{ page() }} / {{ pages() }}</span>
+        <button
+          pButton
+          type="button"
+          size="small"
+          [outlined]="true"
+          severity="secondary"
+          icon="pi pi-angle-left"
+          [disabled]="page() >= pages()"
+          [ariaLabel]="'grading.audit.next' | translate"
+          (click)="next()"
+        ></button>
+      </div>
+    </footer>
+  }
+</section>

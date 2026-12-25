@@ -150,6 +150,11 @@ export class MainLayoutComponent {
           exact: true,
         },
         { labelKey: 'grading.items', route: '/grading/items', perm: AppPermissions.itemsView },
+        {
+          labelKey: 'grading.audit.title',
+          route: '/grading/audit',
+          perm: AppPermissions.gradesView,
+        },
       ],
     },
     {

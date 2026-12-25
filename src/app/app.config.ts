@@ -16,6 +16,7 @@ import { SectionHubPreset } from './core/optimus/sectionhub.preset';
 import { DEBOUNCE_EVENT_PLUGIN_PROVIDER } from './shared/events/debounce-event.plugin';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/http/auth.interceptor';
+import { csrfInterceptor } from './core/http/csrf.interceptor';
 import { toastInterceptor } from './core/http/toast.interceptor';
 import { LanguageService } from './core/i18n/language.service';
 import { ThemeService } from './core/theme/theme.service';
@@ -50,7 +51,7 @@ export const appConfig: ApplicationConfig = {
       withPreloading(IdlePreloadingStrategy),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(withInterceptors([authInterceptor, toastInterceptor])),
+    provideHttpClient(withInterceptors([csrfInterceptor, authInterceptor, toastInterceptor])),
     provideHotToastConfig({
       position: 'top-right',
       duration: 4000,

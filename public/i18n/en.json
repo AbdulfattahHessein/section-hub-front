@@ -686,7 +686,26 @@
     "transcript": "Transcript",
     "downloadPdf": "Export PDF",
     "scoreRange": "Score must be between 0 and {{max}}",
-    "halfStep": "Score must be a multiple of 0.5 (e.g. 1, 1.5, 2)"
+    "halfStep": "Score must be a multiple of 0.5 (e.g. 1, 1.5, 2)",
+    "audit": {
+      "title": "Grade change history",
+      "hint": "Every change to a grade: who made it, when, and the value before and after.",
+      "offering": "Course",
+      "allOfferings": "All courses",
+      "from": "From",
+      "to": "To",
+      "when": "When",
+      "student": "Student",
+      "item": "Item",
+      "change": "Change",
+      "by": "Changed by",
+      "created": "first recorded",
+      "unchanged": "score unchanged",
+      "empty": "No grade changes in this period.",
+      "total": "{{count}} changes",
+      "previous": "Previous",
+      "next": "Next"
+    }
   },
   "swaps": {
     "title": "Section swaps",
