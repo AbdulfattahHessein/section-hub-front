@@ -30,6 +30,8 @@ export class GradeAuditComponent {
   readonly total = signal(0);
   readonly page = signal(1);
   readonly loading = signal(false);
+  /** Set when the API refuses the read, so the page says so instead of showing an empty table. */
+  readonly forbidden = signal(false);
   readonly offerings = signal<OfferingOption[]>([]);
 
   readonly offeringId = signal<string | null>(null);
@@ -81,7 +83,8 @@ export class GradeAuditComponent {
           this.total.set(page.total);
           this.loading.set(false);
         },
-        error: () => {
+        error: (err: { status?: number }) => {
+          this.forbidden.set(err?.status === 403);
           this.rows.set([]);
           this.total.set(0);
           this.loading.set(false);

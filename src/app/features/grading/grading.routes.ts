@@ -18,9 +18,11 @@ export const gradingRoutes: Routes = [
       import('./pages/item-entry/item-entry.component').then((m) => m.ItemEntryComponent),
   },
   {
+    // The page itself answers the refusal: a student who reaches it by URL sees a sentence,
+    // not an empty table. The nav entry stays hidden behind the stronger permission.
     path: 'audit',
     canActivate: [permissionGuard],
-    data: { permission: AppPermissions.gradesView },
+    data: { permission: AppPermissions.gradeAuditView },
     loadComponent: () =>
       import('./pages/audit/grade-audit.component').then((m) => m.GradeAuditComponent),
   },

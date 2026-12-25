@@ -72,6 +72,7 @@ export const AppPermissions = {
   itemsDelete: 'assessment-items:delete',
   gradesView: 'grade-records:view',
   gradesUpdate: 'grade-records:update',
+  gradeAuditView: 'grade-audit:view',
   bonusCreate: 'bonus:create',
   bonusDelete: 'bonus:delete',
   studentProfilesView: 'student-profiles:view',

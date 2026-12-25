@@ -711,7 +711,8 @@
       "empty": "No grade changes in this period.",
       "total": "{{count}} changes",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "forbidden": "You are not allowed to see this history"
     }
   },
   "swaps": {

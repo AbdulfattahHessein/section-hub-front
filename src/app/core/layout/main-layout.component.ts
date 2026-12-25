@@ -153,7 +153,7 @@ export class MainLayoutComponent {
         {
           labelKey: 'grading.audit.title',
           route: '/grading/audit',
-          perm: AppPermissions.gradesView,
+          perm: AppPermissions.gradeAuditView,
         },
       ],
     },
