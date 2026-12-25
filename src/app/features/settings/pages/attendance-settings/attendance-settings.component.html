@@ -60,6 +60,23 @@
         />
       </label>
 
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
+          {{ 'attendance.settings.checkInWindow' | translate }}
+        </span>
+        <input
+          pInputText
+          type="number"
+          inputmode="numeric"
+          dir="ltr"
+          class="text-start"
+          [formField]="settingsForm.checkInWindowMinutes"
+        />
+        <span class="text-xs leading-relaxed text-muted-color">
+          {{ 'attendance.settings.checkInWindowHint' | translate }}
+        </span>
+      </label>
+
       <div class="flex items-center justify-end gap-2">
         <button
           pButton
