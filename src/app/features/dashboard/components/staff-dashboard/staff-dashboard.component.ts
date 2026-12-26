@@ -141,7 +141,9 @@ export class StaffDashboardComponent {
     this.reloadAgendas();
 
     this.api.agenda(this.tomorrow.iso).subscribe({
-      next: (rows) => this.tomorrowAgenda.set(rows),
+      // Past the term end the slot exists and the term does not: the row would advertise a
+      // class that will not run, so it does not appear here at all.
+      next: (rows) => this.tomorrowAgenda.set(rows.filter((row) => !row.outsideTerm)),
     });
   }
 
@@ -181,7 +183,7 @@ export class StaffDashboardComponent {
   /** Last-session description inside the hint: course code + section number + date. */
   readonly lastSessionLabel = computed(() => {
     const s = this.insights()?.lastSession;
-    return s ? `${s.courseCode} — #${s.sectionNumber} • ${s.date}` : '';
+    return s ? `${s.courseCode} — #${s.sectionNumber}` : '';
   });
 
   // ================= Day agenda =================

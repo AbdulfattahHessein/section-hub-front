@@ -93,8 +93,10 @@
         <span class="text-xs font-normal text-muted-color">({{ flagged().length }})</span>
       </h3>
       <span class="text-xs text-muted-color">
-        @if (i.lastSession) {
-          {{ 'dashboard.staff.lastAbsentHint' | translate: { label: lastSessionLabel() } }}
+        @if (i.lastSession; as last) {
+          {{ 'dashboard.staff.lastAttendedLabel' | translate }}
+          <bdi dir="ltr" class="font-semibold">{{ lastSessionLabel() }}</bdi>
+          · {{ last.date | localDate }}
         } @else {
           {{ 'dashboard.staff.lastAbsentNone' | translate: { label: '' } }}
         }
@@ -127,22 +129,13 @@
 
 @if (quietDay()) {
   <!-- The line above already said the day is empty; this is the space it frees. -->
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-surface bg-(--p-content-background) px-3 py-2 text-xs text-muted-color">
-    @if (insights()?.lastSession; as last) {
-      <span>
-        {{ 'dashboard.staff.lastAttendedLabel' | translate }}
-        <bdi dir="ltr" class="font-semibold text-color">{{ last.courseCode }} {{ last.sectionNumber }}</bdi>
-        · {{ last.date | localDate }}
-      </span>
-    } @else {
-      <span>{{ 'dashboard.staff.lastAbsentNone' | translate }}</span>
-    }
-    @if (flagged().length) {
+  @if (flagged().length) {
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-surface bg-(--p-content-background) px-3 py-2 text-xs text-muted-color">
       <a routerLink="/attendance/watch" class="font-semibold text-(--tone-amber) no-underline">
         {{ flaggedText() }}
       </a>
-    }
-  </div>
+    </div>
+  }
 } @else {
 <div [class]="currentRow() && nextRow() ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-2'">
   <div
