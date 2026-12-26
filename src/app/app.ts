@@ -1,6 +1,13 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationCancel, NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
@@ -21,39 +28,32 @@ export class App {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** True while a route is being resolved and its chunk is still loading. */
-  readonly routing = signal(true);
+  /**
+   * True only for a navigation the shell has watched start. The index.html boot shell
+   * covers the very first paint, so this starts false and can never be left up by a
+   * cold load whose initial navigation finished before this component existed.
+   */
+  readonly routing = signal(false);
 
   private showTimer: ReturnType<typeof setTimeout> | null = null;
-  private firstNavigationDone = false;
 
   constructor() {
-    // The initial navigation can finish before this component subscribes, and then no
-    // NavigationEnd would ever clear the overlay. If the router already navigated, the
-    // screen behind the overlay is ready, so it must not stay up.
-    setTimeout(() => {
-      if (this.router.navigated && this.routing()) {
-        this.firstNavigationDone = true;
-        this.routing.set(false);
-      }
-    });
-
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
-      if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
-        this.firstNavigationDone = true;
+      if (event instanceof NavigationStart) {
+        if (this.showTimer) clearTimeout(this.showTimer);
+        // A fast chunk swap should never flicker, so the overlay waits a moment.
+        this.showTimer = setTimeout(() => this.routing.set(true), 200);
+        return;
+      }
+      if (
+        event instanceof NavigationEnd ||
+        event instanceof NavigationCancel ||
+        event instanceof NavigationError
+      ) {
         if (this.showTimer) clearTimeout(this.showTimer);
         this.showTimer = null;
         this.routing.set(false);
-        return;
       }
-      // The first route has no screen behind it yet, so it shows at once; later
-      // navigations wait a moment so a fast chunk swap never flickers.
-      if (!this.firstNavigationDone) {
-        this.routing.set(true);
-        return;
-      }
-      if (this.showTimer) clearTimeout(this.showTimer);
-      this.showTimer = setTimeout(() => this.routing.set(true), 200);
     });
   }
 }
