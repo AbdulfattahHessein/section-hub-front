@@ -1,1 +1,15 @@
+@if (routing()) {
+  <div
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-(--p-content-background) text-muted-color"
+    role="status"
+    aria-live="polite"
+  >
+    <span
+      class="size-9 animate-spin rounded-full border-[3px] border-surface border-t-(--p-primary-color)"
+      aria-hidden="true"
+    ></span>
+    <span class="text-sm">{{ 'common.loading' | translate }}</span>
+  </div>
+}
+
 <router-outlet />

@@ -216,7 +216,7 @@
     "search": "Search...",
     "new": "New",
     "empty": "No data",
-    "loading": "Loading...",
+    "loading": "Loading…",
     "confirmDelete": "Confirm delete?",
     "confirmYes": "Yes, delete",
     "total": "Total",
@@ -314,7 +314,10 @@
       "holiday": "Holiday",
       "review": "Review"
     },
-    "weeksSummary": "{{total}} weeks · {{teaching}} teaching"
+    "weeksSummary": "{{total}} weeks · {{teaching}} teaching",
+    "termEnded": "The term has ended — today is after its last week, so no week is current.",
+    "termNotStarted": "The term has not started — today is before its first week.",
+    "currentWeek": "Current week"
   },
   "venues": {
     "title": "Venues",

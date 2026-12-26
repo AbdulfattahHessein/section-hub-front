@@ -3,6 +3,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
+import { Tag } from '@openng/optimus-ui/tag';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Term, TermWeek, TermWeekType } from '../../models/academic.models';
@@ -16,7 +17,7 @@ import { TermsService } from '../../services/terms.service';
 @Component({
   selector: 'app-term-weeks-modal',
 
-  imports: [Dialog, ButtonDirective, FormsModule, Select, TranslatePipe, Skeleton],
+  imports: [Dialog, ButtonDirective, FormsModule, Select, Tag, TranslatePipe, Skeleton],
   templateUrl: './term-weeks-modal.component.html',
 })
 export class TermWeeksModalComponent implements OnInit {
@@ -31,6 +32,31 @@ export class TermWeeksModalComponent implements OnInit {
   readonly savingWeek = signal<number | null>(null);
 
   readonly teachingWeeks = computed(() => this.weeks().filter((w) => w.isTeaching).length);
+
+  /** The week today falls in, if the term is running right now. */
+  readonly currentWeek = computed(() => {
+    const now = new Date();
+    return (
+      this.weeks().find((w) => {
+        const start = new Date(w.startDate);
+        const end = new Date(w.endDate);
+        end.setHours(23, 59, 59, 999);
+        return now >= start && now <= end;
+      }) ?? null
+    );
+  });
+
+  /**
+   * Where today sits relative to the term. A dialog that lists 13 weeks without
+   * saying none of them is now leaves the reader guessing.
+   */
+  readonly todayPosition = computed<'inside' | 'before' | 'after'>(() => {
+    if (this.currentWeek()) return 'inside';
+    const weeks = this.weeks();
+    if (!weeks.length) return 'inside';
+    const now = new Date();
+    return now < new Date(weeks[0].startDate) ? 'before' : 'after';
+  });
 
   readonly typeOptions = computed(() => {
     this.translate.currentLang();

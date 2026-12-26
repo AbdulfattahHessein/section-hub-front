@@ -10,9 +10,20 @@
   [style]="{ width: '34rem' }"
   [breakpoints]="{ '640px': '94vw' }"
 >
-  <p class="m-0 mb-3 text-xs text-muted-color">
+  <p class="m-0 mb-2 text-xs text-muted-color">
     {{ 'academic.weeksHint' | translate: { teaching: teachingWeeks(), total: weeks().length } }}
   </p>
+
+  @if (todayPosition() !== 'inside') {
+    <p
+      class="m-0 mb-3 rounded-md border border-surface px-2.5 py-2 text-xs font-semibold text-(--tone-amber)"
+    >
+      {{
+        (todayPosition() === 'after' ? 'academic.termEnded' : 'academic.termNotStarted')
+          | translate
+      }}
+    </p>
+  }
 
   @if (loading()) {
     <div class="flex flex-col gap-2" [attr.aria-busy]="true">
@@ -29,6 +40,9 @@
           <span class="text-sm font-semibold text-color">
             {{ 'sections.week' | translate }} {{ w.weekNumber }}
           </span>
+          @if (currentWeek()?.weekNumber === w.weekNumber) {
+            <p-tag [value]="'academic.currentWeek' | translate" severity="success" [rounded]="true" />
+          }
           <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{ range(w) }}</bdi>
           <!-- Same select component as the rest of the app: same border, height,
                chevron and focus state, so it does not look foreign here. -->
