@@ -1,0 +1,84 @@
+<div class="flex flex-col gap-3">
+  <header class="flex flex-wrap items-end justify-between gap-2">
+    <div class="flex flex-col gap-1">
+      <h1 class="m-0 text-lg font-bold text-color">{{ 'attendance.watch.title' | translate }}</h1>
+      <!-- The list and the dashboard number must say the same thing, so the scope is on the page. -->
+      <p class="m-0 text-xs text-muted-color">
+        @if (facultyWide()) {
+          {{ 'attendance.watch.scopeFaculty' | translate }}
+        } @else {
+          {{ 'attendance.watch.scopeMine' | translate }}
+        }
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
+      (click)="exportCsv()"
+    >
+      <i class="pi pi-file-excel text-xs" aria-hidden="true"></i>
+      {{ 'common.exportCsv' | translate }}
+    </button>
+  </header>
+
+  <div class="flex flex-wrap items-center gap-2 text-xs">
+    <span class="rounded-lg border border-surface px-2 py-1 text-muted-color">
+      {{ 'attendance.watch.warningLine' | translate: { percent: warningPercent() } }}
+    </span>
+    <span class="rounded-lg border border-surface px-2 py-1 text-muted-color">
+      {{ 'attendance.watch.denialLine' | translate: { percent: denialPercent() } }}
+    </span>
+  </div>
+
+  @if (!rows()) {
+    <p-skeleton height="12rem" borderRadius="0.75rem" />
+  } @else if (!rows()!.length) {
+    <div class="rounded-xl border border-surface bg-(--p-content-background) p-6 text-center">
+      <p class="m-0 text-sm font-bold text-color">{{ 'attendance.watch.emptyTitle' | translate }}</p>
+      <p class="m-0 mt-1 text-xs text-muted-color">{{ 'attendance.watch.emptyHint' | translate }}</p>
+    </div>
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-surface bg-(--p-content-background)">
+      <table class="w-full text-xs">
+        <thead class="text-muted-color">
+          <tr class="border-b border-surface">
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.student' | translate }}</th>
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.course' | translate }}</th>
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.marked' | translate }}</th>
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.absent' | translate }}</th>
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.rate' | translate }}</th>
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.level' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows()!; track row.studentId + row.sectionId) {
+            <tr class="border-b border-surface last:border-0">
+              <td class="p-2">
+                <span class="font-bold text-color">{{ row.name }}</span>
+                @if (row.universityCode) {
+                  <bdi dir="ltr" class="ms-1 text-muted-color">· {{ row.universityCode }}</bdi>
+                }
+              </td>
+              <td class="p-2 text-muted-color">
+                <bdi dir="ltr">{{ row.courseCode }} {{ row.sectionNumber }}</bdi>
+              </td>
+              <td class="p-2 tabular-nums text-muted-color">{{ row.marked }}</td>
+              <td class="p-2 tabular-nums text-(--tone-amber)">{{ row.absent }}</td>
+              <td class="p-2 tabular-nums text-color">{{ row.rate }}%</td>
+              <td class="p-2">
+                <span
+                  class="rounded-md px-1.5 py-0.5 text-[0.6875rem] font-bold"
+                  [class.text-(--tone-amber)]="row.level === 'warning'"
+                  [class.text-(--tone-red)]="row.level === 'denial'"
+                >
+                  {{ (row.level === 'denial' ? 'attendance.watch.denial' : 'attendance.watch.warning') | translate }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

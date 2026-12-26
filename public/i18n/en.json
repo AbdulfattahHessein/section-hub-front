@@ -170,7 +170,8 @@
       "goTerms": "Terms and their weeks",
       "goSettings": "Attendance and system settings",
       "termEnded": "the term ended",
-      "lastAttended": "last session attended"
+      "lastAttended": "last session attended",
+      "flaggedFaculty": "students past the absence line, faculty-wide"
     }
   },
   "lang": {
@@ -700,7 +701,24 @@
     "loadFailedTitle": "We couldn't load this session",
     "loadFailedHint": "Try refreshing. If it keeps failing, open the session from your sections list.",
     "backToSections": "Back to sections",
-    "rateUnmarked": "No session marked for this student yet"
+    "rateUnmarked": "No session marked for this student yet",
+    "watch": {
+      "title": "Absence watch",
+      "scopeFaculty": "every section in the faculty — the same number the dashboard shows",
+      "scopeMine": "the sections you teach",
+      "warningLine": "warning line: {{percent}}% absence",
+      "denialLine": "denial line: {{percent}}% absence",
+      "student": "Student",
+      "course": "Course",
+      "marked": "Marked",
+      "absent": "Absent",
+      "rate": "Attendance",
+      "level": "Level",
+      "warning": "warning",
+      "denial": "denial",
+      "emptyTitle": "No student is past the absence line",
+      "emptyHint": "A student shows up here as soon as their absence reaches the line."
+    }
   },
   "profile": {
     "title": "Student profile",

@@ -17,6 +17,14 @@ const leaveWithUnsavedMarks: CanDeactivateFn<{ hasUnsavedChanges(): boolean }> =
 
 export const attendanceRoutes: Routes = [
   {
+    // Before ':sessionId', or "watch" would be read as a session id.
+    path: 'watch',
+    canActivate: [permissionGuard],
+    data: { permission: AppPermissions.attendanceView },
+    loadComponent: () =>
+      import('./pages/watch/absence-watch.component').then((m) => m.AbsenceWatchComponent),
+  },
+  {
     path: ':sessionId',
     canActivate: [permissionGuard],
     canDeactivate: [leaveWithUnsavedMarks],
