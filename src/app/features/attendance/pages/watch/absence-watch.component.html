@@ -12,14 +12,34 @@
       </p>
     </div>
 
-    <button
-      type="button"
-      class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
-      (click)="exportCsv()"
-    >
-      <i class="pi pi-file-excel text-xs" aria-hidden="true"></i>
-      {{ 'common.exportCsv' | translate }}
-    </button>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
+        [disabled]="!rows()?.length"
+        (click)="exportReport('pdf')"
+      >
+        <i class="pi pi-file-pdf text-xs" aria-hidden="true"></i>
+        {{ 'attendance.watch.pdf' | translate }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
+        [disabled]="!rows()?.length"
+        (click)="exportReport('xlsx')"
+      >
+        <i class="pi pi-file-excel text-xs" aria-hidden="true"></i>
+        {{ 'attendance.watch.excel' | translate }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
+        (click)="exportCsv()"
+      >
+        <i class="pi pi-download text-xs" aria-hidden="true"></i>
+        {{ 'common.exportCsv' | translate }}
+      </button>
+    </div>
   </header>
 
   <div class="flex flex-wrap items-center gap-2 text-xs">

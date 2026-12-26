@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { DOCUMENT } from '@angular/common';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { FlaggedStudent } from '../../models/attendance.models';
@@ -23,8 +24,10 @@ export class AbsenceWatchComponent {
   private readonly api = inject(AttendanceService);
   private readonly auth = inject(AuthStore);
   private readonly csv = inject(CsvExportService);
+  private readonly doc = inject(DOCUMENT);
 
   readonly rows = signal<FlaggedStudent[] | null>(null);
+  readonly failed = signal(false);
   readonly warningPercent = signal(0);
   readonly denialPercent = signal(0);
 
@@ -41,6 +44,29 @@ export class AbsenceWatchComponent {
         this.denialPercent.set(res.denialPercent);
       },
       error: () => this.rows.set([]),
+    });
+  }
+
+  /**
+   * The server renders these so the printed page and this list cannot disagree; the browser
+   * only saves the bytes.
+   */
+  exportReport(format: 'pdf' | 'xlsx') {
+    this.api.downloadAbsenceReport(format).subscribe({
+      next: (res) => {
+        const blob = res.body;
+        if (!blob) return;
+        const named = /filename="?([^";]+)"?/.exec(
+          res.headers.get('content-disposition') ?? '',
+        )?.[1];
+        const url = URL.createObjectURL(blob);
+        const anchor = this.doc.createElement('a');
+        anchor.href = url;
+        anchor.download = named ?? `absence-watch.${format}`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.failed.set(true),
     });
   }
 

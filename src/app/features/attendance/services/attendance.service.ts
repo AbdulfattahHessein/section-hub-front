@@ -114,6 +114,14 @@ export class AttendanceService {
   }
 
   /** Students at or past the absence line in the sections I teach. */
+  /** The flagged list as a file: PDF to print, Excel to keep. Scoped by the server. */
+  downloadAbsenceReport(format: 'pdf' | 'xlsx') {
+    return this.http.get(`${this.base}/absence-watch/report.${format}`, {
+      observe: 'response',
+      responseType: 'blob',
+    });
+  }
+
   flaggedStudents() {
     return this.http
       .get<ApiResponse<FlaggedStudents>>(`${this.base}/absence-watch/students`)

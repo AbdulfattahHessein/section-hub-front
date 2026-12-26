@@ -717,7 +717,10 @@
       "warning": "warning",
       "denial": "denial",
       "emptyTitle": "No student is past the absence line",
-      "emptyHint": "A student shows up here as soon as their absence reaches the line."
+      "emptyHint": "A student shows up here as soon as their absence reaches the line.",
+      "pdf": "PDF",
+      "excel": "Excel",
+      "reportFailed": "Could not download the report"
     }
   },
   "profile": {
