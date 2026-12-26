@@ -28,6 +28,16 @@ export class App {
   private firstNavigationDone = false;
 
   constructor() {
+    // The initial navigation can finish before this component subscribes, and then no
+    // NavigationEnd would ever clear the overlay. If the router already navigated, the
+    // screen behind the overlay is ready, so it must not stay up.
+    setTimeout(() => {
+      if (this.router.navigated && this.routing()) {
+        this.firstNavigationDone = true;
+        this.routing.set(false);
+      }
+    });
+
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
         this.firstNavigationDone = true;
