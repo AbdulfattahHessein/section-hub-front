@@ -131,6 +131,14 @@ export class GradeAuditComponent {
       });
   }
 
+  /**
+   * A row can be reverted only when it actually moved the score: an insert has nothing to go
+   * back to, and a row whose before and after are equal would write the same number again.
+   */
+  canRevert(row: GradeChangeRow): boolean {
+    return row.action !== 'Insert' && row.oldScore !== null && row.oldScore !== row.newScore;
+  }
+
   askRevert(row: GradeChangeRow) {
     this.revertTarget.set(row);
     this.revertReason.set('');

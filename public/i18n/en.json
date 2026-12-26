@@ -124,7 +124,12 @@
       "flaggedHint": "Click to see who",
       "flaggedTitle": "Students over the absence line in your sections",
       "flaggedEmpty": "Nobody in your sections is over the absence line.",
-      "flaggedPercent": "{{percent}}% absent ({{absent}} of {{marked}})"
+      "flaggedPercent": "{{percent}}% absent ({{absent}} of {{marked}})",
+      "todaySessions": "Today's sessions",
+      "unmarkedToday": "{{count}} still unmarked",
+      "allMarked": "Every session today is marked",
+      "noSessionsToday": "No sessions today.",
+      "openAttendance": "Open attendance"
     },
     "student": {
       "myRate": "My attendance rate",
@@ -744,7 +749,8 @@
       "before": "Before",
       "after": "After",
       "showing": "Showing {{from}}–{{to}} of {{total}}",
-      "pageSize": "Per page"
+      "pageSize": "Per page",
+      "revertAsk": "Set {{student}} back from {{from}} to {{to}}?"
     },
     "reason": {
       "title": "Why is this grade changing?",

@@ -210,7 +210,7 @@
                 {{ row.reason || '—' }}
               </td>
               <td class="border-b border-surface px-2 py-2 text-end">
-                @if (row.action !== 'Insert') {
+                @if (canRevert(row)) {
                   <button
                     pButton
                     type="button"
@@ -288,9 +288,16 @@
   >
     <div class="w-full max-w-md rounded-xl border border-surface bg-(--p-content-background) p-4">
       <h2 class="m-0 text-base font-bold text-color">{{ 'grading.audit.revertTitle' | translate }}</h2>
-      <p class="m-0 mt-1 text-xs text-muted-color">
-        {{ target.studentName }} — {{ target.itemTitle }}:
-        <bdi dir="ltr" class="tabular-nums">{{ target.newScore ?? '—' }} ← {{ target.oldScore ?? '—' }}</bdi>
+      <p class="m-0 mt-1 text-xs text-color">
+        {{
+          'grading.audit.revertAsk'
+            | translate
+              : {
+                  student: target.studentName,
+                  from: target.newScore ?? '—',
+                  to: target.oldScore ?? '—'
+                }
+        }}
       </p>
       <p class="m-0 mt-1 text-[0.6875rem] text-muted-color">
         {{ 'grading.audit.revertHint' | translate }}

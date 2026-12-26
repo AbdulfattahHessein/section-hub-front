@@ -239,6 +239,28 @@ export class StaffDashboardComponent {
     return sessionStatusSeverity(status);
   }
 
+  /**
+   * The day's teaching in one list, so a TA opening at 10:00 sees what to open next instead of
+   * a number. A slot without a created session says so; a created one gets the button.
+   */
+  readonly todaySessions = computed(() =>
+    this.todayAgenda().filter((row) => row.session?.status !== SessionStatus.Cancelled),
+  );
+
+  /** Slots today that still have no attendance taken — the TA's actual to-do. */
+  readonly unmarkedToday = computed(() =>
+    this.todaySessions().filter((row) => !row.session || row.session.status === SessionStatus.Scheduled),
+  );
+
+  /** Open the attendance sheet for a slot, creating the session first when it is still a stub. */
+  openToday(row: TaAgendaRow) {
+    if (row.session?.id) {
+      this.router.navigate(['/attendance', row.session.id]);
+      return;
+    }
+    this.createSession(row);
+  }
+
   /** One-click: create an attendance session from the fixed slot — then jump into attendance. */
   createSession(row: TaAgendaRow) {
     if (this.savingKey()) return;

@@ -616,7 +616,12 @@ export class AttendanceTakeComponent {
   readonly qrExpiry = computed(() => {
     const at = this.checkIn()?.expiresAt;
     if (!at) return '';
-    return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    // 24-hour, like every other clock in the app: "10:24" not "10:24 AM".
+    return new Date(at).toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
   });
 
   /** Freeze the code on screen, or put the rotation back in charge. */

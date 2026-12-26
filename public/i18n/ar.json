@@ -124,7 +124,12 @@
       "flaggedHint": "اضغط لعرض الأسماء",
       "flaggedTitle": "طلاب تعدّوا حد الغياب في سكاشينك",
       "flaggedEmpty": "مفيش طالب تعدّى حد الغياب في سكاشينك.",
-      "flaggedPercent": "{{percent}}% غياب ({{absent}} من {{marked}})"
+      "flaggedPercent": "{{percent}}% غياب ({{absent}} من {{marked}})",
+      "todaySessions": "جلسات النهاردة",
+      "unmarkedToday": "{{count}} لسه ما اتحضروش",
+      "allMarked": "كل جلسات النهاردة اتحضرت",
+      "noSessionsToday": "مفيش جلسات النهاردة.",
+      "openAttendance": "افتح التحضير"
     },
     "student": {
       "myRate": "نسبة حضوري",
@@ -744,7 +749,8 @@
       "before": "قبل",
       "after": "بعد",
       "showing": "عرض {{from}}–{{to}} من {{total}}",
-      "pageSize": "لكل صفحة"
+      "pageSize": "لكل صفحة",
+      "revertAsk": "هترجع درجة {{student}} من {{from}} لـ{{to}}؟"
     },
     "reason": {
       "title": "سبب تعديل الدرجة",
