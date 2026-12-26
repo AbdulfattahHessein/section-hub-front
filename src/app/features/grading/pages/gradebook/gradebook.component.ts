@@ -7,6 +7,7 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import {
@@ -28,6 +29,11 @@ import { TranscriptModalComponent } from '../../components/transcript-modal/tran
 import { Gradebook, GradebookRow } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
+import {
+  LastOfferingKey,
+  pickOffering,
+  rememberOffering,
+} from '../../../../shared/utils/last-offering';
 
 type GradebookView = 'auto' | 'table' | 'cards';
 
@@ -36,6 +42,7 @@ type GradebookView = 'auto' | 'table' | 'cards';
 
   imports: [
     FormsModule,
+    RouterLink,
     TranslatePipe,
     SelectButton,
     Skeleton,
@@ -119,9 +126,6 @@ export class GradebookComponent {
     ];
   });
 
-  /** The offering last opened on this browser, so the sheet does not start empty. */
-  private static readonly lastOfferingKey = 'sectionhub.grading.lastOfferingId';
-
   constructor() {
     // Offerings dropdown follows the global term; stale selection resets.
     effect(() => {
@@ -130,8 +134,9 @@ export class GradebookComponent {
         next: (o) => {
           this.offerings.set(o);
 
-          const remembered = this.readLastOffering();
-          if (!this.filterOfferingId() && remembered && o.some((x) => x.id === remembered)) {
+          // Open on the course this person used last (or their only course).
+          const remembered = pickOffering(o, LastOfferingKey.gradebook);
+          if (!this.filterOfferingId() && remembered) {
             this.filterOfferingId.set(remembered);
             this.onFilterOffering();
             return;
@@ -146,23 +151,6 @@ export class GradebookComponent {
         },
       });
     });
-  }
-
-  private readLastOffering(): string | null {
-    try {
-      return localStorage.getItem(GradebookComponent.lastOfferingKey);
-    } catch {
-      return null;
-    }
-  }
-
-  private rememberOffering(id: string | null) {
-    try {
-      if (id) localStorage.setItem(GradebookComponent.lastOfferingKey, id);
-      else localStorage.removeItem(GradebookComponent.lastOfferingKey);
-    } catch {
-      // A browser that refuses storage simply loses the convenience, nothing else.
-    }
   }
 
   offeringLabel(o: OfferingOption) {
@@ -206,7 +194,7 @@ export class GradebookComponent {
 
   onFilterOffering() {
     this.filterSectionId.set(null);
-    this.rememberOffering(this.filterOfferingId());
+    rememberOffering(LastOfferingKey.gradebook, this.filterOfferingId());
     this.load();
   }
 

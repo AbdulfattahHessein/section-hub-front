@@ -79,7 +79,30 @@
       <p class="m-0 text-xs text-muted-color">{{ 'curriculum.selectOffering' | translate }}</p>
     </div>
   } @else if (book(); as b) {
-    @if (b.rows.length === 0) {
+    @if (!b.items.length) {
+      <!-- A course with no assessment items is not a cohort that scored zero. -->
+      <div class="flex flex-col items-center gap-3 px-4 py-12 text-center">
+        <span
+          class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
+          aria-hidden="true"
+        >
+          <i class="pi pi-list"></i>
+        </span>
+        <div class="flex flex-col gap-1">
+          <p class="m-0 text-sm font-semibold text-color">
+            {{ 'grading.noItems' | translate }}
+          </p>
+          <p class="m-0 text-xs text-muted-color">{{ 'grading.noItemsHint' | translate }}</p>
+        </div>
+        <a
+          pButton
+          [routerLink]="['/grading/items']"
+          icon="pi pi-arrow-left"
+          [label]="'grading.items' | translate"
+          size="small"
+        ></a>
+      </div>
+    } @else if (b.rows.length === 0) {
       <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
         <span
           class="grid size-12 place-items-center rounded-full text-xl text-muted-color"

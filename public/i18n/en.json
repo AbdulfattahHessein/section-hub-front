@@ -757,7 +757,9 @@
       "placeholder": "Write the reason (required)",
       "prompt": "Why is this grade changing?"
     },
-    "myGrades": "My grades"
+    "myGrades": "My grades",
+    "noItems": "This course has no assessment items yet",
+    "noItemsHint": "Add the assessment items first; grades will then appear here for every student."
   },
   "swaps": {
     "title": "Section swaps",

@@ -13,6 +13,11 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { LookupService, OfferingOption, WeekOption } from '../../../../core/lookup/lookup.service';
+import {
+  LastOfferingKey,
+  pickOffering,
+  rememberOffering,
+} from '../../../../shared/utils/last-offering';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { AssessmentCategory } from '../../../../shared/models/grading.enums';
@@ -104,6 +109,11 @@ export class AssessmentsListComponent {
       this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
         next: (o) => {
           this.offerings.set(o);
+          // Open on the course this person used last (or their only course).
+          if (!this.filterOfferingId()) {
+            const remembered = pickOffering(o, LastOfferingKey.assessments);
+            if (remembered) this.filterOfferingId.set(remembered);
+          }
           if (this.filterOfferingId() && !o.some((x) => x.id === this.filterOfferingId())) {
             this.filterOfferingId.set('');
           }
@@ -114,6 +124,12 @@ export class AssessmentsListComponent {
       this.filterOfferingId();
       untracked(() => this.load());
     });
+  }
+
+  /** A picked course is the one this person comes back to. */
+  onOfferingChange(id: string | null) {
+    this.filterOfferingId.set(id);
+    rememberOffering(LastOfferingKey.assessments, id);
   }
 
   offeringLabel(o: OfferingOption) {

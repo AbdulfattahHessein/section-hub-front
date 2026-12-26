@@ -66,7 +66,7 @@ export const appConfig: ApplicationConfig = {
       // The version in the query is what makes a deploy visible: without it a browser keeps
       // the old language file for hours and the screen shows raw keys. Bump it when the
       // translation files change.
-      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json?v=2026-12-26-2' }),
+      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json?v=2026-12-26-3' }),
       fallbackLang: 'en',
     }),
     provideAppInitializer(() => {

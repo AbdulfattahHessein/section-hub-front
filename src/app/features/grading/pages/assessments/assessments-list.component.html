@@ -75,7 +75,7 @@
       [placeholder]="'curriculum.selectOffering' | translate"
       [ariaLabel]="'academic.offerings' | translate"
       [ngModel]="filterOfferingId()"
-      (ngModelChange)="filterOfferingId.set($event ?? null)"
+      (ngModelChange)="onOfferingChange($event ?? null)"
     />
   </label>
 

@@ -15,6 +15,11 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import {
+  LastOfferingKey,
+  pickOffering,
+  rememberOffering,
+} from '../../../../shared/utils/last-offering';
+import {
   NoticeFormModalComponent,
   NoticeFormValue,
 } from '../../components/notice-form-modal/notice-form-modal.component';
@@ -103,13 +108,14 @@ export class CurriculumListComponent {
       const term = this.academic.termId();
       untracked(() => {
         if (this.offeringsTerm === term) return;
-        const wasOpen = this.offeringsOpen();
         this.offeringsTerm = undefined;
         this.offeringsRequest++;
         this.offeringsLoading.set(false);
         this.offerings.set([]);
         if (this.filterOfferingId()) this.filterOfferingId.set(null);
-        if (wasOpen) this.loadOfferings();
+        // Load eagerly so the page can open on the course this person used last
+        // instead of asking them to pick one on every visit.
+        this.loadOfferings();
       });
     });
     // Any filter change resets the open item + reload (covers first load).
@@ -130,6 +136,12 @@ export class CurriculumListComponent {
       this.filterOfferingId();
       untracked(() => this.loadStats());
     });
+  }
+
+  /** A picked course is the one this person comes back to. */
+  onOfferingChange(id: string | null) {
+    this.filterOfferingId.set(id);
+    rememberOffering(LastOfferingKey.curriculum, id);
   }
 
   offeringLabel(o: OfferingOption) {
@@ -162,6 +174,11 @@ export class CurriculumListComponent {
         const current = this.filterOfferingId();
         if (current && !rows.some((x) => x.id === current)) {
           this.filterOfferingId.set(null);
+        }
+        // Open on the course this person used last (or their only course).
+        if (!this.filterOfferingId()) {
+          const remembered = pickOffering(rows, LastOfferingKey.curriculum);
+          if (remembered) this.filterOfferingId.set(remembered);
         }
       },
       error: () => {

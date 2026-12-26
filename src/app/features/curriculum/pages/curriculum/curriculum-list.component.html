@@ -39,7 +39,7 @@
       [placeholder]="'curriculum.selectOffering' | translate"
       [ariaLabel]="'curriculum.selectOffering' | translate"
       [ngModel]="filterOfferingId()"
-      (ngModelChange)="filterOfferingId.set($event ?? null)"
+      (ngModelChange)="onOfferingChange($event ?? null)"
       (onShow)="openOfferings()"
       (onHide)="offeringsOpen.set(false)"
     />
