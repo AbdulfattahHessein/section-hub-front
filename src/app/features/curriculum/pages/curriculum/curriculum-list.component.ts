@@ -320,7 +320,10 @@ export class CurriculumListComponent {
     this.langChanged();
     const lang = this.translate.currentLang() || 'ar';
     const out: Record<number, string> = {};
-    for (const w of this.academic.termWeeks()) out[w.number] = formatWeekRange(w, lang);
+    for (const w of this.academic.termWeeks()) {
+      // The row already isolates the range with <bdi dir="ltr">; keep plain text there.
+      out[w.number] = formatWeekRange(w, lang).replace(/[\u2066\u2069]/g, '');
+    }
     return out;
   });
 

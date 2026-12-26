@@ -39,9 +39,15 @@ export function buildTermWeeks(start?: string | null, end?: string | null): Term
   return weeks;
 }
 
-/** "٢٠‏/٩ – ٢٦‏/٩" — the week's own range, in the language the UI is in. */
+/**
+ * "٢٠‏/٩ – ٢٦‏/٩" — the week's own range, in the language the UI is in.
+ *
+ * Wrapped in left-to-right isolates (U+2066 … U+2069) because the whole page is
+ * right-to-left: without them the range renders backwards, and an option label
+ * cannot carry a <bdi> element, so the isolation has to be in the text itself.
+ */
 export function formatWeekRange(week: TermWeek, lang: string): string {
   const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
   const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric' });
-  return `${day.format(week.start)} – ${day.format(week.end)}`;
+  return `\u2066${day.format(week.start)} – ${day.format(week.end)}\u2069`;
 }
