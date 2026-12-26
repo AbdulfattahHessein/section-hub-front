@@ -124,10 +124,17 @@ export class NotificationsListComponent {
     this.load();
   }
 
+  /**
+   * Opening a notice reads it. The list is updated in place rather than reloaded, so the row the
+   * reader just opened does not jump under them; the counters refresh on their own.
+   */
   markRead(row: NotificationItem) {
     if (row.isRead || !this.auth.has(AppPermissions.notificationsUpdate)) return;
+    this.items.update((items) =>
+      items.map((item) => (item.id === row.id ? { ...item, isRead: true } : item)),
+    );
     this.api.markRead(row.id).subscribe({
-      next: () => this.refresh(),
+      next: () => this.loadStats(),
     });
   }
 
