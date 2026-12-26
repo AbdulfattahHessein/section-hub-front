@@ -17,6 +17,7 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { isoOfDay, tomorrowOf } from '../../../../shared/utils/agenda-date';
 import type { TagSeverity } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
@@ -45,6 +46,7 @@ import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/das
     WeekDetailComponent,
     SessionStatusPipe,
     WeekdayPipe,
+    LocalizedDatePipe,
     ShortTimePipe,
     FormsModule,
   ],
@@ -146,6 +148,11 @@ export class StaffDashboardComponent {
 
 
   /** Absences card tone: any absence = red, none = green. */
+  /** Nothing today at all: no slots, nothing running, nothing left to start. */
+  readonly quietDay = computed(
+    () => !this.todaySessions().length && !this.currentRow() && !this.nextRow(),
+  );
+
   readonly lastAbsentTone = computed(() =>
     (this.insights()?.lastSession?.absentCount ?? 0) > 0
       ? 'var(--tone-error-text)'

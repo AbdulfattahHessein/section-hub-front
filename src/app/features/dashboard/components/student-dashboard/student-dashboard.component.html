@@ -94,22 +94,24 @@
       class="flex min-h-24 flex-col gap-1 rounded-xl border border-surface bg-(--p-content-background) p-3"
     >
       <span class="text-[0.6875rem] font-semibold text-muted-color">
-        {{ 'dashboard.student.myRate' | translate }}
+        {{ 'dashboard.student.myAbsence' | translate }}
       </span>
+      <!-- The big number is the one the absence line is measured on, so the student and the
+           TA's list read the same figure. Held-session attendance stays, one line down. -->
       <span class="text-2xl leading-tight font-bold tabular-nums" [style.color]="rateTone()">
-        {{ a.rate }}%
-      </span>
-      <span class="text-xs text-muted-color">
-        {{ 'dashboard.student.rateHint' | translate: { marked: a.marked } }}
+        {{ a.absencePercent }}%
       </span>
       @if (a.teachingWeeks) {
-        <span class="text-[0.6875rem] text-muted-color">
+        <span class="text-xs text-muted-color">
           {{
             'dashboard.student.absenceOfWeeks'
               | translate: { absent: a.absent, weeks: a.teachingWeeks }
           }}
         </span>
       }
+      <span class="text-[0.6875rem] text-muted-color">
+        {{ 'dashboard.student.rateSecondary' | translate: { rate: a.rate, marked: a.marked } }}
+      </span>
     </section>
   }
 
@@ -187,11 +189,15 @@
                   {{ row.courseTitle }}
                 </span>
 
-                <p-tag
-                  [value]="'dashboard.student.week' | translate: { num: row.weekNumber }"
-                  severity="info"
-                  [rounded]="true"
-                />
+                @if (row.outsideTerm) {
+                  <p-tag [value]="'sections.outsideTerm' | translate" severity="warn" [rounded]="true" />
+                } @else {
+                  <p-tag
+                    [value]="'dashboard.student.week' | translate: { num: row.weekNumber }"
+                    severity="info"
+                    [rounded]="true"
+                  />
+                }
 
                 @if (isCurrent(row)) {
                   <p-tag

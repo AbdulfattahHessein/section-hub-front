@@ -132,7 +132,10 @@
       "allMarked": "Every session today is marked",
       "noSessionsToday": "No sessions today.",
       "openAttendance": "Open attendance",
-      "todayOutsideTerm": "Today is outside the term, so no session counts."
+      "todayOutsideTerm": "Today is outside the term, so no session counts.",
+      "quietDay": "no sessions today — a quiet day",
+      "lastAttendedLabel": "last session attended:",
+      "nearLine": "{{count}} students near the absence line"
     },
     "student": {
       "myRate": "My attendance rate",
@@ -158,7 +161,9 @@
       "noGrades": "No grades recorded yet.",
       "onlyToday": "Today",
       "wholeWeek": "Whole week",
-      "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks"
+      "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks",
+      "myAbsence": "Absence against the term weeks",
+      "rateSecondary": "sessions held attended: {{rate}}% of {{marked}}"
     },
     "goUsers": "TAs, instructors and students",
     "admin": {

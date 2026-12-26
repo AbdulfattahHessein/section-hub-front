@@ -25,12 +25,14 @@ import {
   type TagSeverity,
 } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
+import { arabicCount } from '../../../../shared/utils/arabic-count';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import {
   AbsenceWatch,
   SectionAbsence,
 } from '../../../attendance/models/attendance.models';
 import { AttendanceService } from '../../../attendance/services/attendance.service';
+import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
 
 /** An agenda row with the day it was fetched for — the week view lists several days at once. */
@@ -62,6 +64,7 @@ type AgendaRowView = TaAgendaRow & { date: string };
 })
 export class StudentDashboardComponent {
   private readonly api = inject(DashboardService);
+  private readonly academic = inject(AcademicContextService);
   private readonly attendanceApi = inject(AttendanceService);
 
   /**
@@ -167,6 +170,12 @@ export class StudentDashboardComponent {
   private findNextSession(offset = 0) {
     if (offset > 6) return;
     const date = this.isoOf((this.todayDay + offset) % 7);
+    // Past the term end there is no next session to promise: the slot may exist, the term does not.
+    const termEnd = this.academic.currentTerm()?.endDate;
+    if (termEnd && date > termEnd) {
+      this.nextSession.set(null);
+      return;
+    }
     this.api.studentAgenda(date).subscribe({
       next: (rows) => {
         const upcoming = rows
@@ -187,17 +196,20 @@ export class StudentDashboardComponent {
     });
   }
 
-  /** "بعد ٤٩ دقيقة" / "بعد ٣ ساعات" / "بعد يومين" — read at a glance, not a timestamp. */
+  /**
+   * "بعد ٤٩ دقيقة" / "بعد ٣ ساعات" / "بعد ٣ أيام" — read at a glance, not a timestamp, and in
+   * the language of the page: the card is Arabic, so the count is too.
+   */
   readonly nextIn = computed(() => {
     const row = this.nextSession();
     if (!row) return '';
     const start = new Date(`${row.date}T${row.startTime}`);
     const minutes = Math.round((start.getTime() - Date.now()) / 60000);
     if (minutes <= 0) return 'now';
-    if (minutes < 60) return `${minutes}m`;
+    if (minutes < 60) return arabicCount(minutes, 'دقيقة', 'دقيقتين', 'دقايق');
     const hours = Math.round(minutes / 60);
-    if (hours < 24) return `${hours}h`;
-    return `${Math.round(hours / 24)}d`;
+    if (hours < 24) return arabicCount(hours, 'ساعة', 'ساعتين', 'ساعات');
+    return arabicCount(Math.round(hours / 24), 'يوم', 'يومين', 'أيام');
   });
 
   /** The grades strip: the newest few items the student already has a score for. */
