@@ -47,8 +47,8 @@
       <td class="min-w-32">
         <div class="flex flex-col items-start gap-1">
           <p-tag
-            [value]="row.status | sessionStatus | translate"
-            [severity]="statusSeverity(row.status)"
+            [value]="stateKey(row) | translate"
+            [severity]="stateSeverity(row)"
             [rounded]="true"
           />
           @if (row.changeReason) {

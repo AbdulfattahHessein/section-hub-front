@@ -15,8 +15,12 @@ export interface StaffLastSession {
 
 /** Staff dashboard cards (TA/professor) — scoped to teaching sections. */
 export interface StaffInsights {
+  /** Sessions whose date has passed and whose sheet is still open — the TA's own queue. */
   pendingAttendanceCount: number;
   pendingAttendanceSessionId: string | null;
+  pendingAttendanceSessionDate: string | null;
+  /** "CS351 — S3" of the oldest session waiting, so the line can name it. */
+  pendingAttendanceSessionLabel: string | null;
   lastSession: StaffLastSession | null;
   riskStudentsCount: number;
 }

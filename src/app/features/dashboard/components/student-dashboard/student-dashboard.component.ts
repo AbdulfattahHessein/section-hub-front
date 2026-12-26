@@ -25,6 +25,7 @@ import {
   type TagSeverity,
 } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
+import { sessionStateKey, sessionStateSeverity } from '../../../../shared/utils/session-state';
 import {
   AR_DAYS,
   AR_HOURS,
@@ -294,6 +295,9 @@ export class StudentDashboardComponent {
     if (this.isCurrent(row)) return 'current';
     return 'normal';
   }
+
+  protected readonly stateKey = sessionStateKey;
+  protected readonly stateSeverity = sessionStateSeverity;
 
   protected sessionSeverity(status: number): TagSeverity {
     return sessionStatusSeverity(status);

@@ -51,10 +51,10 @@
               </span>
             </span>
 
-            @if (row.session && row.session.status !== SessionStatus.Scheduled) {
+            @if (row.session && state(row.session) !== SessionState.Ahead) {
               <p-tag
-                [value]="row.session.status | sessionStatus | translate"
-                [severity]="sessionSeverity(row.session.status)"
+                [value]="stateKey(row.session) | translate"
+                [severity]="stateSeverity(row.session)"
                 [rounded]="true"
               />
             }
@@ -82,6 +82,36 @@
       </ul>
     }
   </section>
+
+  <!-- Sessions past their date with no approval: the TA's own queue, said out loud. -->
+  @if (pendingApprovalCount() > 0) {
+    <section
+      class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-surface p-3"
+    >
+      <span class="flex items-center gap-1.5 text-sm font-bold text-color">
+        <i class="pi pi-hourglass text-xs text-(--tone-amber)" aria-hidden="true"></i>
+        {{ 'dashboard.staff.pendingApproval' | translate }}
+      </span>
+      <span class="text-sm font-bold tabular-nums text-(--tone-amber)">{{ pendingApprovalText() }}</span>
+      @if (pendingApprovalLabel()) {
+        <span class="text-xs text-muted-color"><bdi dir="ltr">{{ pendingApprovalLabel() }}</bdi></span>
+      }
+      @if (pendingApprovalDate(); as date) {
+        <span class="text-xs text-muted-color">{{ date | localDate }}</span>
+      }
+      @if (pendingApprovalSessionId(); as sessionId) {
+        <a
+          class="ms-auto"
+          [routerLink]="['/attendance', sessionId]"
+          pButton
+          size="small"
+          [outlined]="true"
+          icon="pi pi-check-square"
+          [label]="'dashboard.staff.openAttendance' | translate"
+        ></a>
+      }
+    </section>
+  }
 
   <!-- The old three tiles repeated the card above or hid their own detail behind a click:
        one line for the last session, and the at-risk students named where they are useful. -->
@@ -368,8 +398,8 @@
           <div class="agenda-actions flex flex-wrap items-center gap-1.5">
             @if (row.session; as s) {
               <p-tag
-                [value]="s.status | sessionStatus | translate"
-                [severity]="sessionSeverity(s.status)"
+                [value]="stateKey(s) | translate"
+                [severity]="stateSeverity(s)"
                 [rounded]="true"
               />
             }

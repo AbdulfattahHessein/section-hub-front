@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { AR_SESSIONS, arabicCount } from '../../../../shared/utils/arabic-count';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -54,6 +55,7 @@ export class AdminDashboardComponent {
   readonly termSnapshot = signal<{
     sections: number;
     sessionsThisWeek: number;
+    pendingApproval: number;
     flaggedStudents: number;
     weeks: number;
     termStart: string;
@@ -66,6 +68,9 @@ export class AdminDashboardComponent {
   readonly sectionsText = computed(() => toArabicDigits(this.termSnapshot()?.sections ?? 0));
   readonly weeksText = computed(() => toArabicDigits(this.termSnapshot()?.weeks ?? 0));
   readonly flaggedText = computed(() => toArabicDigits(this.termSnapshot()?.flaggedStudents ?? 0));
+  readonly pendingApprovalText = computed(() =>
+    arabicCount(this.termSnapshot()?.pendingApproval ?? 0, AR_SESSIONS),
+  );
 
   readonly links: QuickLink[] = [
     {
@@ -146,6 +151,7 @@ export class AdminDashboardComponent {
       staff: this.http
         .get<{
           data: {
+            pendingAttendanceCount?: number;
             lastSession?: {
               courseCode: string;
               sectionNumber: string;
@@ -170,6 +176,8 @@ export class AdminDashboardComponent {
           termEnd: term.endDate,
           termEnded: today > new Date(term.endDate),
           lastSession: r.staff?.data?.lastSession ?? null,
+          // Faculty-wide, from the same rule the session chips use: past its date, not approved.
+          pendingApproval: r.staff?.data?.pendingAttendanceCount ?? 0,
         });
       },
       error: () => this.termSnapshot.set(null),

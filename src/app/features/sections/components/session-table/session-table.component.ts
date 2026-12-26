@@ -12,6 +12,7 @@ import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { Session } from '../../models/section.models';
 import { sessionStatusSeverity } from '../../utils/session-status';
+import { sessionStateKey, sessionStateSeverity } from '../../../../shared/utils/session-state';
 import { SessionActionsMenuComponent } from '../session-actions-menu/session-actions-menu.component';
 
 @Component({
@@ -59,6 +60,9 @@ export class SessionTableComponent {
     if (!row.makeupForSessionId) return null;
     return this.allSessions().find((s) => s.id === row.makeupForSessionId)?.weekNumber ?? null;
   }
+
+  protected readonly stateKey = sessionStateKey;
+  protected readonly stateSeverity = sessionStateSeverity;
 
   protected statusSeverity(status: SessionStatus | number) {
     return sessionStatusSeverity(status);

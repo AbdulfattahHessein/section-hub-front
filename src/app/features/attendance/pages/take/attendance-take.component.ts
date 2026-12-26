@@ -39,6 +39,7 @@ import { GradebookService } from '../../../grading/services/gradebook.service';
 import { Session } from '../../../sections/models/section.models';
 import { SessionsService } from '../../../sections/services/sessions.service';
 import { sessionStatusSeverity } from '../../../sections/utils/session-status';
+import { sessionStateKey, sessionStateSeverity } from '../../../../shared/utils/session-state';
 import { AttendanceCardsComponent } from '../../components/attendance-cards/attendance-cards.component';
 import { AttendanceTableComponent } from '../../components/attendance-table/attendance-table.component';
 import { QrProgressComponent } from '../../components/qr-progress/qr-progress.component';
@@ -786,6 +787,10 @@ export class AttendanceTakeComponent {
       error: () => this.stopPolling(),
     });
   }
+
+  /** Chip text and tone for a session: the delivery state, not just the schedule. */
+  protected readonly stateKey = sessionStateKey;
+  protected readonly stateSeverity = sessionStateSeverity;
 
   protected sessionSeverity(status: SessionStatus) {
     return sessionStatusSeverity(status);

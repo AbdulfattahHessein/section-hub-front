@@ -16,8 +16,8 @@
         </div>
 
         <p-tag
-          [value]="row.status | sessionStatus | translate"
-          [severity]="statusSeverity(row.status)"
+          [value]="stateKey(row) | translate"
+          [severity]="stateSeverity(row)"
           [rounded]="true"
         />
       </div>

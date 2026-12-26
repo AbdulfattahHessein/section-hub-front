@@ -22,6 +22,12 @@ import { isoOfDay, tomorrowOf } from '../../../../shared/utils/agenda-date';
 import { AR_SESSIONS, AR_STUDENTS, arabicCount } from '../../../../shared/utils/arabic-count';
 import type { TagSeverity } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
+import {
+  SessionState,
+  sessionState,
+  sessionStateKey,
+  sessionStateSeverity,
+} from '../../../../shared/utils/session-state';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import { SessionsService } from '../../../sections/services/sessions.service';
@@ -249,6 +255,30 @@ export class StaffDashboardComponent {
     if (this.isCurrentRow(row)) return 'current';
     return 'normal';
   }
+
+  protected readonly SessionState = SessionState;
+  /** The sessions past their date that nobody approved yet — work, not a number to admire. */
+  protected readonly pendingApprovalCount = computed(
+    () => this.insights()?.pendingAttendanceCount ?? 0,
+  );
+  protected readonly pendingApprovalText = computed(() => {
+    const count = this.pendingApprovalCount();
+    return count === 0 ? '' : arabicCount(count, AR_SESSIONS);
+  });
+  protected readonly pendingApprovalSessionId = computed(
+    () => this.insights()?.pendingAttendanceSessionId ?? null,
+  );
+  protected readonly pendingApprovalDate = computed(
+    () => this.insights()?.pendingAttendanceSessionDate ?? null,
+  );
+  protected readonly pendingApprovalLabel = computed(() => {
+    const insight = this.insights();
+    if (!insight?.pendingAttendanceSessionLabel) return '';
+    return insight.pendingAttendanceSessionLabel;
+  });
+  protected readonly state = sessionState;
+  protected readonly stateKey = sessionStateKey;
+  protected readonly stateSeverity = sessionStateSeverity;
 
   protected sessionSeverity(status: number): TagSeverity {
     return sessionStatusSeverity(status);

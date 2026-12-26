@@ -236,8 +236,8 @@
             <div class="agenda-actions flex flex-wrap items-center gap-1.5">
               @if (isCancelled(row)) {
                 <p-tag
-                  [value]="row.session!.status | sessionStatus | translate"
-                  [severity]="sessionSeverity(row.session!.status)"
+                  [value]="stateKey(row.session!) | translate"
+                  [severity]="stateSeverity(row.session!)"
                   [rounded]="true"
                 />
               } @else if (row.attendanceStatus !== null) {

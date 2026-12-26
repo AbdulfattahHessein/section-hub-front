@@ -320,9 +320,9 @@
           <div class="flex flex-col gap-3">
             <div
               class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
-              [attr.aria-busy]="sessionStatsLoading()"
+              [attr.aria-busy]="loading()"
             >
-              @if (sessionStatsLoading() && !sessionStats()) {
+              @if (loading() && !sessionStats().total) {
                 @for (item of [1, 2, 3, 4, 5, 6]; track item) {
                   <p-skeleton height="3.25rem" borderRadius="0.375rem" />
                 }
@@ -345,111 +345,103 @@
                   <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
                   <span [class]="body">
                     <span [class]="label">{{ 'sections.stats.total' | translate }}</span>
-                    <span [class]="value">{{ ss?.total ?? 0 }}</span>
+                    <span [class]="value">{{ ss.total }}</span>
                   </span>
                   <span [class]="noteBox">
                     <span [class]="noteLabel">{{ 'sections.stats.sessions' | translate }}</span>
                   </span>
                 </div>
-
                 <button
                   type="button"
                   [class]="tileButton"
                   style="--tone: var(--tone-blue)"
-                  [attr.aria-pressed]="filterStatus() === SessionStatus.Scheduled"
-                  (click)="toggleStatusFilter(SessionStatus.Scheduled)"
+                  [attr.aria-pressed]="filterState() === SessionState.Ahead"
+                  (click)="toggleStateFilter(SessionState.Ahead)"
                 >
                   <span [class]="icon" aria-hidden="true"><i class="pi pi-clock"></i></span>
                   <span [class]="body">
-                    <span [class]="label">{{ 'sections.scheduled' | translate }}</span>
-                    <span [class]="value">{{ ss?.scheduledCount ?? 0 }}</span>
+                    <span [class]="label">{{ 'sections.upcoming' | translate }}</span>
+                    <span [class]="value">{{ ss.upcoming }}</span>
                   </span>
                   <span [class]="noteBox">
                     <span [class]="noteLabel">{{
-                      'sections.stats.share'
-                        | translate: { percent: share(ss?.scheduledCount ?? 0) }
+                      'sections.stats.share' | translate: { percent: share(ss.upcoming) }
                     }}</span>
                   </span>
                 </button>
-
                 <button
                   type="button"
                   [class]="tileButton"
                   style="--tone: var(--tone-amber)"
-                  [attr.aria-pressed]="filterStatus() === SessionStatus.Rescheduled"
-                  (click)="toggleStatusFilter(SessionStatus.Rescheduled)"
+                  [attr.aria-pressed]="filterState() === SessionState.PendingApproval"
+                  (click)="toggleStateFilter(SessionState.PendingApproval)"
                 >
-                  <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar-plus"></i></span>
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-hourglass"></i></span>
                   <span [class]="body">
-                    <span [class]="label">{{ 'sections.rescheduled' | translate }}</span>
-                    <span [class]="value">{{ ss?.rescheduledCount ?? 0 }}</span>
+                    <span [class]="label">{{ 'sections.pendingApproval' | translate }}</span>
+                    <span [class]="value">{{ ss.pendingApproval }}</span>
                   </span>
                   <span [class]="noteBox">
                     <span [class]="noteLabel">{{
-                      'sections.stats.share'
-                        | translate: { percent: share(ss?.rescheduledCount ?? 0) }
+                      'sections.stats.share' | translate: { percent: share(ss.pendingApproval) }
                     }}</span>
                   </span>
                 </button>
-
-                <button
-                  type="button"
-                  [class]="tileButton"
-                  style="--tone: var(--color-error)"
-                  [attr.aria-pressed]="filterStatus() === SessionStatus.Cancelled"
-                  (click)="toggleStatusFilter(SessionStatus.Cancelled)"
-                >
-                  <span [class]="icon" aria-hidden="true"><i class="pi pi-times-circle"></i></span>
-                  <span [class]="body">
-                    <span [class]="label">{{ 'sections.cancelled' | translate }}</span>
-                    <span [class]="value">{{ ss?.cancelledCount ?? 0 }}</span>
-                  </span>
-                  <span [class]="noteBox">
-                    <span [class]="noteLabel">{{
-                      'sections.stats.share'
-                        | translate: { percent: share(ss?.cancelledCount ?? 0) }
-                    }}</span>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  [class]="tileButton"
-                  style="--tone: var(--tone-purple)"
-                  [attr.aria-pressed]="filterStatus() === SessionStatus.Makeup"
-                  (click)="toggleStatusFilter(SessionStatus.Makeup)"
-                >
-                  <span [class]="icon" aria-hidden="true"><i class="pi pi-replay"></i></span>
-                  <span [class]="body">
-                    <span [class]="label">{{ 'sections.makeup' | translate }}</span>
-                    <span [class]="value">{{ ss?.makeupCount ?? 0 }}</span>
-                  </span>
-                  <span [class]="noteBox">
-                    <span [class]="noteLabel">{{
-                      'sections.stats.share' | translate: { percent: share(ss?.makeupCount ?? 0) }
-                    }}</span>
-                  </span>
-                </button>
-
                 <button
                   type="button"
                   [class]="tileButton"
                   style="--tone: var(--tone-green)"
-                  [attr.aria-pressed]="filterStatus() === SessionStatus.Completed"
-                  (click)="toggleStatusFilter(SessionStatus.Completed)"
+                  [attr.aria-pressed]="filterState() === SessionState.Held"
+                  (click)="toggleStateFilter(SessionState.Held)"
                 >
                   <span [class]="icon" aria-hidden="true"><i class="pi pi-check-circle"></i></span>
                   <span [class]="body">
-                    <span [class]="label">{{ 'sections.completed' | translate }}</span>
-                    <span [class]="value">{{ ss?.completedCount ?? 0 }}</span>
+                    <span [class]="label">{{ 'sections.held' | translate }}</span>
+                    <span [class]="value">{{ ss.held }}</span>
                   </span>
                   <span [class]="noteBox">
                     <span [class]="noteLabel">{{
-                      'sections.stats.share'
-                        | translate: { percent: share(ss?.completedCount ?? 0) }
+                      'sections.stats.share' | translate: { percent: share(ss.held) }
                     }}</span>
                   </span>
                 </button>
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--tone-purple)"
+                  [attr.aria-pressed]="filterState() === SessionState.Rescheduled"
+                  (click)="toggleStateFilter(SessionState.Rescheduled)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar-plus"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.rescheduled' | translate }}</span>
+                    <span [class]="value">{{ ss.rescheduled }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share' | translate: { percent: share(ss.rescheduled) }
+                    }}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  [class]="tileButton"
+                  style="--tone: var(--color-error)"
+                  [attr.aria-pressed]="filterState() === SessionState.Cancelled"
+                  (click)="toggleStateFilter(SessionState.Cancelled)"
+                >
+                  <span [class]="icon" aria-hidden="true"><i class="pi pi-times-circle"></i></span>
+                  <span [class]="body">
+                    <span [class]="label">{{ 'sections.cancelled' | translate }}</span>
+                    <span [class]="value">{{ ss.cancelled }}</span>
+                  </span>
+                  <span [class]="noteBox">
+                    <span [class]="noteLabel">{{
+                      'sections.stats.share' | translate: { percent: share(ss.cancelled) }
+                    }}</span>
+                  </span>
+                </button>
+
               }
             </div>
 
@@ -506,12 +498,12 @@
                 >
                   <i
                     class="pi"
-                    [class.pi-filter]="filterStatus() !== null"
-                    [class.pi-calendar]="filterStatus() === null"
+                    [class.pi-filter]="filterState() !== null"
+                    [class.pi-calendar]="filterState() === null"
                   ></i>
                 </span>
 
-                @if (filterStatus() !== null) {
+                @if (filterState() !== null) {
                   <h3 class="m-0 text-sm font-semibold text-color">
                     {{ 'sections.sessionsFilterEmptyTitle' | translate }}
                   </h3>
@@ -525,7 +517,7 @@
                     severity="secondary"
                     icon="pi pi-filter-slash"
                     [label]="'sections.clearFilters' | translate"
-                    (click)="filterStatus.set(null)"
+                    (click)="filterState.set(null)"
                   ></button>
                 } @else {
                   <h3 class="m-0 text-sm font-semibold text-color">

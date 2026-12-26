@@ -57,7 +57,8 @@ import {
   SectionAbsence,
 } from '../../../attendance/models/attendance.models';
 import { AttendanceService } from '../../../attendance/services/attendance.service';
-import { RosterEntry, Section, Session, SessionStats, Slot } from '../../models/section.models';
+import { RosterEntry, Section, Session, Slot } from '../../models/section.models';
+import { SessionState, sessionState } from '../../../../shared/utils/session-state';
 import { EnrollmentsService } from '../../services/enrollments.service';
 import { SectionsService } from '../../services/sections.service';
 import { SessionsService } from '../../services/sessions.service';
@@ -145,10 +146,33 @@ export class SectionDetailsComponent {
   readonly section = signal<Section | null>(null);
   readonly slots = signal<Slot[]>([]);
   readonly roster = signal<RosterEntry[]>([]);
-  readonly sessions = signal<Session[]>([]);
-  readonly filterStatus = signal<SessionStatus | null>(null);
-  readonly sessionStats = signal<SessionStats | null>(null);
-  readonly sessionStatsLoading = signal(false);
+  /** Every session the section has; the tile counters and the list both read from it. */
+  private readonly allSessions = signal<Session[]>([]);
+  readonly filterState = signal<SessionState | null>(null);
+  readonly SessionState = SessionState;
+  /** The rows the table/cards show: the section's sessions, narrowed by the tile filter. */
+  readonly sessions = computed(() => {
+    const state = this.filterState();
+    const rows = this.allSessions();
+    return state === null ? rows : rows.filter((s) => sessionState(s) === state);
+  });
+  /**
+   * Tile counters counted from the same rows the list shows, so a number and the page it
+   * opens can never disagree. "مجدول" here means still ahead: a date that has passed is
+   * either منعقدة (signed off) or بانتظار الاعتماد (waiting for that sign-off).
+   */
+  readonly sessionStats = computed(() => {
+    const rows = this.allSessions();
+    const count = (state: SessionState) => rows.filter((s) => sessionState(s) === state).length;
+    return {
+      total: rows.length,
+      upcoming: count(SessionState.Ahead),
+      pendingApproval: count(SessionState.PendingApproval),
+      held: count(SessionState.Held),
+      rescheduled: count(SessionState.Rescheduled),
+      cancelled: count(SessionState.Cancelled),
+    };
+  });
   readonly venues = signal<VenueOption[]>([]);
   readonly tas = signal<LookupPerson[]>([]);
   readonly students = signal<LookupPerson[]>([]);
@@ -224,15 +248,10 @@ export class SectionDetailsComponent {
       .people({ userType: UserType.Student })
       .subscribe({ next: (s) => this.students.set(s) });
     this.loadAll();
-    // Status filter reloads sessions only (counters are section-level) and
-    // returns the list to its first page.
+    // The tile filter narrows rows that are already loaded, so it only resets the page.
     effect(() => {
-      this.filterStatus();
-      if (!untracked(() => this.section())) return;
-      untracked(() => {
-        this.sessionsPage.set(1);
-        this.loadSessions();
-      });
+      this.filterState();
+      untracked(() => this.sessionsPage.set(1));
     });
   }
 
@@ -246,7 +265,6 @@ export class SectionDetailsComponent {
         this.loadSlots();
         this.loadRoster();
         this.loadSessions();
-        this.loadSessionStats();
       },
       error: () => {
         this.loading.set(false);
@@ -263,9 +281,9 @@ export class SectionDetailsComponent {
   }
 
   loadSessions() {
-    this.sessionsApi.list(this.sectionId(), undefined, this.filterStatus() ?? undefined).subscribe({
+    this.sessionsApi.list(this.sectionId()).subscribe({
       next: (r) => {
-        this.sessions.set(r);
+        this.allSessions.set(r);
         this.loading.set(false);
       },
       error: () => {
@@ -276,40 +294,19 @@ export class SectionDetailsComponent {
 
   /** Share of the section's sessions a counter represents. */
   share(part: number) {
-    const total = this.sessionStats()?.total ?? 0;
+    const total = this.sessionStats().total;
     if (!total) return '0%';
     return `${Math.round((part / total) * 100)}%`;
   }
 
-  /** Section-level session counters — hidden when loading fails. */
-  loadSessionStats() {
-    const id = this.sectionId();
-    if (!id) {
-      this.sessionStats.set(null);
-      this.sessionStatsLoading.set(false);
-      return;
-    }
-    this.sessionStatsLoading.set(true);
-    this.sessionsApi.stats(id).subscribe({
-      next: (s) => {
-        this.sessionStats.set(s);
-        this.sessionStatsLoading.set(false);
-      },
-      error: () => {
-        this.sessionStatsLoading.set(false);
-      },
-    });
-  }
-
-  /** Reload sessions and their counters (after any session mutation). */
+  /** Reload the session list after any mutation; the counters follow it. */
   private refreshSessions() {
     this.loadSessions();
-    this.loadSessionStats();
   }
 
-  /** Clicking a counter toggles its status filter. */
-  toggleStatusFilter(status: SessionStatus) {
-    this.filterStatus.update((v) => (v === status ? null : status));
+  /** Clicking a counter toggles its filter. */
+  toggleStateFilter(state: SessionState) {
+    this.filterState.update((v) => (v === state ? null : state));
   }
 
   onRosterPage(event: PaginatorState) {

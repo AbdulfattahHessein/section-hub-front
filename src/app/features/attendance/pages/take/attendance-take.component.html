@@ -93,8 +93,8 @@
           <span class="text-muted-color" aria-hidden="true">—</span>
           <span>{{ s.sectionNumber }}</span>
           <p-tag
-            [value]="s.status | sessionStatus | translate"
-            [severity]="sessionSeverity(s.status)"
+            [value]="stateKey(s) | translate"
+            [severity]="stateSeverity(s)"
             [rounded]="true"
           />
         </h2>
