@@ -27,12 +27,24 @@ export class LanguageService {
    * paint does not wait on the i18n round-trip, and translated strings pop in
    * as soon as the file lands (the constructor already applied lang/dir).
    */
+  /**
+   * Resolves once the language file is in memory. Returning the promise keeps the first
+   * screen (the login page) from painting raw keys like "auth.email" before ar.json lands.
+   */
   init() {
     const lang = this.langSig();
     this.apply();
-    this.translate.use(lang).subscribe({
-      next: () => this.langSig.set(lang),
-      error: () => this.langSig.set(lang),
+    return new Promise<void>((resolve) => {
+      this.translate.use(lang).subscribe({
+        next: () => {
+          this.langSig.set(lang);
+          resolve();
+        },
+        error: () => {
+          this.langSig.set(lang);
+          resolve();
+        },
+      });
     });
   }
 

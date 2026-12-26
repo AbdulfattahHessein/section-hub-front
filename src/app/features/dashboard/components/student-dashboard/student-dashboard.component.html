@@ -96,6 +96,14 @@
       <span class="text-xs text-muted-color">
         {{ 'dashboard.student.rateHint' | translate: { marked: a.marked } }}
       </span>
+      @if (a.teachingWeeks) {
+        <span class="text-[0.6875rem] text-muted-color">
+          {{
+            'dashboard.student.absenceOfWeeks'
+              | translate: { absent: a.absent, weeks: a.teachingWeeks }
+          }}
+        </span>
+      }
     </section>
   }
 

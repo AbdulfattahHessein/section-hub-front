@@ -99,6 +99,8 @@ export interface StudentAttendanceStats {
   /** Absence share and its level against the configured thresholds. */
   absencePercent: number;
   absenceLevel: 'none' | 'warning' | 'denial';
+  /** The term's teaching weeks — the denominator the absence percentage is measured against. */
+  teachingWeeks?: number;
 }
 
 export interface LatestGrade {

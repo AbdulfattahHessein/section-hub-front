@@ -157,7 +157,8 @@
       "latestGrades": "آخر الدرجات",
       "noGrades": "مفيش درجات متسجلة لسه.",
       "onlyToday": "اليوم",
-      "wholeWeek": "كل الأسبوع"
+      "wholeWeek": "كل الأسبوع",
+      "absenceOfWeeks": "{{absent}} غياب من {{weeks}} أسبوع"
     },
     "goUsers": "المعيدون والأساتذة والطلاب"
   },

@@ -157,7 +157,8 @@
       "latestGrades": "Latest grades",
       "noGrades": "No grades recorded yet.",
       "onlyToday": "Today",
-      "wholeWeek": "Whole week"
+      "wholeWeek": "Whole week",
+      "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks"
     },
     "goUsers": "TAs, instructors and students"
   },

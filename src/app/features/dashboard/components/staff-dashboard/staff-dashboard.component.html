@@ -151,7 +151,12 @@
         <span class="truncate text-sm font-semibold text-color">{{ row.courseTitle }}</span>
         <span class="truncate text-xs text-muted-color">
           <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi> •
-          {{ row.venueName }} • {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+          {{ row.venueName }} •
+          @if (row.outsideTerm) {
+            {{ 'sections.outsideTerm' | translate }}
+          } @else {
+            {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+          }
         </span>
       </div>
     } @else {
@@ -179,7 +184,12 @@
         <span class="truncate text-sm font-semibold text-color">{{ row.courseTitle }}</span>
         <span class="truncate text-xs text-muted-color">
           <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi> •
-          {{ row.venueName }} • {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+          {{ row.venueName }} •
+          @if (row.outsideTerm) {
+            {{ 'sections.outsideTerm' | translate }}
+          } @else {
+            {{ 'dashboard.staff.week' | translate: { num: row.weekNumber } }}
+          }
         </span>
       </div>
     } @else {
@@ -288,11 +298,19 @@
                   {{ row.courseTitle }}
                 </span>
 
-                <p-tag
-                  [value]="'dashboard.staff.week' | translate: { num: row.weekNumber }"
-                  severity="info"
-                  [rounded]="true"
-                />
+                @if (row.outsideTerm) {
+                  <p-tag
+                    [value]="'sections.outsideTerm' | translate"
+                    severity="warn"
+                    [rounded]="true"
+                  />
+                } @else {
+                  <p-tag
+                    [value]="'dashboard.staff.week' | translate: { num: row.weekNumber }"
+                    severity="info"
+                    [rounded]="true"
+                  />
+                }
 
                 @if (day() === todayDay) {
                   @if (isCurrentRow(row)) {
@@ -351,7 +369,8 @@
                 icon="pi pi-check-square"
                 [label]="'dashboard.staff.viewAttendance' | translate"
               ></a>
-            } @else {
+            } @else if (!row.outsideTerm) {
+              <!-- A date outside the term has nothing to create: the term calendar has no week for it. -->
               <button
                 *appHasPermission="P.sessionsCreate"
                 pButton
