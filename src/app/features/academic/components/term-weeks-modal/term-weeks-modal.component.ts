@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Select } from '@openng/optimus-ui/select';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Term, TermWeek, TermWeekType } from '../../models/academic.models';
@@ -14,7 +16,7 @@ import { TermsService } from '../../services/terms.service';
 @Component({
   selector: 'app-term-weeks-modal',
 
-  imports: [Dialog, ButtonDirective, TranslatePipe, Skeleton],
+  imports: [Dialog, ButtonDirective, FormsModule, Select, TranslatePipe, Skeleton],
   templateUrl: './term-weeks-modal.component.html',
 })
 export class TermWeeksModalComponent implements OnInit {
@@ -71,7 +73,7 @@ export class TermWeeksModalComponent implements OnInit {
     }
   }
 
-  setType(week: TermWeek, value: string) {
+  setType(week: TermWeek, value: number | string) {
     const type = Number(value) as TermWeekType;
     if (type === week.type) return;
     this.savingWeek.set(week.weekNumber);

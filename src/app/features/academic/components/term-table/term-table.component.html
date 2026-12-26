@@ -7,7 +7,7 @@
       <th scope="col" class="hidden md:table-cell">{{ 'academic.endDate' | translate }}</th>
       <th scope="col">{{ 'academic.status' | translate }}</th>
       <th scope="col">{{ 'academic.offeringsCount' | translate }}</th>
-      <th scope="col" class="w-12 text-center">
+      <th scope="col" class="text-center">
         <span class="sr-only">{{ 'common.actions' | translate }}</span>
       </th>
     </tr>
@@ -53,18 +53,18 @@
         <p-tag [value]="row.offeringsCount.toString()" severity="secondary" [rounded]="true" />
       </td>
 
-      <td class="w-12 text-center">
-        <!-- Week types are a primary job of this row, not a hidden menu item. -->
+      <td class="text-center">
+        <!-- Week types are a primary job of this row, and an icon alone reads as
+             decoration: the button carries its own label. -->
+        <div class="flex items-center justify-center gap-1">
         <button
           pButton
           type="button"
           size="small"
-          [text]="true"
-          [rounded]="true"
+          [outlined]="true"
           icon="pi pi-calendar"
           severity="secondary"
-          [attr.aria-label]="'academic.weeksOfTerm' | translate"
-          [attr.title]="'academic.weeksOfTerm' | translate"
+          [label]="'academic.weeksOfTerm' | translate"
           (click)="weeks.emit(row)"
         ></button>
         <app-term-actions-menu
@@ -74,6 +74,7 @@
           (weeks)="weeks.emit(row)"
           (delete)="delete.emit(row)"
         />
+        </div>
       </td>
     </tr>
   </ng-template>

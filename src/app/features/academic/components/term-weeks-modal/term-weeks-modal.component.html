@@ -1,12 +1,3 @@
-<style>
-  /* The picker must read as a picker: the native arrow is hidden by the theme. */
-  .type-select {
-    appearance: none;
-    padding-inline-end: 1.75rem;
-    min-width: 8.5rem;
-  }
-</style>
-
 <p-dialog
   [visible]="true"
   (visibleChange)="closed.emit()"
@@ -39,29 +30,21 @@
             {{ 'sections.week' | translate }} {{ w.weekNumber }}
           </span>
           <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{ range(w) }}</bdi>
-          <span class="relative ms-auto inline-flex items-center">
-            <select
-              class="type-select p-inputtext p-component text-xs"
-              [value]="w.type.toString()"
-              [disabled]="savingWeek() === w.weekNumber"
-              (change)="setType(w, $any($event.target).value)"
-            >
-              @for (opt of typeOptions(); track opt.value) {
-                <!-- selected as well as value: the option list renders after the
-                     select's value is set, which would otherwise snap back to the
-                     first option and hide the saved type. -->
-                <option [value]="opt.value.toString()" [selected]="opt.value === w.type">
-                  {{ opt.label }}
-                </option>
-              }
-            </select>
-            <i
-              class="pi pi-chevron-down pointer-events-none absolute inset-y-0 end-2 my-auto text-[0.625rem] text-muted-color"
-              aria-hidden="true"
-            ></i>
-          </span>
-        </li>
-      }
+          <!-- Same select component as the rest of the app: same border, height,
+               chevron and focus state, so it does not look foreign here. -->
+          <p-select
+            class="ms-auto w-40"
+            appendTo="body"
+            size="small"
+            [options]="typeOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [ngModel]="w.type"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="savingWeek() === w.weekNumber"
+            [ariaLabel]="('sections.week' | translate) + ' ' + w.weekNumber"
+            (ngModelChange)="setType(w, $event)"
+          />   }
     </ul>
   }
 

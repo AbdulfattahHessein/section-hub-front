@@ -44,7 +44,31 @@
           <span class="text-muted-color">{{ 'academic.offeringsCount' | translate }}</span>
           <span class="font-semibold tabular-nums text-color">{{ row.offeringsCount }}</span>
         </div>
+        @if (row.totalWeeks !== undefined) {
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-muted-color">{{ 'academic.weeksOfTerm' | translate }}</span>
+            <span class="font-semibold tabular-nums text-color">
+              {{
+                'academic.weeksSummary'
+                  | translate: { total: row.totalWeeks, teaching: row.teachingWeeks ?? row.totalWeeks }
+              }}
+            </span>
+          </div>
+        }
       </div>
+
+      <!-- The card is the whole row on a phone, so the week action lives in it too. -->
+      <button
+        pButton
+        type="button"
+        size="small"
+        [outlined]="true"
+        icon="pi pi-calendar"
+        severity="secondary"
+        class="w-full"
+        [label]="'academic.weeksOfTerm' | translate"
+        (click)="weeks.emit(row)"
+      ></button>
     </p-card>
   }
 </div>
