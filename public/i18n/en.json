@@ -660,7 +660,15 @@
     "reportFailed": "Could not download the sheet — try again.",
     "searchPlaceholder": "Search by name or code",
     "lastChanged": "Last changed: {{who}}",
-    "confirmedSelf": "Confirmed on their phone {{when}}"
+    "confirmedSelf": "Confirmed on their phone {{when}}",
+    "forbiddenTitle": "You can't open this session",
+    "forbiddenHint": "This session is not in your sections, or it no longer exists. Go back to your sections and open one of yours.",
+    "missingTitle": "This session does not exist",
+    "missingHint": "It may have been deleted or the link is old. Go back to your sections and pick another one.",
+    "loadFailedTitle": "We couldn't load this session",
+    "loadFailedHint": "Try refreshing. If it keeps failing, open the session from your sections list.",
+    "backToSections": "Back to sections",
+    "rateUnmarked": "No session marked for this student yet"
   },
   "profile": {
     "title": "Student profile",

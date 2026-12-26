@@ -42,8 +42,104 @@
       } catch (e) {}
     })();
   </script>
+  <style>
+    /* Boot shell: the first paint while the route chunk loads. Angular replaces
+       everything inside <app-root> as soon as the app boots, so this never shows
+       once the app is running. Inline on purpose: the bundled stylesheet is not
+       parsed yet at this point, and a blank white page reads as a dead site. */
+    .sh-boot {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      background: #f6f7f8;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      color: #0f172a;
+    }
+    .sh-boot__side {
+      width: 264px;
+      flex: 0 0 264px;
+      background: #ffffff;
+      border-inline-start: 1px solid #e6e8eb;
+      border-inline-end: 1px solid #e6e8eb;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sh-boot__brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f766e;
+    }
+    .sh-boot__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #0f766e;
+    }
+    .sh-boot__line {
+      height: 10px;
+      border-radius: 999px;
+      background: #eceef1;
+      animation: sh-boot-pulse 1.4s ease-in-out infinite;
+    }
+    .sh-boot__main {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sh-boot__spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 3px solid #d8dee3;
+      border-top-color: #0f766e;
+      animation: sh-boot-spin 0.9s linear infinite;
+    }
+    .sh-boot__label {
+      font-size: 13px;
+      color: #5b6875;
+    }
+    @keyframes sh-boot-spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes sh-boot-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    @media (max-width: 767px) {
+      .sh-boot__side { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sh-boot__spinner, .sh-boot__line { animation: none; }
+    }
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="sh-boot" role="status" aria-live="polite" aria-label="جاري التحميل">
+      <aside class="sh-boot__side" aria-hidden="true">
+        <div class="sh-boot__brand">
+          <span class="sh-boot__dot"></span>
+          <span>سيكشن هَب</span>
+        </div>
+        <span class="sh-boot__line" style="width: 70%"></span>
+        <span class="sh-boot__line" style="width: 88%"></span>
+        <span class="sh-boot__line" style="width: 62%"></span>
+        <span class="sh-boot__line" style="width: 80%"></span>
+        <span class="sh-boot__line" style="width: 54%"></span>
+      </aside>
+      <main class="sh-boot__main">
+        <div class="sh-boot__spinner" aria-hidden="true"></div>
+        <span class="sh-boot__label">بنجهّز الصفحة…</span>
+      </main>
+    </div>
+  </app-root>
 </body>
 </html>

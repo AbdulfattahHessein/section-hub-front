@@ -40,16 +40,26 @@
             }
 
             @if (row.rate !== undefined) {
-              <p-tag
-                [value]="row.rate + '%'"
-                severity="secondary"
-                [rounded]="true"
-                [pTooltip]="
-                  'attendance.rateHint'
-                    | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
-                "
-                tooltipPosition="top"
-              />
+              @if ((row.marked ?? 0) > 0) {
+                <p-tag
+                  [value]="row.rate + '%'"
+                  severity="secondary"
+                  [rounded]="true"
+                  [pTooltip]="
+                    'attendance.rateHint'
+                      | translate: { marked: row.marked ?? 0, absent: row.absent ?? 0 }
+                  "
+                  tooltipPosition="top"
+                />
+              } @else {
+                <!-- Nothing marked yet is not a zero rate: it is no rate at all. -->
+                <span
+                  class="text-xs font-semibold text-muted-color"
+                  [pTooltip]="'attendance.rateUnmarked' | translate"
+                  tooltipPosition="top"
+                  >—</span
+                >
+              }
             }
 
             @if (row.isGuest) {

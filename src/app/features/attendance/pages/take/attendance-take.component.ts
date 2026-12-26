@@ -128,6 +128,11 @@ export class AttendanceTakeComponent {
 
   readonly sessionId = signal('');
   readonly session = signal<Session | null>(null);
+  /**
+   * Why the sheet could not open. A refused session (403) and a missing one (404)
+   * are different facts, and both used to leave the page blank under the header.
+   */
+  readonly loadError = signal<'forbidden' | 'missing' | 'failed' | null>(null);
   /** A cancelled session never took place, so its roster is history. */
   readonly cancelled = computed(() => this.session()?.status === SessionStatus.Cancelled);
   /** A signed-off sheet is frozen until it is reopened with a reason. */
@@ -339,6 +344,14 @@ export class AttendanceTakeComponent {
     this.page.set(Math.floor(first / Math.max(rows, 1)) + 1);
   }
 
+  /** 403 and 404 say different things to the person reading them, so keep them apart. */
+  private errorKind(err: unknown): 'forbidden' | 'missing' | 'failed' {
+    const status = (err as { status?: number } | null)?.status;
+    if (status === 403) return 'forbidden';
+    if (status === 404) return 'missing';
+    return 'failed';
+  }
+
   /** `silent` skips the skeleton: a background refresh must not flash over a live sheet. */
   load(silent = false) {
     const id = this.sessionId();
@@ -347,10 +360,12 @@ export class AttendanceTakeComponent {
     this.api.getSession(id).subscribe({
       next: (rows) => {
         this.rows.set(rows);
+        this.loadError.set(null);
         this.loading.set(false);
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
+        this.loadError.set(this.errorKind(err));
       },
     });
   }
@@ -364,6 +379,7 @@ export class AttendanceTakeComponent {
         this.session.set(s);
         this.loadWeek(s);
       },
+      error: (err) => this.loadError.set(this.errorKind(err)),
     });
   }
 
