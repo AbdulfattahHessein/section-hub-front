@@ -23,7 +23,7 @@
         <span class="text-xs font-semibold text-(--tone-amber)">
           {{ 'dashboard.staff.unmarkedToday' | translate: { count: unmarkedToday().length } }}
         </span>
-      } @else {
+      } @else if (todaySessions().length) {
         <span class="text-xs text-muted-color">{{ 'dashboard.staff.allMarked' | translate }}</span>
       }
     </div>
@@ -42,7 +42,7 @@
               </span>
               <span class="block text-xs text-muted-color">
                 <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi>
-                <span aria-hidden="true"> • </span>{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+                <span aria-hidden="true"> • </span><bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
                 <span aria-hidden="true"> • </span>{{ row.venueName }}
               </span>
             </span>
@@ -71,118 +71,46 @@
     }
   </section>
 
-  <div class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-    <button
-      type="button"
-      [class]="i.pendingAttendanceSessionId ? tileButton : tile"
-      style="--tone: var(--tone-amber)"
-      [disabled]="!i.pendingAttendanceSessionId"
-      (click)="openPending()"
-    >
-      <span class="flex items-center justify-between gap-2">
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-clock"></i></span>
-        <span [class]="hintBox"><span [class]="hintLabel">{{ 'dashboard.staff.pendingHint' | translate }}</span></span>
-      </span>
-      <span [class]="body">
-        <span [class]="value">{{ i.pendingAttendanceCount }}</span>
-        <span [class]="label">{{ 'dashboard.staff.pending' | translate }}</span>
-      </span>
-    </button>
-
-    <div [class]="tile" [style.--tone]="lastAbsentTone()">
-      <span class="flex items-center justify-between gap-2">
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-user-minus"></i></span>
-        <span [class]="hintBox">
-          <span [class]="hintLabel">
-            {{
-              (i.lastSession ? 'dashboard.staff.lastAbsentHint' : 'dashboard.staff.lastAbsentNone')
-                | translate: { label: lastSessionLabel() }
-            }}
-          </span>
-        </span>
-      </span>
-      <span [class]="body">
-        <span [class]="value">{{ i.lastSession?.absentCount ?? 0 }}</span>
-        <span [class]="label">{{ 'dashboard.staff.lastAbsent' | translate }}</span>
-      </span>
-    </div>
-
-    <button
-      type="button"
-      [class]="tileButton"
-      [style.--tone]="riskTone()"
-      [attr.aria-expanded]="flaggedOpen()"
-      (click)="toggleFlagged()"
-    >
-      <span class="flex items-center justify-between gap-2">
-        <span [class]="icon" aria-hidden="true"><i class="pi pi-exclamation-triangle"></i></span>
-        <span [class]="hintBox">
-          <span [class]="hintLabel">{{ 'dashboard.staff.flaggedHint' | translate }}</span>
-        </span>
-      </span>
-      <span [class]="body">
-        <span [class]="value">{{ flagged().length }}</span>
-        <span [class]="label">{{ 'dashboard.staff.flagged' | translate }}</span>
-      </span>
-    </button>
-  </div>
-
-  @if (flaggedOpen()) {
-    <div class="mt-2 rounded-xl border border-surface bg-(--p-content-background) p-3">
-      <h3 class="m-0 mb-2 flex items-center gap-1.5 text-sm font-bold text-color">
+  <!-- The old three tiles repeated the card above or hid their own detail behind a click:
+       one line for the last session, and the at-risk students named where they are useful. -->
+  <section class="mb-3 flex flex-col gap-2 rounded-xl border border-surface p-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="m-0 flex items-center gap-1.5 text-sm font-bold text-color">
         <i class="pi pi-exclamation-triangle text-xs text-(--tone-amber)" aria-hidden="true"></i>
         {{ 'dashboard.staff.flaggedTitle' | translate }}
+        <span class="text-xs font-normal text-muted-color">({{ flagged().length }})</span>
       </h3>
-
-      @if (!flagged().length) {
-        <p class="m-0 text-xs text-muted-color">{{ 'dashboard.staff.flaggedEmpty' | translate }}</p>
-      } @else {
-        <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
-          @for (f of flagged(); track f.studentId + f.sectionId) {
-            <li
-              class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-surface px-2.5 py-2"
-            >
-              <span
-                class="grid size-6 shrink-0 place-items-center rounded-full text-[0.625rem] font-bold"
-                [style.--tone]="f.level === 'denial' ? 'var(--color-error)' : 'var(--tone-amber)'"
-                style="
-                  color: var(--tone);
-                  background: color-mix(in oklab, var(--tone) 14%, transparent);
-                "
-                aria-hidden="true"
-              >
-                <i class="pi pi-user"></i>
-              </span>
-              <span class="min-w-0 flex-1 truncate text-sm font-semibold text-color">
-                {{ f.name }}
-                @if (f.universityCode) {
-                  <bdi dir="ltr" class="text-xs font-normal text-muted-color">
-                    · {{ f.universityCode }}
-                  </bdi>
-                }
-              </span>
-              <a
-                [routerLink]="['/sections', f.sectionId]"
-                class="text-xs font-semibold text-primary hover:underline"
-              >
-                <bdi dir="ltr">{{ f.courseCode }}</bdi> — {{ f.sectionNumber }}
-              </a>
-              <span
-                class="rounded-full px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums"
-                [style.--tone]="f.level === 'denial' ? 'var(--color-error)' : 'var(--tone-amber)'"
-                style="
-                  color: var(--tone);
-                  background: color-mix(in oklab, var(--tone) 12%, transparent);
-                "
-              >
-                {{ 'dashboard.staff.flaggedPercent' | translate: { percent: f.absencePercent, absent: f.absent, marked: f.marked } }}
-              </span>
-            </li>
-          }
-        </ul>
-      }
+      <span class="text-xs text-muted-color">
+        @if (i.lastSession) {
+          {{ 'dashboard.staff.lastAbsentHint' | translate: { label: lastSessionLabel() } }}
+        } @else {
+          {{ 'dashboard.staff.lastAbsentNone' | translate: { label: '' } }}
+        }
+      </span>
     </div>
-  }
+
+    @if (!flagged().length) {
+      <p class="m-0 text-xs text-muted-color">{{ 'dashboard.staff.flaggedEmpty' | translate }}</p>
+    } @else {
+      <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
+        @for (f of flagged(); track f.studentId + f.sectionId) {
+          <li class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-surface px-2.5 py-2">
+            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-color">{{ f.name }}</span>
+            <span class="text-xs text-muted-color">
+              <bdi dir="ltr">{{ f.courseCode }} — {{ f.sectionNumber }}</bdi>
+            </span>
+            <span
+              class="rounded-full px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums"
+              [style.color]="f.level === 'denial' ? 'var(--color-error)' : 'var(--tone-amber)'"
+              style="background: color-mix(in oklab, currentColor 14%, transparent)"
+            >
+              {{ f.absencePercent }}%
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 }
 
 <div [class]="currentRow() && nextRow() ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-2'">
@@ -201,7 +129,7 @@
       <p-tag [value]="'dashboard.staff.current' | translate" severity="success" [rounded]="true" />
       @if (currentRow(); as row) {
         <span class="text-xs tabular-nums text-muted-color">
-          {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+          <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
         </span>
       }
     </div>
@@ -229,7 +157,7 @@
       <p-tag [value]="'dashboard.staff.next' | translate" severity="info" [rounded]="true" />
       @if (nextRow(); as row) {
         <span class="text-xs tabular-nums text-muted-color">
-          {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+          <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
         </span>
       }
     </div>
@@ -276,7 +204,7 @@
         @for (row of tomorrowAgenda(); track row.sectionId + row.startTime) {
           <li class="flex items-center gap-2 text-xs">
             <span class="w-20 shrink-0 tabular-nums text-muted-color"
-              >{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</span
+              ><bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi></span
             >
             <span class="min-w-0 flex-1 truncate font-semibold text-color">{{
               row.courseTitle
@@ -375,7 +303,7 @@
 
               <span class="text-xs text-muted-color">
                 <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi> •
-                {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }} •
+                <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi> •
                 {{ row.venueName }}
               </span>
 

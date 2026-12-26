@@ -59,7 +59,6 @@ export class StaffDashboardComponent {
    * the list tells them who to talk to.
    */
   readonly flagged = signal<FlaggedStudent[]>([]);
-  readonly flaggedOpen = signal(false);
   readonly flaggedLoaded = signal(false);
   private readonly stubsApi = inject(SessionsService);
   private readonly router = inject(Router);
@@ -145,11 +144,6 @@ export class StaffDashboardComponent {
 
   // ================= Daily-work cards =================
 
-  /** Jump straight to the first session awaiting attendance (when one exists). */
-  openPending() {
-    const id = this.insights()?.pendingAttendanceSessionId;
-    if (id) this.router.navigate(['/attendance', id]);
-  }
 
   /** Absences card tone: any absence = red, none = green. */
   readonly lastAbsentTone = computed(() =>
@@ -299,8 +293,4 @@ export class StaffDashboardComponent {
     return n.getHours() * 60 + n.getMinutes();
   }
 
-  /** Open the flagged list. The card is the count; the list is the work. */
-  toggleFlagged() {
-    this.flaggedOpen.update((open) => !open);
-  }
 }

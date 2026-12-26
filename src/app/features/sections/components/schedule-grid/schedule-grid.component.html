@@ -62,7 +62,7 @@
                   {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
                 </div>
                 <div class="opacity-85">
-                  {{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}
+                  <bdi dir="ltr">{{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}</bdi>
                 </div>
                 <div class="truncate opacity-85">{{ b.slot.venueName }}</div>
                 @if (b.slot.taName) {

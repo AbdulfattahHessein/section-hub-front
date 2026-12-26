@@ -257,7 +257,7 @@
                               dir="ltr"
                               class="whitespace-nowrap text-xs tabular-nums text-muted-color"
                             >
-                              {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
+                              <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
                             </bdi>
                           </td>
                           <td>
@@ -282,9 +282,7 @@
                       @for (row of day.rows; track row.id) {
                         <p-card class="list-card list-card--compact" role="article">
                           <div class="flex items-center justify-between gap-2">
-                            <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">
-                              {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
-                            </bdi>
+                            <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
                             <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
                           </div>
 

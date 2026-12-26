@@ -16,7 +16,7 @@
       </span>
       <span class="flex flex-wrap items-center gap-1.5 text-xs text-color">
         <i class="pi pi-clock text-[0.75rem]" aria-hidden="true"></i>
-        {{ next.startTime | shortTime }}–{{ next.endTime | shortTime }}
+        <bdi dir="ltr">{{ next.startTime | shortTime }}–{{ next.endTime | shortTime }}</bdi>
         <span class="text-muted-color">•</span>
         <span class="font-semibold">
           @if (nextIn() === 'now') {
@@ -194,7 +194,7 @@
                   <span aria-hidden="true"> • </span>
                 }
                 <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi> •
-                {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }} •
+                <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi> •
                 {{ row.venueName }}
               </span>
 

@@ -48,9 +48,7 @@
         </td>
         <td class="whitespace-nowrap">{{ dayKey(r.dayOfWeek) | translate }}</td>
         <td class="whitespace-nowrap">
-          <bdi dir="ltr" class="tabular-nums">
-            {{ shortTime(r.startTime) }}–{{ shortTime(r.endTime) }}
-          </bdi>
+          <bdi dir="ltr" class="tabular-nums">{{ shortTime(r.startTime) }}–{{ shortTime(r.endTime) }}</bdi>
         </td>
         <td>{{ r.venueName }}</td>
         <td>{{ r.sectionNumber }}</td>

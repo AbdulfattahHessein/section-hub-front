@@ -29,9 +29,7 @@
       <td class="whitespace-nowrap">{{ row.date | localDate }}</td>
 
       <td>
-        <bdi dir="ltr" class="text-xs tabular-nums whitespace-nowrap text-muted-color">
-          {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
-        </bdi>
+        <bdi dir="ltr" class="text-xs tabular-nums whitespace-nowrap text-muted-color">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
       </td>
 
       <td class="min-w-32">{{ row.venueName }}</td>

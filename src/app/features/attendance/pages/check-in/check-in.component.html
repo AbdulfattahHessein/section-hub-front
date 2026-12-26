@@ -92,9 +92,7 @@
           </span>
           <span class="inline-flex items-center gap-1.5 text-muted-color">
             <i class="pi pi-clock" aria-hidden="true"></i>
-            <bdi dir="ltr" class="tabular-nums">
-              {{ p.startTime | shortTime }}–{{ p.endTime | shortTime }}
-            </bdi>
+            <bdi dir="ltr" class="tabular-nums">{{ p.startTime | shortTime }}–{{ p.endTime | shortTime }}</bdi>
           </span>
           @if (p.venueName) {
             <span class="inline-flex items-center gap-1.5 text-muted-color">

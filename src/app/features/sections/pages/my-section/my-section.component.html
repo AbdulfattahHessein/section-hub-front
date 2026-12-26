@@ -93,9 +93,7 @@
               <li class="flex flex-wrap items-center gap-1.5">
                 <i class="pi pi-calendar text-muted-color" aria-hidden="true"></i>
                 <span>{{ slot.dayOfWeek | weekday | translate }}</span>
-                <bdi dir="ltr" class="tabular-nums text-muted-color">
-                  {{ slot.startTime | shortTime }}–{{ slot.endTime | shortTime }}
-                </bdi>
+                <bdi dir="ltr" class="tabular-nums text-muted-color">{{ slot.startTime | shortTime }}–{{ slot.endTime | shortTime }}</bdi>
                 <span aria-hidden="true" class="text-muted-color">•</span>
                 <span class="truncate">{{ slot.venueName }}</span>
               </li>
@@ -143,9 +141,7 @@
                   <span>{{ session.date | localDate }}</span>
                 </span>
                 <span class="flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-muted-color">
-                  <bdi dir="ltr" class="tabular-nums">
-                    {{ session.startTime | shortTime }}–{{ session.endTime | shortTime }}
-                  </bdi>
+                  <bdi dir="ltr" class="tabular-nums">{{ session.startTime | shortTime }}–{{ session.endTime | shortTime }}</bdi>
                   <span aria-hidden="true">•</span>
                   <span class="truncate">{{ session.venueName }}</span>
                 </span>

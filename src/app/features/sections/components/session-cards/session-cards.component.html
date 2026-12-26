@@ -11,9 +11,7 @@
 
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="truncate text-sm font-bold text-color">{{ row.date | localDate }}</span>
-          <bdi dir="ltr" class="truncate text-xs tabular-nums text-muted-color">
-            {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}
-          </bdi>
+          <bdi dir="ltr" class="truncate text-xs tabular-nums text-muted-color">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
           <span class="truncate text-xs text-muted-color">{{ row.venueName }}</span>
         </div>
 
