@@ -6,6 +6,7 @@ import { HasPermissionDirective } from '../../../../core/auth/has-permission.dir
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { AcademicYearsService } from '../../../academic/services/academic-years.service';
 import { AcademicYearStats } from '../../../academic/models/academic.models';
 import { PermissionStats } from '../../../roles/models/role.models';
@@ -35,7 +36,7 @@ interface DashboardOverview {
 @Component({
   selector: 'app-admin-dashboard',
 
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, Skeleton],
+  imports: [RouterLink, TranslatePipe, HasPermissionDirective, Skeleton, LocalizedDatePipe],
   templateUrl: './admin-dashboard.component.html',
 })
 export class AdminDashboardComponent {
@@ -53,51 +54,20 @@ export class AdminDashboardComponent {
     sections: number;
     sessionsThisWeek: number;
     flaggedStudents: number;
-    teachingWeeks: number;
+    weeks: number;
+    termStart: string;
+    termEnd: string;
+    termEnded: boolean;
+    lastSession: { courseCode: string; sectionNumber: string; date: string } | null;
   } | null>(null);
 
   readonly links: QuickLink[] = [
     {
-      route: '/academic/years',
-      titleKey: 'academic.years',
-      descKey: 'dashboard.goAcademic',
-      permission: AppPermissions.yearsView,
+      route: '/academic/terms',
+      titleKey: 'academic.terms',
+      descKey: 'dashboard.admin.goTerms',
+      permission: AppPermissions.termsView,
       icon: 'pi pi-calendar',
-    },
-    {
-      route: '/sections',
-      titleKey: 'sections.title',
-      descKey: 'dashboard.goSections',
-      permission: AppPermissions.sectionsView,
-      icon: 'pi pi-th-large',
-    },
-    {
-      route: '/sections/schedule',
-      titleKey: 'sections.schedule',
-      descKey: 'dashboard.goSchedule',
-      permission: AppPermissions.sessionsView,
-      icon: 'pi pi-table',
-    },
-    {
-      route: '/curriculum',
-      titleKey: 'curriculum.title',
-      descKey: 'dashboard.goCurriculum',
-      permission: AppPermissions.weeksView,
-      icon: 'pi pi-book',
-    },
-    {
-      route: '/grading',
-      titleKey: 'grading.gradebook',
-      descKey: 'dashboard.goGrading',
-      permission: AppPermissions.gradesView,
-      icon: 'pi pi-chart-bar',
-    },
-    {
-      route: '/venues',
-      titleKey: 'venues.title',
-      descKey: 'dashboard.goVenues',
-      permission: AppPermissions.venuesView,
-      icon: 'pi pi-map-marker',
     },
     {
       route: '/users',
@@ -107,11 +77,11 @@ export class AdminDashboardComponent {
       icon: 'pi pi-users',
     },
     {
-      route: '/academic/terms',
-      titleKey: 'academic.terms',
-      descKey: 'dashboard.admin.goTerms',
-      permission: AppPermissions.termsView,
-      icon: 'pi pi-calendar-plus',
+      route: '/sections',
+      titleKey: 'sections.title',
+      descKey: 'dashboard.goSections',
+      permission: AppPermissions.sectionsView,
+      icon: 'pi pi-th-large',
     },
     {
       route: '/settings',
@@ -162,6 +132,17 @@ export class AdminDashboardComponent {
       flagged: this.http
         .get<{ data: { students?: unknown[] } }>('/api/attendance/absence-watch/students')
         .pipe(catchError(() => of(null))),
+      staff: this.http
+        .get<{
+          data: {
+            lastSession?: {
+              courseCode: string;
+              sectionNumber: string;
+              date: string;
+            } | null;
+          };
+        }>('/api/dashboard/staff')
+        .pipe(catchError(() => of(null))),
     }).subscribe({
       next: (r) => {
         const rows = r.sessions?.data ?? [];
@@ -170,10 +151,14 @@ export class AdminDashboardComponent {
             r.sections?.data?.pagination?.totalCount ?? r.sections?.data?.items?.length ?? 0,
           sessionsThisWeek: rows.filter((s) => !s.outsideTerm && s.termWeek === currentWeek).length,
           flaggedStudents: r.flagged?.data?.students?.length ?? 0,
-          teachingWeeks: Math.max(
+          weeks: Math.max(
             1,
             Math.floor((new Date(term.endDate).getTime() - start.getTime()) / 604800000) + 1,
           ),
+          termStart: term.startDate,
+          termEnd: term.endDate,
+          termEnded: today > new Date(term.endDate),
+          lastSession: r.staff?.data?.lastSession ?? null,
         });
       },
       error: () => this.termSnapshot.set(null),

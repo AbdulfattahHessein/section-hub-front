@@ -168,7 +168,9 @@
       "flagged": "students past the absence line",
       "weeks": "weeks in the term",
       "goTerms": "Terms and their weeks",
-      "goSettings": "Attendance and system settings"
+      "goSettings": "Attendance and system settings",
+      "termEnded": "the term ended",
+      "lastAttended": "last session attended"
     }
   },
   "lang": {

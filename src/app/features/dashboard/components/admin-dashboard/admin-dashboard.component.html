@@ -1,151 +1,126 @@
-@if (!overview()) {
+@if (!termSnapshot() && !overview()) {
   <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" [attr.aria-busy]="true">
     @for (item of [1, 2, 3, 4]; track item) {
       <p-skeleton height="6.25rem" borderRadius="0.75rem" />
     }
   </div>
-} @else if (overview(); as o) {
-  @let tile =
-    'flex flex-col gap-3 rounded-xl border border-surface bg-(--p-content-background) p-4 text-color';
-  @let tileLink =
-    tile +
-    ' transition-colors hover:border-[color-mix(in_oklab,var(--tone)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--tone)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tone)';
-  @let icon =
-    'grid size-9 shrink-0 place-items-center rounded-lg text-sm text-(--tone)';
-  @let hint = 'text-[0.6875rem] leading-[1.3] font-medium text-muted-color';
-  @let label = 'text-xs leading-[1.3] font-semibold text-muted-color';
-  @let value = 'text-2xl leading-none font-bold tabular-nums text-(--tone)';
+} @else {
+  @let tile = 'flex flex-col gap-1.5 rounded-xl border border-surface bg-(--p-content-background) p-3 text-color';
 
   @if (termSnapshot(); as t) {
-    <section class="mb-3 flex flex-col gap-2 rounded-xl border border-surface p-3">
+    <section class="mb-3 flex flex-col gap-2">
       <h3 class="m-0 flex items-center gap-1.5 text-sm font-bold text-color">
         <i class="pi pi-calendar text-xs text-primary" aria-hidden="true"></i>
         {{ 'dashboard.admin.title' | translate }}
       </h3>
-      <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-        <a routerLink="/sections" class="flex flex-col gap-0.5 rounded-lg border border-surface p-2 no-underline">
-          <span class="text-lg font-bold tabular-nums text-color">{{ t.sections }}</span>
-          <span class="text-muted-color">{{ 'dashboard.admin.sections' | translate }}</span>
+
+      <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <a routerLink="/sections" [class]="tile + ' no-underline'">
+          <span class="text-lg font-bold tabular-nums">{{ t.sections }}</span>
+          <span class="text-xs text-muted-color">{{ 'dashboard.admin.sections' | translate }}</span>
         </a>
-        <span class="flex flex-col gap-0.5 rounded-lg border border-surface p-2">
-          <span class="text-lg font-bold tabular-nums text-color">{{ t.sessionsThisWeek }}</span>
-          <span class="text-muted-color">{{ 'dashboard.admin.sessionsThisWeek' | translate }}</span>
+
+        <!-- A zero here is only honest with the reason next to it. -->
+        <span [class]="tile">
+          <span
+            class="text-lg font-bold tabular-nums"
+            [class.text-muted-color]="t.termEnded"
+          >{{ t.sessionsThisWeek }}</span>
+          <span class="text-xs text-muted-color">
+            @if (t.termEnded) {
+              {{ 'dashboard.admin.termEnded' | translate }} {{ t.termEnd | localDate }}
+            } @else {
+              {{ 'dashboard.admin.sessionsThisWeek' | translate }}
+            }
+          </span>
         </span>
-        <a
-          routerLink="/attendance/absence-watch"
-          class="flex flex-col gap-0.5 rounded-lg border border-surface p-2 no-underline"
-        >
+
+        <span [class]="tile">
+          <span class="text-lg font-bold tabular-nums">
+            @if (t.lastSession; as last) {
+              {{ last.date | localDate }}
+            } @else {
+              —
+            }
+          </span>
+          <span class="text-xs text-muted-color">
+            {{ 'dashboard.admin.lastAttended' | translate }}
+            @if (t.lastSession; as last) {
+              <bdi dir="ltr"> · {{ last.courseCode }} {{ last.sectionNumber }}</bdi>
+            }
+          </span>
+        </span>
+
+        <a routerLink="/attendance/absence-watch" [class]="tile + ' no-underline'">
           <span class="text-lg font-bold tabular-nums text-(--tone-amber)">{{ t.flaggedStudents }}</span>
-          <span class="text-muted-color">{{ 'dashboard.admin.flagged' | translate }}</span>
-        </a>
-        <a routerLink="/academic/terms" class="flex flex-col gap-0.5 rounded-lg border border-surface p-2 no-underline">
-          <span class="text-lg font-bold tabular-nums text-color">{{ t.teachingWeeks }}</span>
-          <span class="text-muted-color">{{ 'dashboard.admin.weeks' | translate }}</span>
+          <span class="text-xs text-muted-color">{{ 'dashboard.admin.flagged' | translate }}</span>
         </a>
       </div>
+
+      <a
+        routerLink="/academic/terms"
+        class="flex flex-wrap items-baseline gap-x-2 rounded-xl border border-surface bg-(--p-content-background) p-3 no-underline"
+      >
+        <span class="text-lg font-bold tabular-nums text-color">{{ t.weeks }}</span>
+        <span class="text-xs text-muted-color">{{ 'dashboard.admin.weeks' | translate }}</span>
+        <bdi dir="ltr" class="text-xs text-muted-color">
+          · {{ t.termStart | localDate }} – {{ t.termEnd | localDate }}
+        </bdi>
+      </a>
     </section>
   }
 
-  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    @if (o.users) {
+  <div class="grid gap-2.5 sm:grid-cols-2">
+    @for (link of links; track link.route) {
       <a
-        *appHasPermission="P.usersView"
-        routerLink="/users"
-        [class]="tileLink"
-        style="--tone: var(--p-primary-color)"
+        *appHasPermission="link.permission"
+        [routerLink]="link.route"
+        class="group flex items-start gap-3 rounded-xl border border-surface bg-(--p-content-background) p-3.5 transition-colors hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--p-primary-color)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
       >
-        <span class="flex items-center justify-between gap-2">
-          <span [class]="icon" aria-hidden="true"><i class="pi pi-users"></i></span>
-          <span [class]="hint">{{ 'users.stats.accounts' | translate }}</span>
+        <span
+          class="grid size-9 shrink-0 place-items-center rounded-lg text-sm text-primary"
+          aria-hidden="true"
+        >
+          <i [class]="link.icon"></i>
         </span>
-        <span class="flex flex-col gap-0.5">
-          <span [class]="value">{{ o.users.total }}</span>
-          <span [class]="label">{{ 'users.stats.total' | translate }}</span>
-        </span>
-      </a>
-    }
 
-    @if (o.venues) {
-      <a
-        *appHasPermission="P.venuesView"
-        routerLink="/venues"
-        [class]="tileLink"
-        style="--tone: var(--tone-teal)"
-      >
-        <span class="flex items-center justify-between gap-2">
-          <span [class]="icon" aria-hidden="true"><i class="pi pi-building"></i></span>
-          <span [class]="hint">{{ 'venues.stats.places' | translate }}</span>
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <span class="truncate text-sm font-bold text-color group-hover:text-primary">
+            {{ link.titleKey | translate }}
+          </span>
+          <span class="text-xs leading-[1.4] text-muted-color">{{ link.descKey | translate }}</span>
         </span>
-        <span class="flex flex-col gap-0.5">
-          <span [class]="value">{{ o.venues.total }}</span>
-          <span [class]="label">{{ 'venues.stats.total' | translate }}</span>
-        </span>
-      </a>
-    }
 
-    @if (o.years) {
-      <a
-        *appHasPermission="P.yearsView"
-        routerLink="/academic/years"
-        [class]="tileLink"
-        style="--tone: var(--tone-green)"
-      >
-        <span class="flex items-center justify-between gap-2">
-          <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
-          <span [class]="hint">{{ 'academic.stats.years' | translate }}</span>
-        </span>
-        <span class="flex flex-col gap-0.5">
-          <span [class]="value">{{ o.years.total }}</span>
-          <span [class]="label">{{ 'academic.stats.total' | translate }}</span>
-        </span>
-      </a>
-    }
-
-    @if (o.permissions) {
-      <a
-        *appHasPermission="P.permissionsView"
-        routerLink="/roles/permissions"
-        [class]="tileLink"
-        style="--tone: var(--tone-purple)"
-      >
-        <span class="flex items-center justify-between gap-2">
-          <span [class]="icon" aria-hidden="true"><i class="pi pi-key"></i></span>
-          <span [class]="hint">{{ 'roles.stats.items' | translate }}</span>
-        </span>
-        <span class="flex flex-col gap-0.5">
-          <span [class]="value">{{ o.permissions.total }}</span>
-          <span [class]="label">{{ 'roles.stats.total' | translate }}</span>
-        </span>
+        <i
+          class="pi pi-arrow-up-right ms-auto hidden shrink-0 self-center text-xs text-muted-color sm:block rtl:-scale-x-100"
+          aria-hidden="true"
+        ></i>
       </a>
     }
   </div>
-}
 
-<div class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-  @for (link of links; track link.route) {
-    <a
-      *appHasPermission="link.permission"
-      [routerLink]="link.route"
-      class="group flex items-start gap-3 rounded-xl border border-surface bg-(--p-content-background) p-3.5 transition-colors hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))] hover:bg-[color-mix(in_oklab,var(--p-primary-color)_4%,var(--p-content-background))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--p-primary-color)"
-    >
-      <span
-        class="grid size-9 shrink-0 place-items-center rounded-lg text-sm text-primary"
-        aria-hidden="true"
-      >
-        <i [class]="link.icon"></i>
-      </span>
-
-      <span class="flex min-w-0 flex-col gap-0.5">
-        <span class="truncate text-sm font-bold text-color group-hover:text-primary">
-          {{ link.titleKey | translate }}
-        </span>
-        <span class="text-xs leading-[1.4] text-muted-color">{{ link.descKey | translate }}</span>
-      </span>
-
-      <i
-        class="pi pi-arrow-up-right ms-auto hidden shrink-0 self-center text-xs text-muted-color sm:block rtl:-scale-x-100"
-        aria-hidden="true"
-      ></i>
-    </a>
+  <!-- The system's own inventory, one quiet line: it answers "how big is this?" and nothing more. -->
+  @if (overview(); as o) {
+    <p class="mt-3 mb-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted-color">
+      @if (o.users) {
+        <span>{{ o.users.total }} {{ 'users.stats.total' | translate }}</span>
+      }
+      @if (o.venues) {
+        <span aria-hidden="true">·</span>
+        <span>{{ o.venues.total }} {{ 'venues.stats.total' | translate }}</span>
+      }
+      @if (o.years) {
+        <span aria-hidden="true">·</span>
+        <a routerLink="/academic/years" class="text-muted-color">
+          {{ o.years.total }} {{ 'academic.stats.total' | translate }}
+        </a>
+      }
+      @if (o.permissions) {
+        <span aria-hidden="true">·</span>
+        <a routerLink="/roles/permissions" class="text-muted-color">
+          {{ o.permissions.total }} {{ 'roles.stats.total' | translate }}
+        </a>
+      }
+    </p>
   }
-</div>
+}
