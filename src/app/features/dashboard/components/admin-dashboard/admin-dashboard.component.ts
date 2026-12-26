@@ -138,6 +138,11 @@ export class AdminDashboardComponent {
       flagged: this.http
         .get<{ data: { students?: unknown[] } }>('/api/attendance/absence-watch/students')
         .pipe(catchError(() => of(null))),
+      termWeeks: this.http
+        .get<{ data: { weekNumber: number; isTeaching: boolean }[] }>(
+          `/api/terms/${term.id}/weeks`,
+        )
+        .pipe(catchError(() => of(null))),
       staff: this.http
         .get<{
           data: {
@@ -152,15 +157,15 @@ export class AdminDashboardComponent {
     }).subscribe({
       next: (r) => {
         const rows = r.sessions?.data ?? [];
+        const weeks = (r.termWeeks?.data ?? []).filter((w) => w.isTeaching).length;
         this.termSnapshot.set({
           sections:
             r.sections?.data?.pagination?.totalCount ?? r.sections?.data?.items?.length ?? 0,
           sessionsThisWeek: rows.filter((s) => !s.outsideTerm && s.termWeek === currentWeek).length,
           flaggedStudents: r.flagged?.data?.students?.length ?? 0,
-          weeks: Math.max(
-            1,
-            Math.floor((new Date(term.endDate).getTime() - start.getTime()) / 604800000) + 1,
-          ),
+          // The teaching weeks the absence figures are measured against: the term's own
+          // calendar, minus the weeks marked as something other than teaching.
+          weeks: weeks,
           termStart: term.startDate,
           termEnd: term.endDate,
           termEnded: today > new Date(term.endDate),
