@@ -19,6 +19,7 @@ import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { isoOfDay, tomorrowOf } from '../../../../shared/utils/agenda-date';
+import { AR_SESSIONS, AR_STUDENTS, arabicCount } from '../../../../shared/utils/arabic-count';
 import type { TagSeverity } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
@@ -148,6 +149,17 @@ export class StaffDashboardComponent {
 
 
   /** Absences card tone: any absence = red, none = green. */
+  /** "طالب واحد" / "طالبين" / "٣ طلاب" — a count that agrees with its own number. */
+  readonly flaggedText = computed(() => {
+    const count = this.flagged().length;
+    const people = arabicCount(count, AR_STUDENTS);
+    return count <= 1 ? `${people} قرب من حد الغياب` : `${people} قربوا من حد الغياب`;
+  });
+
+  readonly unmarkedText = computed(
+    () => `${arabicCount(this.unmarkedToday().length, AR_SESSIONS)} لسه من غير تحضير`,
+  );
+
   /** Nothing today at all: no slots, nothing running, nothing left to start. */
   readonly quietDay = computed(
     () => !this.todaySessions().length && !this.currentRow() && !this.nextRow(),

@@ -135,7 +135,7 @@
       "todayOutsideTerm": "النهاردة خارج الترم — مفيش جلسات محسوبة على الترم.",
       "quietDay": "مفيش سكاشن النهاردة — يوم فاضي",
       "lastAttendedLabel": "آخر جلسة اتحضرت:",
-      "nearLine": "{{count}} طالب قربوا من حد الغياب"
+      "nearLine": "{{count}} قربوا من حد الغياب"
     },
     "student": {
       "myRate": "نسبة حضوري",
@@ -163,7 +163,7 @@
       "wholeWeek": "كل الأسبوع",
       "absenceOfWeeks": "{{absent}} غياب من {{weeks}} أسبوع",
       "myAbsence": "نسبة الغياب من أسابيع الترم",
-      "rateSecondary": "حضور الجلسات اللي اتعملت: {{rate}}% من {{marked}} جلسة"
+      "rateSecondary": "حضور الجلسات اللي اتعملت: {{rate}}% من {{sessions}}"
     },
     "goUsers": "المعيدون والأساتذة والطلاب",
     "admin": {
@@ -176,7 +176,7 @@
       "goSettings": "إعدادات الحضور والنظام",
       "termEnded": "الترم خلص",
       "lastAttended": "آخر جلسة اتحضرت",
-      "flaggedFaculty": "طالب تعدّى حد الغياب في الكلية"
+      "flaggedFaculty": "طالب عدّى حد الغياب في الكلية"
     }
   },
   "lang": {

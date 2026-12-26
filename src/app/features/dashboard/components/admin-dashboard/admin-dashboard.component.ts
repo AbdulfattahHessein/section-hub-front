@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -7,6 +7,7 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
+import { toArabicDigits } from '../../../../shared/utils/arabic-count';
 import { AcademicYearsService } from '../../../academic/services/academic-years.service';
 import { AcademicYearStats } from '../../../academic/models/academic.models';
 import { PermissionStats } from '../../../roles/models/role.models';
@@ -60,6 +61,11 @@ export class AdminDashboardComponent {
     termEnded: boolean;
     lastSession: { courseCode: string; sectionNumber: string; date: string } | null;
   } | null>(null);
+
+  /** The tiles' counts, written the way Arabic says them (سكشن واحد، ١٨ سكشن، أسبوعين…). */
+  readonly sectionsText = computed(() => toArabicDigits(this.termSnapshot()?.sections ?? 0));
+  readonly weeksText = computed(() => toArabicDigits(this.termSnapshot()?.weeks ?? 0));
+  readonly flaggedText = computed(() => toArabicDigits(this.termSnapshot()?.flaggedStudents ?? 0));
 
   readonly links: QuickLink[] = [
     {

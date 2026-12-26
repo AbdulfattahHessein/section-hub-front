@@ -25,7 +25,13 @@ import {
   type TagSeverity,
 } from '../../../../shared/utils/attendance-status';
 import { sessionStatusSeverity } from '../../../../shared/utils/session-status';
-import { arabicCount } from '../../../../shared/utils/arabic-count';
+import {
+  AR_DAYS,
+  AR_HOURS,
+  AR_MINUTES,
+  AR_SESSIONS,
+  arabicCount,
+} from '../../../../shared/utils/arabic-count';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import {
   AbsenceWatch,
@@ -206,11 +212,14 @@ export class StudentDashboardComponent {
     const start = new Date(`${row.date}T${row.startTime}`);
     const minutes = Math.round((start.getTime() - Date.now()) / 60000);
     if (minutes <= 0) return 'now';
-    if (minutes < 60) return arabicCount(minutes, 'دقيقة', 'دقيقتين', 'دقايق');
+    if (minutes < 60) return arabicCount(minutes, AR_MINUTES);
     const hours = Math.round(minutes / 60);
-    if (hours < 24) return arabicCount(hours, 'ساعة', 'ساعتين', 'ساعات');
-    return arabicCount(Math.round(hours / 24), 'يوم', 'يومين', 'أيام');
+    if (hours < 24) return arabicCount(hours, AR_HOURS);
+    return arabicCount(Math.round(hours / 24), AR_DAYS);
   });
+
+  /** "جلستين" / "٣ جلسات" — the held-session count written the way Arabic says it. */
+  readonly markedText = computed(() => arabicCount(this.attendance()?.marked ?? 0, AR_SESSIONS));
 
   /** The grades strip: the newest few items the student already has a score for. */
   readonly grades = computed(() => this.data()?.latestGrades ?? []);

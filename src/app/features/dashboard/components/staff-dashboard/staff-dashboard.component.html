@@ -21,7 +21,7 @@
       </h3>
       @if (unmarkedToday().length) {
         <span class="text-xs font-semibold text-(--tone-amber)">
-          {{ 'dashboard.staff.unmarkedToday' | translate: { count: unmarkedToday().length } }}
+          {{ unmarkedText() }}
         </span>
       } @else if (todaySessions().length) {
         <span class="text-xs text-muted-color">{{ 'dashboard.staff.allMarked' | translate }}</span>
@@ -139,7 +139,7 @@
     }
     @if (flagged().length) {
       <a routerLink="/attendance/watch" class="font-semibold text-(--tone-amber) no-underline">
-        {{ 'dashboard.staff.nearLine' | translate: { count: flagged().length } }}
+        {{ flaggedText() }}
       </a>
     }
   </div>

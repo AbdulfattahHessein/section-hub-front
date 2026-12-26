@@ -17,7 +17,7 @@
 
       <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <a routerLink="/sections" [class]="tile + ' no-underline'">
-          <span class="text-lg font-bold tabular-nums">{{ t.sections }}</span>
+          <span class="text-lg font-bold tabular-nums">{{ sectionsText() }}</span>
           <span class="text-xs text-muted-color">{{ 'dashboard.admin.sections' | translate }}</span>
         </a>
 
@@ -53,7 +53,7 @@
         </span>
 
         <a routerLink="/attendance/watch" [class]="tile + ' no-underline'">
-          <span class="text-lg font-bold tabular-nums text-(--tone-amber)">{{ t.flaggedStudents }}</span>
+          <span class="text-lg font-bold tabular-nums text-(--tone-amber)">{{ flaggedText() }}</span>
           <span class="text-xs text-muted-color">{{ 'dashboard.admin.flaggedFaculty' | translate }}</span>
         </a>
       </div>
@@ -62,7 +62,7 @@
         routerLink="/academic/terms"
         class="flex flex-wrap items-baseline gap-x-2 rounded-xl border border-surface bg-(--p-content-background) p-3 no-underline"
       >
-        <span class="text-lg font-bold tabular-nums text-color">{{ t.weeks }}</span>
+        <span class="text-lg font-bold tabular-nums text-color">{{ weeksText() }}</span>
         <span class="text-xs text-muted-color">{{ 'dashboard.admin.weeks' | translate }}</span>
         <bdi dir="ltr" class="text-xs text-muted-color">
           · {{ t.termStart | localDate }} – {{ t.termEnd | localDate }}
