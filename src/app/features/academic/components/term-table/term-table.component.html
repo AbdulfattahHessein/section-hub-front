@@ -30,7 +30,15 @@
       </td>
 
       <td class="hidden md:table-cell">
-        <span class="text-xs tabular-nums text-muted-color">{{ row.endDate | localDate }}</span>
+        <span class="block text-xs tabular-nums text-muted-color">{{ row.endDate | localDate }}</span>
+        @if (row.totalWeeks !== undefined) {
+          <span class="block text-[0.6875rem] text-muted-color">
+            {{
+              'academic.weeksSummary'
+                | translate: { total: row.totalWeeks, teaching: row.teachingWeeks ?? row.totalWeeks }
+            }}
+          </span>
+        }
       </td>
 
       <td>
@@ -46,6 +54,19 @@
       </td>
 
       <td class="w-12 text-center">
+        <!-- Week types are a primary job of this row, not a hidden menu item. -->
+        <button
+          pButton
+          type="button"
+          size="small"
+          [text]="true"
+          [rounded]="true"
+          icon="pi pi-calendar"
+          severity="secondary"
+          [attr.aria-label]="'academic.weeksOfTerm' | translate"
+          [attr.title]="'academic.weeksOfTerm' | translate"
+          (click)="weeks.emit(row)"
+        ></button>
         <app-term-actions-menu
           [term]="row"
           (edit)="edit.emit(row)"

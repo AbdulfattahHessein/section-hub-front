@@ -33,6 +33,10 @@ export interface Term {
   endDate: string;
   isCurrent: boolean;
   offeringsCount: number;
+  /** Weeks generated from the term's own dates. */
+  totalWeeks?: number;
+  /** Weeks that count toward the absence denominator. */
+  teachingWeeks?: number;
 }
 
 /** One week of a term, with the type that decides whether it counts as a teaching week. */

@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableModule } from '@openng/optimus-ui/table';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { TermType } from '../../../../shared/models/academic.enums';
@@ -10,7 +11,8 @@ import { TermActionsMenuComponent } from '../term-actions-menu/term-actions-menu
 @Component({
   selector: 'app-term-table',
 
-  imports: [TranslatePipe, TableModule, Tag, LocalizedDatePipe, TermActionsMenuComponent],
+  imports: [
+    ButtonDirective,TranslatePipe, TableModule, Tag, LocalizedDatePipe, TermActionsMenuComponent],
   templateUrl: './term-table.component.html',
 })
 export class TermTableComponent {

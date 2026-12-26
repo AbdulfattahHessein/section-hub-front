@@ -313,7 +313,8 @@
       "theoryExam": "Theory exam",
       "holiday": "Holiday",
       "review": "Review"
-    }
+    },
+    "weeksSummary": "{{total}} weeks · {{teaching}} teaching"
   },
   "venues": {
     "title": "Venues",

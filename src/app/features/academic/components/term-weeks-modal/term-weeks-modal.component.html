@@ -1,3 +1,12 @@
+<style>
+  /* The picker must read as a picker: the native arrow is hidden by the theme. */
+  .type-select {
+    appearance: none;
+    padding-inline-end: 1.75rem;
+    min-width: 8.5rem;
+  }
+</style>
+
 <p-dialog
   [visible]="true"
   (visibleChange)="closed.emit()"
@@ -30,16 +39,27 @@
             {{ 'sections.week' | translate }} {{ w.weekNumber }}
           </span>
           <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{ range(w) }}</bdi>
-          <select
-            class="p-inputtext p-component ms-auto text-xs"
-            [value]="w.type"
-            [disabled]="savingWeek() === w.weekNumber"
-            (change)="setType(w, $any($event.target).value)"
-          >
-            @for (opt of typeOptions(); track opt.value) {
-              <option [value]="opt.value">{{ opt.label }}</option>
-            }
-          </select>
+          <span class="relative ms-auto inline-flex items-center">
+            <select
+              class="type-select p-inputtext p-component text-xs"
+              [value]="w.type.toString()"
+              [disabled]="savingWeek() === w.weekNumber"
+              (change)="setType(w, $any($event.target).value)"
+            >
+              @for (opt of typeOptions(); track opt.value) {
+                <!-- selected as well as value: the option list renders after the
+                     select's value is set, which would otherwise snap back to the
+                     first option and hide the saved type. -->
+                <option [value]="opt.value.toString()" [selected]="opt.value === w.type">
+                  {{ opt.label }}
+                </option>
+              }
+            </select>
+            <i
+              class="pi pi-chevron-down pointer-events-none absolute inset-y-0 end-2 my-auto text-[0.625rem] text-muted-color"
+              aria-hidden="true"
+            ></i>
+          </span>
         </li>
       }
     </ul>

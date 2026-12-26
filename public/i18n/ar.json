@@ -313,7 +313,8 @@
       "theoryExam": "امتحان نظري",
       "holiday": "إجازة",
       "review": "مراجعة"
-    }
+    },
+    "weeksSummary": "{{total}} أسبوع · {{teaching}} تعليمي"
   },
   "venues": {
     "title": "الأماكن والقاعات",

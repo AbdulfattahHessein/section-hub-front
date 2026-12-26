@@ -50,12 +50,6 @@ export class TermActionsMenuComponent {
         command: () => this.edit.emit(),
       });
 
-      items.push({
-        label: this.translate.instant('academic.weeksOfTerm'),
-        icon: 'pi pi-calendar',
-        command: () => this.weeks.emit(),
-      });
-
       if (!term.isCurrent) {
         items.push({
           label: this.translate.instant('academic.setCurrent'),
