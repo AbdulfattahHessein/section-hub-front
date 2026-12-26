@@ -80,7 +80,9 @@
       "emailAddress": "Notification email",
       "emailAddressHint": "Left empty, the login address is used. Put a mailbox you actually read.",
       "emailPlaceholder": "name@example.com"
-    }
+    },
+    "repeated": "{{count}}×",
+    "lastAt": "latest {{time}}"
   },
   "dashboard": {
     "title": "Dashboard",

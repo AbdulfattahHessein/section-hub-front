@@ -80,7 +80,9 @@
       "emailAddress": "بريد الإشعارات",
       "emailAddressHint": "لو سيبته فاضي، هنستخدم بريد الدخول. اكتب بريداً تقرأه فعلاً.",
       "emailPlaceholder": "name@example.com"
-    }
+    },
+    "repeated": "{{count}} مرات",
+    "lastAt": "آخرها {{time}}"
   },
   "dashboard": {
     "title": "لوحة المتابعة",

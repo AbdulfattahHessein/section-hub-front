@@ -1,17 +1,18 @@
 <div class="flex flex-col gap-1.5">
-  @for (n of items(); track n.id) {
+  @for (g of groups(); track g.key) {
+    @let n = g.latest;
     <button
       type="button"
-      (click)="read.emit(n)"
+      (click)="open(g)"
       class="flex w-full flex-col gap-1 rounded-border border px-3 py-2.5 text-start transition-colors hover:border-[color-mix(in_oklab,var(--p-primary-color)_45%,var(--p-content-border-color))]"
       [class]="
-        n.isRead
+        g.read
           ? 'cursor-default border-surface bg-(--p-content-background)'
           : 'border-[color-mix(in_oklab,var(--p-primary-color)_40%,var(--p-content-border-color))] bg-[color-mix(in_oklab,var(--p-primary-color)_7%,transparent)]'
       "
     >
       <span class="flex items-center gap-2">
-        @if (!n.isRead) {
+        @if (!g.read) {
           <span
             class="size-1.5 shrink-0 rounded-full bg-(--p-primary-color)"
             aria-hidden="true"
@@ -20,12 +21,26 @@
 
         <span class="min-w-0 truncate text-sm font-bold text-color">{{ n.title }}</span>
 
+        @if (g.count > 1) {
+          <span
+            class="shrink-0 rounded-full bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] px-2 py-0.5 text-[0.6875rem] font-bold text-primary tabular-nums"
+          >
+            {{ 'notifications.repeated' | translate: { count: g.count } }}
+          </span>
+        }
+
         <span class="ms-auto shrink-0 text-xs tabular-nums text-muted-color">
           {{ n.createdAtUtc | localDate }}
         </span>
       </span>
 
-      <span class="text-xs leading-relaxed text-muted-color">{{ n.message }}</span>
+      <span class="text-xs leading-relaxed text-muted-color">
+        @if (g.count > 1) {
+          {{ 'notifications.lastAt' | translate: { time: timeOf(n) } }}
+        } @else {
+          {{ n.message }}
+        }
+      </span>
     </button>
   }
 </div>
