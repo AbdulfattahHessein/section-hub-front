@@ -28,6 +28,10 @@ export class DashboardComponent {
   readonly notifications = inject(NotificationsService);
 
   readonly kind = computed(() => {
+    // The Admin role decides first: a system admin is often also a professor, and the
+    // admin home is the screen that answers his questions, not a TA's day.
+    if (this.store.user()?.roles?.includes('Admin')) return 'admin';
+
     switch (this.store.user()?.userType) {
       case UserType.Professor:
       case UserType.TeachingAssistant:

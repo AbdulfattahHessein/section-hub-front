@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +24,7 @@ import { TermsService } from '../../services/terms.service';
 export class TermWeeksModalComponent implements OnInit {
   private readonly api = inject(TermsService);
   private readonly translate = inject(TranslateService);
+  private readonly http = inject(HttpClient);
 
   readonly term = input.required<Term>();
   readonly closed = output<void>();
@@ -32,6 +34,9 @@ export class TermWeeksModalComponent implements OnInit {
   readonly savingWeek = signal<number | null>(null);
 
   readonly teachingWeeks = computed(() => this.weeks().filter((w) => w.isTeaching).length);
+
+  /** Sessions of this term whose date falls outside it — they belong to no week here. */
+  readonly outsideSessions = signal(0);
 
   /** The week today falls in, if the term is running right now. */
   readonly currentWeek = computed(() => {
@@ -71,6 +76,14 @@ export class TermWeeksModalComponent implements OnInit {
 
   ngOnInit() {
     this.load();
+    this.http
+      .get<{ data: { outsideTerm?: boolean }[] }>('/api/sessions', {
+        params: { termId: this.term().id },
+      })
+      .subscribe({
+        next: (r) => this.outsideSessions.set((r.data ?? []).filter((s) => s.outsideTerm).length),
+        error: () => this.outsideSessions.set(0),
+      });
   }
 
   load() {

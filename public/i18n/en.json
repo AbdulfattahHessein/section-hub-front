@@ -160,7 +160,16 @@
       "wholeWeek": "Whole week",
       "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks"
     },
-    "goUsers": "TAs, instructors and students"
+    "goUsers": "TAs, instructors and students",
+    "admin": {
+      "title": "Term at a glance",
+      "sections": "sections this term",
+      "sessionsThisWeek": "sessions this week",
+      "flagged": "students past the absence line",
+      "weeks": "weeks in the term",
+      "goTerms": "Terms and their weeks",
+      "goSettings": "Attendance and system settings"
+    }
   },
   "lang": {
     "toggle": "عربي",
@@ -319,7 +328,8 @@
     "weeksSummary": "{{total}} weeks · {{teaching}} teaching",
     "termEnded": "The term has ended — today is after its last week, so no week is current.",
     "termNotStarted": "The term has not started — today is before its first week.",
-    "currentWeek": "Current week"
+    "currentWeek": "Current week",
+    "outsideTermSessions": "{{count}} session(s) sit outside the term — move or remove them before relying on these weeks."
   },
   "venues": {
     "title": "Venues",

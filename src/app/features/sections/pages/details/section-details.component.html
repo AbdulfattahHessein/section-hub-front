@@ -608,6 +608,8 @@
 @if (modal() === 'session') {
   <app-session-form-modal
     [venues]="venues()"
+    [termStart]="section()?.termStartDate ?? null"
+    [termEnd]="section()?.termEndDate ?? null"
     [saving]="saving()"
     (closed)="closeModal()"
     (submitted)="submitSession($event)"
@@ -617,6 +619,8 @@
 @if (modal() === 'makeup') {
   <app-makeup-modal
     [venues]="venues()"
+    [termStart]="section()?.termStartDate ?? null"
+    [termEnd]="section()?.termEndDate ?? null"
     [original]="makeupTarget()"
     [saving]="saving()"
     (closed)="closeModal()"

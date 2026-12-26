@@ -14,6 +14,14 @@
     {{ 'academic.weeksHint' | translate: { teaching: teachingWeeks(), total: weeks().length } }}
   </p>
 
+  @if (outsideSessions() > 0) {
+    <p
+      class="m-0 mb-3 rounded-md border border-surface px-2.5 py-2 text-xs font-semibold text-(--tone-amber)"
+    >
+      {{ 'academic.outsideTermSessions' | translate: { count: outsideSessions() } }}
+    </p>
+  }
+
   @if (todayPosition() !== 'inside') {
     <p
       class="m-0 mb-3 rounded-md border border-surface px-2.5 py-2 text-xs font-semibold text-(--tone-amber)"

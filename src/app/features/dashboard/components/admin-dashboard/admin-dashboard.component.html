@@ -16,6 +16,36 @@
   @let label = 'text-xs leading-[1.3] font-semibold text-muted-color';
   @let value = 'text-2xl leading-none font-bold tabular-nums text-(--tone)';
 
+  @if (termSnapshot(); as t) {
+    <section class="mb-3 flex flex-col gap-2 rounded-xl border border-surface p-3">
+      <h3 class="m-0 flex items-center gap-1.5 text-sm font-bold text-color">
+        <i class="pi pi-calendar text-xs text-primary" aria-hidden="true"></i>
+        {{ 'dashboard.admin.title' | translate }}
+      </h3>
+      <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+        <a routerLink="/sections" class="flex flex-col gap-0.5 rounded-lg border border-surface p-2 no-underline">
+          <span class="text-lg font-bold tabular-nums text-color">{{ t.sections }}</span>
+          <span class="text-muted-color">{{ 'dashboard.admin.sections' | translate }}</span>
+        </a>
+        <span class="flex flex-col gap-0.5 rounded-lg border border-surface p-2">
+          <span class="text-lg font-bold tabular-nums text-color">{{ t.sessionsThisWeek }}</span>
+          <span class="text-muted-color">{{ 'dashboard.admin.sessionsThisWeek' | translate }}</span>
+        </span>
+        <a
+          routerLink="/attendance/absence-watch"
+          class="flex flex-col gap-0.5 rounded-lg border border-surface p-2 no-underline"
+        >
+          <span class="text-lg font-bold tabular-nums text-(--tone-amber)">{{ t.flaggedStudents }}</span>
+          <span class="text-muted-color">{{ 'dashboard.admin.flagged' | translate }}</span>
+        </a>
+        <a routerLink="/academic/terms" class="flex flex-col gap-0.5 rounded-lg border border-surface p-2 no-underline">
+          <span class="text-lg font-bold tabular-nums text-color">{{ t.teachingWeeks }}</span>
+          <span class="text-muted-color">{{ 'dashboard.admin.weeks' | translate }}</span>
+        </a>
+      </div>
+    </section>
+  }
+
   <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
     @if (o.users) {
       <a

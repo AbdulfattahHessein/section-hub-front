@@ -50,6 +50,31 @@ export interface MakeupFormValue {
 })
 export class MakeupModalComponent {
   readonly venues = input.required<VenueOption[]>();
+  readonly termStart = input<string | null>(null);
+  readonly termEnd = input<string | null>(null);
+
+  /** The term's own weeks, generated from its dates — the same list the session form offers. */
+  protected readonly weekOptions = computed(() => {
+    const start = this.termStart();
+    const end = this.termEnd();
+    if (!start || !end) return [{ value: 1, label: '1' }];
+    const first = new Date(start);
+    const total = Math.max(
+      1,
+      Math.floor((new Date(end).getTime() - first.getTime()) / 604800000) + 1,
+    );
+    return Array.from({ length: total }, (_, i) => ({
+      value: i + 1,
+      label: `${i + 1} — ${new Date(first.getTime() + i * 604800000).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}`,
+    }));
+  });
+
+  protected readonly weekNumber = computed(() => this.model().weekNumber);
+
+  protected setWeek(week: number) {
+    this.model.update((m) => ({ ...m, weekNumber: week }));
+  }
+;
   /** The session this makeup stands in for, when the TA started from that row. */
   readonly original = input<Session | null>(null);
   readonly saving = input<boolean>(false);

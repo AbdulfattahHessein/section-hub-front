@@ -29,6 +29,9 @@ export interface Section {
   termId: string;
   termType: number;
   academicYearName: string;
+  /** The term's own dates: every week the forms offer is generated from them. */
+  termStartDate?: string;
+  termEndDate?: string;
   sectionNumber: string;
   maxCapacity: number;
   enrolled: number;

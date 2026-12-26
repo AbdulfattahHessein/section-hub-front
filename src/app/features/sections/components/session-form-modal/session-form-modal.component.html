@@ -15,13 +15,17 @@
     <div class="grid grid-cols-2 gap-3">
       <label class="flex flex-col gap-1.5">
         <span class="text-sm font-semibold text-color">{{ 'sections.week' | translate }}</span>
-        <input
-          pInputText
-          type="number"
-          inputmode="numeric"
-          dir="ltr"
-          class="text-start"
-          [formField]="sessionForm.weekNumber"
+        <p-select
+          class="w-full"
+          appendTo="body"
+          [options]="weekOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'sections.week' | translate"
+          [ariaLabel]="'sections.week' | translate"
+          [ngModel]="weekNumber()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="setWeek($event)"
         />
       </label>
 
