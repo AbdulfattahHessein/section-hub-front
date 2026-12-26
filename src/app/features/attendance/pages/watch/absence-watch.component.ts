@@ -74,16 +74,16 @@ export class AbsenceWatchComponent {
     const rows = this.rows() ?? [];
     this.csv.download(
       'absence-watch',
-      ['الطالب', 'الكود', 'المقرر', 'السكشن', 'محسوب', 'غياب', 'نسبة الحضور', 'نسبة الغياب', 'المستوى'],
+      ['الطالب', 'الكود', 'المقرر', 'السكشن', 'محسوب', 'الغياب', 'نسبة الغياب', 'حضور الجلسات المنعقدة', 'المستوى'],
       rows.map((r) => [
         r.name,
         r.universityCode ?? '',
         r.courseCode,
         r.sectionNumber,
         r.marked,
-        r.absent,
-        `${r.rate}%`,
+        `${r.absent} من ${r.teachingWeeks} أسبوع`,
         `${r.absencePercent}%`,
+        `${r.rate}%`,
         r.level === 'denial' ? 'منع' : 'تحذير',
       ]),
     );

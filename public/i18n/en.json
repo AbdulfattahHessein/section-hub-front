@@ -712,7 +712,7 @@
       "course": "Course",
       "marked": "Marked",
       "absent": "Absent",
-      "rate": "Attendance",
+      "rate": "Sessions held attended",
       "level": "Level",
       "warning": "warning",
       "denial": "denial",
@@ -720,7 +720,10 @@
       "emptyHint": "A student shows up here as soon as their absence reaches the line.",
       "pdf": "PDF",
       "excel": "Excel",
-      "reportFailed": "Could not download the report"
+      "reportFailed": "Could not download the report",
+      "absenceStory": "Absence against term weeks",
+      "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks",
+      "ofTerm": "of the term"
     }
   },
   "profile": {
@@ -822,7 +825,10 @@
     },
     "myGrades": "My grades",
     "noItems": "This course has no assessment items yet",
-    "noItemsHint": "Add the assessment items first; grades will then appear here for every student."
+    "noItemsHint": "Add the assessment items first; grades will then appear here for every student.",
+    "reportPdf": "Export PDF",
+    "reportExcel": "Export Excel",
+    "reportFailed": "Could not download the report"
   },
   "swaps": {
     "title": "Section swaps",

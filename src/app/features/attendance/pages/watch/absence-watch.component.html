@@ -65,8 +65,7 @@
           <tr class="border-b border-surface">
             <th class="p-2 text-start font-normal">{{ 'attendance.watch.student' | translate }}</th>
             <th class="p-2 text-start font-normal">{{ 'attendance.watch.course' | translate }}</th>
-            <th class="p-2 text-start font-normal">{{ 'attendance.watch.marked' | translate }}</th>
-            <th class="p-2 text-start font-normal">{{ 'attendance.watch.absent' | translate }}</th>
+            <th class="p-2 text-start font-normal">{{ 'attendance.watch.absenceStory' | translate }}</th>
             <th class="p-2 text-start font-normal">{{ 'attendance.watch.rate' | translate }}</th>
             <th class="p-2 text-start font-normal">{{ 'attendance.watch.level' | translate }}</th>
           </tr>
@@ -83,9 +82,17 @@
               <td class="p-2 text-muted-color">
                 <bdi dir="ltr">{{ row.courseCode }} {{ row.sectionNumber }}</bdi>
               </td>
-              <td class="p-2 tabular-nums text-muted-color">{{ row.marked }}</td>
-              <td class="p-2 tabular-nums text-(--tone-amber)">{{ row.absent }}</td>
-              <td class="p-2 tabular-nums text-color">{{ row.rate }}%</td>
+              <!-- The warning is counted against the term's weeks, so the page shows that sum,
+                   not the attendance of the sessions held so far: the two are different numbers. -->
+              <td class="p-2">
+                <span class="tabular-nums font-bold text-(--tone-amber)">
+                  {{ 'attendance.watch.absenceOfWeeks' | translate: { absent: row.absent, weeks: row.teachingWeeks } }}
+                </span>
+                <span class="tabular-nums text-muted-color">
+                  = {{ row.absencePercent }}% {{ 'attendance.watch.ofTerm' | translate }}
+                </span>
+              </td>
+              <td class="p-2 tabular-nums text-muted-color">{{ row.rate }}%</td>
               <td class="p-2">
                 <span
                   class="rounded-md px-1.5 py-0.5 text-[0.6875rem] font-bold"

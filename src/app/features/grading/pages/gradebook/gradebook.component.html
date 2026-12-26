@@ -25,6 +25,34 @@
         (click)="exportCsv()"
       ></button>
 
+      <button
+        pButton
+        type="button"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-file-pdf"
+        [attr.aria-label]="'grading.reportPdf' | translate"
+        [pTooltip]="'grading.reportPdf' | translate"
+        tooltipPosition="bottom"
+        class="shrink-0"
+        [disabled]="!book()"
+        (click)="exportReport('pdf')"
+      ></button>
+
+      <button
+        pButton
+        type="button"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-file-excel"
+        [attr.aria-label]="'grading.reportExcel' | translate"
+        [pTooltip]="'grading.reportExcel' | translate"
+        tooltipPosition="bottom"
+        class="shrink-0"
+        [disabled]="!book()"
+        (click)="exportReport('xlsx')"
+      ></button>
+
       <p-selectbutton
         class="view-switch"
         [options]="viewOptions()"

@@ -69,6 +69,7 @@ export class GradebookComponent {
   readonly offerings = signal<OfferingOption[]>([]);
   readonly sections = signal<SectionOption[]>([]);
   readonly book = signal<Gradebook | null>(null);
+  readonly reportError = signal<string | null>(null);
   readonly loading = signal(false);
   readonly filterOfferingId = signal<string | null>(null);
   readonly filterSectionId = signal<string | null>(null);
@@ -294,6 +295,32 @@ export class GradebookComponent {
   }
 
   /** Exports the loaded sheet: a column per assessment item, then the totals. */
+  /**
+   * The sheet as a printable PDF or an Excel workbook, rendered by the server so the paper
+   * carries the Arabic/RTL layout and the same rows the screen shows.
+   */
+  exportReport(format: 'pdf' | 'xlsx') {
+    const oid = this.filterOfferingId();
+    if (!oid) return;
+
+    this.api.report(oid, format, this.filterSectionId()).subscribe({
+      next: (res) => {
+        const blob = res.body;
+        if (!blob) return;
+        const named = /filename="?([^";]+)"?/.exec(
+          res.headers.get('content-disposition') ?? '',
+        )?.[1];
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = named ?? `gradebook.${format}`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.reportError.set(this.translate.instant('grading.reportFailed')),
+    });
+  }
+
   exportCsv() {
     const book = this.book();
     if (!book) return;

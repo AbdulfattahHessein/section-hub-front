@@ -129,6 +129,8 @@ export interface FlaggedStudent {
   marked: number;
   absent: number;
   rate: number;
+  /** The term's teaching weeks — the denominator absencePercent is measured against. */
+  teachingWeeks: number;
   absencePercent: number;
   level: 'none' | 'warning' | 'denial';
 }

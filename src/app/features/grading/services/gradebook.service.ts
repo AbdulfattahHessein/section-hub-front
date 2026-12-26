@@ -32,6 +32,17 @@ export class GradebookService {
     );
   }
 
+  /** The whole sheet as a printable PDF or a workbook, rendered server-side. */
+  report(offeringId: string, format: 'pdf' | 'xlsx', sectionId?: string | null) {
+    let params = new HttpParams();
+    if (sectionId) params = params.set('sectionId', sectionId);
+    return this.http.get(`${this.base}/offerings/${offeringId}/report.${format}`, {
+      params,
+      observe: 'response',
+      responseType: 'blob',
+    });
+  }
+
   upsert(
     assessmentItemId: string,
     studentId: string,
