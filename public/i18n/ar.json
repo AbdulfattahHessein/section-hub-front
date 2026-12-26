@@ -304,7 +304,16 @@
     "emptyCoursesTitle": "لا توجد مقررات",
     "emptyCoursesHint": "أضف أول مقرر للبدء.",
     "emptyOfferingsTitle": "لا توجد مقررات ترم",
-    "emptyOfferingsHint": "أضف أول مقرر ترم للبدء."
+    "emptyOfferingsHint": "أضف أول مقرر ترم للبدء.",
+    "weeksOfTerm": "أسابيع الترم",
+    "weeksHint": "{{teaching}} أسبوع تعليمي من {{total}}. الأسابيع اللي مش تعليمية (إجازة أو امتحان أو مراجعة) بتفضل في الجدول وبرقمها، بس مش بتتحسب في نسبة الغياب.",
+    "weekType": {
+      "teaching": "شرح",
+      "practicalExam": "امتحان عملي",
+      "theoryExam": "امتحان نظري",
+      "holiday": "إجازة",
+      "review": "مراجعة"
+    }
   },
   "venues": {
     "title": "الأماكن والقاعات",

@@ -1,0 +1,51 @@
+<p-dialog
+  [visible]="true"
+  (visibleChange)="closed.emit()"
+  [header]="'academic.weeksOfTerm' | translate"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [closeOnEscape]="true"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '94vw' }"
+>
+  <p class="m-0 mb-3 text-xs text-muted-color">
+    {{ 'academic.weeksHint' | translate: { teaching: teachingWeeks(), total: weeks().length } }}
+  </p>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <p-skeleton height="2.5rem" borderRadius="0.375rem" />
+      }
+    </div>
+  } @else {
+    <ul class="m-0 flex max-h-[60vh] list-none flex-col gap-1.5 overflow-auto p-0">
+      @for (w of weeks(); track w.weekNumber) {
+        <li
+          class="flex flex-wrap items-center gap-2 rounded-md border border-surface px-2.5 py-2"
+        >
+          <span class="text-sm font-semibold text-color">
+            {{ 'sections.week' | translate }} {{ w.weekNumber }}
+          </span>
+          <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{ range(w) }}</bdi>
+          <select
+            class="p-inputtext p-component ms-auto text-xs"
+            [value]="w.type"
+            [disabled]="savingWeek() === w.weekNumber"
+            (change)="setType(w, $any($event.target).value)"
+          >
+            @for (opt of typeOptions(); track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="mt-3 flex justify-end">
+    <button pButton type="button" [text]="true" [label]="'common.close' | translate" (click)="closed.emit()"></button>
+  </div>
+</p-dialog>

@@ -35,6 +35,24 @@ export interface Term {
   offeringsCount: number;
 }
 
+/** One week of a term, with the type that decides whether it counts as a teaching week. */
+export interface TermWeek {
+  weekNumber: number;
+  startDate: string;
+  endDate: string;
+  type: TermWeekType;
+  isTeaching: boolean;
+}
+
+/** Mirrors Domain/Modules/Academic/TermWeekType. */
+export enum TermWeekType {
+  Teaching = 1,
+  PracticalExam = 2,
+  TheoryExam = 3,
+  Holiday = 4,
+  Review = 5,
+}
+
 export interface TermPayload {
   academicYearId: string;
   termType: TermType;

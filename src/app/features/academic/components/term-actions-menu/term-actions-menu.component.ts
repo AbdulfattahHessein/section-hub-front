@@ -32,6 +32,7 @@ export class TermActionsMenuComponent {
   readonly term = input.required<Term>();
 
   readonly edit = output<void>();
+  readonly weeks = output<void>();
   readonly setCurrent = output<void>();
   readonly delete = output<void>();
 
@@ -47,6 +48,12 @@ export class TermActionsMenuComponent {
         icon: 'pi pi-pencil',
         disabled: archived,
         command: () => this.edit.emit(),
+      });
+
+      items.push({
+        label: this.translate.instant('academic.weeksOfTerm'),
+        icon: 'pi pi-calendar',
+        command: () => this.weeks.emit(),
       });
 
       if (!term.isCurrent) {

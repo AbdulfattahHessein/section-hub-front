@@ -22,6 +22,7 @@ import {
   TermFormModalComponent,
   TermFormValue,
 } from '../../components/term-form-modal/term-form-modal.component';
+import { TermWeeksModalComponent } from '../../components/term-weeks-modal/term-weeks-modal.component';
 import { TermTableComponent } from '../../components/term-table/term-table.component';
 import { Term } from '../../models/academic.models';
 import { TermsService } from '../../services/terms.service';
@@ -37,6 +38,7 @@ type TermView = 'table' | 'cards';
   selector: 'app-terms-list',
 
   imports: [
+    TermWeeksModalComponent,
     FormsModule,
     TranslatePipe,
     HasPermissionDirective,
@@ -76,6 +78,8 @@ export class TermsListComponent {
 
   readonly showModal = signal(false);
   readonly editing = signal<Term | null>(null);
+  /** The term whose weeks are open in the week-type dialog. */
+  readonly weeksTerm = signal<Term | null>(null);
   readonly saving = signal(false);
 
   /** Phones default to the card view; the switch overrides it from then on. */

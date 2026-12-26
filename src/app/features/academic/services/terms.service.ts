@@ -3,7 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { Term, TermPayload } from '../models/academic.models';
+import { Term, TermPayload, TermWeek, TermWeekType } from '../models/academic.models';
 import { TermType } from '../../../shared/models/academic.enums';
 
 @Service()
@@ -28,6 +28,18 @@ export class TermsService {
 
   setCurrent(id: string) {
     return this.http.put<void>(`${this.base}/${id}/current`, {});
+  }
+
+  /** The term's generated weeks with their type. */
+  weeks(termId: string) {
+    return this.http
+      .get<ApiResponse<TermWeek[]>>(`${this.base}/${termId}/weeks`)
+      .pipe(map((res) => res.data));
+  }
+
+  /** Mark one week: teaching, practical exam, theory exam, holiday or review. */
+  setWeekType(termId: string, weekNumber: number, type: TermWeekType) {
+    return this.http.put<void>(`${this.base}/${termId}/weeks/${weekNumber}`, { type });
   }
 
   delete(id: string) {

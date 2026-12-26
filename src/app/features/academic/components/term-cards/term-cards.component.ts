@@ -19,6 +19,7 @@ export class TermCardsComponent {
 
   readonly edit = output<Term>();
   readonly setCurrent = output<Term>();
+  readonly weeks = output<Term>();
   readonly delete = output<Term>();
 
   termTypeKey(t: TermType) {

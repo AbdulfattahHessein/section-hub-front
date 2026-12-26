@@ -1,0 +1,95 @@
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { Term, TermWeek, TermWeekType } from '../../models/academic.models';
+import { TermsService } from '../../services/terms.service';
+
+/**
+ * The term's weeks, one row each, with the type that decides whether the week
+ * counts toward the term's teaching weeks — the denominator every absence figure
+ * is measured against. Weeks are never renumbered: a holiday stays a week.
+ */
+@Component({
+  selector: 'app-term-weeks-modal',
+
+  imports: [Dialog, ButtonDirective, TranslatePipe, Skeleton],
+  templateUrl: './term-weeks-modal.component.html',
+})
+export class TermWeeksModalComponent implements OnInit {
+  private readonly api = inject(TermsService);
+  private readonly translate = inject(TranslateService);
+
+  readonly term = input.required<Term>();
+  readonly closed = output<void>();
+
+  readonly weeks = signal<TermWeek[]>([]);
+  readonly loading = signal(false);
+  readonly savingWeek = signal<number | null>(null);
+
+  readonly teachingWeeks = computed(() => this.weeks().filter((w) => w.isTeaching).length);
+
+  readonly typeOptions = computed(() => {
+    this.translate.currentLang();
+    return [
+      TermWeekType.Teaching,
+      TermWeekType.PracticalExam,
+      TermWeekType.TheoryExam,
+      TermWeekType.Holiday,
+      TermWeekType.Review,
+    ].map((value) => ({ value, label: this.translate.instant(this.labelKey(value)) }));
+  });
+
+  ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.loading.set(true);
+    this.api.weeks(this.term().id).subscribe({
+      next: (rows) => {
+        this.weeks.set(rows);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  labelKey(type: TermWeekType) {
+    switch (type) {
+      case TermWeekType.PracticalExam:
+        return 'academic.weekType.practicalExam';
+      case TermWeekType.TheoryExam:
+        return 'academic.weekType.theoryExam';
+      case TermWeekType.Holiday:
+        return 'academic.weekType.holiday';
+      case TermWeekType.Review:
+        return 'academic.weekType.review';
+      default:
+        return 'academic.weekType.teaching';
+    }
+  }
+
+  setType(week: TermWeek, value: string) {
+    const type = Number(value) as TermWeekType;
+    if (type === week.type) return;
+    this.savingWeek.set(week.weekNumber);
+    this.api.setWeekType(this.term().id, week.weekNumber, type).subscribe({
+      next: () => {
+        this.savingWeek.set(null);
+        this.load();
+      },
+      error: () => this.savingWeek.set(null),
+    });
+  }
+
+  range(week: TermWeek) {
+    const fmt = (iso: string) =>
+      new Intl.DateTimeFormat(this.translate.currentLang() === 'ar' ? 'ar-EG' : 'en-US', {
+        day: 'numeric',
+        month: 'numeric',
+      }).format(new Date(iso));
+    return `${fmt(week.startDate)} – ${fmt(week.endDate)}`;
+  }
+}
