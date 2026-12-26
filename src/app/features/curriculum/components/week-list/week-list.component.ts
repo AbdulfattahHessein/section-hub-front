@@ -34,6 +34,8 @@ import { ResourceType } from '../../../../shared/models/curriculum.enums';
 })
 export class WeekListComponent {
   readonly weeks = input.required<CurriculumWeek[]>();
+  /** Date range per week number, from the term's own start and end. */
+  readonly weekDates = input<Record<number, string>>({});
   readonly notices = input.required<SectionNotice[]>();
   readonly expandedWeekId = input<string | null>(null);
   protected readonly P = AppPermissions;

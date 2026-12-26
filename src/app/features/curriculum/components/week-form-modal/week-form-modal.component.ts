@@ -16,6 +16,11 @@ import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-ar
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { CurriculumWeek } from '../../models/curriculum.models';
 
+export interface WeekChoice {
+  value: number;
+  label: string;
+}
+
 export interface WeekFormValue {
   courseOfferingId: string;
   weekNumber: number;
@@ -41,15 +46,23 @@ export interface WeekFormValue {
 export class WeekFormModalComponent implements OnInit {
   readonly defaultOfferingId = input<string>('');
   readonly defaultWeekNumber = input<number>(1);
+  /** The term's generated weeks (number + date range); empty when the term has no dates. */
+  readonly weekChoices = input<WeekChoice[]>([]);
   readonly editing = input<CurriculumWeek | null>(null);
   readonly saving = input<boolean>(false);
 
   readonly closed = output<void>();
   readonly submitted = output<WeekFormValue>();
 
-  private readonly model = signal<WeekFormValue>({
+  /** The select's value is a string; the emitted value is the week number. */
+  private readonly model = signal<{
+    courseOfferingId: string;
+    weekNumber: string;
+    title: string;
+    objectives: string;
+  }>({
     courseOfferingId: '',
-    weekNumber: 1,
+    weekNumber: '1',
     title: '',
     objectives: '',
   });
@@ -59,7 +72,6 @@ export class WeekFormModalComponent implements OnInit {
     (p) => {
       required(p.courseOfferingId);
       required(p.weekNumber);
-      min(p.weekNumber, 1);
       required(p.title);
       maxLength(p.title, 256);
       // Offering is fixed context (no input); always submitted from the model.
@@ -81,14 +93,14 @@ export class WeekFormModalComponent implements OnInit {
     if (editing) {
       this.model.set({
         courseOfferingId: editing.courseOfferingId,
-        weekNumber: editing.weekNumber,
+        weekNumber: String(editing.weekNumber),
         title: editing.title,
         objectives: editing.objectives ?? '',
       });
     } else {
       this.model.set({
         courseOfferingId: this.defaultOfferingId(),
-        weekNumber: this.defaultWeekNumber(),
+        weekNumber: String(this.defaultWeekNumber()),
         title: '',
         objectives: '',
       });

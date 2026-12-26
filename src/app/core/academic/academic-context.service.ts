@@ -1,6 +1,7 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { switchMap, tap } from 'rxjs';
 import { LookupService, TermOption, YearOption } from '../lookup/lookup.service';
+import { TermWeek, buildTermWeeks } from '../../shared/utils/term-weeks';
 
 /**
  * Global academic filter (year + term).
@@ -39,6 +40,20 @@ export class AcademicContextService {
     const manual = this.termOverrideSig();
     if (manual && inYear.some((t) => t.id === manual)) return manual;
     return inYear.find((t) => t.isCurrent)?.id ?? inYear[0]?.id ?? '';
+  });
+
+  /** The term the whole app is looking at, with the dates its weeks come from. */
+  readonly currentTerm = computed<TermOption | null>(
+    () => this.yearTerms().find((t) => t.id === this.termId()) ?? null,
+  );
+
+  /**
+   * The term's weeks, generated from its start and end. Empty when the term has
+   * no dates yet: pages must say so rather than accept a free-typed week number.
+   */
+  readonly termWeeks = computed<TermWeek[]>(() => {
+    const term = this.currentTerm();
+    return buildTermWeeks(term?.startDate, term?.endDate);
   });
 
   init() {

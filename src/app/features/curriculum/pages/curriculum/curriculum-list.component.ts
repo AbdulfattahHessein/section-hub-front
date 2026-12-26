@@ -1,6 +1,8 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
@@ -14,6 +16,7 @@ import {
   SectionOption,
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
+import { formatWeekRange } from '../../../../shared/utils/term-weeks';
 import {
   LastOfferingKey,
   pickOffering,
@@ -28,6 +31,7 @@ import {
   ResourceFormValue,
 } from '../../components/resource-form-modal/resource-form-modal.component';
 import {
+  WeekChoice,
   WeekFormModalComponent,
   WeekFormValue,
 } from '../../components/week-form-modal/week-form-modal.component';
@@ -49,6 +53,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
 
   imports: [
     FormsModule,
+    RouterLink,
     TranslatePipe,
     ButtonDirective,
     Select,
@@ -68,6 +73,9 @@ export class CurriculumListComponent {
   private readonly noticesApi = inject(SectionNoticesService);
   private readonly academic = inject(AcademicContextService);
   private readonly lookup = inject(LookupService);
+  private readonly translate = inject(TranslateService);
+  /** Labels are resolved with `instant`, so re-run when a language file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
   readonly P = AppPermissions;
 
   readonly weeks = signal<CurriculumWeek[]>([]);
@@ -295,8 +303,31 @@ export class CurriculumListComponent {
     this.filterPublished.update((v) => (v === published ? null : published));
   }
 
+  /** Weeks come from the term, never from a typed number. */
+  readonly weekChoices = computed<WeekChoice[]>(() => {
+    this.langChanged();
+    return this.academic.termWeeks().map((w) => ({
+      value: w.number,
+      label: `${this.translate.instant('sections.week')} ${w.number} · ${formatWeekRange(w, this.translate.currentLang() || 'ar')}`,
+    }));
+  });
+
+  /** The term has no start/end yet, so week numbers would mean nothing. */
+  readonly termUndated = computed(() => this.academic.termWeeks().length === 0);
+
+  /** Date range per week number, for the rows already stored. */
+  readonly weekDates = computed<Record<number, string>>(() => {
+    this.langChanged();
+    const lang = this.translate.currentLang() || 'ar';
+    const out: Record<number, string> = {};
+    for (const w of this.academic.termWeeks()) out[w.number] = formatWeekRange(w, lang);
+    return out;
+  });
+
   nextWeekNumber() {
-    return Math.max(0, ...this.weeks().map((w) => w.weekNumber)) + 1;
+    const used = this.weeks().map((w) => w.weekNumber);
+    const firstFree = this.weekChoices().find((c) => !used.includes(c.value));
+    return firstFree?.value ?? Math.max(0, ...used) + 1;
   }
 
   // ---------- weeks ----------

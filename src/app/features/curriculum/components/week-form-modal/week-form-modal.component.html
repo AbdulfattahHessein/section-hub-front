@@ -14,14 +14,14 @@
   <form id="week-form" [formRoot]="weekForm" class="flex flex-col gap-3.5">
     <label class="flex flex-col gap-1.5">
       <span class="text-sm font-semibold text-color">{{ 'sections.week' | translate }}</span>
-      <input
-        pInputText
-        type="number"
-        inputmode="numeric"
-        dir="ltr"
-        class="text-start"
-        [formField]="weekForm.weekNumber"
-      />
+      <!-- The week is picked from the term's own weeks, so a 14-week term cannot
+           receive a "week 20". Each option carries the week's date range. -->
+      <select class="p-inputtext p-component w-full" [formField]="weekForm.weekNumber">
+        @for (w of weekChoices(); track w.value) {
+          <option [value]="w.value">{{ w.label }}</option>
+        }
+      </select>
+      <span class="text-xs text-muted-color">{{ 'curriculum.weekFromTerm' | translate }}</span>
     </label>
 
     <label class="flex flex-col gap-1.5">

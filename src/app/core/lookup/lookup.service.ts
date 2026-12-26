@@ -33,6 +33,9 @@ export interface TermOption {
   academicYearId: string;
   academicYearName: string;
   termType: number;
+  /** The API already sends both; the term's weeks are derived from them. */
+  startDate: string;
+  endDate: string;
   isCurrent: boolean;
 }
 

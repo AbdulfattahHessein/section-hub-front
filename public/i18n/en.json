@@ -546,7 +546,11 @@
     "private": "Private",
     "notices": "Section notices",
     "addNotice": "Add notice",
-    "noticeContent": "Notice text"
+    "noticeContent": "Notice text",
+    "weekFromTerm": "Weeks come from the term start and end, so a week outside the term cannot be entered.",
+    "termUndatedTitle": "The term start and end are not set yet",
+    "termUndatedHint": "Weekly content attaches to the term weeks. Set the term start and end first; the weeks are then generated and you can add content to each one.",
+    "openTerms": "Open terms"
   },
   "attendance": {
     "title": "Attendance",

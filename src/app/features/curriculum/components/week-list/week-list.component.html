@@ -8,6 +8,11 @@
       <p-accordion-header>
         <span class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <p-tag [value]="w.weekNumber.toString()" severity="info" [rounded]="true" />
+          @if (weekDates()[w.weekNumber]) {
+            <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{
+              weekDates()[w.weekNumber]
+            }}</bdi>
+          }
           <span class="truncate text-sm font-bold text-color">{{ w.title }}</span>
           <p-tag
             [value]="(w.isPublished ? 'curriculum.published' : 'curriculum.draft') | translate"
