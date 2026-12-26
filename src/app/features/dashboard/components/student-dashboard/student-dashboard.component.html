@@ -68,6 +68,7 @@
                     section: row.sectionNumber,
                     absent: row.absent,
                     marked: row.marked,
+                    weeks: data()?.attendance?.teachingWeeks,
                   }
           }}
         </a>
@@ -78,7 +79,12 @@
               ? 'attendance.denialBanner'
               : 'attendance.warningBanner'
             )
-              | translate: { percent: data()?.attendance?.absencePercent }
+              | translate
+                : {
+                    percent: data()?.attendance?.absencePercent,
+                    absent: data()?.attendance?.absent,
+                    weeks: data()?.attendance?.teachingWeeks,
+                  }
           }}
         </span>
       }
