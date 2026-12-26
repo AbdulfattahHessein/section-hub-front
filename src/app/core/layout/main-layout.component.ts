@@ -26,6 +26,7 @@ import { NotificationsLiveService } from '../notifications/notifications-live.se
 import { AcademicContextService } from '../academic/academic-context.service';
 import { AuthStore } from '../auth/auth.store';
 import { AppPermissions } from '../auth/permissions';
+import { UserType } from '../auth/user-type';
 import { LanguageService } from '../i18n/language.service';
 import { ThemeService } from '../theme/theme.service';
 import { UserMenuComponent } from './user-menu/user-menu.component';
@@ -207,6 +208,9 @@ export class MainLayoutComponent {
     },
   ];
 
+  /** The student sees a different shelf of the same app: their study, not the teaching tools. */
+  readonly isStudent = computed(() => this.store.user()?.userType === UserType.Student);
+
   /** PanelMenu model: translated, permission-filtered, open by default. */
   readonly navModel = computed<MenuItem[]>(() => {
     this.langChanged();
@@ -218,13 +222,26 @@ export class MainLayoutComponent {
       visible: this.store.has(item.perm),
     });
 
+    const student = this.isStudent();
     const groups = this.navGroups
       .filter((group) => group.items.some((item) => this.store.has(item.perm)))
       .map((group) => ({
-        label: this.translate.instant(group.titleKey),
+        label: this.translate.instant(
+          student && group.titleKey === 'nav.groups.teaching' ? 'nav.groups.study' : group.titleKey,
+        ),
         icon: group.icon,
         expanded: true,
-        items: group.items.map(link),
+        items: group.items.map((item) => {
+          const entry = link(item);
+          // "درجاتي" is the student's own scores; the same page is the staff gradebook.
+          if (student && item.route === '/grading') {
+            entry.label = this.translate.instant('grading.myGrades');
+          }
+          if (student && item.route === '/sections') {
+            entry.label = this.translate.instant('sections.mySections');
+          }
+          return entry;
+        }),
       }));
 
     return [

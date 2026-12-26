@@ -15,7 +15,8 @@
       "teaching": "Sections & teaching",
       "people": "Users & roles",
       "swaps": "Section swaps",
-      "settings": "Settings"
+      "settings": "Settings",
+      "study": "My studies"
     }
   },
   "auth": {
@@ -138,7 +139,17 @@
       "current": "Running now",
       "noAgenda": "No slots for you on this day",
       "week": "Week {{num}}",
-      "notMarked": "Not marked yet"
+      "notMarked": "Not marked yet",
+      "nextSession": "Next session",
+      "noUpcoming": "No session coming up this week.",
+      "happeningNow": "Happening now",
+      "inTime": "in {{when}}",
+      "openSection": "Open section",
+      "warningTitle": "Absence warning",
+      "latestGrades": "Latest grades",
+      "noGrades": "No grades recorded yet.",
+      "onlyToday": "Today",
+      "wholeWeek": "Whole week"
     },
     "goUsers": "TAs, instructors and students"
   },
@@ -445,7 +456,8 @@
     "sessionsEmptyTitle": "No sessions",
     "sessionsEmptyHint": "Create a session or add a makeup session.",
     "sessionsFilterEmptyTitle": "No sessions with this status",
-    "sessionsFilterEmptyHint": "Press the counter again to clear the filter."
+    "sessionsFilterEmptyHint": "Press the counter again to clear the filter.",
+    "mySections": "My sections"
   },
   "timetable": {
     "title": "Timetable search",
@@ -738,7 +750,8 @@
       "title": "Why is this grade changing?",
       "placeholder": "Write the reason (required)",
       "prompt": "Why is this grade changing?"
-    }
+    },
+    "myGrades": "My grades"
   },
   "swaps": {
     "title": "Section swaps",

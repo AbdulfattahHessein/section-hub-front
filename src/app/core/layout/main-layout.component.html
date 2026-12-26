@@ -139,6 +139,9 @@
 <!-- One authoring source for the academic context: it sits in the drawer on a
      phone and in the top bar once there is room for it. -->
 <ng-template #contextPicker>
+  <!-- A student's pages are already scoped to their own enrolment, so the year/term pickers
+       would change nothing on screen. Staff and administrators get them. -->
+  @if (!isStudent()) {
   <div class="context__field flex flex-col gap-0.75 lg:flex-row lg:items-center lg:gap-1.5">
     <span class="context__label text-[0.65625rem] font-semibold tracking-[0.01em] text-[color:var(--shell-muted)]">{{
       'academic.academicYear' | translate
@@ -171,4 +174,5 @@
       appendTo="body"
     />
   </div>
+  }
 </ng-template>

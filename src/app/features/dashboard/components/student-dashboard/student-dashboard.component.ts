@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,6 +17,7 @@ import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status
 import { SessionStatusPipe } from '../../../../shared/pipes/session-status.pipe';
 import { ShortTimePipe } from '../../../../shared/pipes/short-time.pipe';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
 import {
@@ -30,6 +32,9 @@ import {
 } from '../../../attendance/models/attendance.models';
 import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
+
+/** An agenda row with the day it was fetched for — the week view lists several days at once. */
+type AgendaRowView = TaAgendaRow & { date: string };
 
 @Component({
   selector: 'app-student-dashboard',
@@ -49,6 +54,7 @@ import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/
     AttendanceStatusPipe,
     SessionStatusPipe,
     WeekdayPipe,
+    LocalizedDatePipe,
     ShortTimePipe,
     FormsModule,
   ],
@@ -74,10 +80,17 @@ export class StudentDashboardComponent {
   readonly todayDay: number = this.today.getDay();
   readonly days = [0, 1, 2, 3, 4, 5, 6];
 
+  /** Two ways to read the week: today only, or the whole week in one list. */
+  readonly mode = signal<'today' | 'week'>('today');
+  readonly modes: ('today' | 'week')[] = ['today', 'week'];
+
+  /** The next session the student will actually sit in, found forward from today. */
+  readonly nextSession = signal<AgendaRowView | null>(null);
+
   /** Selected day chip (0..6) — defaults to today. */
   readonly day = signal(this.todayDay);
   readonly agendaDate = signal<string>(this.isoOf(this.todayDay));
-  readonly agenda = signal<TaAgendaRow[]>([]);
+  readonly agenda = signal<AgendaRowView[]>([]);
   readonly agendaLoading = signal(false);
 
   /** Currently open row (accordion). */
@@ -114,7 +127,86 @@ export class StudentDashboardComponent {
       error: () => this.watch.set(null),
     });
     this.loadAgenda();
+    this.findNextSession();
   }
+
+  setMode(mode: 'today' | 'week') {
+    if (this.mode() === mode) return;
+    this.mode.set(mode);
+    this.expandedKey.set(null);
+    if (mode === 'today') {
+      this.agendaDate.set(this.isoOf(this.day()));
+      this.loadAgenda();
+      return;
+    }
+    this.loadWeek();
+  }
+
+  /** Every day of the coming week in one list, so the student does not tap through chips. */
+  private loadWeek() {
+    this.agendaLoading.set(true);
+    const dates = this.days.map((d) => this.isoOf(d));
+    forkJoin(dates.map((date) => this.api.studentAgenda(date))).subscribe({
+      next: (days) => {
+        const rows = days
+          .flatMap((dayRows, index) => dayRows.map((row) => ({ ...row, date: dates[index] })))
+          .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
+        this.agenda.set(rows);
+        this.agendaLoading.set(false);
+      },
+      error: () => {
+        this.agendaLoading.set(false);
+      },
+    });
+  }
+
+  /**
+   * Walks forward from today to the first session that has not finished yet. One request per
+   * day, stopping at the first hit, so a student with a session today pays for one call.
+   */
+  private findNextSession(offset = 0) {
+    if (offset > 6) return;
+    const date = this.isoOf((this.todayDay + offset) % 7);
+    this.api.studentAgenda(date).subscribe({
+      next: (rows) => {
+        const upcoming = rows
+          .map((row) => ({ ...row, date }))
+          .filter((row) => {
+          if (row.session?.status === SessionStatus.Cancelled) return false;
+            if (offset > 0) return true;
+            return this.minutes(row.endTime) > this.nowMinutes();
+          });
+
+        if (upcoming.length > 0) {
+          this.nextSession.set(upcoming[0]);
+          return;
+        }
+        this.findNextSession(offset + 1);
+      },
+      error: () => this.findNextSession(offset + 1),
+    });
+  }
+
+  /** "بعد ٤٩ دقيقة" / "بعد ٣ ساعات" / "بعد يومين" — read at a glance, not a timestamp. */
+  readonly nextIn = computed(() => {
+    const row = this.nextSession();
+    if (!row) return '';
+    const start = new Date(`${row.date}T${row.startTime}`);
+    const minutes = Math.round((start.getTime() - Date.now()) / 60000);
+    if (minutes <= 0) return 'now';
+    if (minutes < 60) return `${minutes}m`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `${hours}h`;
+    return `${Math.round(hours / 24)}d`;
+  });
+
+  /** The grades strip: the newest few items the student already has a score for. */
+  readonly grades = computed(() => this.data()?.latestGrades ?? []);
+
+  /** True only when the absence is actually over a threshold — no bare percentage. */
+  readonly showAbsenceWarning = computed(
+    () => (this.data()?.attendance.absenceLevel ?? 'none') !== 'none',
+  );
 
   // ================= Day agenda =================
 
@@ -144,7 +236,7 @@ export class StudentDashboardComponent {
     this.agendaLoading.set(true);
     this.api.studentAgenda(this.agendaDate()).subscribe({
       next: (rows) => {
-        this.agenda.set(rows);
+        this.agenda.set(rows.map((row) => ({ ...row, date: this.agendaDate() })));
         this.agendaLoading.set(false);
       },
       error: () => {

@@ -15,7 +15,8 @@
       "teaching": "السكاشن والتدريس",
       "people": "المستخدمون والصلاحيات",
       "swaps": "تبديل السكاشن",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "study": "دراستي"
     }
   },
   "auth": {
@@ -138,7 +139,17 @@
       "current": "جارٍ الآن",
       "noAgenda": "مفيش مواعيد ليك في اليوم ده",
       "week": "الأسبوع {{num}}",
-      "notMarked": "لسه من غير تحضير"
+      "notMarked": "لسه من غير تحضير",
+      "nextSession": "الجلسة الجاية",
+      "noUpcoming": "مفيش جلسة جاية الأسبوع ده.",
+      "happeningNow": "شغالة دلوقتي",
+      "inTime": "بعد {{when}}",
+      "openSection": "افتح السكشن",
+      "warningTitle": "إنذار غياب",
+      "latestGrades": "آخر الدرجات",
+      "noGrades": "مفيش درجات متسجلة لسه.",
+      "onlyToday": "اليوم",
+      "wholeWeek": "كل الأسبوع"
     },
     "goUsers": "المعيدون والأساتذة والطلاب"
   },
@@ -445,7 +456,8 @@
     "sessionsEmptyTitle": "لا توجد جلسات",
     "sessionsEmptyHint": "أنشئ جلسة أو أضف سكشن تعويضي.",
     "sessionsFilterEmptyTitle": "لا توجد جلسات بهذه الحالة",
-    "sessionsFilterEmptyHint": "اضغط البطاقة مرة أخرى لإلغاء الفلتر."
+    "sessionsFilterEmptyHint": "اضغط البطاقة مرة أخرى لإلغاء الفلتر.",
+    "mySections": "سكاشني"
   },
   "timetable": {
     "title": "البحث في الجدول",
@@ -738,7 +750,8 @@
       "title": "سبب تعديل الدرجة",
       "placeholder": "اكتب سبب التعديل (مطلوب)",
       "prompt": "سبب تعديل الدرجة"
-    }
+    },
+    "myGrades": "درجاتي"
   },
   "swaps": {
     "title": "تبديل السكاشن",

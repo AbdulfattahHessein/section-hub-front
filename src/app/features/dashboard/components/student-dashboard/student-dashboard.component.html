@@ -1,87 +1,126 @@
-@if (attendance(); as a) {
-  @let tile =
-    'flex w-full items-center gap-1.5 rounded-md border border-surface bg-(--p-content-background) px-2 py-2 text-start text-color';
-  @let icon =
-    'hidden size-6 shrink-0 place-items-center rounded-sm text-[0.6875rem] text-(--tone) sm:grid';
-  @let body = 'flex min-w-0 flex-col gap-px';
-  @let label = 'truncate text-xs leading-[1.3] font-semibold text-muted-color';
-  @let value = 'text-xl leading-[1.15] font-bold tabular-nums text-(--tone)';
-  @let hintBox = 'ms-auto hidden shrink-0 flex-col items-end xl:flex';
-  @let hintLabel = 'max-w-44 text-end text-xs leading-[1.3] text-muted-color';
-
-  <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-    <div [class]="tile" [style.--tone]="rateTone()">
-      <span [class]="icon" aria-hidden="true"><i class="pi pi-percentage"></i></span>
-      <span [class]="body">
-        <span [class]="label">{{ 'dashboard.student.myRate' | translate }}</span>
-        <span [class]="value">{{ a.rate }}%</span>
+<div class="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+  <!-- 1. What the student opens the app for: the session they are about to sit in. -->
+  <section
+    class="flex min-h-24 flex-col gap-1 rounded-xl border border-surface bg-(--p-content-background) p-3"
+  >
+    @if (nextSession(); as next) {
+      <span class="text-[0.6875rem] font-semibold text-muted-color">
+        {{ 'dashboard.student.nextSession' | translate }}
       </span>
-      <span [class]="hintBox">
-        <span [class]="hintLabel">
-          {{ 'dashboard.student.rateHint' | translate: { marked: a.marked } }}
+      <span class="truncate text-base leading-tight font-bold text-color">
+        {{ next.courseTitle }}
+      </span>
+      <span class="text-xs text-muted-color">
+        <bdi dir="ltr">{{ next.courseCode }} — {{ next.sectionNumber }}</bdi>
+        <span aria-hidden="true"> • </span>{{ next.venueName }}
+      </span>
+      <span class="flex flex-wrap items-center gap-1.5 text-xs text-color">
+        <i class="pi pi-clock text-[0.75rem]" aria-hidden="true"></i>
+        {{ next.startTime | shortTime }}–{{ next.endTime | shortTime }}
+        <span class="text-muted-color">•</span>
+        <span class="font-semibold">
+          @if (nextIn() === 'now') {
+            {{ 'dashboard.student.happeningNow' | translate }}
+          } @else {
+            {{ 'dashboard.student.inTime' | translate: { when: nextIn() } }}
+          }
         </span>
       </span>
-    </div>
+      <a
+        [routerLink]="['/my-section', next.sectionId]"
+        class="mt-auto inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary no-underline"
+      >
+        <i class="pi pi-arrow-left text-[0.75rem]" aria-hidden="true"></i>
+        {{ 'dashboard.student.openSection' | translate }}
+      </a>
+    } @else {
+      <span class="text-[0.6875rem] font-semibold text-muted-color">
+        {{ 'dashboard.student.nextSession' | translate }}
+      </span>
+      <span class="text-sm text-muted-color">{{ 'dashboard.student.noUpcoming' | translate }}</span>
+    }
+  </section>
 
-    <div [class]="tile" [style.--tone]="absentTone()">
-      <span [class]="icon" aria-hidden="true"><i class="pi pi-user-minus"></i></span>
-      <span [class]="body">
-        <span [class]="label">{{ 'dashboard.student.myAbsences' | translate }}</span>
-        <span [class]="value">{{ a.absent }}</span>
-      </span>
-      <span [class]="hintBox">
-        <span [class]="hintLabel">{{ 'dashboard.student.absencesHint' | translate }}</span>
-      </span>
-    </div>
-
-    <div [class]="tile" style="--tone: var(--p-primary-color)">
-      <span [class]="icon" aria-hidden="true"><i class="pi pi-calendar"></i></span>
-      <span [class]="body">
-        <span [class]="label">{{ 'dashboard.student.termSessions' | translate }}</span>
-        <span [class]="value">{{ a.totalSessions }}</span>
-      </span>
-      <span [class]="hintBox">
-        <span [class]="hintLabel">
-          {{ 'dashboard.student.sessionsHint' | translate: { unmarked: a.unmarked } }}
-        </span>
-      </span>
-    </div>
-  </div>
-
-  @if (flagged().length) {
-    <div class="flex flex-col gap-2">
-      @for (row of flagged(); track row.sectionId) {
-        <a [routerLink]="['/my-section', row.sectionId]" class="block no-underline">
-          <p-message
-            [severity]="row.level === 'denial' ? 'error' : 'warn'"
-            [text]="
-              (row.level === 'denial'
-                ? 'attendance.denialBannerSection'
-                : 'attendance.warningBannerSection'
-              )
-                | translate
-                  : {
-                      percent: row.absencePercent,
-                      course: row.courseCode,
-                      section: row.sectionNumber,
-                      absent: row.absent,
-                      marked: row.marked,
-                    }
-            "
-          />
-        </a>
-      }
-    </div>
-  } @else if (a.absenceLevel !== 'none') {
-    <p-message
-      [severity]="a.absenceLevel === 'denial' ? 'error' : 'warn'"
-      [text]="
-        (a.absenceLevel === 'denial' ? 'attendance.denialBanner' : 'attendance.warningBanner')
-          | translate: { percent: a.absencePercent }
+  <!-- 2. The absence warning, only when it is actually over a threshold. -->
+  @if (showAbsenceWarning()) {
+    <section
+      class="flex min-h-24 flex-col gap-1.5 rounded-xl border p-3"
+      style="
+        border-color: color-mix(in oklab, var(--tone-warn, #d97706) 45%, transparent);
+        background: color-mix(in oklab, var(--tone-warn, #d97706) 8%, transparent);
       "
-    />
+    >
+      <span class="flex items-center gap-1 text-[0.6875rem] font-semibold text-muted-color">
+        <i class="pi pi-exclamation-triangle text-[0.75rem]" aria-hidden="true"></i>
+        {{ 'dashboard.student.warningTitle' | translate }}
+      </span>
+      @for (row of flagged(); track row.sectionId) {
+        <a [routerLink]="['/my-section', row.sectionId]" class="block text-xs text-color no-underline">
+          {{
+            (row.level === 'denial'
+              ? 'attendance.denialBannerSection'
+              : 'attendance.warningBannerSection'
+            )
+              | translate
+                : {
+                    percent: row.absencePercent,
+                    course: row.courseCode,
+                    section: row.sectionNumber,
+                    absent: row.absent,
+                    marked: row.marked,
+                  }
+          }}
+        </a>
+      } @empty {
+        <span class="text-xs text-color">
+          {{
+            (data()?.attendance?.absenceLevel === 'denial'
+              ? 'attendance.denialBanner'
+              : 'attendance.warningBanner'
+            )
+              | translate: { percent: data()?.attendance?.absencePercent }
+          }}
+        </span>
+      }
+    </section>
+  } @else if (attendance(); as a) {
+    <section
+      class="flex min-h-24 flex-col gap-1 rounded-xl border border-surface bg-(--p-content-background) p-3"
+    >
+      <span class="text-[0.6875rem] font-semibold text-muted-color">
+        {{ 'dashboard.student.myRate' | translate }}
+      </span>
+      <span class="text-2xl leading-tight font-bold tabular-nums" [style.color]="rateTone()">
+        {{ a.rate }}%
+      </span>
+      <span class="text-xs text-muted-color">
+        {{ 'dashboard.student.rateHint' | translate: { marked: a.marked } }}
+      </span>
+    </section>
   }
-}
+
+  <!-- 3. The last grades, because a student checks those without being told to. -->
+  <section
+    class="flex min-h-24 flex-col gap-1 rounded-xl border border-surface bg-(--p-content-background) p-3"
+  >
+    <span class="text-[0.6875rem] font-semibold text-muted-color">
+      {{ 'dashboard.student.latestGrades' | translate }}
+    </span>
+    @for (grade of grades(); track grade.assessmentItemId) {
+      <a routerLink="/grading" class="flex items-baseline justify-between gap-2 text-xs text-color no-underline">
+        <span class="min-w-0 truncate">
+          <bdi dir="ltr" class="text-muted-color">{{ grade.courseCode }}</bdi>
+          {{ grade.title }}
+        </span>
+        <bdi dir="ltr" class="shrink-0 font-bold tabular-nums">
+          {{ grade.score }} / {{ grade.maxScore }}
+        </bdi>
+      </a>
+    } @empty {
+      <span class="text-sm text-muted-color">{{ 'dashboard.student.noGrades' | translate }}</span>
+    }
+  </section>
+</div>
 
 <section class="flex flex-col gap-2.5 border-t border-surface pt-3">
   <div class="flex flex-col gap-0.5">
@@ -89,24 +128,17 @@
     <p class="m-0 text-xs text-muted-color">{{ 'dashboard.student.agendaHint' | translate }}</p>
   </div>
 
+  <!-- Two chips instead of seven: today, or the whole week in one list. -->
   <p-selectbutton
     class="day-switch"
-    [options]="days"
-    [ngModel]="day()"
-    (ngModelChange)="selectDay($event)"
+    [options]="modes"
+    [ngModel]="mode()"
+    (ngModelChange)="setMode($event)"
     [allowEmpty]="false"
     [attr.aria-label]="'dashboard.student.agenda' | translate"
   >
-    <ng-template #item let-d>
-      {{ d | weekday | translate }}
-
-      @if (d === todayDay) {
-        <span
-          class="rounded-full bg-[color-mix(in_oklab,currentColor_18%,transparent)] px-1.5 text-[0.625rem] leading-4 font-bold"
-        >
-          {{ 'dashboard.student.today' | translate }}
-        </span>
-      }
+    <ng-template #item let-m>
+      {{ (m === 'today' ? 'dashboard.student.onlyToday' : 'dashboard.student.wholeWeek') | translate }}
     </ng-template>
   </p-selectbutton>
 
@@ -157,6 +189,10 @@
               </div>
 
               <span class="text-xs text-muted-color">
+                @if (mode() === 'week') {
+                  <span class="font-semibold text-color">{{ row.date | localDate }}</span>
+                  <span aria-hidden="true"> • </span>
+                }
                 <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi> •
                 {{ row.startTime | shortTime }}–{{ row.endTime | shortTime }} •
                 {{ row.venueName }}

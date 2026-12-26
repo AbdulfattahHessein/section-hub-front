@@ -99,10 +99,20 @@ export interface StudentAttendanceStats {
   absenceLevel: 'none' | 'warning' | 'denial';
 }
 
+export interface LatestGrade {
+  assessmentItemId: string;
+  title: string;
+  courseCode: string;
+  score: number | null;
+  maxScore: number;
+  at: string | null;
+}
+
 export interface StudentDashboard {
   enrolledSectionsCount: number;
   attendance: StudentAttendanceStats;
   mySections: StudentEnrolledSection[];
+  latestGrades: LatestGrade[];
 }
 
 @Service()
