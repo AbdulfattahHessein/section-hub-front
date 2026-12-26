@@ -3,7 +3,7 @@
     <p-card class="list-card" role="article">
       <div class="flex items-center gap-3">
         <p-avatar
-          [label]="row.weekNumber.toString()"
+          [label]="row.outsideTerm ? '!' : (row.termWeek ?? row.weekNumber).toString()"
           shape="circle"
           styleClass="avatar-initials"
           aria-hidden="true"
@@ -27,6 +27,12 @@
           <span class="shrink-0 text-muted-color">{{ 'sections.effectiveTA' | translate }}</span>
           <span class="truncate font-semibold text-color">{{ row.effectiveTA_Name }}</span>
         </div>
+
+        @if (row.outsideTerm) {
+          <span class="text-[0.6875rem] font-semibold leading-snug text-orange-600">
+            {{ 'sections.outsideTerm' | translate }}
+          </span>
+        }
 
         @if (originalWeek(row); as week) {
           <span class="text-[0.6875rem] leading-snug text-muted-color">

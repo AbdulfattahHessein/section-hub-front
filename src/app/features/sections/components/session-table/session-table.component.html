@@ -17,7 +17,15 @@
     <tr>
       <td>
         <div class="flex flex-col items-start gap-1">
-          <p-tag [value]="row.weekNumber" severity="info" [rounded]="true" />
+          @if (row.outsideTerm) {
+            <p-tag
+              [value]="'sections.outsideTerm' | translate"
+              severity="warn"
+              [rounded]="true"
+            />
+          } @else {
+            <p-tag [value]="row.termWeek ?? row.weekNumber" severity="info" [rounded]="true" />
+          }
           @if (originalWeek(row); as week) {
             <span class="text-[0.6875rem] leading-snug text-muted-color">
               {{ 'sections.makeupFor' | translate: { week } }}

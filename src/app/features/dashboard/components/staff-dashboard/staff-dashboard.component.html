@@ -28,7 +28,11 @@
       }
     </div>
 
-    @if (!todaySessions().length) {
+    @if (todayOutsideTerm()) {
+      <p class="m-0 text-xs font-semibold text-(--tone-amber)">
+        {{ 'dashboard.staff.todayOutsideTerm' | translate }}
+      </p>
+    } @else if (!todaySessions().length) {
       <p class="m-0 text-xs text-muted-color">{{ 'dashboard.staff.noSessionsToday' | translate }}</p>
     } @else {
       <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -55,16 +59,24 @@
               />
             }
 
-            <button
-              pButton
-              type="button"
-              size="small"
-              [outlined]="true"
-              [loading]="savingKey() === rowKey(row)"
-              icon="pi pi-check-square"
-              [label]="'dashboard.staff.openAttendance' | translate"
-              (click)="openToday(row)"
-            ></button>
+            @if (row.outsideTerm) {
+              <p-tag
+                [value]="'sections.outsideTerm' | translate"
+                severity="warn"
+                [rounded]="true"
+              />
+            } @else {
+              <button
+                pButton
+                type="button"
+                size="small"
+                [outlined]="true"
+                [loading]="savingKey() === rowKey(row)"
+                icon="pi pi-check-square"
+                [label]="'dashboard.staff.openAttendance' | translate"
+                (click)="openToday(row)"
+              ></button>
+            }
           </li>
         }
       </ul>

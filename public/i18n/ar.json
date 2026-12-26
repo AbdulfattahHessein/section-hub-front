@@ -131,7 +131,8 @@
       "unmarkedToday": "{{count}} لسه ما اتحضروش",
       "allMarked": "كل جلسات النهاردة اتحضرت",
       "noSessionsToday": "مفيش جلسات النهاردة.",
-      "openAttendance": "افتح التحضير"
+      "openAttendance": "افتح التحضير",
+      "todayOutsideTerm": "النهاردة خارج الترم — مفيش جلسات محسوبة على الترم."
     },
     "student": {
       "myRate": "نسبة حضوري",
@@ -477,7 +478,8 @@
     "sessionsEmptyHint": "أنشئ جلسة أو أضف سكشن تعويضي.",
     "sessionsFilterEmptyTitle": "لا توجد جلسات بهذه الحالة",
     "sessionsFilterEmptyHint": "اضغط البطاقة مرة أخرى لإلغاء الفلتر.",
-    "mySections": "سكاشني"
+    "mySections": "سكاشني",
+    "outsideTerm": "خارج الترم"
   },
   "timetable": {
     "title": "البحث في الجدول",

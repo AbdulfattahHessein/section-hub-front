@@ -48,6 +48,8 @@ export interface TaAgendaRow {
   venueId: string;
   venueName: string;
   weekNumber: number;
+  /** True when this date falls outside the term — the slot exists, the term does not. */
+  outsideTerm?: boolean;
   session: TaAgendaSession | null;
   /** The student's own attendance record (student agenda) — null when not marked. */
   attendanceStatus: AttendanceStatus | null;

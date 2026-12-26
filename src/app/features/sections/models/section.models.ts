@@ -91,6 +91,10 @@ export interface Session {
   courseCode: string;
   courseTitle: string;
   weekNumber: number;
+  /** Week counted from the term's start; null when the date is outside the term. */
+  termWeek?: number | null;
+  /** True when the session's date falls before the term starts or after it ends. */
+  outsideTerm?: boolean;
   venueId: string;
   venueName: string;
   date: string;

@@ -238,7 +238,16 @@ export class StaffDashboardComponent {
    * a number. A slot without a created session says so; a created one gets the button.
    */
   readonly todaySessions = computed(() =>
-    this.todayAgenda().filter((row) => row.session?.status !== SessionStatus.Cancelled),
+    this.todayAgenda().filter(
+      // A date outside the term has slots in the timetable but no session to mark, so it is
+      // not part of the day's to-do list — it is called out as خارج الترم instead.
+      (row) => !row.outsideTerm && row.session?.status !== SessionStatus.Cancelled,
+    ),
+  );
+
+  /** True when today's date sits outside the term, so the timetable has slots but the term does not. */
+  readonly todayOutsideTerm = computed(
+    () => this.todayAgenda().length > 0 && this.todayAgenda().every((row) => row.outsideTerm),
   );
 
   /** Slots today that still have no attendance taken — the TA's actual to-do. */

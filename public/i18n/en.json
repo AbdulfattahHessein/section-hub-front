@@ -131,7 +131,8 @@
       "unmarkedToday": "{{count}} still unmarked",
       "allMarked": "Every session today is marked",
       "noSessionsToday": "No sessions today.",
-      "openAttendance": "Open attendance"
+      "openAttendance": "Open attendance",
+      "todayOutsideTerm": "Today is outside the term, so no session counts."
     },
     "student": {
       "myRate": "My attendance rate",
@@ -477,7 +478,8 @@
     "sessionsEmptyHint": "Create a session or add a makeup session.",
     "sessionsFilterEmptyTitle": "No sessions with this status",
     "sessionsFilterEmptyHint": "Press the counter again to clear the filter.",
-    "mySections": "My sections"
+    "mySections": "My sections",
+    "outsideTerm": "Outside the term"
   },
   "timetable": {
     "title": "Timetable search",
