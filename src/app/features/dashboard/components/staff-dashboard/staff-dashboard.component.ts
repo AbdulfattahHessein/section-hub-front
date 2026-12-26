@@ -261,6 +261,7 @@ export class StaffDashboardComponent {
   protected readonly pendingApprovalCount = computed(
     () => this.insights()?.pendingAttendanceCount ?? 0,
   );
+  /** "٣ جلسات" / "جلستين" / "جلسة واحدة" — the count through the app's own Arabic helper. */
   protected readonly pendingApprovalText = computed(() => {
     const count = this.pendingApprovalCount();
     return count === 0 ? '' : arabicCount(count, AR_SESSIONS);
