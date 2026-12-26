@@ -3,8 +3,11 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { DOCUMENT } from '@angular/common';
+import { viewChild } from '@angular/core';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { ButtonDirective } from '@openng/optimus-ui/button';
+import { Menu } from '@openng/optimus-ui/menu';
 import { AuthStore } from '../../../../core/auth/auth.store';
-import { CsvExportService } from '../../../../shared/csv/csv-export.service';
 import { FlaggedStudent } from '../../models/attendance.models';
 import { AttendanceService } from '../../services/attendance.service';
 
@@ -17,13 +20,12 @@ import { AttendanceService } from '../../services/attendance.service';
  */
 @Component({
   selector: 'app-absence-watch',
-  imports: [RouterLink, TranslatePipe, Skeleton],
+  imports: [RouterLink, TranslatePipe, Skeleton, ButtonDirective, Menu],
   templateUrl: './absence-watch.component.html',
 })
 export class AbsenceWatchComponent {
   private readonly api = inject(AttendanceService);
   private readonly auth = inject(AuthStore);
-  private readonly csv = inject(CsvExportService);
   private readonly doc = inject(DOCUMENT);
 
   readonly rows = signal<FlaggedStudent[] | null>(null);
@@ -51,7 +53,20 @@ export class AbsenceWatchComponent {
    * The server renders these so the printed page and this list cannot disagree; the browser
    * only saves the bytes.
    */
-  exportReport(format: 'pdf' | 'xlsx') {
+  private readonly menu = viewChild<Menu>('menu');
+
+  /** One تصدير button, three files, all rendered by the server so they cannot disagree. */
+  readonly exportItems: MenuItem[] = [
+    { label: 'PDF', command: () => this.exportReport('pdf') },
+    { label: 'Excel', command: () => this.exportReport('xlsx') },
+    { label: 'CSV', command: () => this.exportReport('csv') },
+  ];
+
+  openExportMenu(event: Event) {
+    this.menu()?.toggle(event);
+  }
+
+  exportReport(format: 'pdf' | 'xlsx' | 'csv') {
     this.api.downloadAbsenceReport(format).subscribe({
       next: (res) => {
         const blob = res.body;
@@ -70,22 +85,4 @@ export class AbsenceWatchComponent {
     });
   }
 
-  exportCsv() {
-    const rows = this.rows() ?? [];
-    this.csv.download(
-      'absence-watch',
-      ['الطالب', 'الكود', 'المقرر', 'السكشن', 'محسوب', 'الغياب', 'نسبة الغياب', 'حضور الجلسات المنعقدة', 'المستوى'],
-      rows.map((r) => [
-        r.name,
-        r.universityCode ?? '',
-        r.courseCode,
-        r.sectionNumber,
-        r.marked,
-        `${r.absent} من ${r.teachingWeeks} أسبوع`,
-        `${r.absencePercent}%`,
-        `${r.rate}%`,
-        r.level === 'denial' ? 'منع' : 'تحذير',
-      ]),
-    );
-  }
 }

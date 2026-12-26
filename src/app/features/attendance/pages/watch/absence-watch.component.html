@@ -13,32 +13,18 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
+      <p-menu #menu [popup]="true" [model]="exportItems" appendTo="body" styleClass="um-menu" />
       <button
+        pButton
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-download"
+        [label]="'common.export' | translate"
+        aria-haspopup="menu"
         [disabled]="!rows()?.length"
-        (click)="exportReport('pdf')"
-      >
-        <i class="pi pi-file-pdf text-xs" aria-hidden="true"></i>
-        {{ 'attendance.watch.pdf' | translate }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
-        [disabled]="!rows()?.length"
-        (click)="exportReport('xlsx')"
-      >
-        <i class="pi pi-file-excel text-xs" aria-hidden="true"></i>
-        {{ 'attendance.watch.excel' | translate }}
-      </button>
-      <button
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-surface bg-(--p-content-background) px-3 py-1.5 text-xs font-bold text-color"
-        (click)="exportCsv()"
-      >
-        <i class="pi pi-download text-xs" aria-hidden="true"></i>
-        {{ 'common.exportCsv' | translate }}
-      </button>
+        (click)="openExportMenu($event)"
+      ></button>
     </div>
   </header>
 
@@ -92,7 +78,9 @@
                   = {{ row.absencePercent }}% {{ 'attendance.watch.ofTerm' | translate }}
                 </span>
               </td>
-              <td class="p-2 tabular-nums text-muted-color">{{ row.rate }}%</td>
+              <td class="p-2 tabular-nums text-muted-color">
+                {{ 'attendance.watch.attendedOfHeld' | translate: { attended: row.attended, held: row.marked } }}
+              </td>
               <td class="p-2">
                 <span
                   class="rounded-md px-1.5 py-0.5 text-[0.6875rem] font-bold"

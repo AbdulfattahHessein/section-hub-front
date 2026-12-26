@@ -629,43 +629,19 @@
             </ng-template>
           </p-selectbutton>
 
+          <!-- One تصدير button, three files: the sheet's PDF and Excel come from the server,
+               the CSV carries the rows the status filter is showing. -->
+          <p-menu #exportMenu [popup]="true" [model]="exportItems" appendTo="body" styleClass="um-menu" />
           <button
             pButton
             type="button"
             [outlined]="true"
             severity="secondary"
             icon="pi pi-download"
-            [attr.aria-label]="'common.exportCsv' | translate"
-            [pTooltip]="'common.exportCsv' | translate"
-            tooltipPosition="bottom"
+            [label]="'common.export' | translate"
+            aria-haspopup="menu"
             class="shrink-0"
-            (click)="exportCsv()"
-          ></button>
-
-          <button
-            pButton
-            type="button"
-            [outlined]="true"
-            severity="secondary"
-            icon="pi pi-file-pdf"
-            [attr.aria-label]="'attendance.reportPdf' | translate"
-            [pTooltip]="'attendance.reportPdf' | translate"
-            tooltipPosition="bottom"
-            class="shrink-0"
-            (click)="exportReport('pdf')"
-          ></button>
-
-          <button
-            pButton
-            type="button"
-            [outlined]="true"
-            severity="secondary"
-            icon="pi pi-file-excel"
-            [attr.aria-label]="'attendance.reportExcel' | translate"
-            [pTooltip]="'attendance.reportExcel' | translate"
-            tooltipPosition="bottom"
-            class="shrink-0"
-            (click)="exportReport('xlsx')"
+            (click)="exportMenu.toggle($event)"
           ></button>
         </div>
 

@@ -106,6 +106,8 @@ export interface SectionAbsence {
   sectionNumber: string;
   marked: number;
   absent: number;
+  /** Sessions held that this student attended. */
+  attended: number;
   rate: number;
   absencePercent: number;
   /** none | warning | denial — the thresholds live on the server. */
@@ -128,6 +130,8 @@ export interface FlaggedStudent {
   sectionNumber: string;
   marked: number;
   absent: number;
+  /** Sessions held that this student attended — the other half of the fraction. */
+  attended: number;
   rate: number;
   /** The term's teaching weeks — the denominator absencePercent is measured against. */
   teachingWeeks: number;

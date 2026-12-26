@@ -251,7 +251,8 @@
     "yes": "نعم",
     "no": "لا",
     "expand": "عرض التفاصيل",
-    "collapse": "إخفاء التفاصيل"
+    "collapse": "إخفاء التفاصيل",
+    "export": "تصدير"
   },
   "academic": {
     "title": "الشؤون الأكاديمية",
@@ -728,7 +729,8 @@
       "reportFailed": "تعذّر تحميل التقرير",
       "absenceStory": "الغياب من أسابيع الترم",
       "absenceOfWeeks": "{{absent}} غياب من {{weeks}} أسبوع",
-      "ofTerm": "من الترم"
+      "ofTerm": "من الترم",
+      "attendedOfHeld": "{{attended}} من {{held}} جلسة"
     }
   },
   "profile": {

@@ -24,6 +24,8 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { Menu } from '@openng/optimus-ui/menu';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
 import { ResourceType } from '../../../../shared/models/curriculum.enums';
 import { SessionStatus } from '../../../../shared/models/sections.enums';
@@ -80,6 +82,7 @@ interface ExcuseTarget {
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     ButtonDirective,
+    Menu,
     InputText,
     Paginator,
     SelectButton,
@@ -787,6 +790,13 @@ export class AttendanceTakeComponent {
   protected sessionSeverity(status: SessionStatus) {
     return sessionStatusSeverity(status);
   }
+
+  /** One menu for the three ways out of this sheet. */
+  readonly exportItems: MenuItem[] = [
+    { label: 'PDF', command: () => this.exportReport('pdf') },
+    { label: 'Excel', command: () => this.exportReport('xlsx') },
+    { label: 'CSV', command: () => this.exportCsv() },
+  ];
 
   /** Exports the sheet rows the current status filter is showing. */
   exportCsv() {

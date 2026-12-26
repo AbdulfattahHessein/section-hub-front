@@ -251,7 +251,8 @@
     "yes": "Yes",
     "no": "No",
     "expand": "Show details",
-    "collapse": "Hide details"
+    "collapse": "Hide details",
+    "export": "Export"
   },
   "academic": {
     "title": "Academic",
@@ -728,7 +729,8 @@
       "reportFailed": "Could not download the report",
       "absenceStory": "Absence against term weeks",
       "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks",
-      "ofTerm": "of the term"
+      "ofTerm": "of the term",
+      "attendedOfHeld": "{{attended}} of {{held}} sessions"
     }
   },
   "profile": {
