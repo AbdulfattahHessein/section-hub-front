@@ -9,6 +9,7 @@ import { Select } from '@openng/optimus-ui/select';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import {
@@ -18,6 +19,7 @@ import {
 } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { formatWeekRange } from '../../../../shared/utils/term-weeks';
+import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import {
   LastOfferingKey,
   pickOffering,
@@ -63,6 +65,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
     HasPermissionDirective,
     DisableWhenArchivedDirective,
     WeekListComponent,
+    LocalizedDatePipe,
     WeekFormModalComponent,
     ResourceFormModalComponent,
     NoticeFormModalComponent,
@@ -75,6 +78,7 @@ export class CurriculumListComponent {
   private readonly resourcesApi = inject(CurriculumResourcesService);
   private readonly noticesApi = inject(SectionNoticesService);
   private readonly academic = inject(AcademicContextService);
+  private readonly auth = inject(AuthStore);
   private readonly lookup = inject(LookupService);
   private readonly translate = inject(TranslateService);
   /** Labels are resolved with `instant`, so re-run when a language file lands. */
@@ -96,6 +100,10 @@ export class CurriculumListComponent {
   readonly stats = signal<CurriculumStats | null>(null);
   readonly statsLoading = signal(false);
   readonly expandedWeekId = signal<string | null>(null);
+
+  /** The course that actually holds published content, for the "it lives over there" pointer. */
+  readonly contentOfferingId = signal<string | null>(null);
+  private contentScanStarted = false;
 
   readonly modal = signal<ModalKind>(null);
   readonly editingWeek = signal<CurriculumWeek | null>(null);
@@ -156,6 +164,16 @@ export class CurriculumListComponent {
         this.load();
       });
     });
+    // The remembered course is stored per person, so it can only be read once the signed-in
+    // user is known; without this the page opened on "اختر مقرر الترم أولاً" on every visit.
+    effect(() => {
+      const user = this.auth.user();
+      untracked(() => {
+        if (!user || this.filterOfferingId()) return;
+        if (this.offerings().length) this.openOnBestCourse(this.offerings());
+        else this.loadOfferings();
+      });
+    });
     // Counters belong to the selected offering, so they refresh with it only.
     effect(() => {
       this.filterOfferingId();
@@ -166,7 +184,7 @@ export class CurriculumListComponent {
   /** A picked course is the one this person comes back to. */
   onOfferingChange(id: string | null) {
     this.filterOfferingId.set(id);
-    rememberOffering(LastOfferingKey.curriculum, id);
+    rememberOffering(LastOfferingKey.curriculum, id, this.auth.user()?.id);
   }
 
   offeringLabel(o: OfferingOption) {
@@ -200,11 +218,8 @@ export class CurriculumListComponent {
         if (current && !rows.some((x) => x.id === current)) {
           this.filterOfferingId.set(null);
         }
-        // Open on the course this person used last (or their only course).
-        if (!this.filterOfferingId()) {
-          const remembered = pickOffering(rows, LastOfferingKey.curriculum);
-          if (remembered) this.filterOfferingId.set(remembered);
-        }
+        // Open on a course instead of asking which one.
+        this.openOnBestCourse(rows);
       },
       error: () => {
         if (token !== this.offeringsRequest) return;
@@ -224,10 +239,7 @@ export class CurriculumListComponent {
             }));
             this.offeringsLoading.set(false);
             this.offerings.set(options);
-            if (!this.filterOfferingId() && options.length) {
-              const remembered = pickOffering(options, LastOfferingKey.curriculum);
-              if (remembered) this.filterOfferingId.set(remembered);
-            }
+            this.openOnBestCourse(options);
           },
           error: () => {
             this.offeringsLoading.set(false);
@@ -236,6 +248,89 @@ export class CurriculumListComponent {
         });
       },
     });
+  }
+
+  /**
+   * Which course the page opens on when the reader has not chosen one: the course they used last,
+   * otherwise the one that actually holds published content, otherwise the first in their list.
+   * The page is a reader for this week's material, so it must not open on a question.
+   */
+  private openOnBestCourse(rows: OfferingOption[]) {
+    if (this.filterOfferingId() || rows.length === 0) return;
+    const remembered = pickOffering(rows, LastOfferingKey.curriculum, this.auth.user()?.id);
+    if (remembered) {
+      this.filterOfferingId.set(remembered);
+      return;
+    }
+    const candidates = rows.slice(0, 12);
+    const tryNext = (index: number) => {
+      // The reader picked a course while this ran: their choice wins.
+      if (this.filterOfferingId()) return;
+      if (index >= candidates.length) {
+        this.filterOfferingId.set(candidates[0].id);
+        return;
+      }
+      const row = candidates[index];
+      this.weeksApi.list(row.id, true).subscribe({
+        next: (weeks) => {
+          if (this.filterOfferingId()) return;
+          if (weeks.length > 0) {
+            this.contentOfferingId.set(row.id);
+            this.filterOfferingId.set(row.id);
+            return;
+          }
+          tryNext(index + 1);
+        },
+        error: () => tryNext(index + 1),
+      });
+    };
+    tryNext(0);
+  }
+
+  /** Look once through the other courses for published content, to point the reader at it. */
+  private scanForContent(exceptId: string) {
+    if (this.contentScanStarted) return;
+    this.contentScanStarted = true;
+    for (const row of this.offerings().slice(0, 12)) {
+      if (row.id === exceptId) continue;
+      this.weeksApi.list(row.id, true).subscribe({
+        next: (weeks) => {
+          if (weeks.length > 0 && !this.contentOfferingId()) this.contentOfferingId.set(row.id);
+        },
+        error: () => {},
+      });
+    }
+  }
+
+  /** The course to point at when the open one has nothing published. */
+  readonly contentElsewhere = computed(() => {
+    const id = this.contentOfferingId();
+    if (!id || id === this.filterOfferingId()) return null;
+    const row = this.offerings().find((o) => o.id === id);
+    return row ? { id, label: this.offeringLabel(row) } : null;
+  });
+
+  /** True once today is past the term's last day: the list is a record, not a plan. */
+  readonly termEnded = computed(() => {
+    const term = this.academic.currentTerm();
+    if (!term?.endDate) return false;
+    const end = new Date(term.endDate);
+    if (Number.isNaN(end.getTime())) return false;
+    const today = new Date();
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return midnight.getTime() > end.getTime();
+  });
+
+  /** The term strip is a jump-to-week nav: open that week and bring it into view. */
+  jumpToWeek(weekNumber: number) {
+    const row = this.weeks().find((w) => w.weekNumber === weekNumber);
+    if (!row) return;
+    this.expandedWeekId.set(row.id);
+    setTimeout(() => {
+      document
+        .getElementById(`week-${weekNumber}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
   }
 
   load() {
@@ -251,13 +346,23 @@ export class CurriculumListComponent {
         this.weeks.set(rows);
         this.loading.set(false);
 
-        // Land on the week we are actually in: a reader opening the page wants this week's
-        // material, not a list they have to scan for it.
+        // Land on something useful: inside the term that is the week we are in; outside it, the
+        // last week that actually holds published content. Either way the reader opens on
+        // material, not on a list they have to scan.
         if (!this.expandedWeekId()) {
           const current = this.currentWeekNumber();
-          const row = current ? rows.find((w) => w.weekNumber === current) : null;
+          const published = rows
+            .filter((w) => w.isPublished)
+            .sort((a, b) => a.weekNumber - b.weekNumber);
+          const row =
+            (current ? rows.find((w) => w.weekNumber === current) : null) ??
+            (current
+              ? [...published].reverse().find((w) => w.weekNumber <= current)
+              : undefined) ??
+            published[published.length - 1];
           if (row) this.expandedWeekId.set(row.id);
         }
+        if (rows.length === 0) this.scanForContent(offeringId);
       },
       error: () => {
         this.loading.set(false);
@@ -398,6 +503,7 @@ export class CurriculumListComponent {
         isTeaching: this.teachingWeeks().get(w.number) ?? true,
         isCurrent: day >= start && day <= end,
         hasContent: !!row,
+        title: row?.title ?? null,
       };
     });
   });

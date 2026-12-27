@@ -4,24 +4,60 @@
   (valueChange)="onValueChange($event)"
 >
   @for (w of weeks(); track w.id) {
-    <p-accordion-panel [value]="w.id">
+    <p-accordion-panel [value]="w.id" [attr.id]="'week-' + w.weekNumber">
       <p-accordion-header>
-        <span class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          <p-tag [value]="w.weekNumber.toString()" severity="info" [rounded]="true" />
-          @if (weekDates()[w.weekNumber]) {
-            <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{
-              weekDates()[w.weekNumber]
-            }}</bdi>
-          }
-          @if (currentWeek() === w.weekNumber) {
-            <p-tag [value]="'curriculum.currentWeek' | translate" severity="contrast" [rounded]="true" />
-          }
-          <span class="truncate text-sm font-bold text-color">{{ w.title }}</span>
-          <p-tag
-            [value]="(w.isPublished ? 'curriculum.published' : 'curriculum.draft') | translate"
-            [severity]="w.isPublished ? 'success' : 'secondary'"
-            [rounded]="true"
-          />
+        <!-- Phone: week, dates and state on one line with the action at its end, title on the next.
+             Wide: everything on one line. -->
+        <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5">
+          <span class="flex min-w-0 items-center gap-1.5">
+            <p-tag [value]="w.weekNumber.toString()" severity="info" [rounded]="true" />
+            @if (weekDates()[w.weekNumber]) {
+              <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{
+                weekDates()[w.weekNumber]
+              }}</bdi>
+            }
+            @if (currentWeek() === w.weekNumber) {
+              <p-tag
+                [value]="'curriculum.currentWeek' | translate"
+                severity="contrast"
+                [rounded]="true"
+              />
+            }
+            <span class="hidden truncate text-sm font-bold text-color sm:inline">{{ w.title }}</span>
+            <p-tag
+              [value]="(w.isPublished ? 'curriculum.published' : 'curriculum.draft') | translate"
+              [severity]="w.isPublished ? 'success' : 'secondary'"
+              [rounded]="true"
+            />
+          <button
+            *appHasPermission="P.weeksUpdate"
+            appDisableWhenArchived
+            pButton
+            type="button"
+            [text]="true"
+            size="small"
+            class="ms-auto min-h-10 shrink-0 whitespace-nowrap"
+            [severity]="pendingUnpublishId() === w.id ? 'danger' : 'secondary'"
+            [icon]="
+              pendingUnpublishId() === w.id
+                ? 'pi pi-check'
+                : w.isPublished
+                  ? 'pi pi-eye-slash'
+                  : 'pi pi-eye'
+            "
+            [label]="
+              (pendingUnpublishId() === w.id
+                ? 'curriculum.confirmUnpublish'
+                : w.isPublished
+                  ? 'curriculum.unpublish'
+                  : 'curriculum.publish'
+              ) | translate
+            "
+            (click)="requestPublish(w); $event.stopPropagation()"
+            (blur)="disarmUnpublish()"
+          ></button>
+          </span>
+          <span class="truncate text-sm font-bold text-color sm:hidden">{{ w.title }}</span>
         </span>
       </p-accordion-header>
 
@@ -55,7 +91,7 @@
               severity="secondary"
               [icon]="w.isPublished ? 'pi pi-eye-slash' : 'pi pi-eye'"
               [label]="(w.isPublished ? 'curriculum.unpublish' : 'curriculum.publish') | translate"
-              (click)="publishToggled.emit(w)"
+              (click)="requestPublish(w)"
             ></button>
 
             <button

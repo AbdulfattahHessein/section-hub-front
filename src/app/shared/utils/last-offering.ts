@@ -13,18 +13,27 @@ export const LastOfferingKey = {
   assessments: 'sectionhub.assessments.lastOfferingId',
 } as const;
 
-export function readLastOffering(key: string): string | null {
+export function readLastOffering(key: string, userId?: string | null): string | null {
   try {
-    return localStorage.getItem(key);
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    // One browser can hold two accounts (a TA who also studies, a shared machine), so a stored
+    // course only counts for the person who stored it.
+    if (raw.startsWith('{')) {
+      const parsed = JSON.parse(raw) as { u?: string | null; id?: string };
+      if (userId && parsed.u && parsed.u !== userId) return null;
+      return parsed.id ?? null;
+    }
+    return userId ? null : raw;
   } catch {
     // A browser that refuses storage only loses the convenience.
     return null;
   }
 }
 
-export function rememberOffering(key: string, id: string | null): void {
+export function rememberOffering(key: string, id: string | null, userId?: string | null): void {
   try {
-    if (id) localStorage.setItem(key, id);
+    if (id) localStorage.setItem(key, JSON.stringify({ u: userId ?? null, id }));
     else localStorage.removeItem(key);
   } catch {
     // Ignored on purpose: nothing else depends on the stored value.
@@ -37,8 +46,12 @@ export function rememberOffering(key: string, id: string | null): void {
  * there is exactly one. With several courses and no memory, nothing is picked —
  * guessing there would open the wrong course's data.
  */
-export function pickOffering(rows: OfferingOption[], key: string): string | null {
-  const remembered = readLastOffering(key);
+export function pickOffering(
+  rows: OfferingOption[],
+  key: string,
+  userId?: string | null,
+): string | null {
+  const remembered = readLastOffering(key, userId);
   if (remembered && rows.some((r) => r.id === remembered)) return remembered;
   return rows.length === 1 ? rows[0].id : null;
 }

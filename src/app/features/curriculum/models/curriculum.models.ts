@@ -27,6 +27,8 @@ export interface SheetWeek {
   isTeaching: boolean;
   isCurrent: boolean;
   hasContent: boolean;
+  /** The week's topic, so the term strip says what the week is about. */
+  title: string | null;
 }
 
 export interface WeekPayload {

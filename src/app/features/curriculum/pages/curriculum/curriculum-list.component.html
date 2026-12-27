@@ -8,6 +8,16 @@
       <h2 class="m-0 text-xl leading-tight font-bold text-color">
         {{ 'curriculum.title' | translate }}
       </h2>
+      @if (termEnded()) {
+        <!-- Thirteen weeks reading منشور with no hint that the term closed is misleading. -->
+        <p class="m-0 flex items-center gap-1 text-xs text-muted-color">
+          <i class="pi pi-flag" aria-hidden="true"></i>
+          <span>{{ 'curriculum.termEnded' | translate }}</span>
+          <bdi dir="ltr" class="font-semibold text-color">{{
+            academic.currentTerm()?.endDate | localDate
+          }}</bdi>
+        </p>
+      }
     </div>
 
     <button
@@ -73,7 +83,9 @@
             <span [class]="value">{{ stats()?.total ?? 0 }}</span>
           </span>
           <span class="ms-auto hidden shrink-0 items-center xl:flex">
-            <span [class]="shareLabel">{{ 'curriculum.stats.weeks' | translate }}</span>
+            <span [class]="shareLabel">{{
+              'curriculum.stats.ofTerm' | translate: { count: sheet().length }
+            }}</span>
           </span>
         </div>
 
@@ -158,36 +170,50 @@
       <p class="m-0 text-xs text-muted-color">{{ 'curriculum.selectOffering' | translate }}</p>
     </div>
   } @else if (sheet().length > 0 && weeks().length >= 0) {
-    <!-- Every week of the term, so a week with nothing in it still shows up and says so. -->
-    <div class="flex flex-wrap gap-1.5 px-1 pb-2">
+    <!-- Every week of the term, so a week with nothing in it still shows up and says so.
+         On a wide screen it is a jump nav, and says so, rather than reading as a copy of the list. -->
+    <div class="flex flex-col gap-1">
+      <span class="hidden px-1 text-[0.6875rem] font-semibold text-muted-color sm:block">
+        {{ 'curriculum.jumpNav' | translate }}
+      </span>
+      <div class="flex gap-1.5 overflow-x-auto px-1 pb-2 sm:flex-wrap sm:overflow-visible">
       @for (w of sheet(); track w.number) {
-        <span
-          class="flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem]"
+        <!-- A jump-to-week nav on a wide screen, and on a phone the week's topic in one swipe row. -->
+        <button
+          type="button"
+          class="flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[0.6875rem] transition-colors sm:min-h-7 sm:shrink sm:px-2 sm:py-0.5"
           [class]="
             w.isCurrent
               ? 'border-(--p-primary-color) bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] font-bold text-primary'
               : w.isTeaching
-                ? 'border-surface text-muted-color'
+                ? 'border-surface text-muted-color hover:border-(--p-primary-color) hover:text-color'
                 : 'border-dashed border-surface text-muted-color'
           "
-          [attr.title]="w.range"
+          [attr.title]="w.title ?? w.range"
+          [attr.aria-label]="('curriculum.jumpToWeek' | translate) + ' ' + w.number"
+          [disabled]="!w.title"
+          (click)="jumpToWeek(w.number)"
         >
           <span class="tabular-nums">{{ 'sections.week' | translate }} {{ w.number }}</span>
           <span aria-hidden="true">·</span>
           <bdi dir="ltr" class="tabular-nums">{{ w.range }}</bdi>
-          <span aria-hidden="true">·</span>
-          @if (!w.isTeaching) {
-            <span>{{ 'curriculum.nonTeaching' | translate }}</span>
-          } @else if (w.hasContent) {
-            <span>{{ 'curriculum.hasContent' | translate }}</span>
-          } @else {
-            <span>{{ 'curriculum.noContent' | translate }}</span>
-          }
-        </span>
+          <span class="flex items-center gap-1 sm:hidden">
+            <span aria-hidden="true">·</span>
+            @if (!w.isTeaching) {
+              <span>{{ 'curriculum.nonTeaching' | translate }}</span>
+            } @else if (w.title) {
+              <span class="max-w-40 truncate">{{ w.title }}</span>
+            } @else {
+              <span>{{ 'curriculum.noContent' | translate }}</span>
+            }
+          </span>
+        </button>
       }
+      </div>
     </div>
   }
   @if (weeks().length === 0) {
+    @let elsewhere = contentElsewhere();
     <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
       <span
         class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
@@ -195,7 +221,24 @@
       >
         <i class="pi pi-inbox"></i>
       </span>
-      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+      @if (elsewhere) {
+        <p class="m-0 text-sm font-semibold text-color">
+          {{ 'curriculum.noContentHere' | translate }}
+        </p>
+        <p class="m-0 max-w-md text-xs leading-relaxed text-muted-color">
+          {{ 'curriculum.contentElsewhere' | translate: { course: elsewhere.label } }}
+        </p>
+        <button
+          pButton
+          type="button"
+          size="small"
+          icon="pi pi-arrow-left"
+          [label]="'curriculum.openCourse' | translate"
+          (click)="onOfferingChange(elsewhere.id)"
+        ></button>
+      } @else {
+        <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+      }
     </div>
   } @else {
     <app-week-list

@@ -42,6 +42,10 @@ export class WeekListComponent {
   readonly expandedWeekId = input<string | null>(null);
   protected readonly P = AppPermissions;
   protected readonly pendingDeleteId = signal<string | null>(null);
+  /** Unpublishing hides a week from students, so it asks once before it does it. */
+  protected readonly pendingUnpublishId = signal<string | null>(null);
+  /** An armed confirm that nobody completes must not stay armed. */
+  private unpublishTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly toggled = output<string | null>();
 
@@ -80,6 +84,38 @@ export class WeekListComponent {
 
   weekNotices(weekId: string): SectionNotice[] {
     return this.notices().filter((n) => n.curriculumWeekId === weekId);
+  }
+
+  /**
+   * Publishing is one click; unpublishing asks once, because it takes the week away from
+   * every student and nothing on the row says that is what the button will do.
+   */
+  requestPublish(row: CurriculumWeek) {
+    if (!row.isPublished) {
+      this.publishToggled.emit(row);
+      return;
+    }
+    if (this.pendingUnpublishId() !== row.id) {
+      this.pendingUnpublishId.set(row.id);
+      this.armDisarmTimer();
+      return;
+    }
+    this.disarmUnpublish();
+    this.publishToggled.emit(row);
+  }
+
+  /** Put the confirm back the way it was: a second click later must not unpublish. */
+  disarmUnpublish() {
+    if (this.unpublishTimer) {
+      clearTimeout(this.unpublishTimer);
+      this.unpublishTimer = null;
+    }
+    this.pendingUnpublishId.set(null);
+  }
+
+  private armDisarmTimer() {
+    if (this.unpublishTimer) clearTimeout(this.unpublishTimer);
+    this.unpublishTimer = setTimeout(() => this.disarmUnpublish(), 6000);
   }
 
   requestDeleteWeek(row: CurriculumWeek) {

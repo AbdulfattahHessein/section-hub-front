@@ -558,11 +558,11 @@
   "curriculum": {
     "title": "المحتوى الأسبوعي",
     "stats": {
-      "total": "إجمالي الأسابيع",
+      "total": "أسابيع مسجّلة",
       "published": "منشور",
       "draft": "مسودة",
       "share": "{{percent}} من الإجمالي",
-      "weeks": "أسبوع مسجّل"
+      "ofTerm": "من {{count}} في الترم"
     },
     "selectOffering": "اختر مقرر الترم أولاً",
     "newWeek": "أسبوع جديد",
@@ -596,7 +596,14 @@
     "nonTeaching": "أسبوع غير دراسي",
     "hasContent": "محتوى",
     "noContent": "لا يوجد محتوى بعد",
-    "currentWeek": "الأسبوع الحالي"
+    "currentWeek": "الأسبوع الحالي",
+    "noContentHere": "مفيش محتوى منشور في المقرر ده",
+    "contentElsewhere": "المحتوى المنشور موجود في {{course}}",
+    "openCourse": "افتح المقرر ده",
+    "confirmUnpublish": "تأكيد إلغاء النشر",
+    "termEnded": "الترم خلص",
+    "jumpToWeek": "روح للأسبوع",
+    "jumpNav": "انتقال سريع لأسبوع"
   },
   "attendance": {
     "title": "الحضور",

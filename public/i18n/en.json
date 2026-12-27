@@ -558,11 +558,11 @@
   "curriculum": {
     "title": "Weekly curriculum",
     "stats": {
-      "total": "Total weeks",
+      "total": "Weeks written",
       "published": "Published",
       "draft": "Draft",
       "share": "{{percent}} of total",
-      "weeks": "Registered weeks"
+      "ofTerm": "of {{count}} in the term"
     },
     "selectOffering": "Select a term course first",
     "newWeek": "New week",
@@ -596,7 +596,14 @@
     "nonTeaching": "non-teaching week",
     "hasContent": "has content",
     "noContent": "nothing yet",
-    "currentWeek": "current week"
+    "currentWeek": "current week",
+    "noContentHere": "Nothing is published in this course yet",
+    "contentElsewhere": "The published content is in {{course}}",
+    "openCourse": "Open that course",
+    "confirmUnpublish": "Confirm unpublish",
+    "termEnded": "the term ended",
+    "jumpToWeek": "Go to week",
+    "jumpNav": "Jump to a week"
   },
   "attendance": {
     "title": "Attendance",

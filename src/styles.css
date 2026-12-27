@@ -227,6 +227,24 @@ textarea.p-textarea,
   font-size: 0.875rem;
 }
 
+/* Arabic labels sit a little high inside a button: the line box is centred, but the ink is not,
+   because the hamza and the ascenders reach above it while the descenders are shallow. The nudge
+   is in em so it scales with the button size, and icon-only buttons keep their icon centred. */
+.p-button:not(.p-button-icon-only) .p-button-label {
+  transform: translateY(0.06em);
+}
+
+/* The icon and its label are one block: centre the pair, not the text alone. */
+.p-button {
+  justify-content: center;
+}
+
+/* A small button is still a thumb target: 36px is the floor on a phone, and the small
+   variant was landing at 34px on text-only actions. */
+.p-button.p-button-sm {
+  min-block-size: 2.25rem;
+}
+
 /* ---------- 5. shell ---------- */
 
 /* PanelMenu paints its own DOM, so the sidebar skin is global. The layout
