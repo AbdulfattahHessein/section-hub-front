@@ -89,9 +89,10 @@
         <h2
           class="m-0 flex flex-wrap items-center gap-2 text-xl leading-tight font-bold text-color"
         >
-          <bdi dir="ltr">{{ s.courseCode }}</bdi>
-          <span class="text-muted-color" aria-hidden="true">—</span>
-          <span>{{ s.sectionNumber }}</span>
+          <span>{{ s.courseTitle }}</span>
+          <span class="text-sm font-normal text-muted-color">
+            <bdi dir="ltr">{{ s.courseCode }}</bdi> · {{ s.sectionNumber }}
+          </span>
           <p-tag
             [value]="stateKey(s) | translate"
             [severity]="stateSeverity(s)"
@@ -833,7 +834,8 @@
     [attr.aria-label]="'attendance.qr.projectTitle' | translate"
   >
     <p class="m-0 text-lg font-bold text-black">
-      <bdi dir="ltr">{{ session()?.courseCode }} — {{ session()?.sectionNumber }}</bdi>
+      <span>{{ session()?.courseTitle }}</span>
+      <span class="ms-2 text-sm font-normal text-neutral-500" dir="ltr">{{ session()?.courseCode }} · {{ session()?.sectionNumber }}</span>
       <span class="mx-2 text-neutral-400" aria-hidden="true">•</span>
       <span>{{ 'sections.week' | translate }} {{ session()?.weekNumber }}</span>
     </p>

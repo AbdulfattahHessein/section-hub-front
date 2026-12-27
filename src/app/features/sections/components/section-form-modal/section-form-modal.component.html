@@ -19,7 +19,8 @@
           class="rounded-md border border-surface bg-emphasis px-3 py-2 text-sm text-color"
           dir="ltr"
         >
-          {{ editing()!.courseCode }} — {{ editing()!.courseTitle }}
+          {{ editing()!.courseTitle }}
+          <bdi dir="ltr" class="ms-1 text-xs font-normal text-muted-color">{{ editing()!.courseCode }}</bdi>
         </div>
       </label>
     } @else {

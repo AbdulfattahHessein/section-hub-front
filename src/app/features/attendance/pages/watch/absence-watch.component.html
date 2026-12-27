@@ -66,7 +66,8 @@
                 }
               </td>
               <td class="p-2 text-muted-color">
-                <bdi dir="ltr">{{ row.courseCode }} {{ row.sectionNumber }}</bdi>
+                <span class="text-color">{{ row.courseTitle }}</span>
+                <bdi dir="ltr" class="ms-1 text-[0.6875rem]">{{ row.courseCode }} {{ row.sectionNumber }}</bdi>
               </td>
               <!-- The warning is counted against the term's weeks, so the page shows that sum,
                    not the attendance of the sessions held so far: the two are different numbers. -->

@@ -82,12 +82,11 @@
         <h2
           class="m-0 flex flex-wrap items-center gap-2 text-xl leading-tight font-bold text-color"
         >
-          <bdi dir="ltr">{{ s.courseCode }}</bdi>
-          <span class="text-muted-color" aria-hidden="true">—</span>
-          <span>{{ s.sectionNumber }}</span>
+          <span>{{ s.courseTitle }}</span>
+          <span class="text-sm font-normal text-muted-color">{{ s.sectionNumber }}</span>
         </h2>
 
-        <p class="m-0 text-xs text-muted-color">{{ s.courseTitle }}</p>
+        <p class="m-0 text-xs text-muted-color"><bdi dir="ltr">{{ s.courseCode }}</bdi></p>
 
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-color">
           <span class="inline-flex items-center gap-1">

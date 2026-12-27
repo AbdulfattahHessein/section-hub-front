@@ -20,11 +20,10 @@
   } @else if (data(); as s) {
     <header class="flex flex-col gap-1">
       <h1 class="m-0 flex flex-wrap items-center gap-2 text-xl leading-tight font-bold text-color">
-        <bdi dir="ltr">{{ s.courseCode }}</bdi>
-        <span class="text-muted-color" aria-hidden="true">—</span>
-        <span>{{ s.sectionNumber }}</span>
+        <span>{{ s.courseTitle }}</span>
+        <span class="text-sm font-normal text-muted-color">{{ s.sectionNumber }}</span>
       </h1>
-      <p class="m-0 text-xs text-muted-color">{{ s.courseTitle }}</p>
+      <p class="m-0 text-xs text-muted-color"><bdi dir="ltr">{{ s.courseCode }}</bdi></p>
     </header>
 
     @if (s.standing.level !== 'none') {

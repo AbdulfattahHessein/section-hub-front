@@ -213,7 +213,8 @@
                   <span class="font-semibold text-color">{{ row.date | localDate }}</span>
                   <span aria-hidden="true"> • </span>
                 }
-                <bdi dir="ltr">{{ row.courseCode }} — {{ row.sectionNumber }}</bdi> •
+                <span class="font-semibold text-color">{{ row.courseTitle }}</span>
+                <bdi dir="ltr" class="ms-1">{{ row.courseCode }} · {{ row.sectionNumber }}</bdi> •
                 <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi> •
                 {{ row.venueName }}
               </span>

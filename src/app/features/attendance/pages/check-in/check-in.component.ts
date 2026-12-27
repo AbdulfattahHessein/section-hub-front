@@ -102,6 +102,7 @@ export class CheckInComponent {
               status,
               checkedInAt: '',
               courseCode: preview.courseCode,
+              courseTitle: preview.courseTitle,
               sectionNumber: preview.sectionNumber,
             });
           }

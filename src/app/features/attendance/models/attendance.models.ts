@@ -95,6 +95,7 @@ export interface CheckInResult {
   status: AttendanceStatus;
   checkedInAt: string;
   courseCode: string;
+  courseTitle: string;
   sectionNumber: string;
 }
 
@@ -127,6 +128,7 @@ export interface FlaggedStudent {
   universityCode?: string | null;
   sectionId: string;
   courseCode: string;
+  courseTitle: string;
   sectionNumber: string;
   marked: number;
   absent: number;

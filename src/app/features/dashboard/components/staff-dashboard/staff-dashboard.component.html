@@ -144,7 +144,8 @@
           <li class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-surface px-2.5 py-2">
             <span class="min-w-0 flex-1 truncate text-sm font-semibold text-color">{{ f.name }}</span>
             <span class="text-xs text-muted-color">
-              <bdi dir="ltr">{{ f.courseCode }} — {{ f.sectionNumber }}</bdi>
+              {{ f.courseTitle }}
+              <bdi dir="ltr" class="ms-1">{{ f.courseCode }} · {{ f.sectionNumber }}</bdi>
             </span>
             <span
               class="rounded-full px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums"
