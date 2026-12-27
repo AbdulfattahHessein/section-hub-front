@@ -309,6 +309,7 @@ export class MainLayoutComponent {
     const candidates: { labelKey: string; route: string }[] = [
       ...this.navGroups.flatMap((group) => group.items),
       // Reached from a page rather than the nav, still worth naming.
+      { labelKey: 'attendance.watch.title', route: '/attendance/watch' },
       { labelKey: 'attendance.title', route: '/attendance' },
       { labelKey: 'profile.title', route: '/students' },
       { labelKey: 'notifications.title', route: '/notifications' },
