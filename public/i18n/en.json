@@ -79,10 +79,12 @@
       "emailHint": "The same notices, sent to your mailbox - no need to open the platform to see them.",
       "emailAddress": "Notification email",
       "emailAddressHint": "Left empty, the login address is used. Put a mailbox you actually read.",
-      "emailPlaceholder": "name@example.com"
+      "emailPlaceholder": "name@example.com",
+      "emailAddressOffReason": "This field is off because email notifications are off — switch them on first, then enter the address they should go to."
     },
     "repeated": "{{count}}×",
-    "lastAt": "latest {{time}}"
+    "lastAt": "latest {{time}}",
+    "loginFold": "{{count}} sign-ins"
   },
   "dashboard": {
     "title": "Dashboard",

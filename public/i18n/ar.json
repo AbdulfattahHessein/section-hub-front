@@ -79,10 +79,12 @@
       "emailHint": "نفس التنبيهات، لكن على بريدك — مش لازم تفتح المنصة عشان تعرف.",
       "emailAddress": "بريد الإشعارات",
       "emailAddressHint": "لو سيبته فاضي، هنستخدم بريد الدخول. اكتب بريداً تقرأه فعلاً.",
-      "emailPlaceholder": "name@example.com"
+      "emailPlaceholder": "name@example.com",
+      "emailAddressOffReason": "الحقل متوقف لأن «إرسال بالبريد» مقفول — شغّله الأول، وبعدها اكتب البريد اللي توصلك عليه الإشعارات."
     },
     "repeated": "{{count}} مرات",
-    "lastAt": "آخرها {{time}}"
+    "lastAt": "آخرها {{time}}",
+    "loginFold": "{{count}} تسجيل دخول"
   },
   "dashboard": {
     "title": "لوحة المتابعة",

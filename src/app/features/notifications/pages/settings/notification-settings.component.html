@@ -88,7 +88,11 @@
           [placeholder]="'notifications.settings.emailPlaceholder' | translate"
         />
         <span class="text-xs leading-relaxed text-muted-color">
-          {{ 'notifications.settings.emailAddressHint' | translate }}
+          @if (s.sendViaEmail) {
+            {{ 'notifications.settings.emailAddressHint' | translate }}
+          } @else {
+            {{ 'notifications.settings.emailAddressOffReason' | translate }}
+          }
         </span>
       </label>
 

@@ -86,4 +86,40 @@
       }
     </div>
   }
+  @if (loginItems().length) {
+    <div class="mt-1 flex flex-col rounded-border border border-surface">
+      <button
+        type="button"
+        (click)="toggleLogin()"
+        [attr.aria-expanded]="loginOpen()"
+        class="flex w-full items-center gap-2 px-3 py-2 text-start text-xs text-muted-color transition-colors hover:bg-[color-mix(in_oklab,var(--p-primary-color)_5%,transparent)]"
+      >
+        <i class="pi pi-sign-in shrink-0 text-[0.625rem]" aria-hidden="true"></i>
+        <span class="min-w-0 flex-1 truncate">
+          {{ 'notifications.loginFold' | translate: { count: loginCount() } }}
+        </span>
+        <i
+          class="pi shrink-0 text-[0.625rem]"
+          [class.pi-chevron-down]="!loginOpen()"
+          [class.pi-chevron-up]="loginOpen()"
+          aria-hidden="true"
+        ></i>
+      </button>
+
+      @if (loginOpen()) {
+        <ul class="m-0 flex list-none flex-col gap-0.5 border-t border-surface p-1.5">
+          @for (item of loginItems(); track item.id) {
+            <li class="flex items-center gap-2 px-2 py-1">
+              <span class="min-w-0 flex-1 truncate text-[0.6875rem] text-muted-color">
+                {{ item.message }}
+              </span>
+              <span class="shrink-0 text-[0.6875rem] tabular-nums text-muted-color">
+                {{ timeOf(item) }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
 </div>

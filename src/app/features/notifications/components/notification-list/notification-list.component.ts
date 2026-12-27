@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { NotificationItem } from '../../../../core/notifications/notification.models';
+import { toArabicDigits } from '../../../../shared/utils/arabic-count';
 
 /** One row in the list: either a single notice, or repeats of the same notice folded together. */
 interface NotificationGroup {
@@ -33,6 +34,22 @@ export class NotificationListComponent {
 
   readonly read = output<NotificationItem>();
 
+  /** The one title the feed never leads with: a sign-in says nothing needs doing. */
+  private static readonly LOGIN_TITLE = 'تسجيل دخول جديد';
+
+  readonly loginOpen = signal(false);
+
+  readonly loginItems = computed(() =>
+    this.items().filter((n) => n.title === NotificationListComponent.LOGIN_TITLE)
+  );
+
+  /** "١٩" — the count alone, in the digits the page is written in. */
+  readonly loginCount = computed(() => toArabicDigits(this.loginItems().length));
+
+  toggleLogin() {
+    this.loginOpen.update((open) => !open);
+  }
+
   /**
    * Repeated notices of the same kind collapse into one row with a count and the
    * latest time: a person who signed in four times from the same phone should not
@@ -41,6 +58,8 @@ export class NotificationListComponent {
   readonly groups = computed<NotificationGroup[]>(() => {
     const out: NotificationGroup[] = [];
     for (const n of this.items()) {
+      // A sign-in is not news a TA has to act on; the sign-ins fold into one line below.
+      if (n.title === NotificationListComponent.LOGIN_TITLE) continue;
       const last = out[out.length - 1];
       if (last && last.latest.type === n.type && last.latest.title === n.title) {
         last.items.push(n);
