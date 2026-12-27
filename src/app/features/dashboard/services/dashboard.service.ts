@@ -22,6 +22,13 @@ export interface StaffInsights {
   pendingAttendanceSessionDate: string | null;
   /** "CS351 — S3" of the oldest session waiting, so the line can name it. */
   pendingAttendanceSessionLabel: string | null;
+  /** The whole queue, oldest first, so the card shows what its number counts. */
+  pendingAttendanceSessions?: {
+    id: string;
+    date: string;
+    label: string;
+    courseTitle: string;
+  }[];
   lastSession: StaffLastSession | null;
   riskStudentsCount: number;
 }

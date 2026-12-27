@@ -266,6 +266,10 @@ export class StaffDashboardComponent {
     const count = this.pendingApprovalCount();
     return count === 0 ? '' : arabicCount(count, AR_SESSIONS);
   });
+  /** The pending sessions the card names, not just the oldest one. */
+  protected readonly pendingApprovalSessions = computed(
+    () => this.insights()?.pendingAttendanceSessions ?? [],
+  );
   protected readonly pendingApprovalSessionId = computed(
     () => this.insights()?.pendingAttendanceSessionId ?? null,
   );

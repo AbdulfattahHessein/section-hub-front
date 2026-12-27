@@ -102,7 +102,23 @@
           </span>
         }
       </span>
-      @if (pendingApprovalSessionId(); as sessionId) {
+      @if (pendingApprovalSessions().length) {
+        <ul class="m-0 flex w-full list-none flex-col gap-1 p-0">
+          @for (row of pendingApprovalSessions(); track row.id) {
+            <li>
+              <a
+                class="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md px-1 py-1 text-xs text-color no-underline hover:bg-(--p-content-hover-background)"
+                [routerLink]="['/attendance', row.id]"
+              >
+                <i class="pi pi-check-square text-[0.625rem] text-primary" aria-hidden="true"></i>
+                <bdi dir="ltr" class="font-semibold">{{ row.label }}</bdi>
+                <span class="text-muted-color">{{ row.courseTitle }}</span>
+                <span class="ms-auto text-muted-color">{{ row.date | localDate }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else if (pendingApprovalSessionId(); as sessionId) {
         <a
           class="ms-auto"
           [routerLink]="['/attendance', sessionId]"
