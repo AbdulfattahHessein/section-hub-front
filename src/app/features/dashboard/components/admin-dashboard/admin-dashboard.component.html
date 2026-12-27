@@ -107,13 +107,14 @@
       "
       (click)="recomputeWarnings()"
     ></button>
-    @if (warningsResult(); as count) {
-      <span class="text-xs font-semibold text-(--tone-green)">
-        {{ 'dashboard.admin.warnings.sent' | translate: { count: count } }}
-      </span>
-    } @else if (warningsFailed()) {
+    @if (warningsFailed()) {
       <span class="text-xs font-semibold text-(--tone-rose)">
         {{ 'dashboard.admin.warnings.failed' | translate }}
+      </span>
+    } @else if (warningsResult() !== null) {
+      <!-- Zero is an answer, not an absence: a second run sends nothing and has to say so. -->
+      <span class="text-xs font-semibold text-(--tone-green)">
+        {{ 'dashboard.admin.warnings.sent' | translate: { count: warningsResult() } }}
       </span>
     }
   </section>
