@@ -201,8 +201,32 @@ export class CurriculumListComponent {
       },
       error: () => {
         if (token !== this.offeringsRequest) return;
-        this.offeringsLoading.set(false);
-        this.offeringsTerm = undefined;
+        // A student cannot read the faculty's offering list, so the picker asks for the courses
+        // they are actually part of instead of showing an empty menu.
+        this.weeksApi.myCourses().subscribe({
+          next: (rows) => {
+            if (token !== this.offeringsRequest) return;
+            const options: OfferingOption[] = rows.map((r) => ({
+              id: r.courseOfferingId,
+              courseId: '',
+              termId: term,
+              termType: r.termType,
+              academicYearName: '',
+              courseCode: r.courseCode,
+              courseTitle: r.courseTitle,
+            }));
+            this.offeringsLoading.set(false);
+            this.offerings.set(options);
+            if (!this.filterOfferingId() && options.length) {
+              const remembered = pickOffering(options, LastOfferingKey.curriculum);
+              if (remembered) this.filterOfferingId.set(remembered);
+            }
+          },
+          error: () => {
+            this.offeringsLoading.set(false);
+            this.offeringsTerm = undefined;
+          },
+        });
       },
     });
   }

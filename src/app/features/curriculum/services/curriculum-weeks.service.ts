@@ -27,6 +27,17 @@ export class CurriculumWeeksService {
       .pipe(map((res) => res.data));
   }
 
+  /** The reader's own courses, for a student who cannot read the faculty's offering list. */
+  myCourses() {
+    return this.http
+      .get<
+        ApiResponse<
+          { courseOfferingId: string; courseCode: string; courseTitle: string; termType: number }[]
+        >
+      >(`${this.base}/my-courses`)
+      .pipe(map((res) => res.data));
+  }
+
   /** The term's weeks as the API computes them, including which are holidays or exams. */
   termWeekTypes(termId: string) {
     return this.http
