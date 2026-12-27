@@ -266,7 +266,7 @@ export class AdminDashboardComponent {
     this.http
       .get<any>(`${environment.apiBaseUrl}/api/attendance/warnings/schedule`)
       .subscribe({
-        next: (res: any) => this.warningSchedule.set(res?.data ?? null),
+        next: (res: any) => this.warningSchedule.set(res?.data ?? res ?? null),
         error: () => this.warningSchedule.set(null),
       });
   }
@@ -286,8 +286,10 @@ export class AdminDashboardComponent {
       .subscribe({
         next: (res) => {
           this.scheduleRunning.set(false);
-          const d = res?.data;
-          this.scheduleResult.set(d ? `${d.sent}|${d.alreadyWarned}` : null);
+          const d: any = res?.data ?? res;
+          this.scheduleResult.set(
+            d && typeof d.sent === 'number' ? `${d.sent}|${d.alreadyWarned}` : null,
+          );
           this.loadWarningSchedule();
         },
         error: () => {
