@@ -261,6 +261,11 @@ export class AdminDashboardComponent {
       });
   }
 
+  /** Arabic-Indic digits for the counts the card shows next to Arabic words. */
+  arabic(value: number): string {
+    return toArabicDigits(value);
+  }
+
   /** Reads the schedule the background job publishes. */
   loadWarningSchedule() {
     this.http

@@ -113,8 +113,8 @@
           {{ 'dashboard.admin.warnings.schedule' | translate: { hour: sch.hourLocal } }}
           · {{ 'dashboard.admin.warnings.nextRun' | translate }}: {{ sch.nextRunAt | localDate }}
           @if (sch.lastRunOn) {
-            · {{ 'dashboard.admin.warnings.lastRun' | translate }}: {{ sch.lastRunOn }}
-            ({{ sch.lastSent }})
+            · {{ 'dashboard.admin.warnings.lastRun' | translate }}: {{ sch.lastRunOn | localDate }}
+            · {{ 'dashboard.admin.warnings.sent' | translate: { n: arabic(sch.lastSent) } }}
           }
         </span>
       }
