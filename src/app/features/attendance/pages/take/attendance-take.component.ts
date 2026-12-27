@@ -392,6 +392,10 @@ export class AttendanceTakeComponent {
    * curriculum permission simply gets nothing (the API answers 403) - the sheet still works.
    */
   private loadWeek(session: Session) {
+    // Cleared before the request, not after it: a session whose week the curriculum does not
+    // define must show no block at all, and leaving the previous one on screen under a new
+    // session reads as if that week's content belonged to this session.
+    this.week.set(null);
     if (!session.courseOfferingId) return;
     this.curriculum.list(session.courseOfferingId).subscribe({
       next: (weeks) =>
