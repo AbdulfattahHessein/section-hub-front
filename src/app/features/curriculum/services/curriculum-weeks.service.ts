@@ -27,6 +27,15 @@ export class CurriculumWeeksService {
       .pipe(map((res) => res.data));
   }
 
+  /** The term's weeks as the API computes them, including which are holidays or exams. */
+  termWeekTypes(termId: string) {
+    return this.http
+      .get<
+        ApiResponse<{ weekNumber: number; isTeaching: boolean }[]>
+      >(`${environment.apiBaseUrl}/api/terms/${termId}/weeks`)
+      .pipe(map((res) => res.data));
+  }
+
   create(payload: WeekPayload) {
     return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
   }

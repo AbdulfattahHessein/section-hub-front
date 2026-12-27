@@ -592,7 +592,10 @@
     "weekFromTerm": "Weeks come from the term start and end, so a week outside the term cannot be entered.",
     "termUndatedTitle": "The term start and end are not set yet",
     "termUndatedHint": "Weekly content attaches to the term weeks. Set the term start and end first; the weeks are then generated and you can add content to each one.",
-    "openTerms": "Open terms"
+    "openTerms": "Open terms",
+    "nonTeaching": "non-teaching week",
+    "hasContent": "has content",
+    "noContent": "nothing yet"
   },
   "attendance": {
     "title": "Attendance",

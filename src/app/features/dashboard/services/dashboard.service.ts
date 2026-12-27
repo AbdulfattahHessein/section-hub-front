@@ -7,6 +7,7 @@ import { AttendanceStatus } from '../../../shared/models/attendance.enums';
 
 /** Last marked session — for the absences card. */
 export interface StaffLastSession {
+  courseTitle: string;
   courseCode: string;
   sectionNumber: string;
   date: string;
@@ -111,6 +112,7 @@ export interface LatestGrade {
   assessmentItemId: string;
   title: string;
   courseCode: string;
+  courseTitle: string;
   score: number | null;
   maxScore: number;
   at: string | null;

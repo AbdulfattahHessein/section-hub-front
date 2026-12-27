@@ -19,6 +19,16 @@ export interface CurriculumWeek {
   resources: WeekResource[];
 }
 
+/** One week of the term, whether or not anything has been written for it. */
+export interface SheetWeek {
+  number: number;
+  range: string;
+  /** A holiday or exam week still keeps its number; it just does not hold content. */
+  isTeaching: boolean;
+  isCurrent: boolean;
+  hasContent: boolean;
+}
+
 export interface WeekPayload {
   courseOfferingId: string;
   weekNumber: number;

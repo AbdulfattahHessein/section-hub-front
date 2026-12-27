@@ -61,7 +61,7 @@ export class AdminDashboardComponent {
     termStart: string;
     termEnd: string;
     termEnded: boolean;
-    lastSession: { courseCode: string; sectionNumber: string; date: string } | null;
+    lastSession: { courseTitle?: string; courseCode: string; sectionNumber: string; date: string } | null;
   } | null>(null);
 
   /** The tiles' counts, written the way Arabic says them (سكشن واحد، ١٨ سكشن، أسبوعين…). */

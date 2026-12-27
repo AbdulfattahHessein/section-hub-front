@@ -47,7 +47,8 @@
           <span class="text-xs text-muted-color">
             {{ 'dashboard.admin.lastAttended' | translate }}
             @if (t.lastSession; as last) {
-              <bdi dir="ltr"> · {{ last.courseCode }} {{ last.sectionNumber }}</bdi>
+              <span class="text-color"> · {{ last.courseTitle }}</span>
+              <bdi dir="ltr"> {{ last.courseCode }} {{ last.sectionNumber }}</bdi>
             }
           </span>
         </span>

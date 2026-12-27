@@ -125,8 +125,9 @@
     @for (grade of grades(); track grade.assessmentItemId) {
       <a routerLink="/grading" class="flex items-baseline justify-between gap-2 text-xs text-color no-underline">
         <span class="min-w-0 truncate">
+          <span class="font-semibold text-color">{{ grade.courseTitle }}</span>
           <bdi dir="ltr" class="text-muted-color">{{ grade.courseCode }}</bdi>
-          {{ grade.title }}
+          <span class="text-muted-color">· {{ grade.title }}</span>
         </span>
         <bdi dir="ltr" class="shrink-0 font-bold tabular-nums">
           {{ grade.score }} / {{ grade.maxScore }}

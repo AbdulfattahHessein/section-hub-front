@@ -40,6 +40,7 @@ import {
   CurriculumStats,
   CurriculumWeek,
   SectionNotice,
+  SheetWeek,
   WeekResource,
 } from '../../models/curriculum.models';
 import { CurriculumResourcesService } from '../../services/curriculum-resources.service';
@@ -109,6 +110,8 @@ export class CurriculumListComponent {
   private readonly loadedNoticeWeeks = new Set<string>();
   private readonly loadingNoticeWeeks = new Set<string>();
   private lastOfferingId: string | null = null;
+  /** Which term weeks are teaching weeks: a holiday keeps its number but holds no content. */
+  readonly teachingWeeks = signal<Map<number, boolean>>(new Map());
 
   constructor() {
     // A term switch invalidates the offering cache; the select refetches on open.
@@ -121,6 +124,13 @@ export class CurriculumListComponent {
         this.offeringsLoading.set(false);
         this.offerings.set([]);
         if (this.filterOfferingId()) this.filterOfferingId.set(null);
+        if (term) {
+          this.weeksApi.termWeekTypes(term).subscribe({
+            next: (rows) =>
+              this.teachingWeeks.set(new Map(rows.map((r) => [r.weekNumber, r.isTeaching]))),
+            error: () => this.teachingWeeks.set(new Map()),
+          });
+        }
         // Load eagerly so the page can open on the course this person used last
         // instead of asking them to pick one on every visit.
         this.loadOfferings();
@@ -325,6 +335,32 @@ export class CurriculumListComponent {
       out[w.number] = formatWeekRange(w, lang).replace(/[\u2066\u2069]/g, '');
     }
     return out;
+  });
+
+  /**
+   * Every week of the term, with what it holds: the content page is the term's calendar, so a
+   * week with nothing written for it still appears — saying so — instead of disappearing, and a
+   * holiday or exam week says it is not a teaching week rather than pretending to be empty.
+   */
+  readonly sheet = computed<SheetWeek[]>(() => {
+    this.langChanged();
+    const lang = this.translate.currentLang() || 'ar';
+    const written = new Map(this.weeks().map((w) => [w.weekNumber, w]));
+    const today = new Date();
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+    return this.academic.termWeeks().map((w) => {
+      const row = written.get(w.number);
+      const start = new Date(w.start.getFullYear(), w.start.getMonth(), w.start.getDate()).getTime();
+      const end = new Date(w.end.getFullYear(), w.end.getMonth(), w.end.getDate()).getTime();
+      return {
+        number: w.number,
+        range: formatWeekRange(w, lang).replace(/[\u2066\u2069]/g, ''),
+        isTeaching: this.teachingWeeks().get(w.number) ?? true,
+        isCurrent: day >= start && day <= end,
+        hasContent: !!row,
+      };
+    });
   });
 
   nextWeekNumber() {

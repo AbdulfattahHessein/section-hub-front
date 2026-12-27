@@ -157,7 +157,37 @@
       </span>
       <p class="m-0 text-xs text-muted-color">{{ 'curriculum.selectOffering' | translate }}</p>
     </div>
-  } @else if (weeks().length === 0) {
+  } @else if (sheet().length > 0 && weeks().length >= 0) {
+    <!-- Every week of the term, so a week with nothing in it still shows up and says so. -->
+    <div class="flex flex-wrap gap-1.5 px-1 pb-2">
+      @for (w of sheet(); track w.number) {
+        <span
+          class="flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem]"
+          [class]="
+            w.isCurrent
+              ? 'border-(--p-primary-color) bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] font-bold text-primary'
+              : w.isTeaching
+                ? 'border-surface text-muted-color'
+                : 'border-dashed border-surface text-muted-color'
+          "
+          [attr.title]="w.range"
+        >
+          <span class="tabular-nums">{{ 'sections.week' | translate }} {{ w.number }}</span>
+          <span aria-hidden="true">·</span>
+          <bdi dir="ltr" class="tabular-nums">{{ w.range }}</bdi>
+          <span aria-hidden="true">·</span>
+          @if (!w.isTeaching) {
+            <span>{{ 'curriculum.nonTeaching' | translate }}</span>
+          } @else if (w.hasContent) {
+            <span>{{ 'curriculum.hasContent' | translate }}</span>
+          } @else {
+            <span>{{ 'curriculum.noContent' | translate }}</span>
+          }
+        </span>
+      }
+    </div>
+  }
+  @if (weeks().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
       <span
         class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
