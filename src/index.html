@@ -6,10 +6,17 @@
   <title>SectionHub | سيكشن هَب</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
-  <!-- Tajawal is self-hosted (/fonts, @font-face in styles.css); preload the
-       two arabic faces first paint needs (body 400 + bold headings 700). -->
+  <!-- Tajawal is self-hosted (/fonts, @font-face in styles.css). Preload every face
+       the first screens use, both scripts: a face that arrives after the content has
+       painted reflows the text under the reader, which reads as the page shaking. -->
   <link rel="preload" href="fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tajawal-500-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/tajawal-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tajawal-800-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tajawal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tajawal-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tajawal-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/tajawal-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <script>
@@ -58,8 +65,11 @@
       gap: 0.75rem;
       background: #ffffff;
       color: #57534e;
-      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      font-family: Tajawal, 'Segoe UI', Tahoma, Arial, sans-serif;
       font-size: 0.875rem;
+      /* The app's overlay label is a Tailwind text-sm: 14px on a 1.25rem line box.
+         Match it exactly or the label box is a pixel taller and the hand-over moves. */
+      line-height: 1.25rem;
     }
     .sh-boot__spinner {
       width: 2.25rem;
@@ -77,6 +87,15 @@
       border-color: #33302d;
       border-top-color: #5eead4;
     }
+    /* The label stays hidden until Tajawal is in. The app's own overlay draws the same
+       words in the same face, so a label painted in the system font and then swapped
+       is the one thing that would make the hand-over visible. */
+    .sh-boot__label {
+      visibility: hidden;
+    }
+    html.fonts-ready .sh-boot__label {
+      visibility: visible;
+    }
     @keyframes sh-boot-spin {
       to { transform: rotate(360deg); }
     }
@@ -84,12 +103,29 @@
       .sh-boot__spinner { animation: none; }
     }
   </style>
+  <script>
+    /* Reveal the boot label only once Tajawal is available, so the two loader states are
+       pixel-identical. If the font never arrives, reveal anyway after 1.5s rather than
+       leave the label hidden. */
+    (function () {
+      var root = document.documentElement;
+      function reveal() {
+        root.classList.add('fonts-ready');
+      }
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('400 0.875rem Tajawal').then(reveal, reveal);
+        setTimeout(reveal, 1500);
+      } else {
+        reveal();
+      }
+    })();
+  </script>
 </head>
 <body>
   <app-root>
     <div class="sh-boot" role="status" aria-live="polite" aria-label="جاري التحميل">
       <div class="sh-boot__spinner" aria-hidden="true"></div>
-      <span>بنجهّز الصفحة…</span>
+      <span class="sh-boot__label">بنجهّز الصفحة…</span>
     </div>
   </app-root>
 </body>

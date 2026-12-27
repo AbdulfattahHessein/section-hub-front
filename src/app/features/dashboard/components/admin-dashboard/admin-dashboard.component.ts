@@ -51,6 +51,14 @@ export class AdminDashboardComponent {
   readonly P = AppPermissions;
   readonly overview = signal<DashboardOverview | null>(null);
 
+  /**
+   * Whether the term snapshot has had its answer — loaded, failed, or found no term.
+   * The block that holds it is drawn only once this is true, because it sits above the
+   * quick links: drawing them first and inserting the term block later shoved them down
+   * the page while the reader was already looking at them.
+   */
+  readonly termSettled = signal(false);
+
   /** The term snapshot: what the admin needs to see before anything else. */
   readonly termSnapshot = signal<{
     sections: number;
@@ -116,8 +124,18 @@ export class AdminDashboardComponent {
     // reading it once and losing the snapshot when it is still empty.
     effect(() => {
       const term = this.academic.currentTerm();
-      if (term && !this.termSnapshot()) this.loadTermSnapshot(term);
+      if (term) {
+        if (!this.termSnapshot()) this.loadTermSnapshot(term);
+        return;
+      }
+      // No term selected: once the term list itself has loaded there is nothing to wait for.
+      if (this.academic.yearTerms().length > 0) this.termSettled.set(true);
     });
+
+    // A context that never resolves must not leave the dashboard on skeletons for ever.
+    // Long enough that the term snapshot's own requests finish first: settling early is
+    // what let the term block be inserted above the quick links after they were drawn.
+    setTimeout(() => this.termSettled.set(true), 10000);
   }
 
   /**
@@ -179,8 +197,12 @@ export class AdminDashboardComponent {
           // Faculty-wide, from the same rule the session chips use: past its date, not approved.
           pendingApproval: r.staff?.data?.pendingAttendanceCount ?? 0,
         });
+        this.termSettled.set(true);
       },
-      error: () => this.termSnapshot.set(null),
+      error: () => {
+        this.termSnapshot.set(null);
+        this.termSettled.set(true);
+      },
     });
   }
 }

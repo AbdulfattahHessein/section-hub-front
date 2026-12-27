@@ -29,11 +29,13 @@ export class App {
   private readonly destroyRef = inject(DestroyRef);
 
   /**
-   * True only for a navigation the shell has watched start. The index.html boot shell
-   * covers the very first paint, so this starts false and can never be left up by a
-   * cold load whose initial navigation finished before this component existed.
+   * Up from the first render. index.html's boot shell is the first paint and this overlay
+   * is pixel-identical to it, so the app takes over the same spinner instead of dropping
+   * to a blank page for the 200ms the delayed path would wait. The first
+   * NavigationEnd/Cancel/Error hides it; later navigations keep the delay below so a fast
+   * chunk swap never flickers.
    */
-  readonly routing = signal(false);
+  readonly routing = signal(true);
 
   private showTimer: ReturnType<typeof setTimeout> | null = null;
 

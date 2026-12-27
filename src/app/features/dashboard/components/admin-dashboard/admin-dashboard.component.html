@@ -1,4 +1,4 @@
-@if (!termSnapshot() && !overview()) {
+@if (!termSettled() || !overview()) {
   <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" [attr.aria-busy]="true">
     @for (item of [1, 2, 3, 4]; track item) {
       <p-skeleton height="6.25rem" borderRadius="0.75rem" />
