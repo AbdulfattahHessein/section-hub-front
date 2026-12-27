@@ -110,6 +110,8 @@ export interface SectionAbsence {
   /** Sessions held that this student attended. */
   attended: number;
   rate: number;
+  /** The term's teaching weeks — the denominator the rate and the banner are measured against. */
+  teachingWeeks: number;
   absencePercent: number;
   /** none | warning | denial — the thresholds live on the server. */
   level: 'none' | 'warning' | 'denial';

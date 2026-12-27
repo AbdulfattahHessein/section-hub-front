@@ -52,8 +52,10 @@
                   | translate
                     : {
                         percent: a.absencePercent,
+                        course: a.courseCode,
+                        section: a.sectionNumber,
                         absent: a.absent,
-                        marked: a.marked,
+                        weeks: a.teachingWeeks,
                       }
               }}
             </span>
