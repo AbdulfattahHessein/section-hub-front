@@ -595,7 +595,8 @@
     "openTerms": "Open terms",
     "nonTeaching": "non-teaching week",
     "hasContent": "has content",
-    "noContent": "nothing yet"
+    "noContent": "nothing yet",
+    "currentWeek": "current week"
   },
   "attendance": {
     "title": "Attendance",

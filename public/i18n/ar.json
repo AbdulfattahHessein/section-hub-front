@@ -595,7 +595,8 @@
     "openTerms": "افتح الفصول الدراسية",
     "nonTeaching": "أسبوع غير دراسي",
     "hasContent": "محتوى",
-    "noContent": "لا يوجد محتوى بعد"
+    "noContent": "لا يوجد محتوى بعد",
+    "currentWeek": "الأسبوع الحالي"
   },
   "attendance": {
     "title": "الحضور",

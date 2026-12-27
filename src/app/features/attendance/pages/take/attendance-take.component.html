@@ -837,7 +837,11 @@
       <span>{{ session()?.courseTitle }}</span>
       <span class="ms-2 text-sm font-normal text-neutral-500" dir="ltr">{{ session()?.courseCode }} · {{ session()?.sectionNumber }}</span>
       <span class="mx-2 text-neutral-400" aria-hidden="true">•</span>
-      <span>{{ 'sections.week' | translate }} {{ session()?.weekNumber }}</span>
+      @if (session()?.outsideTerm) {
+        <span>{{ 'sections.outsideTerm' | translate }}</span>
+      } @else {
+        <span>{{ 'sections.week' | translate }} {{ session()?.termWeek ?? session()?.weekNumber }}</span>
+      }
     </p>
 
     <div class="relative flex size-[min(70vh,90vw)] items-center justify-center">

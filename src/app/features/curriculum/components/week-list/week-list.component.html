@@ -13,6 +13,9 @@
               weekDates()[w.weekNumber]
             }}</bdi>
           }
+          @if (currentWeek() === w.weekNumber) {
+            <p-tag [value]="'curriculum.currentWeek' | translate" severity="contrast" [rounded]="true" />
+          }
           <span class="truncate text-sm font-bold text-color">{{ w.title }}</span>
           <p-tag
             [value]="(w.isPublished ? 'curriculum.published' : 'curriculum.draft') | translate"

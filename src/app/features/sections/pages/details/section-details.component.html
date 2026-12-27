@@ -86,7 +86,16 @@
           <span class="text-sm font-normal text-muted-color">{{ s.sectionNumber }}</span>
         </h2>
 
-        <p class="m-0 text-xs text-muted-color"><bdi dir="ltr">{{ s.courseCode }}</bdi></p>
+        <p class="m-0 flex flex-wrap items-center gap-2 text-xs text-muted-color">
+          <bdi dir="ltr">{{ s.courseCode }}</bdi>
+          <a
+            class="font-semibold text-primary no-underline underline-offset-2 hover:underline"
+            [routerLink]="['/curriculum']"
+            [queryParams]="{ offeringId: s.courseOfferingId }"
+          >
+            {{ 'curriculum.title' | translate }}
+          </a>
+        </p>
 
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-color">
           <span class="inline-flex items-center gap-1">

@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -70,6 +71,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
 })
 export class CurriculumListComponent {
   private readonly weeksApi = inject(CurriculumWeeksService);
+  private readonly route = inject(ActivatedRoute);
   private readonly resourcesApi = inject(CurriculumResourcesService);
   private readonly noticesApi = inject(SectionNoticesService);
   private readonly academic = inject(AcademicContextService);
@@ -114,6 +116,11 @@ export class CurriculumListComponent {
   readonly teachingWeeks = signal<Map<number, boolean>>(new Map());
 
   constructor() {
+    // A pointer from a course or section page arrives as ?offeringId=…, so the page opens on
+    // that course instead of asking which one.
+    const requested = this.route.snapshot.queryParamMap.get('offeringId');
+    if (requested) this.filterOfferingId.set(requested);
+
     // A term switch invalidates the offering cache; the select refetches on open.
     effect(() => {
       const term = this.academic.termId();
@@ -243,6 +250,14 @@ export class CurriculumListComponent {
       next: (rows) => {
         this.weeks.set(rows);
         this.loading.set(false);
+
+        // Land on the week we are actually in: a reader opening the page wants this week's
+        // material, not a list they have to scan for it.
+        if (!this.expandedWeekId()) {
+          const current = this.currentWeekNumber();
+          const row = current ? rows.find((w) => w.weekNumber === current) : null;
+          if (row) this.expandedWeekId.set(row.id);
+        }
       },
       error: () => {
         this.loading.set(false);
@@ -386,6 +401,11 @@ export class CurriculumListComponent {
       };
     });
   });
+
+  /** The week today falls in, from the term's own grid — null when the term is over or not started. */
+  readonly currentWeekNumber = computed<number | null>(
+    () => this.sheet().find((w) => w.isCurrent)?.number ?? null
+  );
 
   nextWeekNumber() {
     const used = this.weeks().map((w) => w.weekNumber);
