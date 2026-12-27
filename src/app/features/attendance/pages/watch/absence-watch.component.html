@@ -41,8 +41,25 @@
     <p-skeleton height="12rem" borderRadius="0.75rem" />
   } @else if (!rows()!.length) {
     <div class="rounded-xl border border-surface bg-(--p-content-background) p-6 text-center">
-      <p class="m-0 text-sm font-bold text-color">{{ 'attendance.watch.emptyTitle' | translate }}</p>
-      <p class="m-0 mt-1 text-xs text-muted-color">{{ 'attendance.watch.emptyHint' | translate }}</p>
+      @if (facultyWide() && !showAll()) {
+        <p class="m-0 text-sm font-bold text-color">
+          {{ 'attendance.watch.noTaughtSections' | translate }}
+        </p>
+        <p class="m-0 mt-1 text-xs text-muted-color">
+          {{ 'attendance.watch.noTaughtSectionsHint' | translate }}
+        </p>
+        <button
+          pButton
+          type="button"
+          size="small"
+          class="mt-3"
+          [label]="'attendance.watch.showAllSections' | translate"
+          (click)="viewAllSections()"
+        ></button>
+      } @else {
+        <p class="m-0 text-sm font-bold text-color">{{ 'attendance.watch.emptyTitle' | translate }}</p>
+        <p class="m-0 mt-1 text-xs text-muted-color">{{ 'attendance.watch.emptyHint' | translate }}</p>
+      }
     </div>
   } @else {
     <div class="overflow-x-auto rounded-xl border border-surface bg-(--p-content-background)">

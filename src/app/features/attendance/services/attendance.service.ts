@@ -122,9 +122,11 @@ export class AttendanceService {
     });
   }
 
-  flaggedStudents() {
+  flaggedStudents(facultyWide = false) {
     return this.http
-      .get<ApiResponse<FlaggedStudents>>(`${this.base}/absence-watch/students`)
+      .get<ApiResponse<FlaggedStudents>>(`${this.base}/absence-watch/students`, {
+        params: facultyWide ? { facultyWide: true } : {},
+      })
       .pipe(map((res) => res.data));
   }
 

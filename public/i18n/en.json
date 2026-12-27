@@ -741,7 +741,10 @@
       "absenceStory": "Absence against term weeks",
       "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks",
       "ofTerm": "of the term",
-      "attendedOfHeld": "{{attended}} of {{held}} sessions"
+      "attendedOfHeld": "{{attended}} of {{held}} sessions",
+      "noTaughtSections": "You do not teach any sections",
+      "noTaughtSectionsHint": "This list covers the sections you teach.",
+      "showAllSections": "Show every section"
     }
   },
   "profile": {

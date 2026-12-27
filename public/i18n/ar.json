@@ -741,7 +741,10 @@
       "absenceStory": "الغياب من أسابيع الترم",
       "absenceOfWeeks": "{{absent}} غياب من {{weeks}} أسبوع",
       "ofTerm": "من الترم",
-      "attendedOfHeld": "{{attended}} من {{held}} جلسة"
+      "attendedOfHeld": "{{attended}} من {{held}} جلسة",
+      "noTaughtSections": "مفيش سكاشن بتدرّسها",
+      "noTaughtSectionsHint": "القائمة دي بتعرض طلاب السكاشن اللي بتدرّسها انت.",
+      "showAllSections": "اعرض كل السكاشن"
     }
   },
   "profile": {

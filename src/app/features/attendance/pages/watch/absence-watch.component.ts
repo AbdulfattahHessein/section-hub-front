@@ -36,10 +36,26 @@ export class AbsenceWatchComponent {
   /** An administrator's list is the whole faculty's; everyone else's is their own sections. */
   readonly facultyWide = computed(() => (this.auth.user()?.roles ?? []).includes('Admin'));
 
+  /** An admin teaches nothing, so the taught-sections list starts empty; this is the way through. */
+  readonly showAll = signal(false);
+
+  viewAllSections() {
+    this.showAll.set(true);
+    this.rows.set(null);
+    this.api.flaggedStudents(true).subscribe({
+      next: (res) => {
+        this.rows.set(res.students);
+        this.warningPercent.set(res.warningPercent);
+        this.denialPercent.set(res.denialPercent);
+      },
+      error: () => this.failed.set(true),
+    });
+  }
+
   readonly denials = computed(() => (this.rows() ?? []).filter((r) => r.level === 'denial').length);
 
   constructor() {
-    this.api.flaggedStudents().subscribe({
+    this.api.flaggedStudents(this.showAll()).subscribe({
       next: (res) => {
         this.rows.set(res.students);
         this.warningPercent.set(res.warningPercent);
