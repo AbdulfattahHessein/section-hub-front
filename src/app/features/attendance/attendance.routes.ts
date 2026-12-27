@@ -17,6 +17,14 @@ const leaveWithUnsavedMarks: CanDeactivateFn<{ hasUnsavedChanges(): boolean }> =
 
 export const attendanceRoutes: Routes = [
   {
+    // The bare path has no sheet of its own, and an account that teaches nothing has no session
+    // to open: send it to the absence watch, which scopes itself (faculty-wide for an admin,
+    // their own sections for a TA) instead of drawing an empty main under the header.
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'watch',
+  },
+  {
     // Before ':sessionId', or "watch" would be read as a session id.
     path: 'watch',
     canActivate: [permissionGuard],
