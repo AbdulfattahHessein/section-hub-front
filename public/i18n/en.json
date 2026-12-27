@@ -180,7 +180,15 @@
       "goSettings": "Attendance and system settings",
       "termEnded": "the term ended",
       "lastAttended": "last session attended",
-      "flaggedFaculty": "students past the absence line, faculty-wide"
+      "flaggedFaculty": "students past the absence line, faculty-wide",
+      "warnings": {
+        "title": "Absence warnings",
+        "hint": "Sends the warnings the current numbers justify — after a data reset or an imported sheet.",
+        "action": "Recompute warnings",
+        "running": "Recomputing…",
+        "sent": "{{count}} warning(s) sent",
+        "failed": "Could not recompute"
+      }
     }
   },
   "lang": {

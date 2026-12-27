@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { AR_SESSIONS, arabicCount } from '../../../../shared/utils/arabic-count';
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { environment } from '../../../../../environments/environment';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -38,7 +40,14 @@ interface DashboardOverview {
 @Component({
   selector: 'app-admin-dashboard',
 
-  imports: [RouterLink, TranslatePipe, HasPermissionDirective, Skeleton, LocalizedDatePipe],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    HasPermissionDirective,
+    Skeleton,
+    LocalizedDatePipe,
+    ButtonDirective,
+  ],
   templateUrl: './admin-dashboard.component.html',
 })
 export class AdminDashboardComponent {
@@ -50,6 +59,12 @@ export class AdminDashboardComponent {
   private readonly academic = inject(AcademicContextService);
   readonly P = AppPermissions;
   readonly overview = signal<DashboardOverview | null>(null);
+
+  /** The recompute pass: a seed or an import writes rows with no crossing, so the warnings it
+   *  implies have to be sent on purpose. */
+  readonly recomputingWarnings = signal(false);
+  readonly warningsResult = signal<number | null>(null);
+  readonly warningsFailed = signal(false);
 
   /**
    * Whether the term snapshot has had its answer — loaded, failed, or found no term.
@@ -204,5 +219,30 @@ export class AdminDashboardComponent {
         this.termSettled.set(true);
       },
     });
+  }
+
+  /** Send the absence warnings the current numbers justify; the endpoint is idempotent. */
+  recomputeWarnings() {
+    if (this.recomputingWarnings()) return;
+
+    this.recomputingWarnings.set(true);
+    this.warningsResult.set(null);
+    this.warningsFailed.set(false);
+
+    this.http
+      .post<{ data: { warningsSent: number } }>(
+        `${environment.apiBaseUrl}/api/attendance/warnings/recompute`,
+        {},
+      )
+      .subscribe({
+        next: (res) => {
+          this.recomputingWarnings.set(false);
+          this.warningsResult.set(res?.data?.warningsSent ?? 0);
+        },
+        error: () => {
+          this.recomputingWarnings.set(false);
+          this.warningsFailed.set(true);
+        },
+      });
   }
 }
