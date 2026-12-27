@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
@@ -41,27 +41,28 @@ export class AbsenceWatchComponent {
 
   viewAllSections() {
     this.showAll.set(true);
-    this.rows.set(null);
-    this.api.flaggedStudents(true).subscribe({
-      next: (res) => {
-        this.rows.set(res.students);
-        this.warningPercent.set(res.warningPercent);
-        this.denialPercent.set(res.denialPercent);
-      },
-      error: () => this.failed.set(true),
-    });
   }
 
   readonly denials = computed(() => (this.rows() ?? []).filter((r) => r.level === 'denial').length);
 
   constructor() {
-    this.api.flaggedStudents(this.showAll()).subscribe({
-      next: (res) => {
-        this.rows.set(res.students);
-        this.warningPercent.set(res.warningPercent);
-        this.denialPercent.set(res.denialPercent);
-      },
-      error: () => this.rows.set([]),
+    // The dashboard tile counts the whole faculty, so an administrator's page must open on that
+    // same list rather than on the taught-sections list they can never fill. The request follows
+    // the role, and follows the "show every section" button for anyone else who gets it.
+    effect(() => {
+      const wide = this.showAll() || this.facultyWide();
+      this.rows.set(null);
+      this.api.flaggedStudents(wide).subscribe({
+        next: (res) => {
+          this.rows.set(res.students);
+          this.warningPercent.set(res.warningPercent);
+          this.denialPercent.set(res.denialPercent);
+        },
+        error: () => {
+          this.rows.set([]);
+          this.failed.set(true);
+        },
+      });
     });
   }
 
