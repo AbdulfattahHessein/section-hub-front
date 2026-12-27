@@ -66,6 +66,20 @@ export class AdminDashboardComponent {
   readonly warningsResult = signal<number | null>(null);
   readonly warningsFailed = signal(false);
 
+  /** The weekly job as the server reports it: when it next runs, when it last ran. */
+  readonly warningSchedule = signal<{
+    day: string;
+    hourLocal: number;
+    timeZone: string;
+    nextRunAt: string;
+    lastRunOn: string | null;
+    lastRunAt: string | null;
+    lastSent: number;
+    lastTrigger: string | null;
+  } | null>(null);
+  readonly scheduleRunning = signal(false);
+  readonly scheduleResult = signal<string | null>(null);
+
   /**
    * Whether the term snapshot has had its answer — loaded, failed, or found no term.
    * The block that holds it is drawn only once this is true, because it sits above the
@@ -127,6 +141,7 @@ export class AdminDashboardComponent {
   ];
 
   constructor() {
+    this.loadWarningSchedule();
     // Overview composed from the existing stats endpoints — failures are hidden.
     forkJoin({
       users: this.usersApi.stats().pipe(catchError(() => of(null))),
@@ -242,6 +257,42 @@ export class AdminDashboardComponent {
         error: () => {
           this.recomputingWarnings.set(false);
           this.warningsFailed.set(true);
+        },
+      });
+  }
+
+  /** Reads the schedule the background job publishes. */
+  loadWarningSchedule() {
+    this.http
+      .get<any>(`${environment.apiBaseUrl}/api/attendance/warnings/schedule`)
+      .subscribe({
+        next: (res: any) => this.warningSchedule.set(res?.data ?? null),
+        error: () => this.warningSchedule.set(null),
+      });
+  }
+
+  /** Runs the same pass the Friday job runs, now, so the schedule can be proved without waiting. */
+  runWarningsNow() {
+    if (this.scheduleRunning()) return;
+
+    this.scheduleRunning.set(true);
+    this.scheduleResult.set(null);
+
+    this.http
+      .post<{ data: { ran: boolean; sent: number; alreadyWarned: number; reason: string } }>(
+        `${environment.apiBaseUrl}/api/attendance/warnings/run-now`,
+        {},
+      )
+      .subscribe({
+        next: (res) => {
+          this.scheduleRunning.set(false);
+          const d = res?.data;
+          this.scheduleResult.set(d ? `${d.sent}|${d.alreadyWarned}` : null);
+          this.loadWarningSchedule();
+        },
+        error: () => {
+          this.scheduleRunning.set(false);
+          this.scheduleResult.set('error');
         },
       });
   }

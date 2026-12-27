@@ -187,7 +187,13 @@
         "action": "Recompute warnings",
         "running": "Recomputing…",
         "sent": "{{count}} warning(s) sent",
-        "failed": "Could not recompute"
+        "failed": "Could not recompute",
+        "schedule": "Runs every Friday at {{hour}}:00",
+        "nextRun": "Next run",
+        "lastRun": "Last run",
+        "runNow": "Run now",
+        "runNowResult": "{{sent}} sent · {{already}} already stood",
+        "runNowFailed": "Run failed"
       }
     }
   },
