@@ -1,10 +1,12 @@
 /**
  * The term's weeks, derived from its own start and end dates.
  *
- * A week is seven days from the term's first day, and the last week is kept even
- * when the term ends mid-week. Nothing here invents a week count: a term with no
- * dates produces no weeks, and the pages that need them say so instead of
- * offering week numbers that mean nothing yet.
+ * A week runs Saturday to Friday: the first week starts on the Saturday on or
+ * before the term's first day and the last one runs to its Friday, so a term of
+ * thirteen whole weeks reads as thirteen weeks rather than thirteen-and-a-bit.
+ * Nothing here invents a week count: a term with no dates produces no weeks, and
+ * the pages that need them say so instead of offering week numbers that mean
+ * nothing yet.
  */
 export interface TermWeek {
   number: number;
@@ -19,6 +21,14 @@ function addDays(date: Date, days: number): Date {
   return d;
 }
 
+/** The Saturday on or before a date: the first day of its week. */
+export function startOfWeek(date: Date): Date {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  // getDay(): Sunday is 0, Saturday is 6. Saturday is the first day of the week here.
+  d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
+  return d;
+}
+
 export function buildTermWeeks(start?: string | null, end?: string | null): TermWeek[] {
   if (!start || !end) return [];
   const from = new Date(start);
@@ -28,11 +38,11 @@ export function buildTermWeeks(start?: string | null, end?: string | null): Term
 
   const weeks: TermWeek[] = [];
   const last = new Date(to.getFullYear(), to.getMonth(), to.getDate());
-  let cursor = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  const first = startOfWeek(new Date(from.getFullYear(), from.getMonth(), from.getDate()));
+  let cursor = first;
   let number = 1;
   while (cursor.getTime() <= last.getTime()) {
-    const weekEnd = addDays(cursor, 6);
-    weeks.push({ number, start: new Date(cursor), end: weekEnd > last ? last : weekEnd });
+    weeks.push({ number, start: new Date(cursor), end: addDays(cursor, 6) });
     cursor = addDays(cursor, 7);
     number += 1;
   }

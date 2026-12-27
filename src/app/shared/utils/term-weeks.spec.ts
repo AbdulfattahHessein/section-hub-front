@@ -7,13 +7,28 @@ describe('buildTermWeeks', () => {
     expect(buildTermWeeks('2026-09-20', null)).toEqual([]);
   });
 
-  it('counts whole weeks from the start and keeps a partial last week', () => {
-    // 2026-09-20 (Sunday) → 2026-12-26 is 14 weeks minus a day: 14 rows, the last one short.
-    const weeks = buildTermWeeks('2026-09-20T00:00:00', '2026-12-26T00:00:00');
-    expect(weeks.length).toBe(14);
-    expect(weeks[0].number).toBe(1);
-    expect(weeks[0].start.getDate()).toBe(20);
-    expect(weeks[13].end.getDate()).toBe(26);
+  it('starts the first week on the Saturday and runs whole Saturday-to-Friday weeks', () => {
+    // Term 1 as the faculty gave it: Saturday 19 Sep 2026 to Friday 18 Dec 2026, 13 weeks.
+    const weeks = buildTermWeeks('2026-09-19T00:00:00', '2026-12-18T00:00:00');
+    expect(weeks.length).toBe(13);
+    expect(weeks[0].start.getDay()).toBe(6); // Saturday
+    expect(weeks[0].end.getDay()).toBe(5); // Friday
+    expect(weeks[12].end.getMonth()).toBe(11);
+    expect(weeks[12].end.getDate()).toBe(18);
+  });
+
+  it('counts twenty-one weeks for the second term', () => {
+    // Saturday 6 Feb 2027 to Friday 2 Jul 2027.
+    const weeks = buildTermWeeks('2027-02-06T00:00:00', '2027-07-02T00:00:00');
+    expect(weeks.length).toBe(21);
+    expect(weeks[0].start.getDay()).toBe(6);
+    expect(weeks[20].end.getDay()).toBe(5);
+  });
+
+  it('snaps a mid-week start back to the Saturday', () => {
+    const weeks = buildTermWeeks('2026-09-20T00:00:00', '2026-10-31T00:00:00'); // a Sunday
+    expect(weeks[0].start.getDay()).toBe(6);
+    expect(weeks[0].start.getDate()).toBe(19);
   });
 
   it('covers every day of the term without gaps', () => {
@@ -25,8 +40,10 @@ describe('buildTermWeeks', () => {
     }
   });
 
-  it('labels a week with its own range', () => {
+  it('labels a week with its Saturday-to-Friday range', () => {
     const weeks = buildTermWeeks('2026-09-20T00:00:00', '2026-10-31T00:00:00');
-    expect(formatWeekRange(weeks[0], 'ar')).toContain('٢٠');
+    // The first week starts on Saturday 19 Sep even though the term is dated from the Sunday.
+    expect(formatWeekRange(weeks[0], 'ar')).toContain('١٩');
+    expect(formatWeekRange(weeks[0], 'ar')).toContain('٢٥');
   });
 });
