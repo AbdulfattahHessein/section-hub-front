@@ -109,6 +109,8 @@ export interface Session {
   changeReason?: string | null;
   /** Null while the sheet is still open; set once it is signed off. */
   attendanceClosedAt?: string | null;
+  /** The server's delivery state: cancelled / held / pending / rescheduled / upcoming. */
+  attendanceState?: string | null;
   attendanceClosedBy_Name?: string | null;
   /** Why the sheet was last reopened after a sign-off. */
   attendanceEditReason?: string | null;

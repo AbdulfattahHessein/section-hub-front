@@ -24,7 +24,20 @@ export interface SessionStateInput {
   /** yyyy-mm-dd (a date-only value from the API). */
   date: string;
   attendanceClosedAt?: string | null;
+  /**
+   * The API's own answer: cancelled / held / pending / rescheduled / upcoming. It wins when it
+   * is there, so the rule lives in one place instead of being re-derived per screen.
+   */
+  attendanceState?: string | null;
 }
+
+const FROM_API: Record<string, SessionState> = {
+  cancelled: SessionState.Cancelled,
+  held: SessionState.Held,
+  pending: SessionState.PendingApproval,
+  rescheduled: SessionState.Rescheduled,
+  upcoming: SessionState.Ahead,
+};
 
 /** Local yyyy-mm-dd, so the comparison never drifts through UTC. */
 export function dayOf(date: Date): string {
@@ -34,6 +47,8 @@ export function dayOf(date: Date): string {
 }
 
 export function sessionState(s: SessionStateInput, today: Date = new Date()): SessionState {
+  const fromApi = s.attendanceState ? FROM_API[s.attendanceState] : undefined;
+  if (fromApi) return fromApi;
   if (s.status === SessionStatus.Cancelled) return SessionState.Cancelled;
   // A signed-off sheet is the fact, whenever the date falls: the numbers are frozen.
   if (s.attendanceClosedAt) return SessionState.Held;
