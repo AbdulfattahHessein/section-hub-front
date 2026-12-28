@@ -533,7 +533,11 @@
     },
     "clashTitle": "جدولك فيه تعارض",
     "clashLine": "{{day}} {{from}}–{{to}}: {{left}} و{{right}}",
-    "slotClashTitle": "الميعاد ده بيتعارض مع:"
+    "slotClashTitle": "الميعاد ده بيتعارض مع:",
+    "clashSlot": "{{day}} {{from}}–{{to}}: {{courses}}",
+    "clashAction": "لو ده مش صح، ابعت طلب تبديل",
+    "clashFixHint": "الجدول بيتحدد من المعيد — الطلب بيوصل للمراجعة.",
+    "clashBadge": "تعارض"
   },
   "timetable": {
     "title": "البحث في الجدول",

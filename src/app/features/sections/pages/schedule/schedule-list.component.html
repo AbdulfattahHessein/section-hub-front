@@ -62,7 +62,7 @@
 
   @if (clashes().length) {
     <div
-      class="flex flex-col gap-1 rounded-lg border p-2.5 text-xs"
+      class="flex flex-col gap-1.5 rounded-lg border p-2.5 text-xs"
       style="
         border-color: color-mix(in oklab, var(--tone-warn, #d97706) 45%, transparent);
         background: color-mix(in oklab, var(--tone-warn, #d97706) 8%, transparent);
@@ -73,22 +73,29 @@
         {{ 'sections.clashTitle' | translate }}
       </span>
       <ul class="m-0 flex list-disc flex-col gap-0.5 ps-4 text-color">
-        @for (c of clashes(); track c.dayOfWeek + c.start + c.left + c.right) {
+        @for (c of clashes(); track c.dayOfWeek + c.start) {
           <li>
             {{
-              'sections.clashLine'
+              'sections.clashSlot'
                 | translate
                   : {
                       day: (c.dayOfWeek | weekday | translate),
                       from: c.start.slice(0, 5),
                       to: c.end.slice(0, 5),
-                      left: c.left,
-                      right: c.right,
+                      courses: c.courses.join('، '),
                     }
             }}
           </li>
         }
       </ul>
+      <span class="text-muted-color">{{ 'sections.clashFixHint' | translate }}</span>
+      <a
+        [routerLink]="['/swaps']"
+        class="inline-flex min-h-9 items-center gap-1 self-start text-[0.6875rem] font-semibold text-primary no-underline"
+      >
+        <i class="pi pi-arrow-left text-[0.625rem]" aria-hidden="true"></i>
+        {{ 'sections.clashAction' | translate }}
+      </a>
     </div>
   }
 

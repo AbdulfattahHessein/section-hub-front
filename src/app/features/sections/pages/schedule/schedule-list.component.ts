@@ -8,6 +8,7 @@ import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { RouterLink } from '@angular/router';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
 import { ScheduleGridComponent } from '../../components/schedule-grid/schedule-grid.component';
@@ -29,6 +30,7 @@ type ScheduleView = 'auto' | 'table' | 'cards';
     ScheduleDayComponent,
     ScheduleGridComponent,
     WeekdayPipe,
+    RouterLink,
   ],
   templateUrl: './schedule-list.component.html',
 })
@@ -66,13 +68,13 @@ export class ScheduleListComponent {
   readonly nextTermLabel = computed(() => dateOnly(this.academic.nextTerm()?.startDate));
 
   /**
-   * The student's own clashes, as pairs. Two sections that meet on the same day in overlapping
-   * hours cannot both be attended, and a timetable that shows them side by side without a word
-   * is telling the student a schedule they cannot walk.
+   * The student's own clashes, one entry per slot that holds more than one section. Three
+   * courses at Monday 10:00 are one problem to solve, not three: the reader needs to know which
+   * hours are impossible, not how many pairs can be formed from them.
    */
   readonly clashes = computed(() => {
     const rows = this.slots();
-    const out: { dayOfWeek: number; start: string; end: string; left: string; right: string }[] = [];
+    const groups = new Map<string, { dayOfWeek: number; start: string; end: string; courses: string[] }>();
     for (let i = 0; i < rows.length; i++) {
       for (let j = i + 1; j < rows.length; j++) {
         const a = rows[i];
@@ -80,16 +82,20 @@ export class ScheduleListComponent {
         if (a.dayOfWeek !== b.dayOfWeek) continue;
         // Half-open, like the API: a slot that ends when another starts is not a clash.
         if (a.startTime >= b.endTime || b.startTime >= a.endTime) continue;
-        out.push({
-          dayOfWeek: a.dayOfWeek,
-          start: a.startTime < b.startTime ? a.startTime : b.startTime,
-          end: a.endTime > b.endTime ? a.endTime : b.endTime,
-          left: `${a.courseCode} ${a.sectionNumber}`,
-          right: `${b.courseCode} ${b.sectionNumber}`,
-        });
+        const start = a.startTime < b.startTime ? a.startTime : b.startTime;
+        const end = a.endTime > b.endTime ? a.endTime : b.endTime;
+        const key = `${a.dayOfWeek}|${start}|${end}`;
+        const group = groups.get(key) ?? { dayOfWeek: a.dayOfWeek, start, end, courses: [] };
+        for (const row of [a, b]) {
+          const label = `${row.courseCode} ${row.sectionNumber}`;
+          if (!group.courses.includes(label)) group.courses.push(label);
+        }
+        groups.set(key, group);
       }
     }
-    return out;
+    return [...groups.values()].sort(
+      (x, y) => x.dayOfWeek - y.dayOfWeek || x.start.localeCompare(y.start),
+    );
   });
 
   readonly days = computed(() => {

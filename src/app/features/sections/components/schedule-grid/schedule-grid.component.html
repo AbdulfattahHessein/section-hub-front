@@ -45,8 +45,14 @@
           >
             @for (b of row.blocks; track b.slot.id) {
               <div
-                class="min-w-0 rounded-lg border border-[color-mix(in_oklab,var(--color-base-content)_14%,transparent)] px-2 py-1 text-[11px] leading-snug text-base-content"
-                [class]="tones[b.color]"
+                class="min-w-0 rounded-lg border px-2 py-1 text-[11px] leading-snug text-base-content"
+                [class]="
+                  b.clash
+                    ? 'border-2 border-[color-mix(in_oklab,var(--tone-warn,#d97706)_70%,transparent)] ' +
+                      tones[b.color]
+                    : 'border-[color-mix(in_oklab,var(--color-base-content)_14%,transparent)] ' +
+                      tones[b.color]
+                "
                 [style.grid-column]="b.colStart + ' / span ' + b.colSpan"
                 [title]="
                   b.slot.courseCode +
@@ -58,8 +64,17 @@
                   (b.slot.taName ? ' — ' + b.slot.taName : '')
                 "
               >
-                <div class="truncate font-bold">
-                  {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
+                <div class="flex items-center gap-1">
+                  <span class="min-w-0 truncate font-bold">
+                    {{ b.slot.courseTitle }} • {{ b.slot.sectionNumber }}
+                  </span>
+                  @if (b.clash) {
+                    <span
+                      class="shrink-0 rounded-full bg-[color-mix(in_oklab,var(--tone-warn,#d97706)_22%,transparent)] px-1 text-[0.5625rem] font-bold text-color"
+                    >
+                      {{ 'sections.clashBadge' | translate }}
+                    </span>
+                  }
                 </div>
                 <div class="opacity-85">
                   <bdi dir="ltr">{{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}</bdi>

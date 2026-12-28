@@ -16,6 +16,8 @@ interface Block {
   colStart: number;
   colSpan: number;
   color: number;
+  /** True when another block on the same day runs over the same half-hours. */
+  clash: boolean;
 }
 
 function toMinutes(t: string) {
@@ -64,7 +66,7 @@ export class ScheduleGridComponent {
     }
     return DAY_ORDER.map((day) => ({
       day,
-      blocks: (byDay.get(day) ?? [])
+      blocks: this.markClashes((byDay.get(day) ?? [])
         .slice()
         .sort((a, b) => a.startTime.localeCompare(b.startTime))
         .map((slot): Block => {
@@ -81,8 +83,28 @@ export class ScheduleGridComponent {
             colStart: start,
             colSpan: end - start,
             color: hash(slot.courseCode) % 6,
+            clash: false,
           };
-        }),
+        })),
     }));
   });
+
+  /**
+   * Two blocks in the same half-hours are one cell holding two sections, not two hours in a row.
+   * The grid places them by time, so without this they read as consecutive; marking them says
+   * what the student is looking at: an hour they cannot attend twice.
+   */
+  private markClashes(blocks: Block[]): Block[] {
+    for (let i = 0; i < blocks.length; i++) {
+      for (let j = i + 1; j < blocks.length; j++) {
+        const a = blocks[i];
+        const b = blocks[j];
+        if (a.colStart < b.colStart + b.colSpan && b.colStart < a.colStart + a.colSpan) {
+          a.clash = true;
+          b.clash = true;
+        }
+      }
+    }
+    return blocks;
+  }
 }
