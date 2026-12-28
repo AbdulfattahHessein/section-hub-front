@@ -166,7 +166,10 @@
       "wholeWeek": "Whole week",
       "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks",
       "myAbsence": "Absence against the term weeks",
-      "rateSecondary": "sessions held attended: {{rate}}% of {{sessions}}"
+      "rateSecondary": "sessions held attended: {{rate}}% of {{sessions}}",
+      "termEndedTitle": "The term has ended",
+      "termEnded": "The term ended on {{end}} — the next term starts {{next}}.",
+      "termEndedNoNext": "The term ended on {{end}} — no next term is set up yet."
     },
     "goUsers": "TAs, instructors and students",
     "admin": {

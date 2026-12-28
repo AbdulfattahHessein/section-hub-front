@@ -2,10 +2,9 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
-import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { NotificationItem } from '../../../../core/notifications/notification.models';
 import { toDigits } from '../../../../shared/utils/arabic-count';
-import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
+import { clockTime, recentStamp } from '../../../../shared/utils/stamp';
 
 /** One row in the list: either a single notice, or repeats of the same notice folded together. */
 interface NotificationGroup {
@@ -21,7 +20,7 @@ interface NotificationGroup {
 @Component({
   selector: 'app-notification-list',
 
-  imports: [LocalizedDatePipe, TranslatePipe],
+  imports: [TranslatePipe],
   templateUrl: './notification-list.component.html',
 })
 export class NotificationListComponent {
@@ -74,14 +73,14 @@ export class NotificationListComponent {
     return out;
   });
 
-  /** "١١:٠٢ ص" — the hour the latest notice in the group arrived. */
+  /** "09:26" — the same 24-hour clock as the rest of the product, on the collapsed row. */
+  stampOf(n: NotificationItem) {
+    return recentStamp(n.createdAtUtc, new Date(), this.lang.lang());
+  }
+
+  /** "09:26" — the hour a single notice arrived, in the expanded rows. */
   timeOf(n: NotificationItem) {
-    const d = new Date(n.createdAtUtc);
-    if (Number.isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat(localeFor(this.lang.lang()), {
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(d);
+    return clockTime(n.createdAtUtc);
   }
 
   isExpanded(g: NotificationGroup) {

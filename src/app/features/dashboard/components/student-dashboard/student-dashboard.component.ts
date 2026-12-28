@@ -33,6 +33,7 @@ import {
   AR_SESSIONS,
   arabicCount,
 } from '../../../../shared/utils/arabic-count';
+import { dateOnly } from '../../../../shared/utils/stamp';
 import { WeekDetailComponent } from '../week-detail/week-detail.component';
 import {
   AbsenceWatch,
@@ -224,6 +225,36 @@ export class StudentDashboardComponent {
 
   /** The grades strip: the newest few items the student already has a score for. */
   readonly grades = computed(() => this.data()?.latestGrades ?? []);
+
+  /** Today as yyyy-MM-dd in the reader's own calendar, for the term comparisons below. */
+  private todayIso(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+  }
+
+  /**
+   * True once the term's last day is behind us. An empty week then has a reason, and a reason is
+   * worth more than "nothing this week": the student wants to know when teaching starts again.
+   */
+  readonly termEnded = computed(() => {
+    const end = this.academic.currentTerm()?.endDate;
+    if (!end) return false;
+    return this.todayIso() > end.slice(0, 10);
+  });
+
+  /** The next term on the calendar, when the year has one after today. */
+  readonly nextTerm = computed(() => {
+    const today = this.todayIso();
+    return (
+      this.academic
+        .yearTerms()
+        .filter((t) => !!t.startDate && t.startDate.slice(0, 10) > today)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null
+    );
+  });
+
+  readonly termEndLabel = computed(() => dateOnly(this.academic.currentTerm()?.endDate));
+  readonly nextTermLabel = computed(() => dateOnly(this.nextTerm()?.startDate));
 
   /** True only when the absence is actually over a threshold — no bare percentage. */
   readonly showAbsenceWarning = computed(

@@ -33,6 +33,24 @@
         <i class="pi pi-arrow-left text-[0.75rem]" aria-hidden="true"></i>
         {{ 'dashboard.student.openSection' | translate }}
       </a>
+    } @else if (termEnded()) {
+      <span class="flex items-center gap-1 text-[0.6875rem] font-semibold text-muted-color">
+        <i class="pi pi-calendar text-[0.75rem]" aria-hidden="true"></i>
+        {{ 'dashboard.student.termEndedTitle' | translate }}
+      </span>
+      <span class="text-sm text-color">
+        {{
+          (nextTerm()
+            ? 'dashboard.student.termEnded'
+            : 'dashboard.student.termEndedNoNext'
+          )
+            | translate
+              : {
+                  end: termEndLabel(),
+                  next: nextTermLabel(),
+                }
+        }}
+      </span>
     } @else {
       <span class="text-[0.6875rem] font-semibold text-muted-color">
         {{ 'dashboard.student.nextSession' | translate }}

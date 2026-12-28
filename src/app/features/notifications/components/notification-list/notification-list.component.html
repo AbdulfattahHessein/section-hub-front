@@ -40,16 +40,12 @@
           }
 
           <span class="ms-auto shrink-0 text-xs tabular-nums text-muted-color">
-            {{ n.createdAtUtc | localDate }}
+            {{ stampOf(n) }}
           </span>
         </span>
 
         <span class="text-xs leading-relaxed text-muted-color">
-          @if (g.count > 1) {
-            {{ 'notifications.lastAt' | translate: { time: timeOf(n) } }}
-          } @else {
-            {{ n.message }}
-          }
+          {{ n.message }}
         </span>
       </button>
 
