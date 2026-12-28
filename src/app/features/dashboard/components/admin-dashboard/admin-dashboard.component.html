@@ -133,7 +133,8 @@
         <span class="text-xs font-semibold text-(--tone-red)">{{ 'dashboard.admin.warnings.runNowFailed' | translate }}</span>
       } @else {
         <span class="text-xs font-semibold text-(--tone-green)">
-          {{ 'dashboard.admin.warnings.runNowResult' | translate: { sent: r.split('|')[0], already: r.split('|')[1] } }}
+          {{ 'dashboard.admin.warnings.runNowResult'
+            | translate: { sent: arabic(r.split('|')[0]), already: arabic(r.split('|')[1]) } }}
         </span>
       }
     }
@@ -141,10 +142,11 @@
       <span class="text-xs font-semibold text-(--tone-rose)">
         {{ 'dashboard.admin.warnings.failed' | translate }}
       </span>
-    } @else if (warningsResult() !== null) {
+    } @else if (warningsResult(); as w) {
       <!-- Zero is an answer, not an absence: a second run sends nothing and has to say so. -->
       <span class="text-xs font-semibold text-(--tone-green)">
-        {{ 'dashboard.admin.warnings.sent' | translate: { count: warningsResult() } }}
+        {{ 'dashboard.admin.warnings.recomputeResult'
+          | translate: { sent: arabic(w.split('|')[0]), already: arabic(w.split('|')[1]) } }}
       </span>
     }
   </section>

@@ -63,7 +63,8 @@ export class AdminDashboardComponent {
   /** The recompute pass: a seed or an import writes rows with no crossing, so the warnings it
    *  implies have to be sent on purpose. */
   readonly recomputingWarnings = signal(false);
-  readonly warningsResult = signal<number | null>(null);
+  /** "sent|already" for the last pass the button ran, so both numbers reach the card. */
+  readonly warningsResult = signal<string | null>(null);
   readonly warningsFailed = signal(false);
 
   /** The weekly job as the server reports it: when it next runs, when it last ran. */
@@ -252,7 +253,12 @@ export class AdminDashboardComponent {
       .subscribe({
         next: (res) => {
           this.recomputingWarnings.set(false);
-          this.warningsResult.set(res?.data?.warningsSent ?? 0);
+          const d: any = res?.data ?? res;
+          this.warningsResult.set(
+            d && typeof d.warningsSent === 'number'
+              ? `${d.warningsSent}|${d.alreadyWarned ?? 0}`
+              : null,
+          );
         },
         error: () => {
           this.recomputingWarnings.set(false);
@@ -262,7 +268,7 @@ export class AdminDashboardComponent {
   }
 
   /** Arabic-Indic digits for the counts the card shows next to Arabic words. */
-  arabic(value: number): string {
+  arabic(value: number | string): string {
     return toArabicDigits(value);
   }
 

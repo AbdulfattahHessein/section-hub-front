@@ -192,8 +192,9 @@
         "nextRun": "Next run",
         "lastRun": "Last run",
         "runNow": "Run now",
-        "runNowResult": "{{sent}} sent · {{already}} already stood",
-        "runNowFailed": "Run failed"
+        "runNowResult": "After run: {{sent}} sent · {{already}} already standing",
+        "runNowFailed": "Run failed",
+        "recomputeResult": "After recompute: {{sent}} sent · {{already}} already standing"
       }
     }
   },

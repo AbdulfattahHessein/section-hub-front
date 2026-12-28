@@ -192,8 +192,9 @@
         "nextRun": "التشغيل القادم",
         "lastRun": "آخر تشغيل",
         "runNow": "شغّل الآن",
-        "runNowResult": "أُرسل {{sent}} · كان قائماً {{already}}",
-        "runNowFailed": "تعذر التشغيل"
+        "runNowResult": "بعد التشغيل: أُرسل {{sent}} · كان قائماً {{already}}",
+        "runNowFailed": "تعذر التشغيل",
+        "recomputeResult": "بعد إعادة الحساب: أُرسل {{sent}} · كان قائماً {{already}}"
       }
     }
   },
