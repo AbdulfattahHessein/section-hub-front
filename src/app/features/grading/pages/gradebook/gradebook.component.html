@@ -114,6 +114,9 @@
             {{ 'grading.noItems' | translate }}
           </p>
           <p class="m-0 text-xs text-muted-color">{{ 'grading.noItemsHint' | translate }}</p>
+          @if (canViewItemsOnly()) {
+            <p class="m-0 text-xs text-muted-color">{{ 'grading.noItemsAskLead' | translate }}</p>
+          }
         </div>
         @if (canManageItems()) {
           <a

@@ -71,6 +71,11 @@ export class GradebookComponent {
    *  must not send them to a page their role cannot open. */
   readonly canManageItems = computed(() => this.auth.has(AppPermissions.itemsCreate));
 
+  /** A TA can read assessment items but not create them: tell them who to ask. */
+  readonly canViewItemsOnly = computed(
+    () => this.auth.has(AppPermissions.itemsView) && !this.auth.has(AppPermissions.itemsCreate),
+  );
+
   readonly view = signal<GradebookView>('auto');
 
   readonly offerings = signal<OfferingOption[]>([]);

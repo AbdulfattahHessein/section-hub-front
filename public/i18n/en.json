@@ -888,7 +888,8 @@
     "noItemsHint": "Pick another course from the list above. If you add assessment items, add them first and the grades will then appear here for every student.",
     "reportPdf": "Export PDF",
     "reportExcel": "Export Excel",
-    "reportFailed": "Could not download the report"
+    "reportFailed": "Could not download the report",
+    "noItemsAskLead": "If you need new assessment items, ask the course lead."
   },
   "swaps": {
     "title": "Section swaps",
