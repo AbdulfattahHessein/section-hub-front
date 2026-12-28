@@ -536,7 +536,7 @@
     "slotClashTitle": "This slot clashes with:",
     "clashSlot": "{{day}} {{from}}–{{to}}: {{courses}}",
     "clashAction": "If this is wrong, send a swap request",
-    "clashFixHint": "The timetable is set by the TA — the request goes to them for review.",
+    "clashFixHint": "The timetable is set by the department — a swap request goes to them for review.",
     "clashBadge": "Clash"
   },
   "timetable": {
