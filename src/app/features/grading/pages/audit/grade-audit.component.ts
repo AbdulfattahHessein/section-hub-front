@@ -10,7 +10,8 @@ import { LookupService, OfferingOption } from '../../../../core/lookup/lookup.se
 import { GradeChangeActor, GradeChangeRow } from '../../models/audit.models';
 import { GradeAuditService } from '../../services/grade-audit.service';
 import { GradebookService } from '../../services/gradebook.service';
-import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
+import { stamp, stampText } from '../../../../shared/utils/stamp';
+import { localeFor } from '../../../../shared/utils/format-locale';
 
 /**
  * The history of grade writes: who changed which score, from what to what, and when. The rows
@@ -222,14 +223,9 @@ export class GradeAuditComponent {
     this.to.set(iso);
   }
 
-  /** Dates read the way the rest of the app writes them: day first, Latin digits. */
+  /** Dates read the way the rest of the app writes them: day first, Latin digits, one isolate. */
   whenLabel(at: string): string {
-    const date = new Date(at);
-    return `${date.toLocaleDateString(AR_LOCALE)} ${date.toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })}`;
+    return stamp(at);
   }
 
   /** The slice on screen, as a file a spreadsheet opens with the Arabic columns intact. */
@@ -288,7 +284,7 @@ function saveCsv(rows: GradeChangeRow[]) {
     header.map(cell).join(','),
     ...rows.map((r) =>
       [
-        new Date(r.at).toLocaleString(AR_LOCALE),
+        stampText(r.at),
         r.studentName,
         r.universityCode ?? '',
         r.itemTitle,

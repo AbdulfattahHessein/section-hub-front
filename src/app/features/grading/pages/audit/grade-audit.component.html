@@ -165,7 +165,7 @@
           @for (row of rows(); track row.gradeRecordId + row.at) {
             <tr class="align-top">
               <td class="border-b border-surface px-2 py-2 whitespace-nowrap text-muted-color">
-                {{ whenLabel(row.at) }}
+                <bdi dir="ltr">{{ whenLabel(row.at) }}</bdi>
               </td>
               <td class="border-b border-surface px-2 py-2">
                 <span class="block text-color">{{ row.studentName }}</span>

@@ -145,12 +145,24 @@ export class CheckInComponent {
   windowEndsAt() {
     const at = this.preview()?.expiresAt;
     if (!at) return '';
-    return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    // A fixed 24-hour clock in Latin digits: the browser's own locale would print Arabic-Indic
+    // digits on a phone set to Arabic, and the site uses Latin everywhere.
+    return new Date(at).toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
   }
 
   doneTime() {
     const at = this.done()?.checkedInAt;
     if (!at) return '';
-    return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    // A fixed 24-hour clock in Latin digits: the browser's own locale would print Arabic-Indic
+    // digits on a phone set to Arabic, and the site uses Latin everywhere.
+    return new Date(at).toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
   }
 }

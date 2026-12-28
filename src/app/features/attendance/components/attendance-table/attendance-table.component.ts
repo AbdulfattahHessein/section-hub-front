@@ -12,7 +12,8 @@ import {
   attendanceStatusIcon,
   attendanceStatusSeverity,
 } from '../../../../shared/utils/attendance-status';
-import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
+import { localeFor } from '../../../../shared/utils/format-locale';
+import { stamp } from '../../../../shared/utils/stamp';
 
 /**
  * The marking sheet as a table: one row per student, the saved status as a tag
@@ -87,12 +88,8 @@ export class AttendanceTableComponent {
   protected lastChange(row: AttendanceRow): string {
     if (!row.markedBy && !row.markedAt) return '';
     const who = row.markedBy ?? '';
-    // Date day-first, clock time on the 24-hour clock, both in Latin digits.
-    const when = row.markedAt
-      ? `${new Date(row.markedAt).toLocaleDateString(AR_LOCALE)} ${new Date(
-          row.markedAt,
-        ).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`
-      : '';
+    // Date and time travel as one isolate: see shared/utils/stamp.ts for why.
+    const when = stamp(row.markedAt);
     return [who, when].filter(Boolean).join(' — ');
   }
 
@@ -101,10 +98,7 @@ export class AttendanceTableComponent {
    * who decided the status, this one says the student turned up and showed it.
    */
   protected confirmedLabel(row: AttendanceRow): string {
-    if (!row.confirmedAt) return '';
-    return `${new Date(row.confirmedAt).toLocaleDateString(AR_LOCALE)} ${new Date(
-      row.confirmedAt,
-    ).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+    return stamp(row.confirmedAt);
   }
 
   protected markRow(row: AttendanceRow, status: AttendanceStatus) {
