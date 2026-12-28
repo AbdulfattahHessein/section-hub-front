@@ -115,13 +115,15 @@
           </p>
           <p class="m-0 text-xs text-muted-color">{{ 'grading.noItemsHint' | translate }}</p>
         </div>
-        <a
-          pButton
-          [routerLink]="['/grading/items']"
-          icon="pi pi-arrow-left"
-          [label]="'grading.items' | translate"
-          size="small"
-        ></a>
+        @if (canManageItems()) {
+          <a
+            pButton
+            [routerLink]="['/grading/items']"
+            icon="pi pi-arrow-left"
+            [label]="'grading.items' | translate"
+            size="small"
+          ></a>
+        }
       </div>
     } @else if (b.rows.length === 0) {
       <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">

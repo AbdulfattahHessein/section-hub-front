@@ -10,6 +10,8 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { AuthStore } from '../../../../core/auth/auth.store';
+import { AppPermissions } from '../../../../core/auth/permissions';
 import {
   LookupService,
   OfferingOption,
@@ -63,6 +65,11 @@ export class GradebookComponent {
   private readonly academic = inject(AcademicContextService);
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly csv = inject(CsvExportService);
+  private readonly auth = inject(AuthStore);
+
+  /** Students read the sheet; they cannot add assessment items, so the empty state
+   *  must not send them to a page their role cannot open. */
+  readonly canManageItems = computed(() => this.auth.has(AppPermissions.itemsCreate));
 
   readonly view = signal<GradebookView>('auto');
 
@@ -149,9 +156,45 @@ export class GradebookComponent {
             this.book.set(null);
             this.sections.set([]);
           }
+
+          // Nothing remembered (a new browser, or a student with six courses): open on the
+          // first course that actually has assessment items, so the page lands on a sheet
+          // instead of white space under the picker. The picker still works as before, and
+          // its "اختر مقرر الترم أولاً" placeholder is untouched.
+          if (!this.filterOfferingId() && o.length > 1) {
+            this.openFirstCourseWithItems(o);
+          }
         },
       });
     });
+  }
+
+  /**
+   * Walk the term's courses until one returns a sheet that has items, and open that one. If
+   * none has items, open the first course anyway: its empty state says the course has no
+   * assessment items yet and to pick another one, which is truer than a blank page.
+   */
+  private openFirstCourseWithItems(rows: OfferingOption[]) {
+    const tryAt = (index: number) => {
+      if (index >= rows.length) {
+        this.filterOfferingId.set(rows[0].id);
+        this.onFilterOffering();
+        return;
+      }
+      this.api.get(rows[index].id).subscribe({
+        next: (book) => {
+          if (book?.items?.length) {
+            this.filterOfferingId.set(rows[index].id);
+            this.onFilterOffering();
+          } else {
+            tryAt(index + 1);
+          }
+        },
+        // A course this person cannot open is simply not the one to land on.
+        error: () => tryAt(index + 1),
+      });
+    };
+    tryAt(0);
   }
 
   offeringLabel(o: OfferingOption) {

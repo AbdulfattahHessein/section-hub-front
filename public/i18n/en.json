@@ -885,7 +885,7 @@
     },
     "myGrades": "My grades",
     "noItems": "This course has no assessment items yet",
-    "noItemsHint": "Add the assessment items first; grades will then appear here for every student.",
+    "noItemsHint": "Pick another course from the list above. If you add assessment items, add them first and the grades will then appear here for every student.",
     "reportPdf": "Export PDF",
     "reportExcel": "Export Excel",
     "reportFailed": "Could not download the report"
