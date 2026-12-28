@@ -142,10 +142,17 @@
     </span>
     @for (grade of grades(); track grade.assessmentItemId) {
       <a routerLink="/grading" class="flex items-baseline justify-between gap-2 text-xs text-color no-underline">
-        <span class="min-w-0 truncate">
-          <span class="font-semibold text-color">{{ grade.courseTitle }}</span>
-          <bdi dir="ltr" class="text-muted-color">{{ grade.courseCode }}</bdi>
-          <span class="text-muted-color">· {{ grade.title }}</span>
+        <!-- The code gets its own line, like the timetable rows: sharing a line with the title
+             ran the two together ("Data StructuresCS211"). -->
+        <span class="flex min-w-0 flex-col">
+          <span class="truncate font-semibold text-color">{{ grade.courseTitle }}</span>
+          <!-- dir="auto": the code and the item name are both Latin, so an RTL line would
+               render them right to left ("Lab Task 1 · CS211") instead of code first. -->
+          <span dir="auto" class="flex min-w-0 items-baseline gap-1 text-[0.6875rem] text-muted-color">
+            <bdi dir="ltr">{{ grade.courseCode }}</bdi>
+            <span aria-hidden="true">·</span>
+            <span class="truncate">{{ grade.title }}</span>
+          </span>
         </span>
         <bdi dir="ltr" class="shrink-0 font-bold tabular-nums">
           {{ grade.score }} / {{ grade.maxScore }}
@@ -227,15 +234,18 @@
                 }
               </div>
 
-              <span class="text-xs text-muted-color">
+              <!-- The title is already the line above, so the subtitle is only the facts that
+                   are not in it: code, section, time, room, with real gaps between them. -->
+              <span class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-color">
                 @if (mode() === 'week') {
                   <span class="font-semibold text-color">{{ row.date | localDate }}</span>
-                  <span aria-hidden="true"> • </span>
+                  <span aria-hidden="true">·</span>
                 }
-                <span class="font-semibold text-color">{{ row.courseTitle }}</span>
-                <bdi dir="ltr" class="ms-1">{{ row.courseCode }} · {{ row.sectionNumber }}</bdi> •
-                <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi> •
-                {{ row.venueName }}
+                <bdi dir="ltr">{{ row.courseCode }} · {{ row.sectionNumber }}</bdi>
+                <span aria-hidden="true">·</span>
+                <bdi dir="ltr">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
+                <span aria-hidden="true">·</span>
+                <span>{{ row.venueName }}</span>
               </span>
 
               @if (row.session?.changeReason) {
