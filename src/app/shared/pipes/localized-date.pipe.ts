@@ -16,6 +16,12 @@ export class LocalizedDatePipe {
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return value;
     const locale = localeFor(this.lang.lang());
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d);
+    // Explicit day/month/year rather than dateStyle: the ar-EG "medium" pattern flips to
+    // year-first once the numbering system is latn, and the site reads dates day-first.
+    return new Intl.DateTimeFormat(locale, {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(d);
   }
 }
