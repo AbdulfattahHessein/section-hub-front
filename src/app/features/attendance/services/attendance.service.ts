@@ -34,6 +34,17 @@ export class AttendanceService {
     });
   }
 
+  /**
+   * The section's whole-term sheet: one row per student, one column per session held. Rendered by
+   * the server like the session sheet, so the paper and the screen cannot disagree.
+   */
+  downloadSectionSheet(sectionId: string, format: 'pdf' | 'xlsx') {
+    return this.http.get(`${this.base}/sections/${sectionId}/sheet.${format}`, {
+      observe: 'response',
+      responseType: 'blob',
+    });
+  }
+
   mark(
     sessionId: string,
     studentId: string,

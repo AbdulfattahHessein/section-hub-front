@@ -5,7 +5,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ConfirmationService } from '@openng/optimus-ui/api';
+import { ConfirmationService, MenuItem } from '@openng/optimus-ui/api';
+import { DOCUMENT } from '@angular/common';
+import { viewChild } from '@angular/core';
+import { Menu } from '@openng/optimus-ui/menu';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
@@ -97,6 +100,7 @@ type SectionView = 'table' | 'cards';
     Skeleton,
     Tag,
     Tooltip,
+    Menu,
     TermTypePipe,
     SlotTableComponent,
     SlotCardsComponent,
@@ -119,6 +123,45 @@ type SectionView = 'table' | 'cards';
 })
 export class SectionDetailsComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly doc = inject(DOCUMENT);
+
+  /**
+   * The section's own sheet across the term, as a file. The server decides the scope: a section
+   * the caller cannot see answers 403, so the menu only has to exist where the page does.
+   */
+  private readonly sheetMenu = viewChild<Menu>('sheetMenu');
+  readonly sheetItems: MenuItem[] = [
+    { label: 'PDF', command: () => this.downloadSheet('pdf') },
+    { label: 'Excel', command: () => this.downloadSheet('xlsx') },
+  ];
+
+  openSheetMenu(event: Event) {
+    this.sheetMenu()?.toggle(event);
+  }
+
+  downloadSheet(format: 'pdf' | 'xlsx') {
+    const id = this.section()?.id;
+    if (!id) return;
+
+    this.attendanceApi.downloadSectionSheet(id, format).subscribe({
+      next: (res) => {
+        const blob = res.body;
+        if (!blob) return;
+        const named = /filename="?([^";]+)"?/.exec(
+          res.headers.get('content-disposition') ?? '',
+        )?.[1];
+        const url = URL.createObjectURL(blob);
+        const anchor = this.doc.createElement('a');
+        anchor.href = url;
+        anchor.download = named ?? `section-sheet.${format}`;
+        anchor.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.sheetFailed.set(true),
+    });
+  }
+
+  readonly sheetFailed = signal(false);
   private readonly api = inject(SectionsService);
   private readonly attendanceApi = inject(AttendanceService);
 

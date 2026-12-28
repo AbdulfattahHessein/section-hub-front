@@ -522,7 +522,12 @@
     "sessionsFilterEmptyTitle": "No sessions with this status",
     "sessionsFilterEmptyHint": "Press the counter again to clear the filter.",
     "mySections": "My sections",
-    "outsideTerm": "Outside the term"
+    "outsideTerm": "Outside the term",
+    "sheet": {
+      "download": "Download section sheet",
+      "hint": "The section sheet for the whole term — PDF or Excel",
+      "failed": "Could not download the sheet"
+    }
   },
   "timetable": {
     "title": "Timetable search",

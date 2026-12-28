@@ -522,7 +522,12 @@
     "sessionsFilterEmptyTitle": "لا توجد جلسات بهذه الحالة",
     "sessionsFilterEmptyHint": "اضغط البطاقة مرة أخرى لإلغاء الفلتر.",
     "mySections": "سكاشني",
-    "outsideTerm": "خارج الترم"
+    "outsideTerm": "خارج الترم",
+    "sheet": {
+      "download": "تحميل كشف القسم",
+      "hint": "كشف حضور القسم لكل الترم — PDF أو Excel",
+      "failed": "تعذّر تحميل الكشف"
+    }
   },
   "timetable": {
     "title": "البحث في الجدول",
