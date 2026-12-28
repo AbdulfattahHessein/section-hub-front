@@ -12,6 +12,7 @@ import {
   attendanceStatusIcon,
   attendanceStatusSeverity,
 } from '../../../../shared/utils/attendance-status';
+import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
 
 /**
  * The marking sheet as a table: one row per student, the saved status as a tag
@@ -86,9 +87,9 @@ export class AttendanceTableComponent {
   protected lastChange(row: AttendanceRow): string {
     if (!row.markedBy && !row.markedAt) return '';
     const who = row.markedBy ?? '';
-    // Date in Arabic-Indic digits, clock time in Latin digits on the 24-hour clock.
+    // Date day-first, clock time on the 24-hour clock, both in Latin digits.
     const when = row.markedAt
-      ? `${new Date(row.markedAt).toLocaleDateString('ar-EG')} ${new Date(
+      ? `${new Date(row.markedAt).toLocaleDateString(AR_LOCALE)} ${new Date(
           row.markedAt,
         ).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`
       : '';
@@ -101,7 +102,7 @@ export class AttendanceTableComponent {
    */
   protected confirmedLabel(row: AttendanceRow): string {
     if (!row.confirmedAt) return '';
-    return `${new Date(row.confirmedAt).toLocaleDateString('ar-EG')} ${new Date(
+    return `${new Date(row.confirmedAt).toLocaleDateString(AR_LOCALE)} ${new Date(
       row.confirmedAt,
     ).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
   }

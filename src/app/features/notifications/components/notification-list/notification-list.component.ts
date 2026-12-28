@@ -4,7 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { NotificationItem } from '../../../../core/notifications/notification.models';
-import { toArabicDigits } from '../../../../shared/utils/arabic-count';
+import { toDigits } from '../../../../shared/utils/arabic-count';
+import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
 
 /** One row in the list: either a single notice, or repeats of the same notice folded together. */
 interface NotificationGroup {
@@ -44,7 +45,7 @@ export class NotificationListComponent {
   );
 
   /** "١٩" — the count alone, in the digits the page is written in. */
-  readonly loginCount = computed(() => toArabicDigits(this.loginItems().length));
+  readonly loginCount = computed(() => toDigits(this.loginItems().length));
 
   toggleLogin() {
     this.loginOpen.update((open) => !open);
@@ -77,7 +78,7 @@ export class NotificationListComponent {
   timeOf(n: NotificationItem) {
     const d = new Date(n.createdAtUtc);
     if (Number.isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat(this.lang.lang() === 'ar' ? 'ar-EG' : 'en-US', {
+    return new Intl.DateTimeFormat(localeFor(this.lang.lang()), {
       hour: 'numeric',
       minute: '2-digit',
     }).format(d);

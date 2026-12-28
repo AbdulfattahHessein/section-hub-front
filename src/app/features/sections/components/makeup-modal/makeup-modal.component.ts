@@ -13,6 +13,7 @@ import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
 import { Session } from '../../models/section.models';
+import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
 
 export interface MakeupFormValue {
   weekNumber: number;
@@ -65,7 +66,7 @@ export class MakeupModalComponent {
     );
     return Array.from({ length: total }, (_, i) => ({
       value: i + 1,
-      label: `${i + 1} — ${new Date(first.getTime() + i * 604800000).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}`,
+      label: `${i + 1} — ${new Date(first.getTime() + i * 604800000).toLocaleDateString(AR_LOCALE, { day: 'numeric', month: 'short' })}`,
     }));
   });
 

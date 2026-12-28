@@ -9,6 +9,7 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Term, TermWeek, TermWeekType } from '../../models/academic.models';
 import { TermsService } from '../../services/terms.service';
+import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
 
 /**
  * The term's weeks, one row each, with the type that decides whether the week
@@ -127,7 +128,7 @@ export class TermWeeksModalComponent implements OnInit {
 
   range(week: TermWeek) {
     const fmt = (iso: string) =>
-      new Intl.DateTimeFormat(this.translate.currentLang() === 'ar' ? 'ar-EG' : 'en-US', {
+      new Intl.DateTimeFormat(localeFor(this.translate.currentLang()), {
         day: 'numeric',
         month: 'numeric',
       }).format(new Date(iso));

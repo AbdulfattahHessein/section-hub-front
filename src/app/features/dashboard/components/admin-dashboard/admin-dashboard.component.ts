@@ -10,7 +10,7 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
-import { toArabicDigits } from '../../../../shared/utils/arabic-count';
+import { toDigits } from '../../../../shared/utils/arabic-count';
 import { AcademicYearsService } from '../../../academic/services/academic-years.service';
 import { AcademicYearStats } from '../../../academic/models/academic.models';
 import { PermissionStats } from '../../../roles/models/role.models';
@@ -103,9 +103,9 @@ export class AdminDashboardComponent {
   } | null>(null);
 
   /** The tiles' counts, written the way Arabic says them (سكشن واحد، ١٨ سكشن، أسبوعين…). */
-  readonly sectionsText = computed(() => toArabicDigits(this.termSnapshot()?.sections ?? 0));
-  readonly weeksText = computed(() => toArabicDigits(this.termSnapshot()?.weeks ?? 0));
-  readonly flaggedText = computed(() => toArabicDigits(this.termSnapshot()?.flaggedStudents ?? 0));
+  readonly sectionsText = computed(() => toDigits(this.termSnapshot()?.sections ?? 0));
+  readonly weeksText = computed(() => toDigits(this.termSnapshot()?.weeks ?? 0));
+  readonly flaggedText = computed(() => toDigits(this.termSnapshot()?.flaggedStudents ?? 0));
   readonly pendingApprovalText = computed(() =>
     arabicCount(this.termSnapshot()?.pendingApproval ?? 0, AR_SESSIONS),
   );
@@ -269,7 +269,7 @@ export class AdminDashboardComponent {
 
   /** Arabic-Indic digits for the counts the card shows next to Arabic words. */
   arabic(value: number | string): string {
-    return toArabicDigits(value);
+    return toDigits(value);
   }
 
   /** Reads the schedule the background job publishes. */

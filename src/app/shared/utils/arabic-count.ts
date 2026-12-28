@@ -1,16 +1,17 @@
 /**
- * Counts written the way an Arabic page says them: Arabic-Indic digits and the word that
- * agrees with the number.
+ * Counts written the way an Arabic page says them: the word that agrees with the number, and
+ * Latin digits.
  *
- * 1 → "طالب واحد", 2 → "طالبين", 3–10 → "٣ طلاب", 11+ → "١٨ طالب".
+ * 1 -> "طالب واحد", 2 -> "طالبين", 3-10 -> "3 طلاب", 11+ -> "18 طالب".
  *
  * The app's copy is Egyptian colloquial, so the plural forms are the ones people actually say
  * (دقايق، ساعات، أيام، سكاشن) rather than the formal ones.
+ *
+ * The digits are Latin by the owner's decision (28 Dec 2026): the wording stays Arabic, the
+ * numerals do not. `toDigits` is the one place a count becomes text, so the choice lives here.
  */
-const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-
-export function toArabicDigits(value: number | string): string {
-  return String(value).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+export function toDigits(value: number | string): string {
+  return String(value);
 }
 
 export interface ArabicForms {
@@ -27,9 +28,9 @@ export interface ArabicForms {
 export function arabicCount(count: number, forms: ArabicForms): string {
   if (count === 1) return `${forms.one} واحد`;
   if (count === 2) return forms.two;
-  if (count >= 3 && count <= 10) return `${toArabicDigits(count)} ${forms.few}`;
+  if (count >= 3 && count <= 10) return `${toDigits(count)} ${forms.few}`;
 
-  return `${toArabicDigits(count)} ${forms.many}`;
+  return `${toDigits(count)} ${forms.many}`;
 }
 
 /** The forms the app uses most, so the wording stays the same wherever a count appears. */

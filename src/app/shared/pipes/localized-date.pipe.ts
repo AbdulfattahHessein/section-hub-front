@@ -1,5 +1,6 @@
 import { Pipe, inject } from '@angular/core';
 import { LanguageService } from '../../core/i18n/language.service';
+import { AR_LOCALE, localeFor } from '../utils/format-locale';
 
 /**
  * Formats ISO dates with Intl using the active UI language
@@ -14,7 +15,7 @@ export class LocalizedDatePipe {
     if (!value) return '—';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return value;
-    const locale = this.lang.lang() === 'ar' ? 'ar-EG' : 'en-US';
+    const locale = localeFor(this.lang.lang());
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d);
   }
 }

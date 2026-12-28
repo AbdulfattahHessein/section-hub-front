@@ -1,3 +1,4 @@
+import { AR_LOCALE, localeFor } from './format-locale';
 /**
  * The term's weeks, derived from its own start and end dates.
  *
@@ -57,7 +58,7 @@ export function buildTermWeeks(start?: string | null, end?: string | null): Term
  * cannot carry a <bdi> element, so the isolation has to be in the text itself.
  */
 export function formatWeekRange(week: TermWeek, lang: string): string {
-  const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
+  const locale = localeFor(lang);
   const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric' });
   return `\u2066${day.format(week.start)} – ${day.format(week.end)}\u2069`;
 }

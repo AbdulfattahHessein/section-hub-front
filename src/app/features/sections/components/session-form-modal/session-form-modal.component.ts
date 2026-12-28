@@ -11,6 +11,7 @@ import { VenueOption } from '../../../../core/lookup/lookup.service';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { timeRange } from '../../../../shared/signal-forms/time-range';
+import { AR_LOCALE, localeFor } from '../../../../shared/utils/format-locale';
 
 export interface SessionFormValue {
   weekNumber: number;
@@ -87,7 +88,7 @@ export class SessionFormModalComponent {
     const total = Math.max(1, Math.floor((last.getTime() - first.getTime()) / 604800000) + 1);
     return Array.from({ length: total }, (_, i) => ({
       value: i + 1,
-      label: `${i + 1} — ${new Date(first.getTime() + i * 604800000).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })}`,
+      label: `${i + 1} — ${new Date(first.getTime() + i * 604800000).toLocaleDateString(AR_LOCALE, { day: 'numeric', month: 'short' })}`,
     }));
   });
 
