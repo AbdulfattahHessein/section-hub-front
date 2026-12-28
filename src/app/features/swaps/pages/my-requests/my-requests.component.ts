@@ -55,6 +55,7 @@ export class MyRequestsComponent {
   readonly options = signal<SwapOption[]>([]);
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly confirmingId = signal<string | null>(null);
   readonly formOpen = signal(false);
   readonly fromSection = signal<string | null>(null);
   readonly toSection = signal<string | null>(null);
@@ -69,14 +70,21 @@ export class MyRequestsComponent {
   readonly targetOptions = computed(() => {
     this.langChanged();
     const from = this.options().find((o) => o.sectionId === this.fromSection());
-    return (from?.otherSections ?? []).map((s) => ({
-      value: s.sectionId,
-      label: this.sectionLabel(s),
-    }));
+    return (from?.otherSections ?? []).map((s) => {
+      const free = Math.max(0, s.maxCapacity - s.enrolled);
+      return {
+        value: s.sectionId,
+        label: this.sectionLabel(s, free),
+        disabled: free === 0,
+      };
+    });
   });
 
-  /** "S2 · السبت 10:00–12:00 · معمل حاسب 1 · 8/30" - what a student recognises. */
-  private sectionLabel(s: SwapSectionOption): string {
+  /** A section with no room stays in the list, greyed out, so the reason is visible. */
+  readonly hasFullTarget = computed(() => this.targetOptions().some((o) => o.disabled));
+
+  /** "S2 · السبت 10:00–12:00 · معمل حاسب 1 · 8 مقاعد فاضية من 30" - what a student recognises. */
+  private sectionLabel(s: SwapSectionOption, free: number): string {
     const parts = [s.sectionNumber];
 
     if (s.dayOfWeek !== null && s.dayOfWeek !== undefined && s.startTime) {
@@ -86,7 +94,11 @@ export class MyRequestsComponent {
     }
 
     if (s.venueName) parts.push(s.venueName);
-    parts.push(`${s.enrolled}/${s.maxCapacity}`);
+    parts.push(
+      free === 0
+        ? this.translate.instant('swaps.sectionFull')
+        : this.translate.instant('swaps.seatsFree', { free, total: s.maxCapacity }),
+    );
 
     return parts.join(' · ');
   }
@@ -134,8 +146,38 @@ export class MyRequestsComponent {
     });
   }
 
+  /** Cancelling asks first: the row switches to a confirm pair instead of acting on one tap. */
+  askCancel(id: string) {
+    this.confirmingId.set(id);
+  }
+
+  dismissCancel() {
+    this.confirmingId.set(null);
+  }
+
   cancel(id: string) {
-    this.api.cancel(id).subscribe({ next: () => this.load() });
+    this.api.cancel(id).subscribe({
+      next: () => {
+        this.confirmingId.set(null);
+        this.load();
+      },
+    });
+  }
+
+  /**
+   * Files the same two sections again from the stored row, so the student does not
+   * rebuild the request. The API has no revive, so this is a fresh request row.
+   */
+  reopen(row: SwapRequestRow) {
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.api.create(row.fromSectionId, row.toSectionId).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.load();
+      },
+      error: () => this.saving.set(false),
+    });
   }
 
   statusKey(status: SwapRequestStatus) {

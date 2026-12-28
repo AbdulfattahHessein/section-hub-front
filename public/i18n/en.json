@@ -942,7 +942,15 @@
     "toSection": "To",
     "response": "Answer",
     "confirmedCount": "{{done}} of {{total}} confirmed",
-    "noQueue": "No proposals in this status"
+    "noQueue": "No proposals in this status",
+    "moveFrom": "from",
+    "moveTo": "to",
+    "seatsFree": "{{free}} of {{total}} seats free",
+    "sectionFull": "Full — no free seats",
+    "fullHint": "Sections marked Full have no free seats, so they cannot be requested.",
+    "confirmCancel": "Confirm cancel",
+    "cancelBack": "Back",
+    "reopen": "Request again"
   },
   "roles": {
     "title": "Roles",

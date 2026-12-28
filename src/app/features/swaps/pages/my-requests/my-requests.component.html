@@ -52,6 +52,7 @@
             [ngModel]="toSection()"
             (ngModelChange)="toSection.set($event)"
             [disabled]="!fromSection()"
+            [optionDisabled]="'disabled'"
             [placeholder]="'swaps.targetSection' | translate"
           />
         </label>
@@ -59,6 +60,9 @@
 
       @if (fromSection() && targetOptions().length === 0) {
         <p class="m-0 text-xs text-muted-color">{{ 'swaps.noTargets' | translate }}</p>
+      }
+      @if (fromSection() && hasFullTarget()) {
+        <p class="m-0 text-xs text-muted-color">{{ 'swaps.fullHint' | translate }}</p>
       }
 
       <div class="flex items-center justify-end gap-2">
@@ -111,9 +115,16 @@
               {{ r.courseTitle }}
             </span>
             <span class="flex flex-wrap items-center gap-1 text-xs text-muted-color">
-              <bdi dir="ltr" class="tabular-nums"
-                >{{ r.fromSectionNumber }} → {{ r.toSectionNumber }}</bdi
-              >
+              <span class="flex items-center gap-1">
+                <span>{{ 'swaps.moveFrom' | translate }}</span>
+                <bdi dir="ltr" class="tabular-nums font-semibold text-color">{{
+                  r.fromSectionNumber
+                }}</bdi>
+                <span>{{ 'swaps.moveTo' | translate }}</span>
+                <bdi dir="ltr" class="tabular-nums font-semibold text-color">{{
+                  r.toSectionNumber
+                }}</bdi>
+              </span>
               <span aria-hidden="true">·</span>
               <span>{{ 'swaps.expiresAt' | translate }} {{ r.expiresAt | localDate }}</span>
             </span>
@@ -134,16 +145,54 @@
           }
 
           @if (r.status === Status.Pending) {
+            @if (confirmingId() === r.id) {
+              <span class="flex items-center gap-1">
+                <button
+                  pButton
+                  type="button"
+                  size="small"
+                  severity="danger"
+                  icon="pi pi-times"
+                  [label]="'swaps.confirmCancel' | translate"
+                  appDisableWhenArchived
+                  (click)="cancel(r.id)"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  [text]="true"
+                  size="small"
+                  severity="secondary"
+                  [label]="'swaps.cancelBack' | translate"
+                  (click)="dismissCancel()"
+                ></button>
+              </span>
+            } @else {
+              <button
+                pButton
+                type="button"
+                [text]="true"
+                size="small"
+                severity="danger"
+                icon="pi pi-times"
+                [label]="'swaps.cancelRequest' | translate"
+                appDisableWhenArchived
+                (click)="askCancel(r.id)"
+              ></button>
+            }
+          }
+
+          @if (r.status === Status.Cancelled) {
             <button
               pButton
               type="button"
               [text]="true"
               size="small"
-              severity="danger"
-              icon="pi pi-times"
-              [label]="'swaps.cancelRequest' | translate"
+              icon="pi pi-replay"
+              [label]="'swaps.reopen' | translate"
               appDisableWhenArchived
-              (click)="cancel(r.id)"
+              [disabled]="saving()"
+              (click)="reopen(r)"
             ></button>
           }
         </div>

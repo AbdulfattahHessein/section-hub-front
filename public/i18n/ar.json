@@ -942,7 +942,15 @@
     "toSection": "إلى سكشن",
     "response": "الرد",
     "confirmedCount": "{{done}} من {{total}} مؤكد",
-    "noQueue": "لا توجد اقتراحات بهذه الحالة"
+    "noQueue": "لا توجد اقتراحات بهذه الحالة",
+    "moveFrom": "من",
+    "moveTo": "إلى",
+    "seatsFree": "{{free}} مقاعد فاضية من {{total}}",
+    "sectionFull": "مكتمل — لا مقاعد فاضية",
+    "fullHint": "السكاشن المكتوب عليها «مكتمل» مفيهاش مقاعد فاضية، فمش هينفع تطلبها.",
+    "confirmCancel": "تأكيد الإلغاء",
+    "cancelBack": "رجوع",
+    "reopen": "أعد الطلب"
   },
   "roles": {
     "title": "الأدوار",

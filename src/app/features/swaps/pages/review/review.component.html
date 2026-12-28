@@ -76,8 +76,12 @@
                         <bdi dir="ltr" class="ms-1 font-normal text-muted-color">{{ x.universityCode }}</bdi>
                       }
                     </td>
-                    <td class="py-1.5 text-muted-color">{{ x.fromSectionNumber }}</td>
-                    <td class="py-1.5 text-muted-color">{{ x.toSectionNumber }}</td>
+                    <td class="py-1.5 text-muted-color">
+                      <bdi dir="ltr" class="tabular-nums">{{ x.fromSectionNumber }}</bdi>
+                    </td>
+                    <td class="py-1.5 text-muted-color">
+                      <bdi dir="ltr" class="tabular-nums">{{ x.toSectionNumber }}</bdi>
+                    </td>
                     <td class="py-1.5">
                       <p-tag
                         [value]="responseKey(x.response) | translate"

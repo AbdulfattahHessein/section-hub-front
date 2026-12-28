@@ -50,9 +50,14 @@
                   {{ x.studentName }}
                 </span>
                 <span class="flex items-center gap-1 text-muted-color">
-                  <bdi dir="ltr" class="tabular-nums"
-                    >{{ x.fromSectionNumber }} → {{ x.toSectionNumber }}</bdi
-                  >
+                  <span>{{ 'swaps.moveFrom' | translate }}</span>
+                  <bdi dir="ltr" class="tabular-nums font-semibold text-color">{{
+                    x.fromSectionNumber
+                  }}</bdi>
+                  <span>{{ 'swaps.moveTo' | translate }}</span>
+                  <bdi dir="ltr" class="tabular-nums font-semibold text-color">{{
+                    x.toSectionNumber
+                  }}</bdi>
                 </span>
                 <p-tag
                   [value]="responseKey(x.response) | translate"
