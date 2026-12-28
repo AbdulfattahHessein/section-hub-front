@@ -2,7 +2,13 @@ import { Injectable, inject, signal } from '@angular/core';
 // Type-only import: erased at build time. The runtime payload is loaded via
 // dynamic import() below, so @microsoft/signalr stays out of the initial
 // bundle and loads only when a signed-in layout starts the hub.
-import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr';
+import {
+  HubConnectionBuilder,
+  LogLevel,
+  type HubConnection,
+  type IRetryPolicy,
+  type RetryContext,
+} from '@microsoft/signalr';
 import { environment } from '../../../environments/environment';
 import { NotificationsService } from './notifications.service';
 
@@ -12,8 +18,24 @@ import { NotificationsService } from './notifications.service';
  */
 export type NotificationsLiveState = 'idle' | 'connecting' | 'live' | 'offline';
 
-/** How long to wait before rebuilding a connection that never came up. */
-const RETRY_DELAY_MS = 30_000;
+/** First wait before rebuilding a connection that never came up. */
+const RETRY_BASE_MS = 30_000;
+/** Longest wait between rebuilds: a hub that is down for a deploy comes back on its own. */
+const RETRY_MAX_MS = 5 * 60_000;
+
+/**
+ * SignalR's built-in policy gives up after four tries (0s, 2s, 10s, 30s) and then closes for
+ * good, which is shorter than an app-pool recycle: after a deploy the socket died with 1006 and
+ * the notification bell stayed frozen until a reload. This keeps trying, backing off to a
+ * minute between attempts and jittering so every open tab does not knock at the same instant.
+ */
+class EndlessBackoff implements IRetryPolicy {
+  nextRetryDelayInMilliseconds(context: RetryContext): number {
+    const steps = [0, 2_000, 5_000, 10_000, 20_000, 30_000, 60_000];
+    const base = steps[Math.min(context.previousRetryCount, steps.length - 1)];
+    return Math.round(base * (0.8 + Math.random() * 0.4));
+  }
+}
 
 /**
  * Bridges the backend SignalR hub (`/hubs/notifications`) into the unread
@@ -31,6 +53,8 @@ export class NotificationsLiveService {
   private connection?: HubConnection;
   private starting?: Promise<void>;
   private retry?: ReturnType<typeof setTimeout>;
+  /** How many times the connection has had to be rebuilt since it last worked. */
+  private rebuilds = 0;
   /** Set by stop(): the layout unmounted, so no retry is wanted. */
   private stopped = true;
 
@@ -54,7 +78,7 @@ export class NotificationsLiveService {
   private async connect(): Promise<void> {
     const connection = new HubConnectionBuilder()
       .withUrl(`${environment.apiBaseUrl}/hubs/notifications`)
-      .withAutomaticReconnect()
+      .withAutomaticReconnect(new EndlessBackoff())
       .configureLogging(LogLevel.Warning)
       .build();
 
@@ -65,7 +89,9 @@ export class NotificationsLiveService {
     // Pushes missed during a reconnect window are reconciled here.
     connection.onreconnecting(() => this.state.set('connecting'));
     connection.onreconnected(() => {
+      this.rebuilds = 0;
       this.state.set('live');
+      // Whatever was pushed while the socket was down is only in the database.
       this.notifications.refreshUnread();
     });
     connection.onclose(() => {
@@ -78,7 +104,10 @@ export class NotificationsLiveService {
 
     try {
       await connection.start();
+      this.rebuilds = 0;
       this.state.set('live');
+      // A rebuild starts a fresh connection, which has missed whatever was pushed meanwhile.
+      this.notifications.refreshUnread();
     } catch {
       // The handshake can fail for reasons the page can't fix (server restart,
       // throttle, network loss). It used to be swallowed, which left the badge
@@ -91,9 +120,14 @@ export class NotificationsLiveService {
 
   private scheduleRetry(): void {
     if (this.stopped || this.retry) return;
+    // 30s, 60s, 2m, 4m, then every 5 minutes, with jitter so tabs do not retry in lockstep.
+    const step = Math.min(this.rebuilds, 5);
+    const base = Math.min(RETRY_BASE_MS * 2 ** step, RETRY_MAX_MS);
+    const delay = Math.round(base * (0.85 + Math.random() * 0.3));
+    this.rebuilds = step + 1;
     this.retry = setTimeout(() => {
       this.retry = undefined;
       if (!this.stopped) this.start();
-    }, RETRY_DELAY_MS);
+    }, delay);
   }
 }
