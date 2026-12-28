@@ -195,7 +195,8 @@
         "runNowResult": "بعد التشغيل: أُرسل {{sent}} · كان قائماً {{already}}",
         "runNowFailed": "تعذر التشغيل",
         "recomputeResult": "بعد إعادة الحساب: أُرسل {{sent}} · كان قائماً {{already}}"
-      }
+      },
+      "loading": "بيتحمّل…"
     }
   },
   "lang": {

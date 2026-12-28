@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, NavigationEnd, RedirectCommand, Router } from '@angular/router';
 import { filter, firstValueFrom, take } from 'rxjs';
 import { AuthStore } from './auth.store';
+import { TermOverviewService } from '../../features/dashboard/services/term-overview.service';
 
 // Cookie-based auth. The /me probe no longer blocks bootstrap (that stalled
 // first paint on every visit, logged-out ones included): the guarded route
@@ -13,9 +14,14 @@ async function ensureInitialized(store: AuthStore): Promise<void> {
   }
 }
 
-export const authGuard: CanActivateFn = async () => {
+export const authGuard: CanActivateFn = async (_route, state) => {
   const store = inject(AuthStore);
   const router = inject(Router);
+
+  // The dashboard's own reads are cookie-authenticated: they need no answer from /api/auth/me,
+  // which on a cold app pool is the slowest call of the visit. Starting them here means they run
+  // beside the probe instead of queueing behind it, so the tiles are filled when the page mounts.
+  if (state.url === '/') inject(TermOverviewService).warm();
 
   await ensureInitialized(store);
 
