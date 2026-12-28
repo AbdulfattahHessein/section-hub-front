@@ -30,9 +30,11 @@
           <td class="whitespace-nowrap">
             <bdi dir="ltr" class="tabular-nums">{{ row.startTime | shortTime }}–{{ row.endTime | shortTime }}</bdi>
           </td>
-          <td class="whitespace-nowrap">
-            <span class="font-semibold text-color">{{ row.courseTitle }}</span>
-            <bdi dir="ltr" class="ms-1 text-[0.6875rem] font-normal text-muted-color">{{ row.courseCode }}</bdi>
+          <!-- The code gets its own line: sharing a nowrap cell with the title clipped it to
+               "CS10" and ran it into the course name on every row. -->
+          <td class="min-w-0">
+            <span class="block font-semibold text-color">{{ row.courseTitle }}</span>
+            <bdi dir="ltr" class="block text-[0.6875rem] font-normal text-muted-color">{{ row.courseCode }}</bdi>
           </td>
           <td>{{ row.sectionNumber }}</td>
           <td>{{ row.venueName }}</td>
@@ -49,8 +51,9 @@
             <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
           </div>
 
-          <div class="text-sm font-semibold text-color">
-            {{ row.courseTitle }} <bdi dir="ltr" class="text-[0.6875rem] font-normal text-muted-color">{{ row.courseCode }}</bdi>
+          <div class="flex flex-col">
+            <span class="text-sm font-semibold text-color">{{ row.courseTitle }}</span>
+            <bdi dir="ltr" class="text-[0.6875rem] font-normal text-muted-color">{{ row.courseCode }}</bdi>
           </div>
 
           <dl class="m-0 flex flex-col gap-1 text-xs">

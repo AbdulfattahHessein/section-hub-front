@@ -530,7 +530,10 @@
       "download": "تحميل كشف القسم",
       "hint": "كشف حضور القسم لكل الترم — PDF أو Excel",
       "failed": "تعذّر تحميل الكشف"
-    }
+    },
+    "clashTitle": "جدولك فيه تعارض",
+    "clashLine": "{{day}} {{from}}–{{to}}: {{left}} و{{right}}",
+    "slotClashTitle": "الميعاد ده بيتعارض مع:"
   },
   "timetable": {
     "title": "البحث في الجدول",

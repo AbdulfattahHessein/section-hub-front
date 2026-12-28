@@ -287,3 +287,15 @@ export interface MySection {
   standing: MySectionStanding;
   sessions: MySectionSession[];
 }
+
+/** One way a saved slot collides with another, worded by the API for the screen that shows it. */
+export interface SlotClash {
+  kind: 'venue' | 'ta' | 'student' | string;
+  message: string;
+}
+
+/** What a slot save answers with: its id and every clash it landed in. */
+export interface SlotSaveResult {
+  id: string;
+  warnings: SlotClash[];
+}

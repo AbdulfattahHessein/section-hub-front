@@ -8,8 +8,10 @@ import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
 import { ScheduleGridComponent } from '../../components/schedule-grid/schedule-grid.component';
+import { dateOnly } from '../../../../shared/utils/stamp';
 import { Slot } from '../../models/section.models';
 import { SlotsService } from '../../services/slots.service';
 
@@ -26,6 +28,7 @@ type ScheduleView = 'auto' | 'table' | 'cards';
     Tooltip,
     ScheduleDayComponent,
     ScheduleGridComponent,
+    WeekdayPipe,
   ],
   templateUrl: './schedule-list.component.html',
 })
@@ -51,6 +54,42 @@ export class ScheduleListComponent {
   readonly effectiveView = computed<'table' | 'cards'>(() => {
     const mode = this.view();
     return mode === 'auto' ? (this.isMobile() ? 'cards' : 'table') : mode;
+  });
+
+  /** True once the term is over: these slots do not meet again until the next one. */
+  readonly termEnded = computed(() => this.academic.termEnded());
+
+  /** Whether a next term is on the calendar, so the banner can promise a date or say there is none. */
+  readonly hasNextTerm = computed(() => !!this.academic.nextTerm());
+
+  readonly termEndLabel = computed(() => dateOnly(this.academic.currentTerm()?.endDate));
+  readonly nextTermLabel = computed(() => dateOnly(this.academic.nextTerm()?.startDate));
+
+  /**
+   * The student's own clashes, as pairs. Two sections that meet on the same day in overlapping
+   * hours cannot both be attended, and a timetable that shows them side by side without a word
+   * is telling the student a schedule they cannot walk.
+   */
+  readonly clashes = computed(() => {
+    const rows = this.slots();
+    const out: { dayOfWeek: number; start: string; end: string; left: string; right: string }[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      for (let j = i + 1; j < rows.length; j++) {
+        const a = rows[i];
+        const b = rows[j];
+        if (a.dayOfWeek !== b.dayOfWeek) continue;
+        // Half-open, like the API: a slot that ends when another starts is not a clash.
+        if (a.startTime >= b.endTime || b.startTime >= a.endTime) continue;
+        out.push({
+          dayOfWeek: a.dayOfWeek,
+          start: a.startTime < b.startTime ? a.startTime : b.startTime,
+          end: a.endTime > b.endTime ? a.endTime : b.endTime,
+          left: `${a.courseCode} ${a.sectionNumber}`,
+          right: `${b.courseCode} ${b.sectionNumber}`,
+        });
+      }
+    }
+    return out;
   });
 
   readonly days = computed(() => {

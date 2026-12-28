@@ -47,6 +47,32 @@ export class AcademicContextService {
     () => this.yearTerms().find((t) => t.id === this.termId()) ?? null,
   );
 
+  /** Today as yyyy-MM-dd in the reader's own calendar, for the term comparisons below. */
+  private todayIso(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, '0')}-${`${d.getDate()}`.padStart(2, '0')}`;
+  }
+
+  /**
+   * True once the term's last day is behind us. The weekly slots do not meet again until the
+   * next term, so a page showing them empty has a reason to give.
+   */
+  readonly termEnded = computed(() => {
+    const end = this.currentTerm()?.endDate;
+    if (!end) return false;
+    return this.todayIso() > end.slice(0, 10);
+  });
+
+  /** The next term on the calendar, when the year has one after today. */
+  readonly nextTerm = computed(() => {
+    const today = this.todayIso();
+    return (
+      this.yearTerms()
+        .filter((t) => !!t.startDate && t.startDate.slice(0, 10) > today)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null
+    );
+  });
+
   /**
    * The term's weeks, generated from its start and end. Empty when the term has
    * no dates yet: pages must say so rather than accept a free-typed week number.

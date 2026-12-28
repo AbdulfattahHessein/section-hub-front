@@ -42,9 +42,9 @@
 
     <ng-template pTemplate="body" let-r>
       <tr>
-        <td class="whitespace-nowrap">
-          <span class="font-semibold text-color">{{ r.courseTitle }}</span> <bdi dir="ltr" class="text-[0.6875rem] text-muted-color">{{ r.courseCode }}</bdi>
-          — {{ r.courseTitle }}
+        <td class="min-w-0">
+          <span class="block font-semibold text-color">{{ r.courseTitle }}</span>
+          <bdi dir="ltr" class="block text-[0.6875rem] text-muted-color">{{ r.courseCode }}</bdi>
         </td>
         <td class="whitespace-nowrap">{{ dayKey(r.dayOfWeek) | translate }}</td>
         <td class="whitespace-nowrap">

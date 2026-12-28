@@ -60,7 +60,13 @@ import {
   SectionAbsence,
 } from '../../../attendance/models/attendance.models';
 import { AttendanceService } from '../../../attendance/services/attendance.service';
-import { RosterEntry, Section, Session, Slot } from '../../models/section.models';
+import {
+  RosterEntry,
+  Section,
+  Session,
+  Slot,
+  SlotSaveResult,
+} from '../../models/section.models';
 import { SessionState, sessionState } from '../../../../shared/utils/session-state';
 import { EnrollmentsService } from '../../services/enrollments.service';
 import { SectionsService } from '../../services/sections.service';
@@ -188,6 +194,9 @@ export class SectionDetailsComponent {
   readonly sectionId = signal('');
   readonly section = signal<Section | null>(null);
   readonly slots = signal<Slot[]>([]);
+
+  /** What the last saved slot collided with - shown inline, because the save went through. */
+  readonly slotWarnings = signal<string[]>([]);
   readonly roster = signal<RosterEntry[]>([]);
   /** Every session the section has; the tile counters and the list both read from it. */
   private readonly allSessions = signal<Session[]>([]);
@@ -369,24 +378,29 @@ export class SectionDetailsComponent {
   // ---------- slots ----------
   openSlotCreate() {
     this.editingSlot.set(null);
+    this.slotWarnings.set([]);
     this.modal.set('slot');
   }
 
   openSlotEdit(row: Slot) {
     this.editingSlot.set(row);
+    this.slotWarnings.set([]);
     this.modal.set('slot');
   }
 
   submitSlot(value: SlotFormValue) {
     if (this.saving()) return;
     this.saving.set(true);
-    const req: Observable<unknown> = this.editingSlot()
+    const req: Observable<SlotSaveResult> = this.editingSlot()
       ? this.slotsApi.update(this.editingSlot()!.id, value)
       : this.slotsApi.create({ ...value, sectionId: this.sectionId() });
     req.subscribe({
-      next: () => {
+      next: (saved) => {
         this.saving.set(false);
         this.modal.set(null);
+        // A clash does not block the save, so the row is already written: say what it collides
+        // with instead of pretending the timetable is clean.
+        this.slotWarnings.set(saved.warnings.map((w) => w.message));
         this.loadSlots();
       },
       error: () => {

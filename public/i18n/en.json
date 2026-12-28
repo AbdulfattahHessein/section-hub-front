@@ -530,7 +530,10 @@
       "download": "Download section sheet",
       "hint": "The section sheet for the whole term — PDF or Excel",
       "failed": "Could not download the sheet"
-    }
+    },
+    "clashTitle": "Your timetable has a clash",
+    "clashLine": "{{day}} {{from}}–{{to}}: {{left}} and {{right}}",
+    "slotClashTitle": "This slot clashes with:"
   },
   "timetable": {
     "title": "Timetable search",

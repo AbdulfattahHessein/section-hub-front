@@ -3,7 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/api/api-models';
-import { Slot, SlotPayload } from '../models/section.models';
+import { Slot, SlotClash, SlotPayload, SlotSaveResult } from '../models/section.models';
 
 @Service()
 export class SlotsService {
@@ -17,12 +17,24 @@ export class SlotsService {
     return this.http.get<ApiResponse<Slot[]>>(this.base, { params }).pipe(map((res) => res.data));
   }
 
+  /** The save always succeeds; what comes back with it is the clashes it landed in. */
   create(payload: SlotPayload) {
-    return this.http.post<ApiResponse>(this.base, payload).pipe(map((res) => res.data.id));
+    return this.http
+      .post<ApiResponse<{ id: string; warnings?: SlotClash[] }>>(this.base, payload)
+      .pipe(
+        map((res) => ({ id: res.data.id, warnings: res.data.warnings ?? [] }) as SlotSaveResult)
+      );
   }
 
   update(id: string, payload: Omit<SlotPayload, 'sectionId'>) {
-    return this.http.put<void>(`${this.base}/${id}`, { ...payload, id });
+    return this.http
+      .put<ApiResponse<{ id: string; warnings?: SlotClash[] }>>(`${this.base}/${id}`, {
+        ...payload,
+        id,
+      })
+      .pipe(
+        map((res) => ({ id: res.data?.id ?? id, warnings: res.data?.warnings ?? [] }) as SlotSaveResult)
+      );
   }
 
   delete(id: string) {
