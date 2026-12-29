@@ -1,3 +1,4 @@
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -23,6 +24,7 @@ import { NotificationListComponent } from '../../components/notification-list/no
   selector: 'app-notifications-list',
 
   imports: [
+    LoadingPanelComponent,
     RouterLink,
     TranslatePipe,
     ButtonDirective,

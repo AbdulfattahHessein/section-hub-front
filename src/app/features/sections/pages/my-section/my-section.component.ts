@@ -1,3 +1,4 @@
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -30,6 +31,7 @@ import { SectionsService } from '../../services/sections.service';
   selector: 'app-my-section',
 
   imports: [
+    LoadingPanelComponent,
     RouterLink,
     TranslatePipe,
     Message,
@@ -59,12 +61,19 @@ export class MySectionComponent {
   readonly sessionSeverity = sessionStatusSeverity;
 
   constructor() {
+    this.load();
+  }
+
+  /** Also the retry target, so a slow section can be asked for again without a reload. */
+  load() {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
       this.failed.set(true);
       this.loading.set(false);
       return;
     }
+    this.loading.set(true);
+    this.failed.set(false);
     this.api.mySection(id).subscribe({
       next: (d) => {
         this.data.set(d);

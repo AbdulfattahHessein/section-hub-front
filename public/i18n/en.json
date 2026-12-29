@@ -277,7 +277,8 @@
     "no": "No",
     "expand": "Show details",
     "collapse": "Hide details",
-    "export": "Export"
+    "export": "Export",
+    "stillLoading": "Still loading - give it a moment, or try again below."
   },
   "academic": {
     "title": "Academic",

@@ -5,12 +5,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
-import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { ToggleSwitch } from '@openng/optimus-ui/toggleswitch';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { NotificationSettings } from '../../../../core/notifications/notification.models';
 import { NotificationsService } from '../../../../core/notifications/notifications.service';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 
 /**
  * The switches this page owns. sendViaSms is deliberately absent: nothing delivers it, so its
@@ -39,8 +39,8 @@ interface Preference {
     RouterLink,
     ButtonDirective,
     InputText,
-    Skeleton,
     ToggleSwitch,
+    LoadingPanelComponent,
   ],
   templateUrl: './notification-settings.component.html',
 })
@@ -80,6 +80,12 @@ export class NotificationSettingsComponent {
   ];
 
   constructor() {
+    this.load();
+  }
+
+  /** Also the retry target: a slow page can ask again without a full reload. */
+  load() {
+    this.loading.set(true);
     this.api.settings().subscribe({
       next: (settings) => {
         this.settings.set(settings);

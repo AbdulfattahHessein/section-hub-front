@@ -10,11 +10,7 @@
   </a>
 
   @if (loading()) {
-    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-      <p-skeleton height="1.75rem" borderRadius="0.375rem" />
-      <p-skeleton height="3.5rem" borderRadius="0.375rem" />
-      <p-skeleton height="8rem" borderRadius="0.375rem" />
-    </div>
+    <app-loading [rows]="3" height="3.5rem" (retry)="load()" />
   } @else if (failed() || !data()) {
     <p-message severity="error" [text]="'mySection.unavailable' | translate" />
   } @else if (data(); as s) {

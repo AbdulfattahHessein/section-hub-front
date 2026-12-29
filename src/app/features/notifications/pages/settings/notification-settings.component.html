@@ -23,11 +23,7 @@
   </header>
 
   @if (loading()) {
-    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-      @for (row of [1, 2, 3, 4, 5]; track row) {
-        <p-skeleton height="3.5rem" borderRadius="0.375rem" />
-      }
-    </div>
+    <app-loading [rows]="5" height="3.5rem" (retry)="load()" />
   } @else if (settings(); as s) {
     <div class="flex flex-col gap-2">
       <div
