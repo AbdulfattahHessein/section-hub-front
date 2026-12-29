@@ -611,6 +611,22 @@ textarea.p-textarea,
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
 }
 
+/* An active tab has to look active: the lifted surface alone was easy to miss, so the open tab
+   also carries a bar under it. */
+.tab-pills .p-tab.p-tab-active::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: 0.125rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--p-primary-color);
+}
+
+.tab-pills .p-tab {
+  position: relative;
+}
+
 .tab-pills .p-tablist-active-bar {
   display: none;
 }

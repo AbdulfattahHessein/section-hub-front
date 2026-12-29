@@ -3,7 +3,7 @@ import { Tab, TabList, TabPanel, TabPanels, Tabs } from '@openng/optimus-ui/tabs
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService, MenuItem } from '@openng/optimus-ui/api';
 import { DOCUMENT } from '@angular/common';
@@ -73,6 +73,7 @@ import { EnrollmentsService } from '../../services/enrollments.service';
 import { SectionsService } from '../../services/sections.service';
 import { SessionsService } from '../../services/sessions.service';
 import { SlotsService } from '../../services/slots.service';
+import { refuseIfForbidden } from '../../../../shared/utils/load-error';
 
 type ModalKind =
   null | 'slot' | 'enroll' | 'enroll-import' | 'session' | 'makeup' | 'update' | 'substitute';
@@ -130,6 +131,7 @@ type SectionView = 'table' | 'cards';
 })
 export class SectionDetailsComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
 
   /**
@@ -230,6 +232,8 @@ export class SectionDetailsComponent {
   readonly tas = signal<LookupPerson[]>([]);
   readonly students = signal<LookupPerson[]>([]);
   readonly loading = signal(false);
+  /** A load that failed for a reason other than a refusal; the page says so instead of going blank. */
+  readonly failed = signal(false);
 
   readonly modal = signal<ModalKind>(null);
   readonly editingSlot = signal<Slot | null>(null);
@@ -329,8 +333,9 @@ export class SectionDetailsComponent {
         this.loadRoster();
         this.loadSessions();
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
+        if (!refuseIfForbidden(err, this.router)) this.failed.set(true);
       },
     });
   }

@@ -21,6 +21,17 @@
   </section>
 }
 
+@if (failed() && !section()) {
+  <section
+    class="flex flex-col items-center gap-3 rounded-xl border border-surface bg-(--p-content-background) p-6 text-center"
+  >
+    <p class="m-0 max-w-md text-xs leading-relaxed text-muted-color">
+      {{ 'common.loadFailed' | translate }}
+    </p>
+    <button pButton type="button" size="small" [text]="true" icon="pi pi-refresh" [label]="'common.retry' | translate" (click)="loadAll()"></button>
+  </section>
+}
+
 @if (section(); as s) {
   <section
     class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"

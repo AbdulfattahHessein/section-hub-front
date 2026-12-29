@@ -2,7 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
@@ -10,6 +10,7 @@ import { TableModule } from '@openng/optimus-ui/table';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from '@openng/optimus-ui/tabs';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Card } from '@openng/optimus-ui/card';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -29,6 +30,7 @@ import {
   ProfileSummary,
 } from '../../models/student-profile.models';
 import { StudentProfileService } from '../../services/student-profile.service';
+import { refuseIfForbidden } from '../../../../shared/utils/load-error';
 
 type ProfileTab = 'sections' | 'schedule' | 'attendance' | 'grades';
 type ProfileView = 'auto' | 'table' | 'cards';
@@ -37,6 +39,7 @@ type ProfileView = 'auto' | 'table' | 'cards';
   selector: 'app-student-profile',
 
   imports: [
+    ButtonDirective,
     Card,
     FormsModule,
     TranslatePipe,
@@ -63,6 +66,7 @@ type ProfileView = 'auto' | 'table' | 'cards';
 })
 export class StudentProfileComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly api = inject(StudentProfileService);
   private readonly academic = inject(AcademicContextService);
   private readonly translate = inject(TranslateService);
@@ -76,6 +80,8 @@ export class StudentProfileComponent {
   readonly attendance = signal<ProfileAttendanceItem[] | null>(null);
   readonly grades = signal<ProfileGradeRow[] | null>(null);
   readonly loadingSummary = signal(false);
+  /** A load that failed for a reason other than a refusal; the page says so instead of going blank. */
+  readonly failed = signal(false);
   readonly loadingTab = signal(false);
   private loadedKey = '';
 
@@ -151,6 +157,15 @@ export class StudentProfileComponent {
     if (id) this.ensureTab(id, tab);
   }
 
+  /** The failure line's retry: forget the cached key and read the student again. */
+  protected reload(): void {
+    const id = this.route.snapshot.paramMap.get('studentId');
+    if (!id) return;
+    this.loadedKey = '';
+    this.failed.set(false);
+    this.load(id);
+  }
+
   private load(id: string) {
     const term = this.academic.termId() || '';
     const key = `${id}|${term}`;
@@ -167,8 +182,9 @@ export class StudentProfileComponent {
         this.loadingSummary.set(false);
         this.ensureTab(id, this.tab());
       },
-      error: () => {
+      error: (err) => {
         this.loadingSummary.set(false);
+        if (!refuseIfForbidden(err, this.router)) this.failed.set(true);
       },
     });
   }

@@ -278,7 +278,8 @@
     "expand": "Show details",
     "collapse": "Hide details",
     "export": "Export",
-    "stillLoading": "Still loading - give it a moment, or try again below."
+    "stillLoading": "Still loading - give it a moment, or try again below.",
+    "loadFailed": "This page could not be loaded. Try again, and if it keeps happening tell your administrator."
   },
   "academic": {
     "title": "Academic",
