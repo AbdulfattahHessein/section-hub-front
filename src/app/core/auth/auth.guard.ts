@@ -14,6 +14,11 @@ async function ensureInitialized(store: AuthStore): Promise<void> {
   }
 }
 
+// Deliberately awaited, and deliberately not "optimised" later: a page that mounts on a cached
+// session and re-validates behind the guard would show a screen for a moment to someone whose
+// session has just ended or whose permissions just changed. On this system a wrong permission is
+// worse than a slow screen, so the guard waits for the probe. The cost is a fraction of a second
+// on a warm pool; the slow-page work belongs in the loading panels, not here.
 export const authGuard: CanActivateFn = async (_route, state) => {
   const store = inject(AuthStore);
   const router = inject(Router);

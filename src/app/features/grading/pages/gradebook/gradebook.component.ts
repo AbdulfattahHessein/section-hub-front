@@ -31,6 +31,7 @@ import { TranscriptModalComponent } from '../../components/transcript-modal/tran
 import { Gradebook, GradebookRow } from '../../models/grading.models';
 import { GradebookService } from '../../services/gradebook.service';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import {
   LastOfferingKey,
   pickOffering,
@@ -42,7 +43,7 @@ type GradebookView = 'auto' | 'table' | 'cards';
 @Component({
   selector: 'app-gradebook',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     RouterLink,
     TranslatePipe,

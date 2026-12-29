@@ -42,6 +42,7 @@ import {
 import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { DashboardService, StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 
 /** An agenda row with the day it was fetched for — the week view lists several days at once. */
 type AgendaRowView = TaAgendaRow & { date: string };
@@ -49,7 +50,7 @@ type AgendaRowView = TaAgendaRow & { date: string };
 @Component({
   selector: 'app-student-dashboard',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     RouterLink,
     TranslatePipe,
     Accordion,
@@ -264,7 +265,7 @@ export class StudentDashboardComponent {
     this.loadAgenda();
   }
 
-  private loadAgenda() {
+  protected loadAgenda() {
     this.agendaLoading.set(true);
     this.api.studentAgenda(this.agendaDate()).subscribe({
       next: (rows) => {

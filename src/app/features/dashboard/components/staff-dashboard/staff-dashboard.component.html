@@ -325,11 +325,7 @@
   </p-selectbutton>
 
   @if (agendaLoading()) {
-    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-      @for (row of [1, 2, 3]; track row) {
-        <p-skeleton height="3.25rem" borderRadius="0.375rem" />
-      }
-    </div>
+    <app-loading [rows]="3" height="3.25rem" (retry)="loadAgenda()" />
   } @else if (agenda().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
       <span

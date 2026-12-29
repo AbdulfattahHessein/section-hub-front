@@ -34,11 +34,12 @@ import { SessionsService } from '../../../sections/services/sessions.service';
 import { FlaggedStudent } from '../../../attendance/models/attendance.models';
 import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/dashboard.service';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 
 @Component({
   selector: 'app-staff-dashboard',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
@@ -209,7 +210,7 @@ export class StaffDashboardComponent {
     this.loadAgenda();
   }
 
-  private loadAgenda() {
+  protected loadAgenda() {
     this.agendaLoading.set(true);
     this.api.agenda(this.agendaDate()).subscribe({
       next: (rows) => {
