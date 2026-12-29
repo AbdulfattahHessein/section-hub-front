@@ -16,6 +16,7 @@ const stored: NotificationSettings = {
   sendInSystem: true,
   sendViaEmail: true,
   sendViaSms: true,
+  emailAvailable: true,
 };
 
 describe('NotificationSettingsComponent', () => {

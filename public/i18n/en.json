@@ -80,7 +80,9 @@
       "emailAddress": "Notification email",
       "emailAddressHint": "Left empty, the login address is used. Put a mailbox you actually read.",
       "emailPlaceholder": "name@example.com",
-      "emailAddressOffReason": "This field is off because email notifications are off — switch them on first, then enter the address they should go to."
+      "emailAddressOffReason": "This field is off because email notifications are off — switch them on first, then enter the address they should go to.",
+      "emailAddressNotConnected": "Email is not connected in this deployment yet, so there is no address to send to.",
+      "smsOnly": "SMS is not wired up yet and stays off until it is — its switch will appear here when it ships."
     },
     "repeated": "{{count}}×",
     "lastAt": "latest {{time}}",

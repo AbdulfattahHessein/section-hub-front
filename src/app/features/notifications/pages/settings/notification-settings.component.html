@@ -52,24 +52,39 @@
       </div>
 
       <div
-        class="flex items-start justify-between gap-3 rounded-border border border-surface px-3 py-2.5"
+        class="flex flex-col gap-2 rounded-border border border-surface px-3 py-2.5"
+        [class.opacity-70]="!s.emailAvailable"
       >
-        <div class="flex min-w-0 flex-col gap-0.5">
-          <label for="notif-sendViaEmail" class="cursor-pointer text-sm font-semibold text-color">
-            {{ 'notifications.settings.email' | translate }}
-          </label>
-          <span class="text-xs text-muted-color">
-            {{ 'notifications.settings.emailHint' | translate }}
-          </span>
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <label
+              for="notif-sendViaEmail"
+              class="text-sm font-semibold text-color"
+              [class.cursor-pointer]="s.emailAvailable"
+            >
+              {{ 'notifications.settings.email' | translate }}
+            </label>
+            <span class="text-xs text-muted-color">
+              {{ 'notifications.settings.emailHint' | translate }}
+            </span>
+          </div>
+
+          <p-toggleswitch
+            inputId="notif-sendViaEmail"
+            [ngModel]="s.sendViaEmail"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="!canEdit() || !s.emailAvailable"
+            (ngModelChange)="set('sendViaEmail', $event)"
+          />
         </div>
 
-        <p-toggleswitch
-          inputId="notif-sendViaEmail"
-          [ngModel]="s.sendViaEmail"
-          [ngModelOptions]="{ standalone: true }"
-          [disabled]="!canEdit()"
-          (ngModelChange)="set('sendViaEmail', $event)"
-        />
+        <!-- While the channel is not connected the note sits beside the switches it explains,
+             not at the foot of the page where it read as a contradiction. -->
+        @if (!s.emailAvailable) {
+          <p class="m-0 rounded-border bg-emphasis p-2.5 text-xs leading-relaxed text-muted-color">
+            {{ 'notifications.settings.channels' | translate }}
+          </p>
+        }
       </div>
 
       <label class="flex flex-col gap-1.5">
@@ -81,14 +96,16 @@
           type="email"
           dir="ltr"
           class="text-start"
-          [disabled]="!canEdit() || !s.sendViaEmail"
+          [disabled]="!canEdit() || !s.sendViaEmail || !s.emailAvailable"
           [ngModel]="s.notificationEmail ?? ''"
           [ngModelOptions]="{ standalone: true }"
           (ngModelChange)="setNotificationEmail($event)"
           [placeholder]="'notifications.settings.emailPlaceholder' | translate"
         />
         <span class="text-xs leading-relaxed text-muted-color">
-          @if (s.sendViaEmail) {
+          @if (!s.emailAvailable) {
+            {{ 'notifications.settings.emailAddressNotConnected' | translate }}
+          } @else if (s.sendViaEmail) {
             {{ 'notifications.settings.emailAddressHint' | translate }}
           } @else {
             {{ 'notifications.settings.emailAddressOffReason' | translate }}
@@ -128,9 +145,11 @@
         {{ 'notifications.settings.alwaysOn' | translate }}
       </p>
 
-      <p class="m-0 rounded-border bg-emphasis p-3 text-xs text-muted-color">
-        {{ 'notifications.settings.channels' | translate }}
-      </p>
+      @if (s.emailAvailable) {
+        <p class="m-0 rounded-border bg-emphasis p-3 text-xs text-muted-color">
+          {{ 'notifications.settings.smsOnly' | translate }}
+        </p>
+      }
 
       @if (canEdit()) {
         <div class="flex justify-end">

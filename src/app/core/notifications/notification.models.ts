@@ -30,4 +30,9 @@ export interface NotificationSettings {
   sendViaSms: boolean;
   /** The mailbox notices are copied to; null keeps the login address in play. */
   notificationEmail?: string | null;
+  /**
+   * Whether this deployment can actually deliver mail. One server answer drives both the row's
+   * enabled state and the note beside it, so the screen cannot promise a channel it cannot send.
+   */
+  emailAvailable: boolean;
 }
