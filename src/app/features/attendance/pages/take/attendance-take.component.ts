@@ -12,6 +12,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -76,7 +77,7 @@ interface ExcuseTarget {
 @Component({
   selector: 'app-attendance-take',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
-  imports: [
+  imports: [LoadingPanelComponent, 
     RouterLink,
     FormsModule,
     TranslatePipe,

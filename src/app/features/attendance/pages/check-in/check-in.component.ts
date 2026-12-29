@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Tag } from '@openng/optimus-ui/tag';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { AttendanceStatusPipe } from '../../../../shared/pipes/attendance-status.pipe';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AttendanceStatus } from '../../../../shared/models/attendance.enums';
@@ -26,7 +27,7 @@ export const PENDING_CHECK_IN_KEY = 'sectionhub.checkIn';
  */
 @Component({
   selector: 'app-check-in',
-  imports: [
+  imports: [LoadingPanelComponent, 
     RouterLink,
     TranslatePipe,
     ButtonDirective,
@@ -79,7 +80,7 @@ export class CheckInComponent {
     this.load();
   }
 
-  private load() {
+  protected load() {
     const token = this.token();
     if (!this.auth.isLoggedIn() || !token) {
       this.loading.set(false);

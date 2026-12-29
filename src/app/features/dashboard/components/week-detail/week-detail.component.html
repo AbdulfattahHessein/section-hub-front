@@ -1,10 +1,6 @@
 <div class="flex flex-col gap-2 rounded-border border border-surface bg-emphasis p-3">
   @if (loading()) {
-    <div class="flex flex-col gap-1.5" [attr.aria-busy]="true">
-      <p-skeleton width="10rem" height="1rem" />
-      <p-skeleton height="0.75rem" />
-      <p-skeleton width="60%" height="0.75rem" />
-    </div>
+    <app-loading [bars]="placeholder" (retry)="load()" />
   } @else if (detail(); as d) {
     <p-panel [header]="d.title" styleClass="week-panel">
       <ng-template #icons>

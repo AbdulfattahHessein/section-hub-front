@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Chip } from '@openng/optimus-ui/chip';
 import { Message } from '@openng/optimus-ui/message';
 import { Panel } from '@openng/optimus-ui/panel';
-import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent, LoadingBar } from '../../../../shared/loading/loading-panel.component';
 import { Tag } from '@openng/optimus-ui/tag';
 import { DashboardService, WeekDetailDto } from '../../services/dashboard.service';
 
@@ -14,7 +14,7 @@ import { DashboardService, WeekDetailDto } from '../../services/dashboard.servic
  */
 @Component({
   selector: 'app-week-detail',
-  imports: [TranslatePipe, Skeleton, Tag, Chip, Message, Panel],
+  imports: [TranslatePipe, LoadingPanelComponent, Tag, Chip, Message, Panel],
   templateUrl: './week-detail.component.html',
   host: { class: 'block' },
 })
@@ -27,7 +27,19 @@ export class WeekDetailComponent implements OnInit {
   readonly loading = signal(true);
   readonly detail = signal<WeekDetailDto | null>(null);
 
+  /** The card is a title and two short lines, so its placeholder is uneven on purpose. */
+  protected readonly placeholder: LoadingBar[] = [
+    { width: '10rem', height: '1rem' },
+    { width: '100%', height: '0.75rem' },
+    { width: '60%', height: '0.75rem' },
+  ];
+
   ngOnInit() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
     this.api.weekContent(this.sectionId(), this.weekNumber()).subscribe({
       next: (d) => {
         this.detail.set(d);

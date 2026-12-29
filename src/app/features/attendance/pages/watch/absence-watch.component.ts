@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { DOCUMENT } from '@angular/common';
 import { viewChild } from '@angular/core';
 import { MenuItem } from '@openng/optimus-ui/api';
@@ -20,7 +21,7 @@ import { AttendanceService } from '../../services/attendance.service';
  */
 @Component({
   selector: 'app-absence-watch',
-  imports: [RouterLink, TranslatePipe, Skeleton, ButtonDirective, Menu],
+  imports: [LoadingPanelComponent, RouterLink, TranslatePipe, Skeleton, ButtonDirective, Menu],
   templateUrl: './absence-watch.component.html',
 })
 export class AbsenceWatchComponent {
@@ -45,12 +46,20 @@ export class AbsenceWatchComponent {
 
   readonly denials = computed(() => (this.rows() ?? []).filter((r) => r.level === 'denial').length);
 
+  /** Bumped by the loading panel's retry; the request effect below follows it. */
+  private readonly reloadTick = signal(0);
+
+  protected reload(): void {
+    this.reloadTick.update((n) => n + 1);
+  }
+
   constructor() {
     // The dashboard tile counts the whole faculty, so an administrator's page must open on that
     // same list rather than on the taught-sections list they can never fill. The request follows
     // the role, and follows the "show every section" button for anyone else who gets it.
     effect(() => {
       const wide = this.showAll() || this.facultyWide();
+      this.reloadTick();
       this.rows.set(null);
       this.api.flaggedStudents(wide).subscribe({
         next: (res) => {

@@ -101,6 +101,14 @@ export const routes: Routes = [
           import('./features/students/students.routes').then((m) => m.studentsRoutes),
       },
       {
+        // Where the permission guard sends a screen this account may not open. Inside the shell
+        // and behind auth, but behind no permission of its own: the page that explains a refusal
+        // must not itself be refused.
+        path: 'no-access',
+        loadComponent: () =>
+          import('./features/no-access/no-access.component').then((m) => m.NoAccessComponent),
+      },
+      {
         // An address that matches nothing says so, instead of pretending to be the dashboard.
         path: '**',
         loadComponent: () =>

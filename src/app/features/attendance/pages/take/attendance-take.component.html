@@ -3,16 +3,15 @@
     class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
   >
     <h1 class="sr-only">{{ 'attendance.title' | translate }}</h1>
-    <div
-      class="flex flex-col gap-3"
-      [attr.aria-busy]="true"
-      [attr.aria-label]="'attendance.loadingSheet' | translate"
-    >
-      <p-skeleton height="4.5rem" borderRadius="0.5rem" />
-      <p-skeleton height="3.25rem" borderRadius="0.375rem" />
-      <p-skeleton height="2.5rem" borderRadius="0.375rem" />
-      <p-skeleton height="12rem" borderRadius="0.5rem" />
-    </div>
+    <app-loading
+      [bars]="[
+        { height: '4.5rem' },
+        { height: '3.25rem' },
+        { height: '2.5rem' },
+        { height: '12rem' }
+      ]"
+      (retry)="load()"
+    />
   </section>
 }
 
@@ -449,11 +448,7 @@
 
     @if (rows().length === 0) {
       @if (loading()) {
-        <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-          @for (item of [1, 2, 3, 4, 5]; track item) {
-            <p-skeleton height="2.75rem" borderRadius="0.375rem" />
-          }
-        </div>
+        <app-loading [rows]="5" height="2.75rem" (retry)="load()" />
       } @else {
         <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
           <span

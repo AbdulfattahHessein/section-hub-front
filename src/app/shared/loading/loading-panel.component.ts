@@ -3,6 +3,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 
+export interface LoadingBar {
+  width?: string;
+  height?: string;
+}
+
 /**
  * The placeholder a screen shows while its data is on the way.
  *
@@ -16,11 +21,21 @@ import { Skeleton } from '@openng/optimus-ui/skeleton';
   imports: [TranslatePipe, ButtonDirective, Skeleton],
   template: `
     <div
-      [class]="columns() > 1 ? 'grid grid-cols-2 gap-2 sm:grid-cols-4' : 'flex flex-col gap-2'"
+      [class]="columnsClass()"
       [attr.aria-busy]="true"
     >
-      @for (row of slots(); track $index) {
-        <p-skeleton [height]="height()" borderRadius="0.5rem" />
+      @if (bars(); as shape) {
+        @for (bar of shape; track $index) {
+          <p-skeleton
+            [width]="bar.width ?? '100%'"
+            [height]="bar.height ?? height()"
+            borderRadius="0.5rem"
+          />
+        }
+      } @else {
+        @for (row of slots(); track $index) {
+          <p-skeleton [height]="height()" borderRadius="0.5rem" />
+        }
       }
 
       @if (slow()) {
@@ -48,12 +63,23 @@ export class LoadingPanelComponent {
   /** How many bars to draw; matches the rows the real list will have. */
   readonly rows = input(3);
   readonly height = input('3.5rem');
-  /** 0 or 1 draws a stack; 4 draws a stat row of four boxes across. */
+  /** 0 or 1 draws a stack; 3 or 4 draws a row of boxes across. */
   readonly columns = input(0);
+  /**
+   * A shape of uneven lines, for a card whose real content is a title and two short paragraphs
+   * rather than a list. When set, it replaces `rows`/`height`.
+   */
+  readonly bars = input<readonly LoadingBar[] | null>(null);
   /** The screen's own reload, so the button retries the call and not the whole page. */
   readonly retry = output<void>();
 
   protected readonly slow = signal(false);
+  protected readonly columnsClass = () =>
+    this.columns() >= 4
+      ? 'grid grid-cols-2 gap-2 sm:grid-cols-4'
+      : this.columns() === 3
+        ? 'grid grid-cols-2 gap-2 sm:grid-cols-3'
+        : 'flex flex-col gap-2';
   protected readonly slots = () => Array.from({ length: Math.max(1, this.rows()) });
 
   private readonly destroy = inject(DestroyRef);

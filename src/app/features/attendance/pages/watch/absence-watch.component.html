@@ -38,7 +38,7 @@
   </div>
 
   @if (!rows()) {
-    <p-skeleton height="12rem" borderRadius="0.75rem" />
+    <app-loading [rows]="1" height="12rem" (retry)="reload()" />
   } @else if (!rows()!.length) {
     <div class="rounded-xl border border-surface bg-(--p-content-background) p-6 text-center">
       @if (facultyWide() && !showAll()) {
