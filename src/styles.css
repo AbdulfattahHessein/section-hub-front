@@ -593,8 +593,14 @@ textarea.p-textarea,
   white-space: nowrap;
 }
 
+/* They are controls, so they say so: a pointer and a hover surface. Without them the count
+   badges read as three loose stats that look tappable and seem to do nothing. */
+.tab-pills .p-tab {
+  cursor: pointer;
+}
+
 .tab-pills .p-tab:not(.p-disabled):hover {
-  background: transparent;
+  background: var(--p-content-background);
   color: var(--p-text-color);
 }
 

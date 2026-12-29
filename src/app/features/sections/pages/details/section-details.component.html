@@ -110,24 +110,23 @@
             <bdi>{{ s.academicYearName }} — {{ s.termType | termType | translate }}</bdi>
           </span>
 
-          <span class="inline-flex items-center gap-1">
+          <!-- The list's exact vocabulary, so a section reads the same on both screens: how many
+               are seated, out of what, how many seats are left, and how full that is. «8 / 30» with
+               a chip left the reader to guess which number was the capacity. -->
+          <span class="inline-flex flex-wrap items-center gap-x-1.5">
             <i class="pi pi-users" aria-hidden="true"></i>
-            <span>{{ 'sections.capacity' | translate }}:</span>
-            <bdi dir="ltr" class="font-semibold text-color"
-              >{{ s.enrolled }} / {{ s.maxCapacity }}</bdi
-            >
+            <span class="font-semibold text-color">{{
+              'sections.rowOccupied'
+                | translate
+                  : {
+                    occupied: s.enrolled,
+                    capacity: s.maxCapacity,
+                    available: freeSeats(s),
+                  }
+            }}</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ 'sections.rowFill' | translate: { percent: fillPercent(s) } }}</span>
           </span>
-
-          @if (s.maxCapacity > 0) {
-            <p-tag
-              [value]="
-                (s.enrolled >= s.maxCapacity ? 'sections.fullness.full' : 'sections.fullness.open')
-                  | translate
-              "
-              [severity]="s.enrolled >= s.maxCapacity ? 'danger' : 'success'"
-              [rounded]="true"
-            />
-          }
         </div>
 
         @if (sheetFailed()) {

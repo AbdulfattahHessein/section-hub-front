@@ -308,6 +308,16 @@ export class SectionDetailsComponent {
     });
   }
 
+  /** Seats still free in this section. */
+  freeSeats(s: { enrolled: number; maxCapacity: number }): number {
+    return Math.max(0, s.maxCapacity - s.enrolled);
+  }
+
+  /** How full the section is, as a whole percent. */
+  fillPercent(s: { enrolled: number; maxCapacity: number }): number {
+    return s.maxCapacity > 0 ? Math.round((s.enrolled / s.maxCapacity) * 100) : 0;
+  }
+
   loadAll() {
     const id = this.sectionId();
     if (!id) return;
