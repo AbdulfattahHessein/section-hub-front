@@ -92,11 +92,7 @@
     }
 
     @if (loading() && items().length === 0) {
-      <div class="flex flex-col gap-2">
-        @for (row of [1, 2, 3, 4, 5]; track row) {
-          <p-skeleton height="3.25rem" borderRadius="0.5rem" />
-        }
-      </div>
+      <app-loading [rows]="5" height="3.25rem" (retry)="load()" />
     } @else if (items().length === 0) {
       <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
         <span

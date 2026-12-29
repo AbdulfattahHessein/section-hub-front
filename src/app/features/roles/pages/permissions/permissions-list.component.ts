@@ -7,6 +7,7 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 import { CsvExportService } from '../../../../shared/csv/csv-export.service';
@@ -29,7 +30,7 @@ type PermissionView = 'table' | 'cards';
  */
 @Component({
   selector: 'app-permissions-list',
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     TranslatePipe,
     ButtonDirective,

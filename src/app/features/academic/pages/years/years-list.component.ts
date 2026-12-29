@@ -10,6 +10,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -33,7 +34,7 @@ type YearView = 'table' | 'cards';
 @Component({
   selector: 'app-years-list',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     TranslatePipe,
     HasPermissionDirective,

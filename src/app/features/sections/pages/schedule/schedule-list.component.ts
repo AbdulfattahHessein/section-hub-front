@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -21,7 +22,7 @@ type ScheduleView = 'auto' | 'table' | 'cards';
 @Component({
   selector: 'app-schedule-list',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     TranslatePipe,
     SelectButton,

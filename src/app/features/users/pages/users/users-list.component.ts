@@ -7,6 +7,7 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { EMPTY, expand, map, forkJoin, reduce, type Observable } from 'rxjs';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -32,7 +33,7 @@ type UserView = 'table' | 'cards';
 
 @Component({
   selector: 'app-users-list',
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     TranslatePipe,
     HasPermissionDirective,

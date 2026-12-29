@@ -13,6 +13,7 @@ import { Paginator, PaginatorState } from '@openng/optimus-ui/paginator';
 import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { EMPTY, expand, map, reduce, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -47,7 +48,7 @@ type SectionView = 'table' | 'cards';
 @Component({
   selector: 'app-sections-list',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     TranslatePipe,
     HasPermissionDirective,
