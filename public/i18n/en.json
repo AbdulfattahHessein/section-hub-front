@@ -892,7 +892,8 @@
     "reportPdf": "Export PDF",
     "reportExcel": "Export Excel",
     "reportFailed": "Could not download the report",
-    "noItemsAskLead": "If you need new assessment items, ask the course lead."
+    "noItemsAskLead": "If you need new assessment items, ask the course lead.",
+    "noItemsYet": "This course has no assessment items yet - add one from the gradebook, and the scores will show here for every student."
   },
   "swaps": {
     "title": "Section swaps",
