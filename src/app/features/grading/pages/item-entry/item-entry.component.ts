@@ -5,6 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tag } from '@openng/optimus-ui/tag';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { AppPermissions } from '../../../../core/auth/permissions';
@@ -32,7 +33,7 @@ interface EntryRow {
 @Component({
   selector: 'app-item-entry',
 
-  imports: [RouterLink, FormsModule, TranslatePipe, ButtonDirective, InputText, Skeleton, Tag],
+  imports: [LoadingPanelComponent, RouterLink, FormsModule, TranslatePipe, ButtonDirective, InputText, Skeleton, Tag],
   templateUrl: './item-entry.component.html',
 })
 export class ItemEntryComponent {
@@ -67,6 +68,14 @@ export class ItemEntryComponent {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  /** The panel's retry: fetch the sheet again for the item already loaded. */
+  protected retry(): void {
+    const item = this.item();
+    if (!item) return;
+    this.loading.set(true);
+    this.loadRows(item);
   }
 
   private loadRows(item: AssessmentItem) {

@@ -7,6 +7,7 @@ import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
@@ -36,7 +37,7 @@ type ItemsView = 'auto' | 'table' | 'cards';
 @Component({
   selector: 'app-assessments-list',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     TranslatePipe,
     ButtonDirective,

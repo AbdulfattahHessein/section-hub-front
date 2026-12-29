@@ -5,6 +5,7 @@ import { HotToastService } from '@ngxpert/hot-toast';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { AttendanceSettings } from '../../../attendance/models/attendance.models';
@@ -18,7 +19,7 @@ import { AttendanceService } from '../../../attendance/services/attendance.servi
 @Component({
   selector: 'app-attendance-settings',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormField,
     FormRoot,
     TranslatePipe,
@@ -48,6 +49,12 @@ export class AttendanceSettingsComponent {
   });
 
   constructor() {
+    this.load();
+  }
+
+  /** Also the loading panel's retry, so a slow first read can be asked for again in place. */
+  protected load(): void {
+    this.loading.set(true);
     this.api.getSettings().subscribe({
       next: (settings) => {
         this.model.set(settings);

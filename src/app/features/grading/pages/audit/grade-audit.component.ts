@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { LookupService, OfferingOption } from '../../../../core/lookup/lookup.service';
 import { GradeChangeActor, GradeChangeRow } from '../../models/audit.models';
@@ -19,7 +20,7 @@ import { localeFor } from '../../../../shared/utils/format-locale';
  */
 @Component({
   selector: 'app-grade-audit',
-  imports: [FormsModule, TranslatePipe, DatePipe, ButtonDirective, Select, Skeleton],
+  imports: [LoadingPanelComponent, FormsModule, TranslatePipe, DatePipe, ButtonDirective, Select, Skeleton],
   templateUrl: './grade-audit.component.html',
 })
 export class GradeAuditComponent {
@@ -94,6 +95,19 @@ export class GradeAuditComponent {
         pageSize: this.pageSize(),
       };
       untracked(() => this.load(filter));
+    });
+  }
+
+  /** The panel's retry: run the current filters again without waiting for a signal to change. */
+  protected retry(): void {
+    this.load({
+      offeringId: this.offeringId(),
+      studentId: this.studentId(),
+      changedBy: this.changedBy(),
+      from: this.from(),
+      to: this.to(),
+      page: this.page(),
+      pageSize: this.pageSize(),
     });
   }
 

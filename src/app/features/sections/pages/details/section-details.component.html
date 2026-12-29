@@ -8,10 +8,15 @@
       [attr.aria-busy]="true"
       [attr.aria-label]="'sections.loadingSection' | translate"
     >
-      <p-skeleton height="4.5rem" borderRadius="0.5rem" />
-      <p-skeleton height="2.25rem" width="20rem" borderRadius="0.375rem" />
-      <p-skeleton height="2.5rem" borderRadius="0.375rem" />
-      <p-skeleton height="14rem" borderRadius="0.5rem" />
+      <app-loading
+        [bars]="[
+          { height: '4.5rem' },
+          { height: '2.25rem', width: '20rem' },
+          { height: '2.5rem' },
+          { height: '14rem' }
+        ]"
+        (retry)="loadAll()"
+      />
     </div>
   </section>
 }

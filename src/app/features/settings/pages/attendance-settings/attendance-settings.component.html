@@ -11,11 +11,7 @@
   </header>
 
   @if (loading()) {
-    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-      @for (row of [1, 2, 3]; track row) {
-        <p-skeleton height="3.25rem" borderRadius="0.5rem" />
-      }
-    </div>
+    <app-loading [rows]="3" height="3.25rem" (retry)="load()" />
   } @else {
     <form [formRoot]="settingsForm" class="flex max-w-xl flex-col gap-3.5">
       <label class="flex flex-col gap-1.5">
