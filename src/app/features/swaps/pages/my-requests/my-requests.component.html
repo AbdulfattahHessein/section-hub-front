@@ -88,11 +88,7 @@
   }
 
   @if (loading()) {
-    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-      @for (row of [1, 2, 3]; track row) {
-        <p-skeleton height="3.5rem" borderRadius="0.5rem" />
-      }
-    </div>
+    <app-loading [rows]="3" height="3.5rem" (retry)="load()" />
   } @else if (requests().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
       <span

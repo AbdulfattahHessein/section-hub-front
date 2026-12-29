@@ -7,6 +7,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -55,7 +56,7 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
 @Component({
   selector: 'app-curriculum-list',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     FormsModule,
     RouterLink,
     TranslatePipe,

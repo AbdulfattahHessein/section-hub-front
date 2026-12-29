@@ -11,11 +11,7 @@
   </header>
 
   @if (loading()) {
-    <div class="flex flex-col gap-2" [attr.aria-busy]="true">
-      @for (row of [1, 2]; track row) {
-        <p-skeleton height="6rem" borderRadius="0.5rem" />
-      }
-    </div>
+    <app-loading [rows]="2" height="6rem" (retry)="load()" />
   } @else if (proposals().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
       <span

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
+import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tag } from '@openng/optimus-ui/tag';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
@@ -22,7 +23,7 @@ import {
 @Component({
   selector: 'app-my-proposals',
 
-  imports: [
+  imports: [LoadingPanelComponent, 
     TranslatePipe,
     ButtonDirective,
     Skeleton,
