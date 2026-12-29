@@ -441,8 +441,9 @@
       "capacity": "السعة الكلية",
       "enrolled": "طلاب مسكنون",
       "sections": "سكشن مسجّل",
-      "seats": "مقعد متاح",
-      "fill": "{{percent}} من السعة"
+      "seats": "مقعد",
+      "fill": "{{percent}} من السعة",
+      "available": "متاح {{count}} مقعد"
     },
     "newSection": "سكشن جديد",
     "editSection": "تعديل السكشن",
@@ -540,7 +541,10 @@
     "clashSlot": "{{day}} {{from}}–{{to}}: {{courses}}",
     "clashAction": "لو ده مش صح، ابعت طلب تبديل",
     "clashFixHint": "الجدول بيتحدد من إدارة القسم — طلب التبديل بيوصل للمراجعة.",
-    "clashBadge": "تعارض"
+    "clashBadge": "تعارض",
+    "occupancy": "الإشغال",
+    "rowOccupied": "{{occupied}} مشغول من {{capacity}} · {{available}} متاح",
+    "rowFill": "{{percent}}% من السعة"
   },
   "timetable": {
     "title": "البحث في الجدول",

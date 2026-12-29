@@ -268,6 +268,12 @@ export class SectionsListComponent {
   }
 
   /** Fill ratio = enrolled count over total capacity. */
+  /** Free seats in the filtered set: capacity minus the students already seated. */
+  availableSeats() {
+    const s = this.stats();
+    return Math.max(0, (s?.capacity ?? 0) - (s?.enrolled ?? 0));
+  }
+
   fillRate() {
     const s = this.stats();
     if (!s || !s.capacity) return '0%';

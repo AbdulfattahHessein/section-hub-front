@@ -28,18 +28,7 @@
 
       <div class="flex flex-wrap items-center gap-1.5">
         <p-tag [value]="row.sectionNumber" severity="info" [rounded]="true" />
-        @if (row.maxCapacity > 0) {
-          <p-tag
-            [value]="
-              (row.enrolled >= row.maxCapacity
-                ? 'sections.fullness.full'
-                : 'sections.fullness.open'
-              ) | translate
-            "
-            [severity]="row.enrolled >= row.maxCapacity ? 'danger' : 'success'"
-            [rounded]="true"
-          />
-        }
+
       </div>
 
       <div class="flex flex-col gap-1 text-xs">
@@ -55,9 +44,24 @@
         </div>
 
         <div class="flex items-center justify-between gap-2">
-          <span class="text-muted-color">{{ 'sections.capacity' | translate }}</span>
-          <bdi class="font-semibold text-color">{{ row.enrolled }} / {{ row.maxCapacity }}</bdi>
+          <span class="text-muted-color">{{ 'sections.occupancy' | translate }}</span>
+          <span class="font-semibold text-color">
+            {{
+              'sections.rowOccupied'
+                | translate
+                  : {
+                    occupied: row.enrolled,
+                    capacity: row.maxCapacity,
+                    available: freeSeats(row),
+                  }
+            }}
+          </span>
         </div>
+        @if (row.maxCapacity > 0) {
+          <span class="text-[0.6875rem] leading-[1.3] text-muted-color">{{
+            'sections.rowFill' | translate: { percent: fillPercent(row) }
+          }}</span>
+        }
 
         @if (row.staff.length > 0) {
           <div class="flex items-center justify-between gap-2">

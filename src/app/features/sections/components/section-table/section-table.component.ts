@@ -28,4 +28,14 @@ export class SectionTableComponent {
   readonly edit = output<Section>();
   readonly staff = output<Section>();
   readonly delete = output<Section>();
+
+  /** Seats still free in this section. */
+  freeSeats(row: { enrolled: number; maxCapacity: number }): number {
+    return Math.max(0, row.maxCapacity - row.enrolled);
+  }
+
+  /** How full the section is, as a whole percent. */
+  fillPercent(row: { enrolled: number; maxCapacity: number }): number {
+    return row.maxCapacity > 0 ? Math.round((row.enrolled / row.maxCapacity) * 100) : 0;
+  }
 }

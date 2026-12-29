@@ -441,8 +441,9 @@
       "capacity": "Total capacity",
       "enrolled": "Enrolled students",
       "sections": "Registered sections",
-      "seats": "Available seats",
-      "fill": "{{percent}} of capacity"
+      "seats": "seats",
+      "fill": "{{percent}} of capacity",
+      "available": "{{count}} seats free"
     },
     "newSection": "New section",
     "editSection": "Edit section",
@@ -540,7 +541,10 @@
     "clashSlot": "{{day}} {{from}}–{{to}}: {{courses}}",
     "clashAction": "If this is wrong, send a swap request",
     "clashFixHint": "The timetable is set by the department — a swap request goes to them for review.",
-    "clashBadge": "Clash"
+    "clashBadge": "Clash",
+    "occupancy": "Occupancy",
+    "rowOccupied": "{{occupied}} seated of {{capacity}} · {{available}} free",
+    "rowFill": "{{percent}}% of capacity"
   },
   "timetable": {
     "title": "Timetable search",

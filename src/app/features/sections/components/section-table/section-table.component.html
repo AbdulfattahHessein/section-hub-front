@@ -4,7 +4,7 @@
       <th scope="col" class="min-w-40">{{ 'academic.course' | translate }}</th>
       <th scope="col">{{ 'sections.number' | translate }}</th>
       <th scope="col" class="min-w-48">{{ 'sections.slots' | translate }}</th>
-      <th scope="col">{{ 'sections.capacity' | translate }}</th>
+      <th scope="col">{{ 'sections.occupancy' | translate }}</th>
       <th scope="col" class="min-w-40">{{ 'sections.staff' | translate }}</th>
       <th scope="col" class="w-28 text-center">
         <span class="sr-only">{{ 'common.actions' | translate }}</span>
@@ -43,21 +43,24 @@
       </td>
 
       <td>
+        <!-- The same vocabulary as the header tile: seated, capacity, and what is left, then how
+             full that is. «8 / 30» left the reader to work out which number was which. -->
         <span class="flex flex-col items-start gap-1">
-          <bdi dir="ltr" class="text-sm font-semibold text-color"
-            >{{ row.enrolled }} / {{ row.maxCapacity }}</bdi
-          >
+          <span class="text-xs font-semibold text-color">
+            {{
+              'sections.rowOccupied'
+                | translate
+                  : {
+                    occupied: row.enrolled,
+                    capacity: row.maxCapacity,
+                    available: freeSeats(row),
+                  }
+            }}
+          </span>
           @if (row.maxCapacity > 0) {
-            <p-tag
-              [value]="
-                (row.enrolled >= row.maxCapacity
-                  ? 'sections.fullness.full'
-                  : 'sections.fullness.open'
-                ) | translate
-              "
-              [severity]="row.enrolled >= row.maxCapacity ? 'danger' : 'success'"
-              [rounded]="true"
-            />
+            <span class="text-[0.6875rem] leading-[1.3] text-muted-color">{{
+              'sections.rowFill' | translate: { percent: fillPercent(row) }
+            }}</span>
           }
         </span>
       </td>
