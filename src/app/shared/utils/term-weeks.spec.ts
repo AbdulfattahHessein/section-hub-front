@@ -43,7 +43,8 @@ describe('buildTermWeeks', () => {
   it('labels a week with its Saturday-to-Friday range', () => {
     const weeks = buildTermWeeks('2026-09-20T00:00:00', '2026-10-31T00:00:00');
     // The first week starts on Saturday 19 Sep even though the term is dated from the Sunday.
-    expect(formatWeekRange(weeks[0], 'ar')).toContain('١٩');
-    expect(formatWeekRange(weeks[0], 'ar')).toContain('٢٥');
+    // Latin digits, both numbers padded, one en dash, and no bidi marks inside: those marks are
+    // what split the range into pieces and ran the two dates together in the RTL line.
+    expect(formatWeekRange(weeks[0], 'ar')).toBe('\u206619/09 – 25/09\u2069');
   });
 });

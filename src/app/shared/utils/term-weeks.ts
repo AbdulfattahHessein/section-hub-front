@@ -59,6 +59,10 @@ export function buildTermWeeks(start?: string | null, end?: string | null): Term
  */
 export function formatWeekRange(week: TermWeek, lang: string): string {
   const locale = localeFor(lang);
-  const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric' });
-  return `\u2066${day.format(week.start)} – ${day.format(week.end)}\u2069`;
+  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' });
+  // The Arabic pattern drops an RLM between the parts; inside an RTL line those marks split the
+  // range into pieces and the two dates run into each other ("10/ · 1710/23"). Strip them and
+  // pad both numbers, so the range is one even run: 10/10 – 16/10.
+  const one = (date: Date) => day.format(date).replace(/[\u200e\u200f]/g, '');
+  return `\u2066${one(week.start)} – ${one(week.end)}\u2069`;
 }

@@ -5,6 +5,7 @@ import { HotToastService } from '@ngxpert/hot-toast';
 import { catchError, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { extractApiErrorMessage } from '../api/api-error';
+import { SILENT_ERROR } from './silent-error';
 
 /**
  * Global backend-error toasts (API calls only).
@@ -16,6 +17,8 @@ import { extractApiErrorMessage } from '../api/api-error';
  */
 export const toastInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiBaseUrl)) return next(req);
+  // A screen that renders the message itself asks for silence, so it is not said twice.
+  if (req.context.get(SILENT_ERROR)) return next(req);
   const toast = inject(HotToastService);
   const translate = inject(TranslateService);
   return next(req).pipe(
