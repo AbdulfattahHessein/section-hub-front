@@ -94,6 +94,12 @@ export class CurriculumListComponent {
   readonly notices = computed(() => Object.values(this.noticesByWeek()).flat());
   readonly loading = signal(false);
   readonly offeringsLoading = signal(false);
+
+  /**
+   * A term with no courses yet is a different message from a course with no content: the reader
+   * has nothing to pick, and nothing to fix.
+   */
+  readonly termHasNoOfferings = signal(false);
   /** True while the offering menu is open (used to refresh it after a term switch). */
   readonly offeringsOpen = signal(false);
   readonly filterOfferingId = signal<string | null>(null);
@@ -215,6 +221,7 @@ export class CurriculumListComponent {
         if (token !== this.offeringsRequest) return;
         this.offeringsLoading.set(false);
         this.offerings.set(rows);
+        this.termHasNoOfferings.set(rows.length === 0);
         const current = this.filterOfferingId();
         if (current && !rows.some((x) => x.id === current)) {
           this.filterOfferingId.set(null);
@@ -240,6 +247,7 @@ export class CurriculumListComponent {
             }));
             this.offeringsLoading.set(false);
             this.offerings.set(options);
+            this.termHasNoOfferings.set(options.length === 0);
             this.openOnBestCourse(options);
           },
           error: () => {

@@ -83,6 +83,12 @@ export class GradebookComponent {
   readonly view = signal<GradebookView>('auto');
 
   readonly offerings = signal<OfferingOption[]>([]);
+
+  /**
+   * A term with nothing in it is not a course with no items: the page says the term is still
+   * being set up instead of blaming the course the reader never chose.
+   */
+  readonly termHasNoOfferings = signal(false);
   readonly sections = signal<SectionOption[]>([]);
   readonly book = signal<Gradebook | null>(null);
   readonly reportError = signal<string | null>(null);
@@ -150,6 +156,17 @@ export class GradebookComponent {
       this.lookup.offerings(t ? { termId: t } : undefined).subscribe({
         next: (o) => {
           this.offerings.set(o);
+          this.termHasNoOfferings.set(o.length === 0);
+
+          // An empty term has no course to open: a remembered id from another term would
+          // otherwise stay selected behind a placeholder and make the page report the wrong thing.
+          if (!o.length) {
+            this.filterOfferingId.set('');
+            this.filterSectionId.set('');
+            this.book.set(null);
+            this.sections.set([]);
+            return;
+          }
 
           // Open on the course this person used last (or their only course).
           // The remembered course only wins if it still has something to show: a student who once

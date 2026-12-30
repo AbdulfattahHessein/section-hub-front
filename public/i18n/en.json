@@ -367,7 +367,9 @@
     "termEnded": "The term has ended — today is after its last week, so no week is current.",
     "termNotStarted": "The term has not started — today is before its first week.",
     "currentWeek": "Current week",
-    "outsideTermSessions": "{{count}} session(s) sit outside the term — move or remove them before relying on these weeks."
+    "outsideTermSessions": "{{count}} session(s) sit outside the term — move or remove them before relying on these weeks.",
+    "termEmptyTitle": "This term has no courses yet",
+    "termEmptyHint": "The administration is still setting up this term’s courses — they will appear here."
   },
   "venues": {
     "title": "Venues",
@@ -900,7 +902,7 @@
     },
     "myGrades": "My grades",
     "noItems": "This course has no assessment items yet",
-    "noItemsHint": "Pick another course from the list above. If you add assessment items, add them first and the grades will then appear here for every student.",
+    "noItemsHint": "Pick another course above. Marks appear here as soon as the assessment items are added.",
     "reportPdf": "Export PDF",
     "reportExcel": "Export Excel",
     "reportFailed": "Could not download the report",
@@ -913,7 +915,8 @@
       "noItemsHint": "Your marks will appear here as soon as the section's TA records them.",
       "noRow": "No mark for you in this course yet",
       "noRowHint": "It will appear here as soon as the section's TA records it."
-    }
+    },
+    "noItemsHintAdmin": "Pick another course from the list above. If you add assessment items, add them first and the grades will then appear here for every student."
   },
   "swaps": {
     "title": "Section swaps",
