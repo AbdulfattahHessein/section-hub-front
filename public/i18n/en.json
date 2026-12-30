@@ -279,7 +279,8 @@
     "collapse": "Hide details",
     "export": "Export",
     "stillLoading": "Still loading - give it a moment, or try again below.",
-    "loadFailed": "This page could not be loaded. Try again, and if it keeps happening tell your administrator."
+    "loadFailed": "This page could not be loaded. Try again, and if it keeps happening tell your administrator.",
+    "forbidden": "You are not allowed to do that"
   },
   "academic": {
     "title": "Academic",
@@ -951,7 +952,7 @@
     "confirmProposal": "Accept the swap",
     "rejectProposal": "Reject",
     "review": "Swap review",
-    "reviewHint": "Approve proposals every student accepted. Oldest first; approval executes the whole exchange at once.",
+    "reviewHint": "Approve the swaps every student accepted. Oldest first; approval executes the whole exchange at once.",
     "approve": "Approve & execute",
     "decline": "Decline",
     "allStatuses": "All statuses",
@@ -960,7 +961,7 @@
     "toSection": "To",
     "response": "Answer",
     "confirmedCount": "{{done}} of {{total}} confirmed",
-    "noQueue": "No proposals in this status",
+    "noQueue": "No swaps in this status",
     "moveFrom": "from",
     "moveTo": "to",
     "seatsFree": "{{free}} of {{total}} seats free",

@@ -398,6 +398,9 @@ export class CurriculumListComponent {
 
   /** A week's notices load the first time it is expanded. */
   private ensureWeekNotices(weekId: string, force = false) {
+    // The notices query is the staff one (every section of the week). A student may not make it,
+    // and asking anyway put a red 403 on a page that was otherwise fine.
+    if (!this.auth.has(AppPermissions.noticesCreate)) return;
     if (!force && this.loadedNoticeWeeks.has(weekId)) return;
     if (this.loadingNoticeWeeks.has(weekId)) return;
     this.loadingNoticeWeeks.add(weekId);

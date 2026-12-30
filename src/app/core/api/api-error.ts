@@ -12,6 +12,9 @@ export function extractApiErrorMessage(err: unknown, fallbackKey = 'common.error
     // requests, please slow down"), which is not an explanation of the user's
     // action — surface our own translated copy instead. Domain errors are 4xx
     // and keep their server message.
+    // "Forbidden" is the server's word, not an explanation. A screen that asks for something the
+    // account may not have gets our own sentence instead of the raw English.
+    if (err.status === 403) return 'common.forbidden';
     if (err.status === 429) return 'common.tooManyRequests';
     if (err.status >= 500) return 'common.serverError';
     if (body?.message) return body.message;

@@ -152,10 +152,11 @@ export class GradebookComponent {
           this.offerings.set(o);
 
           // Open on the course this person used last (or their only course).
+          // The remembered course only wins if it still has something to show: a student who once
+          // opened an empty course was pinned to it on every later visit.
           const remembered = pickOffering(o, LastOfferingKey.gradebook);
           if (!this.filterOfferingId() && remembered) {
-            this.filterOfferingId.set(remembered);
-            this.onFilterOffering();
+            this.openRememberedIfItHasItems(remembered, o);
             return;
           }
 
@@ -183,6 +184,24 @@ export class GradebookComponent {
    * none has items, open the first course anyway: its empty state says the course has no
    * assessment items yet and to pick another one, which is truer than a blank page.
    */
+  /**
+   * Open the course this person used last, but only when it has assessment items; otherwise fall
+   * through to the first course that does. A remembered empty course is a memory of nothing.
+   */
+  private openRememberedIfItHasItems(remembered: string, rows: OfferingOption[]) {
+    this.api.get(remembered).subscribe({
+      next: (book) => {
+        if (book?.items?.length) {
+          this.filterOfferingId.set(remembered);
+          this.onFilterOffering();
+        } else {
+          this.openFirstCourseWithItems(rows);
+        }
+      },
+      error: () => this.openFirstCourseWithItems(rows),
+    });
+  }
+
   private openFirstCourseWithItems(rows: OfferingOption[]) {
     const tryAt = (index: number) => {
       if (index >= rows.length) {
