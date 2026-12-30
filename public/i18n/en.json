@@ -168,7 +168,8 @@
       "wholeWeek": "Whole week",
       "absenceOfWeeks": "{{absent}} absent of {{weeks}} weeks",
       "myAbsence": "Absence against the term weeks",
-      "rateSecondary": "attendance in approved sessions: {{rate}}% of {{sessions}}","rateSecondaryPending": "{{pending}} not approved yet",
+      "rateSecondary": "attendance in approved sessions: {{rate}}% of {{sessions}}",
+      "rateSecondaryPending": "{{pending}} not approved yet",
       "termEndedTitle": "The term has ended",
       "termEnded": "The term ended on {{end}} — the next term starts {{next}}.",
       "termEndedNoNext": "The term ended on {{end}} — no next term is set up yet."
@@ -445,7 +446,8 @@
       "sections": "Registered sections",
       "seats": "seats",
       "fill": "{{percent}} of capacity",
-      "available": "{{count}} seats free"
+      "available": "{{count}} seats free",
+      "noneYet": "no sections this term"
     },
     "newSection": "New section",
     "editSection": "Edit section",
@@ -546,7 +548,8 @@
     "clashBadge": "Clash",
     "occupancy": "Occupancy",
     "rowOccupied": "{{occupied}} seated of {{capacity}} · {{available}} free",
-    "rowFill": "{{percent}}% of capacity"
+    "rowFill": "{{percent}}% of capacity",
+    "emptyHintReadOnly": "The administration is still setting up this term’s courses — your sections will appear here."
   },
   "timetable": {
     "title": "Timetable search",

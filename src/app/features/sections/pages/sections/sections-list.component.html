@@ -37,15 +37,22 @@
         <span [class]="icon" aria-hidden="true"><i class="pi pi-users"></i></span>
         <span [class]="body">
           <span [class]="label">{{ 'sections.listStats.capacity' | translate }}</span>
-          <span class="flex items-baseline gap-1">
-            <span [class]="value">{{ stats()?.capacity ?? 0 }}</span>
+          @if (hasSections()) {
+            <span class="flex items-baseline gap-1">
+              <span [class]="value">{{ stats()?.capacity ?? 0 }}</span>
+              <span class="text-xs leading-[1.3] text-muted-color">{{
+                'sections.listStats.seats' | translate
+              }}</span>
+            </span>
             <span class="text-xs leading-[1.3] text-muted-color">{{
-              'sections.listStats.seats' | translate
+              'sections.listStats.available' | translate: { count: availableSeats() }
             }}</span>
-          </span>
-          <span class="text-xs leading-[1.3] text-muted-color">{{
-            'sections.listStats.available' | translate: { count: availableSeats() }
-          }}</span>
+          } @else {
+            <span [class]="value">—</span>
+            <span class="text-xs leading-[1.3] text-muted-color">{{
+              'sections.listStats.noneYet' | translate
+            }}</span>
+          }
         </span>
       </div>
 
@@ -53,13 +60,15 @@
         <span [class]="icon" aria-hidden="true"><i class="pi pi-user-plus"></i></span>
         <span [class]="body">
           <span [class]="label">{{ 'sections.listStats.enrolled' | translate }}</span>
-          <span [class]="value">{{ stats()?.enrolled ?? 0 }}</span>
+          <span [class]="value">{{ hasSections() ? (stats()?.enrolled ?? 0) : '—' }}</span>
         </span>
-        <span [class]="note">
-          <span [class]="noteLabel">{{
-            'sections.listStats.fill' | translate: { percent: fillRate() }
-          }}</span>
-        </span>
+        @if (hasSections()) {
+          <span [class]="note">
+            <span [class]="noteLabel">{{
+              'sections.listStats.fill' | translate: { percent: fillRate() }
+            }}</span>
+          </span>
+        }
       </div>
     }
   </div>
@@ -294,7 +303,14 @@
           <h2 class="m-0 text-sm font-semibold text-color">
             {{ 'sections.emptyTitle' | translate }}
           </h2>
-          <p class="m-0 text-xs text-muted-color">{{ 'sections.emptyHint' | translate }}</p>
+          <!-- A TA has no create button, so telling them to create the first section is advice
+               they cannot take: they hear that the term is still being set up. -->
+          <p class="m-0 text-xs text-muted-color">
+            {{
+              (canCreateSection() ? 'sections.emptyHint' : 'sections.emptyHintReadOnly')
+                | translate
+            }}
+          </p>
           <button
             pButton
             type="button"

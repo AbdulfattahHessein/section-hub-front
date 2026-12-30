@@ -445,7 +445,7 @@
       "sections": "سكشن مسجّل",
       "seats": "مقعد",
       "fill": "{{percent}} من السعة",
-      "available": "متاح {{count}} مقعد"
+      "available": "متاح {{count}} مقعد","noneYet": "مفيش سكاشن في الترم ده"
     },
     "newSection": "سكشن جديد",
     "editSection": "تعديل السكشن",
@@ -507,7 +507,7 @@
     "clearFilters": "مسح الفلاتر",
     "pageReport": "عرض {first}–{last} من {totalRecords}",
     "emptyTitle": "لا توجد سكاشن بعد",
-    "emptyHint": "أنشئ أول سكشن داخل مقرر من مقررات الترم.",
+    "emptyHint": "أنشئ أول سكشن داخل مقرر من مقررات الترم.","emptyHintReadOnly": "الإدارة لسه بتجهز مقررات الترم ده — أول ما تنزل هتلاقي سكاشنك هنا.",
     "noMatchTitle": "لا توجد سكاشن مطابقة",
     "noMatchHint": "جرّب بحثاً مختلفاً أو خفّف الفلاتر.",
     "deleteTitle": "حذف السكشن",

@@ -1,5 +1,6 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { switchMap, tap } from 'rxjs';
+import { AuthStore } from '../auth/auth.store';
 import { LookupService, TermOption, YearOption } from '../lookup/lookup.service';
 import { TermWeek, buildTermWeeks } from '../../shared/utils/term-weeks';
 
@@ -15,6 +16,15 @@ import { TermWeek, buildTermWeeks } from '../../shared/utils/term-weeks';
 @Service()
 export class AcademicContextService {
   private readonly lookup = inject(LookupService);
+  private readonly auth = inject(AuthStore);
+
+  /**
+   * The pick is remembered in the browser, keyed by the signed-in user, so a term chosen on
+   * السكاشن is still chosen on المحتوى الأسبوعي: the header and the page it opens read the same
+   * context instead of each starting from the year's current term.
+   */
+  private static readonly YearKey = 'sectionhub.academic.yearId';
+  private static readonly TermKey = 'sectionhub.academic.termId';
 
   private readonly yearsSig = signal<YearOption[]>([]);
   private readonly termsSig = signal<TermOption[]>([]);
@@ -103,18 +113,28 @@ export class AcademicContextService {
         tap((years) => {
           this.yearsSig.set(years);
           if (!years.some((y) => y.id === this.yearIdSig())) {
+            // A remembered year wins over the active one, so a reload keeps the reader where
+            // they were; a year that no longer exists falls back to the active year.
+            const stored = this.read(AcademicContextService.YearKey);
+            const remembered = stored ? years.find((y) => y.id === stored) : undefined;
             const active = years.find((y) => y.isActive) ?? years[0];
-            this.yearIdSig.set(active?.id ?? '');
+            this.yearIdSig.set(remembered?.id ?? active?.id ?? '');
             this.termOverrideSig.set('');
           }
         }),
         switchMap(() => this.lookup.terms(this.yearIdSig() || undefined)),
         tap((terms) => {
           this.termsSig.set(terms);
-          // Drop a manual term pick that no longer exists.
+          // Drop a manual term pick that no longer exists, then fall back to the remembered one.
           const manual = this.termOverrideSig();
           if (manual && !terms.some((t) => t.id === manual)) {
             this.termOverrideSig.set('');
+          }
+          if (!this.termOverrideSig()) {
+            const stored = this.read(AcademicContextService.TermKey);
+            if (stored && terms.some((t) => t.id === stored)) {
+              this.termOverrideSig.set(stored);
+            }
           }
         }),
       )
@@ -123,16 +143,52 @@ export class AcademicContextService {
 
   setYear(id: string) {
     if (id === this.yearIdSig()) return;
+    // The remembered term is kept: it belongs to one year, and a term id from another year is
+    // dropped below when it is not in the new list.
+    const remembered = this.read(AcademicContextService.TermKey);
     this.yearIdSig.set(id);
     this.termOverrideSig.set('');
+    this.write(AcademicContextService.YearKey, id);
     this.lookup.terms(id || undefined).subscribe({
-      next: (terms) => this.termsSig.set(terms),
+      next: (terms) => {
+        this.termsSig.set(terms);
+        if (remembered && terms.some((t) => t.id === remembered)) {
+          this.termOverrideSig.set(remembered);
+        } else {
+          this.write(AcademicContextService.TermKey, '');
+        }
+      },
     });
   }
 
   setTerm(id: string) {
     // Accept only terms of the current year; anything else clears the override.
     const ok = !id || this.yearTerms().some((t) => t.id === id);
-    this.termOverrideSig.set(ok ? id : '');
+    const next = ok ? id : '';
+    this.termOverrideSig.set(next);
+    this.write(AcademicContextService.TermKey, next);
+  }
+
+  /** The stored pick, only for the person who stored it: one browser can hold two accounts. */
+  private read(key: string): string | null {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { u?: string | null; id?: string };
+      const me = this.auth.user()?.id ?? null;
+      if (parsed.u && me && parsed.u !== me) return null;
+      return parsed.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private write(key: string, id: string): void {
+    try {
+      if (id) localStorage.setItem(key, JSON.stringify({ u: this.auth.user()?.id ?? null, id }));
+      else localStorage.removeItem(key);
+    } catch {
+      // A browser that refuses storage only loses the convenience.
+    }
   }
 }

@@ -17,6 +17,7 @@ import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { EMPTY, expand, map, reduce, type Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { UserType } from '../../../../core/auth/user-type';
@@ -77,6 +78,7 @@ export class SectionsListComponent {
   private readonly api = inject(SectionsService);
   private readonly lookup = inject(LookupService);
   private readonly academic = inject(AcademicContextService);
+  private readonly auth = inject(AuthStore);
   private readonly translate = inject(TranslateService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -108,6 +110,15 @@ export class SectionsListComponent {
 
   readonly stats = signal<SectionStats | null>(null);
   readonly statsLoading = signal(false);
+
+  /**
+   * A term with no sections measures nothing: capacity 0, available 0 and 0% of capacity read as
+   * real totals, so the tiles show «—» instead of three zeros that add up to nothing.
+   */
+  readonly hasSections = computed(() => (this.stats()?.total ?? 0) > 0);
+
+  /** Only a reader who can create a section is told to create one. */
+  readonly canCreateSection = computed(() => this.auth.has(AppPermissions.sectionsCreate));
   readonly showModal = signal(false);
   readonly editing = signal<Section | null>(null);
   readonly saving = signal(false);
