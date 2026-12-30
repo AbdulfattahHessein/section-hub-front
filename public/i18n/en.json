@@ -642,7 +642,8 @@
     "confirmUnpublish": "Confirm unpublish",
     "termEnded": "the term ended",
     "jumpToWeek": "Go to week",
-    "jumpNav": "Jump to a week"
+    "jumpNav": "Jump to a week",
+    "noNoticesStudent": "No notes from the section's TA yet"
   },
   "attendance": {
     "title": "Attendance",
@@ -898,7 +899,15 @@
     "reportExcel": "Export Excel",
     "reportFailed": "Could not download the report",
     "noItemsAskLead": "If you need new assessment items, ask the course lead.",
-    "noItemsYet": "This course has no assessment items yet - add one from the gradebook, and the scores will show here for every student."
+    "noItemsYet": "This course has no assessment items yet - add one from the gradebook, and the scores will show here for every student.",
+    "student": {
+      "standing": "Your year-work mark",
+      "totalLine": "{{earned}} of {{available}} available so far, out of {{max}} for the term",
+      "noItems": "This course has no assessment items yet",
+      "noItemsHint": "Your marks will appear here as soon as the section's TA records them.",
+      "noRow": "No mark for you in this course yet",
+      "noRowHint": "It will appear here as soon as the section's TA records it."
+    }
   },
   "swaps": {
     "title": "Section swaps",

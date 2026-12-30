@@ -77,6 +77,9 @@ export class GradebookComponent {
     () => this.auth.has(AppPermissions.itemsView) && !this.auth.has(AppPermissions.itemsCreate),
   );
 
+  /** A student reads their own sheet: no cohort tiles, no "add items" sentence. */
+  readonly isStudent = computed(() => !this.auth.has(AppPermissions.itemsView));
+
   readonly view = signal<GradebookView>('auto');
 
   readonly offerings = signal<OfferingOption[]>([]);
@@ -219,6 +222,25 @@ export class GradebookComponent {
       highest: Math.max(...totals),
       lowest: Math.min(...totals),
       max: this.book()?.yearWorkMaxScore ?? 0,
+    };
+  });
+
+  /** The student's own row in the sheet they are looking at. */
+  private readonly myRow = computed(() => {
+    const rows = this.book()?.rows ?? [];
+    return this.isStudent() ? (rows[0] ?? null) : null;
+  });
+
+  /** What the student has earned so far, what is on offer now, and the term's whole mark. */
+  readonly myStanding = computed(() => {
+    const row = this.myRow();
+    const book = this.book();
+    const available = (book?.items ?? []).reduce((sum, i) => sum + i.maxScore, 0);
+    return {
+      earned: row ? row.cappedTotal : 0,
+      available,
+      max: book?.yearWorkMaxScore ?? 0,
+      hasRow: !!row,
     };
   });
 

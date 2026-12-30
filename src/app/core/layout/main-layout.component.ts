@@ -293,7 +293,13 @@ export class MainLayoutComponent {
   });
 
   /** Header title: the longest nav route the current url belongs to. */
-  readonly currentTitle = computed(() => this.currentMatch()?.labelKey ?? 'app.name');
+  readonly currentTitle = computed(() => {
+    const match = this.currentMatch();
+    // A student's own scores are «درجاتي», the same word the nav uses; the staff screen of the
+    // same route is the sheet, and calling his page «شيت الدرجات» was the other name for it.
+    if (this.isStudent() && match?.route === '/grading') return 'grading.myGrades';
+    return match?.labelKey ?? 'app.name';
+  });
 
   /** The bell's name carries the count that the badge shows visually. */
   readonly bellLabel = computed(() => {

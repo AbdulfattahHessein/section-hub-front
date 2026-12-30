@@ -214,7 +214,11 @@
             </h4>
 
             @if (weekNotices(w.id).length === 0) {
-              <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+              <p class="m-0 text-xs text-muted-color">
+                {{
+                  (canWriteNotices() ? 'common.empty' : 'curriculum.noNoticesStudent') | translate
+                }}
+              </p>
             } @else {
               <div class="flex flex-col gap-1.5">
                 @for (n of weekNotices(w.id); track n.id) {

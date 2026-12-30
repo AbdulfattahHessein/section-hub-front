@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   Accordion,
@@ -8,6 +8,7 @@ import {
 } from '@openng/optimus-ui/accordion';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
+import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import { DisableWhenArchivedDirective } from '../../../../shared/disable-when-archived/disable-when-archived.directive';
@@ -41,6 +42,11 @@ export class WeekListComponent {
   readonly notices = input.required<SectionNotice[]>();
   readonly expandedWeekId = input<string | null>(null);
   protected readonly P = AppPermissions;
+
+  private readonly auth = inject(AuthStore);
+
+  /** A reader who cannot write notices is a student: an empty panel says why it is empty. */
+  protected readonly canWriteNotices = computed(() => this.auth.has(AppPermissions.noticesCreate));
   protected readonly pendingDeleteId = signal<string | null>(null);
   /** Unpublishing hides a week from students, so it asks once before it does it. */
   protected readonly pendingUnpublishId = signal<string | null>(null);
