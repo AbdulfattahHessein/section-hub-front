@@ -58,7 +58,7 @@
           {{ s.standing.absent }}
         </span>
         <span class="text-[0.6875rem] text-muted-color">
-          {{ 'mySection.absencePercent' | translate: { percent: s.standing.absencePercent } }}
+          {{ 'mySection.absencePercent' | translate: { percent: s.standing.absencePercent, weeks: s.standing.teachingWeeks } }}
         </span>
       </div>
       <div class="col-span-2 flex flex-col gap-0.5 rounded-lg border border-surface p-2.5 md:col-span-1">
