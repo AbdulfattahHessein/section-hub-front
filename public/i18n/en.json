@@ -752,7 +752,9 @@
       "rotationPausedHint": "The code holds until you resume."
     },
     "warningBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} absent of {{weeks}} weeks). At the warning line — see your TA.",
+    "warningLine": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} absent of {{weeks}} weeks). At the warning line — see your TA {{ta}}.",
     "denialBannerSection": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} absent of {{weeks}} weeks). At the denial line — see your TA.",
+    "denialLine": "Your absence in {{course}} — section {{section}} is {{percent}}% ({{absent}} absent of {{weeks}} weeks). At the denial line — see your TA {{ta}}.",
     "watchHint": "Your attendance in this section is {{rate}}%.",
     "reportPdf": "Download the sheet as a printable PDF",
     "reportExcel": "Download the sheet as Excel",

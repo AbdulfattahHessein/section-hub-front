@@ -113,6 +113,8 @@ export interface SectionAbsence {
   /** The term's teaching weeks — the denominator the rate and the banner are measured against. */
   teachingWeeks: number;
   absencePercent: number;
+  /** The section's TA — who the warning tells the student to go to. */
+  taName?: string | null;
   /** none | warning | denial — the thresholds live on the server. */
   level: 'none' | 'warning' | 'denial';
 }

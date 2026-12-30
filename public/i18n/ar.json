@@ -752,7 +752,9 @@
       "rotationPausedHint": "الكود ثابت لحد ما تستأنف الدوران."
     },
     "warningBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} غياب من {{weeks}} أسبوع). وصلت لحد الإنذار — راجع معيد السكشن.",
+    "warningLine": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} غياب من {{weeks}} أسبوع). وصلت لحد الإنذار — راجع معيد السكشن {{ta}}.",
     "denialBannerSection": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} غياب من {{weeks}} أسبوع). وصلت لحد الحرمان — راجع معيد السكشن.",
+    "denialLine": "نسبة غيابك في {{course}} — سكشن {{section}} {{percent}}% ({{absent}} غياب من {{weeks}} أسبوع). وصلت لحد الحرمان — راجع معيد السكشن {{ta}}.",
     "watchHint": "نسبة حضورك في هذا السكشن {{rate}}%.",
     "reportPdf": "تنزيل كشف الحضور PDF للطباعة",
     "reportExcel": "تنزيل كشف الحضور Excel",
