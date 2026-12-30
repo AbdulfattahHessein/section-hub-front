@@ -275,6 +275,8 @@ export interface MySectionStanding {
   denialPercent: number;
   totalSessions: number;
   unmarked: number;
+  /** The term's teaching weeks — the denominator behind absencePercent. */
+  teachingWeeks: number;
 }
 
 export interface MySection {

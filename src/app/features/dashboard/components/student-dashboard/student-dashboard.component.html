@@ -142,7 +142,7 @@
         </span>
       }
       <span class="text-[0.6875rem] text-muted-color">
-        {{ 'dashboard.student.rateSecondary' | translate: { rate: a.rate, sessions: markedText() } }}
+        {{ 'dashboard.student.rateSecondary' | translate: { rate: a.rate, sessions: markedText() } }}@if ((a.unmarked ?? 0) > 0) {<span> · {{ 'dashboard.student.rateSecondaryPending' | translate: { pending: unmarkedText() } }}</span>}
       </span>
     </section>
   }

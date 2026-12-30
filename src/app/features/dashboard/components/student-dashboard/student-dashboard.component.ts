@@ -223,6 +223,9 @@ export class StudentDashboardComponent {
 
   /** "جلستين" / "٣ جلسات" — the held-session count written the way Arabic says it. */
   readonly markedText = computed(() => arabicCount(this.attendance()?.marked ?? 0, AR_SESSIONS));
+  readonly unmarkedText = computed(() =>
+    arabicCount(this.attendance()?.unmarked ?? 0, AR_SESSIONS),
+  );
 
   /** The grades strip: the newest few items the student already has a score for. */
   readonly grades = computed(() => this.data()?.latestGrades ?? []);

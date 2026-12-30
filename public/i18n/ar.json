@@ -168,7 +168,7 @@
       "wholeWeek": "كل الأسبوع",
       "absenceOfWeeks": "{{absent}} غياب من {{weeks}} أسبوع",
       "myAbsence": "نسبة الغياب من أسابيع الترم",
-      "rateSecondary": "حضور الجلسات اللي اتعملت: {{rate}}% من {{sessions}}",
+      "rateSecondary": "حضور الجلسات المعتمدة: {{rate}}% من {{sessions}}","rateSecondaryPending": "{{pending}} لسه مش معتمدة",
       "termEndedTitle": "الترم خلص",
       "termEnded": "آخر يوم في الترم {{end}} — الترم التاني بيبدأ {{next}}",
       "termEndedNoNext": "آخر يوم في الترم {{end}} — مفيش ترم جاي متسجل لسه"
