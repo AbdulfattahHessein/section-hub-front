@@ -12,6 +12,7 @@ import type { Observable } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
+import { TermEmptyComponent } from '../../../../shared/empty/term-empty.component';
 import { AppPermissions } from '../../../../core/auth/permissions';
 import {
   LookupService,
@@ -56,7 +57,8 @@ type ModalKind = null | 'week' | 'resource' | 'notice';
 @Component({
   selector: 'app-curriculum-list',
 
-  imports: [LoadingPanelComponent, 
+  imports: [
+    TermEmptyComponent,LoadingPanelComponent, 
     FormsModule,
     RouterLink,
     TranslatePipe,

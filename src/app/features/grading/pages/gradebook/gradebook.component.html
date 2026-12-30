@@ -78,6 +78,7 @@
     </div>
   </header>
 
+  @if (!termHasNoOfferings()) {
   <app-gradebook-filters
     [offerings]="offerings()"
     [sections]="sections()"
@@ -86,23 +87,13 @@
     (filterOfferingIdChange)="onFilterOffering()"
     (filterSectionIdChange)="onFilterSection()"
   />
+  }
 
   @if (loading()) {
     <app-loading [rows]="4" [columns]="4" height="3.25rem" (retry)="load()" />
     <app-loading [rows]="3" height="2.75rem" (retry)="load()" />
   } @else if (termHasNoOfferings()) {
-    <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
-      <span
-        class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
-        aria-hidden="true"
-      >
-        <i class="pi pi-inbox"></i>
-      </span>
-      <p class="m-0 text-sm font-semibold text-color">{{ 'academic.termEmptyTitle' | translate }}</p>
-      <p class="m-0 max-w-md text-xs leading-relaxed text-muted-color">
-        {{ 'academic.termEmptyHint' | translate }}
-      </p>
-    </div>
+    <app-term-empty />
   } @else if (!filterOfferingId()) {
     <!-- Nothing to say here: the course picker above already reads "اختر مقرر الترم أولاً",
          and the same sentence twice on one screen is noise, not guidance. -->

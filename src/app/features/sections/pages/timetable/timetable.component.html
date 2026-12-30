@@ -10,6 +10,9 @@
     <p class="m-0 text-xs text-muted-color">{{ 'timetable.hint' | translate }}</p>
   </header>
 
+  @if (termHasNoOfferings()) {
+    <app-term-empty />
+  } @else {
   <p-tabs class="tab-pills" [value]="tab()" [lazy]="true" (valueChange)="tab.set($any($event))">
     <p-tablist>
       <p-tab value="ta">
@@ -54,4 +57,5 @@
       <p-tabpanel value="free"><app-free-tab /></p-tabpanel>
     </p-tabpanels>
   </p-tabs>
+  }
 </section>

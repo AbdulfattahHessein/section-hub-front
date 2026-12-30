@@ -40,10 +40,12 @@ import {
 
 type GradebookView = 'auto' | 'table' | 'cards';
 
+import { TermEmptyComponent } from '../../../../shared/empty/term-empty.component';
 @Component({
   selector: 'app-gradebook',
 
   imports: [LoadingPanelComponent, 
+    TermEmptyComponent,
     FormsModule,
     RouterLink,
     TranslatePipe,
