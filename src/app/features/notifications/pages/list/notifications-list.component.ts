@@ -76,12 +76,19 @@ export class NotificationsListComponent {
     ];
   });
 
-  /** How many notices sit behind a chip; null while the counters are still loading. */
+  /**
+   * How many notices sit behind a chip, under the term the reader has typed. Null while the
+   * counters are still loading, so a chip never shows a number it is about to replace.
+   */
   chipCount(value: number | null): number | null {
-    const s = this.stats();
+    const s = this.search() ? this.chipStats() : this.stats();
     if (!s) return null;
-    if (value === null) return s.total;
-    return s.byType?.[String(value)] ?? 0;
+    const byType = s.byType ?? {};
+    if (value === null) {
+      const sum = Object.values(byType).reduce((a, b) => a + b, 0);
+      return Object.keys(byType).length ? sum : s.total;
+    }
+    return byType[String(value)] ?? 0;
   }
 
   /**
@@ -97,6 +104,12 @@ export class NotificationsListComponent {
   readonly loginCount = signal(0);
   readonly loginRows = signal<NotificationItem[]>([]);
   readonly loginOpen = signal(false);
+  /** The group opens onto the latest few; the rest is one click away, not a wall. */
+  readonly loginPreview = 10;
+  readonly loginShowAll = signal(false);
+  readonly loginVisible = computed(() =>
+    this.loginShowAll() ? this.loginRows() : this.loginRows().slice(0, this.loginPreview)
+  );
   private loginLoaded = false;
 
   /** The list drops what is shown elsewhere: the pinned alerts and the collapsed sign-ins. */
@@ -106,7 +119,12 @@ export class NotificationsListComponent {
 
   toggleLogin() {
     this.loginOpen.update((v) => !v);
+    this.loginShowAll.set(false);
     if (this.loginOpen() && !this.loginLoaded) this.loadLogins();
+  }
+
+  clearSearch() {
+    this.search.set('');
   }
 
   private loadLogins() {
@@ -120,6 +138,8 @@ export class NotificationsListComponent {
     });
   }
   readonly stats = signal<NotificationStats | null>(null);
+  /** The same counters under the active search term, for the chips only. */
+  readonly chipStats = signal<NotificationStats | null>(null);
   readonly statsLoading = signal(false);
   readonly page = signal(1);
   readonly pageSize = signal(20);
@@ -148,7 +168,9 @@ export class NotificationsListComponent {
       untracked(() => {
         this.load();
         this.loadPinned();
+        this.loadStats();
         this.loginLoaded = false;
+        this.loginShowAll.set(false);
         this.loadLoginCount();
         if (this.loginOpen()) this.loadLogins();
       });
@@ -191,6 +213,16 @@ export class NotificationsListComponent {
       error: () => {
         this.statsLoading.set(false);
       },
+    });
+
+    const term = this.search();
+    if (!term) {
+      this.chipStats.set(null);
+      return;
+    }
+    this.api.stats(false, false, term).subscribe({
+      next: (s) => this.chipStats.set(s),
+      error: () => this.chipStats.set(null),
     });
   }
 

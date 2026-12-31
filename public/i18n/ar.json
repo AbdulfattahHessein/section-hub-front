@@ -97,7 +97,10 @@
     },
     "pinnedTitle": "محتاج انتباهك",
     "loginGroup": "{{count}} تسجيل دخول",
-    "noResults": "مفيش نتائج لـ «{{term}}»"
+    "noResults": "مفيش نتائج لـ «{{term}}»",
+    "showAll": "عرض الكل ({{count}})",
+    "showLess": "عرض أقل",
+    "clearSearch": "مسح البحث"
   },
   "dashboard": {
     "title": "لوحة المتابعة",

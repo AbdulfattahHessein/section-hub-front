@@ -97,7 +97,10 @@
     },
     "pinnedTitle": "Needs your attention",
     "loginGroup": "{{count}} sign-in notices",
-    "noResults": "No results for “{{term}}”"
+    "noResults": "No results for “{{term}}”",
+    "showAll": "Show all ({{count}})",
+    "showLess": "Show less",
+    "clearSearch": "Clear search"
   },
   "dashboard": {
     "title": "Dashboard",

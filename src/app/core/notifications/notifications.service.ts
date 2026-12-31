@@ -13,10 +13,11 @@ export class NotificationsService {
   readonly unreadCount = signal(0);
 
   /** The tiles count what the page holds, so they pass no exclusions; the list passes its own. */
-  stats(excludePinned = false, excludeLogin = false) {
+  stats(excludePinned = false, excludeLogin = false, searchTerm?: string) {
     let params = new HttpParams();
     if (excludePinned) params = params.set('excludePinned', true);
     if (excludeLogin) params = params.set('excludeLogin', true);
+    if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     return this.http
       .get<ApiResponse<NotificationStats>>(`${this.base}/stats`, { params })
       .pipe(map((res) => res.data));
