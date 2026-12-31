@@ -83,13 +83,34 @@ export class NotificationsListComponent {
   readonly pinned = signal<NotificationItem[]>([]);
 
   /**
-   * One item, one place: an alert shown in the pinned block is not repeated in the list below it.
-   * Once it is read it leaves the block and drops into the list at its own date, like any other.
+   * Sign-in notices are a record, not news: the page collapses them into one row that expands,
+   * instead of letting thirty-five of them push everything else off the screen.
    */
-  readonly visibleItems = computed(() => {
-    const pinnedIds = new Set(this.pinned().map((p) => p.id));
-    return this.items().filter((item) => !pinnedIds.has(item.id));
-  });
+  readonly loginCount = signal(0);
+  readonly loginRows = signal<NotificationItem[]>([]);
+  readonly loginOpen = signal(false);
+  private loginLoaded = false;
+
+  /** The list drops what is shown elsewhere: the pinned alerts and the collapsed sign-ins. */
+  private excludeLogin() {
+    return this.filterType() !== NotificationType.login;
+  }
+
+  toggleLogin() {
+    this.loginOpen.update((v) => !v);
+    if (this.loginOpen() && !this.loginLoaded) this.loadLogins();
+  }
+
+  private loadLogins() {
+    this.api.list(undefined, 1, 100, undefined, NotificationType.login).subscribe({
+      next: (paged) => {
+        this.loginRows.set(paged.items);
+        this.loginCount.set(paged.pagination.totalCount);
+        this.loginLoaded = true;
+      },
+      error: () => this.loginRows.set([]),
+    });
+  }
   readonly stats = signal<NotificationStats | null>(null);
   readonly statsLoading = signal(false);
   readonly page = signal(1);
@@ -108,12 +129,21 @@ export class NotificationsListComponent {
   constructor() {
     this.loadStats();
     this.loadPinned();
+    this.loadLoginCount();
     effect(() => {
       this.search();
       this.filterRead();
       this.filterType();
       this.page.set(1);
       untracked(() => this.load());
+    });
+  }
+
+  /** Just the number, for the collapsed row; the rows themselves load when it is opened. */
+  private loadLoginCount() {
+    this.api.list(undefined, 1, 1, undefined, NotificationType.login).subscribe({
+      next: (paged) => this.loginCount.set(paged.pagination.totalCount),
+      error: () => this.loginCount.set(0),
     });
   }
 
@@ -134,7 +164,7 @@ export class NotificationsListComponent {
   /** Counters are per-user, so search never affects them — they refresh on their own. */
   loadStats() {
     this.statsLoading.set(true);
-    this.api.stats().subscribe({
+    this.api.stats(true, this.excludeLogin()).subscribe({
       next: (s) => {
         this.stats.set(s);
         this.statsLoading.set(false);
@@ -150,6 +180,7 @@ export class NotificationsListComponent {
     this.load();
     this.loadStats();
     this.loadPinned();
+    this.loadLoginCount();
   }
 
   /** Clicking a card toggles the read filter. */
@@ -166,6 +197,8 @@ export class NotificationsListComponent {
         this.pageSize(),
         this.filterRead() ?? undefined,
         this.filterType() ?? undefined,
+        true,
+        this.excludeLogin(),
       )
       .subscribe({
         next: (paged) => {

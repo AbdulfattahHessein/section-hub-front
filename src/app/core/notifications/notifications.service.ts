@@ -12,17 +12,31 @@ export class NotificationsService {
 
   readonly unreadCount = signal(0);
 
-  stats() {
+  /** The tiles count the same set as the list, so the flags travel with them. */
+  stats(excludePinned = false, excludeLogin = false) {
+    let params = new HttpParams();
+    if (excludePinned) params = params.set('excludePinned', true);
+    if (excludeLogin) params = params.set('excludeLogin', true);
     return this.http
-      .get<ApiResponse<NotificationStats>>(`${this.base}/stats`)
+      .get<ApiResponse<NotificationStats>>(`${this.base}/stats`, { params })
       .pipe(map((res) => res.data));
   }
 
-  list(searchTerm?: string, page = 1, pageSize = 20, isRead?: boolean, type?: number) {
+  list(
+    searchTerm?: string,
+    page = 1,
+    pageSize = 20,
+    isRead?: boolean,
+    type?: number,
+    excludePinned = false,
+    excludeLogin = false,
+  ) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (searchTerm?.trim()) params = params.set('searchTerm', searchTerm.trim());
     if (isRead !== undefined) params = params.set('isRead', isRead);
     if (type !== undefined) params = params.set('type', type);
+    if (excludePinned) params = params.set('excludePinned', true);
+    if (excludeLogin) params = params.set('excludeLogin', true);
     return this.http
       .get<ApiResponse<PagedList<NotificationItem>>>(this.base, { params })
       .pipe(map((res) => res.data));

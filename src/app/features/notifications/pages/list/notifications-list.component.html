@@ -185,7 +185,42 @@
       <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
     </div>
   } @else {
-    <app-notification-list [items]="visibleItems()" (read)="markRead($event)" />
+    <!-- Sign-in notices collapse into one row: they are a record worth keeping, not news that
+         should push the rest of the list off the screen. -->
+    @if (loginCount() && excludeLogin()) {
+      <div class="flex flex-col rounded-border border border-surface">
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 px-3 py-2.5 text-start"
+          [attr.aria-expanded]="loginOpen()"
+          (click)="toggleLogin()"
+        >
+          <i class="pi pi-sign-in text-xs text-muted-color" aria-hidden="true"></i>
+          <span class="text-sm font-bold text-color">
+            {{ 'notifications.loginGroup' | translate: { count: loginCount() } }}
+          </span>
+          <i
+            class="pi ms-auto text-[0.625rem] text-muted-color"
+            [class.pi-chevron-down]="!loginOpen()"
+            [class.pi-chevron-up]="loginOpen()"
+            aria-hidden="true"
+          ></i>
+        </button>
+        @if (loginOpen()) {
+          <div class="border-t border-surface p-1.5">
+            @if (loginRows().length) {
+              <app-notification-list [items]="loginRows()" (read)="markRead($event)" />
+            } @else {
+              <p class="m-0 px-2 py-2 text-xs text-muted-color">
+                {{ 'common.empty' | translate }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <app-notification-list [items]="items()" (read)="markRead($event)" />
     <p-paginator
       class="dt-paginator"
       [first]="(page() - 1) * pageSize()"

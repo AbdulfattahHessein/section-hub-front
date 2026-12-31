@@ -95,7 +95,8 @@
       "grades": "Grades",
       "login": "Sign-ins"
     },
-    "pinnedTitle": "Needs your attention"
+    "pinnedTitle": "Needs your attention",
+    "loginGroup": "{{count}} sign-in notices"
   },
   "dashboard": {
     "title": "Dashboard",

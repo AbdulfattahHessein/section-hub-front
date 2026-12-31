@@ -95,7 +95,8 @@
       "grades": "الدرجات",
       "login": "الدخول"
     },
-    "pinnedTitle": "محتاج انتباهك"
+    "pinnedTitle": "محتاج انتباهك",
+    "loginGroup": "{{count}} تسجيل دخول"
   },
   "dashboard": {
     "title": "لوحة المتابعة",
