@@ -1,3 +1,14 @@
+/** Mirrors Domain/Modules/Notifications/NotificationType — persisted as integers. */
+export const NotificationType = {
+  login: 1,
+  session: 2,
+  attendance: 3,
+  curriculum: 4,
+  grades: 5,
+  system: 6,
+  swap: 7,
+} as const;
+
 export interface NotificationItem {
   id: string;
   type: number;

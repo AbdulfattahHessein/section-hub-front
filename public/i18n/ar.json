@@ -86,7 +86,16 @@
     },
     "repeated": "{{count}} مرات",
     "lastAt": "آخرها {{time}}",
-    "loginFold": "{{count}} تسجيل دخول"
+    "loginFold": "{{count}} تسجيل دخول",
+    "types": {
+      "all": "الكل",
+      "session": "الجلسات",
+      "attendance": "الحضور",
+      "curriculum": "المنهج",
+      "grades": "الدرجات",
+      "login": "الدخول"
+    },
+    "pinnedTitle": "محتاج انتباهك"
   },
   "dashboard": {
     "title": "لوحة المتابعة",

@@ -123,6 +123,55 @@
     }
   </div>
 
+  <!-- The absence alerts are the only items here that ask for something, so they sit above the
+       list instead of scrolling away under a month of sign-in notices. -->
+  @if (pinned().length) {
+    <section class="flex flex-col gap-1.5 rounded-lg border border-[color-mix(in_oklab,var(--tone-warn,#d97706)_45%,transparent)] bg-[color-mix(in_oklab,var(--tone-warn,#d97706)_7%,transparent)] p-2.5">
+      <h3 class="m-0 flex items-center gap-1 text-xs font-bold text-color">
+        <i class="pi pi-exclamation-triangle text-[0.75rem]" aria-hidden="true"></i>
+        {{ 'notifications.pinnedTitle' | translate }}
+      </h3>
+      @for (n of pinned(); track n.id) {
+        @if (n.route) {
+          <a
+            [routerLink]="n.route"
+            (click)="markPinnedRead(n)"
+            class="flex flex-col gap-0.5 rounded-md bg-(--p-content-background) px-2.5 py-1.5 no-underline transition-colors hover:bg-[color-mix(in_oklab,var(--tone-warn,#d97706)_10%,var(--p-content-background))]"
+          >
+            <span class="flex items-center gap-1 text-xs font-semibold text-color">
+              <i class="pi pi-arrow-left text-[0.625rem] text-primary" aria-hidden="true"></i>
+              {{ n.title }}
+            </span>
+            <span class="text-[0.6875rem] leading-relaxed text-muted-color">{{ n.message }}</span>
+          </a>
+        } @else {
+          <div class="flex flex-col gap-0.5 rounded-md bg-(--p-content-background) px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-color">{{ n.title }}</span>
+            <span class="text-[0.6875rem] leading-relaxed text-muted-color">{{ n.message }}</span>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  <div class="flex flex-wrap items-center gap-1.5">
+    @for (chip of typeChips(); track chip.label) {
+      <button
+        type="button"
+        class="rounded-full border px-2.5 py-1 text-xs transition-colors"
+        [class]="
+          filterType() === chip.value
+            ? 'border-(--p-primary-color) bg-[color-mix(in_oklab,var(--p-primary-color)_12%,transparent)] font-bold text-primary'
+            : 'border-surface text-muted-color hover:border-(--p-primary-color) hover:text-color'
+        "
+        [attr.aria-pressed]="filterType() === chip.value"
+        (click)="setType(chip.value)"
+      >
+        {{ chip.label }}
+      </button>
+    }
+  </div>
+
   @if (loading()) {
     <app-loading [rows]="4" height="3.5rem" (retry)="load()" />
   } @else if (items().length === 0) {

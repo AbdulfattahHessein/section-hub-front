@@ -1,7 +1,8 @@
 import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HotToastService } from '@ngxpert/hot-toast';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { IconField } from '@openng/optimus-ui/iconfield';
@@ -15,6 +16,7 @@ import { AppPermissions } from '../../../../core/auth/permissions';
 import {
   NotificationItem,
   NotificationStats,
+  NotificationType,
 } from '../../../../core/notifications/notification.models';
 import { NotificationsLiveService } from '../../../../core/notifications/notifications-live.service';
 import { NotificationsService } from '../../../../core/notifications/notifications.service';
@@ -49,11 +51,44 @@ export class NotificationsListComponent {
   readonly loading = signal(false);
   readonly search = signal('');
   readonly filterRead = signal<boolean | null>(null);
+  /** Which kind of notification the list shows; null is everything. */
+  readonly filterType = signal<number | null>(null);
+
+  /**
+   * The chips the settings page already implies. Sign-in notices are here because the reader may
+   * want to audit them, not because they need attention.
+   */
+  readonly typeChips = computed(() => {
+    this.langChanged();
+    return [
+      { value: null as number | null, label: this.translate.instant('notifications.types.all') },
+      { value: NotificationType.session, label: this.translate.instant('notifications.types.session') },
+      {
+        value: NotificationType.attendance,
+        label: this.translate.instant('notifications.types.attendance'),
+      },
+      {
+        value: NotificationType.curriculum,
+        label: this.translate.instant('notifications.types.curriculum'),
+      },
+      { value: NotificationType.grades, label: this.translate.instant('notifications.types.grades') },
+      { value: NotificationType.login, label: this.translate.instant('notifications.types.login') },
+    ];
+  });
+
+  /**
+   * The absence alerts are the only items on this page that ask the reader to do something, so
+   * they sit above the list instead of scrolling away under a month of sign-in notices.
+   */
+  readonly pinned = signal<NotificationItem[]>([]);
   readonly stats = signal<NotificationStats | null>(null);
   readonly statsLoading = signal(false);
   readonly page = signal(1);
   readonly pageSize = signal(20);
   readonly totalCount = signal(0);
+
+  /** Labels are resolved with `instant`, so re-run when a language file lands. */
+  private readonly langChanged = toSignal(this.translate.onLangChange, { initialValue: null });
 
   share(part: number) {
     const total = this.stats()?.total ?? 0;
@@ -63,12 +98,28 @@ export class NotificationsListComponent {
 
   constructor() {
     this.loadStats();
+    this.loadPinned();
     effect(() => {
       this.search();
       this.filterRead();
+      this.filterType();
       this.page.set(1);
       untracked(() => this.load());
     });
+  }
+
+  /** Unread attendance alerts, regardless of the chip the reader has selected. */
+  private loadPinned() {
+    this.api
+      .list(undefined, 1, 5, false, NotificationType.attendance)
+      .subscribe({
+        next: (paged) => this.pinned.set(paged.items),
+        error: () => this.pinned.set([]),
+      });
+  }
+
+  setType(value: number | null) {
+    this.filterType.set(value);
   }
 
   /** Counters are per-user, so search never affects them — they refresh on their own. */
@@ -89,6 +140,7 @@ export class NotificationsListComponent {
   private refresh() {
     this.load();
     this.loadStats();
+    this.loadPinned();
   }
 
   /** Clicking a card toggles the read filter. */
@@ -104,6 +156,7 @@ export class NotificationsListComponent {
         this.page(),
         this.pageSize(),
         this.filterRead() ?? undefined,
+        this.filterType() ?? undefined,
       )
       .subscribe({
         next: (paged) => {
@@ -138,6 +191,12 @@ export class NotificationsListComponent {
     this.api.markRead(row.id).subscribe({
       next: () => this.loadStats(),
     });
+  }
+
+  /** A pinned alert is opened from the block above the list, so it has to clear from both. */
+  markPinnedRead(row: NotificationItem) {
+    this.markRead(row);
+    this.pinned.update((items) => items.filter((item) => item.id !== row.id));
   }
 
   markAll() {

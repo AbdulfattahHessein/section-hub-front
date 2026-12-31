@@ -86,7 +86,16 @@
     },
     "repeated": "{{count}}×",
     "lastAt": "latest {{time}}",
-    "loginFold": "{{count}} sign-ins"
+    "loginFold": "{{count}} sign-ins",
+    "types": {
+      "all": "All",
+      "session": "Sessions",
+      "attendance": "Attendance",
+      "curriculum": "Curriculum",
+      "grades": "Grades",
+      "login": "Sign-ins"
+    },
+    "pinnedTitle": "Needs your attention"
   },
   "dashboard": {
     "title": "Dashboard",
