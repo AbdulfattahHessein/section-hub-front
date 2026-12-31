@@ -126,8 +126,9 @@
   } @else if (loading()) {
     <app-loading [rows]="5" height="2rem" (retry)="retry()" />
   } @else if (!rows().length) {
+    <!-- A filter nobody set explains nothing: with no dates chosen the list is simply empty. -->
     <p class="m-0 rounded-lg border border-surface p-4 text-center text-xs text-muted-color">
-      {{ 'grading.audit.empty' | translate }}
+      {{ (from() || to() ? 'grading.audit.empty' : 'grading.audit.emptyEver') | translate }}
     </p>
   } @else {
     <div class="overflow-x-auto">

@@ -551,7 +551,8 @@
     "occupancy": "Occupancy",
     "rowOccupied": "{{occupied}} seated of {{capacity}} · {{available}} free",
     "rowFill": "{{percent}}% of capacity",
-    "emptyHintReadOnly": "The administration is still setting up this term’s courses — your sections will appear here."
+    "emptyHintReadOnly": "The administration is still setting up this term’s courses — your sections will appear here.",
+    "scheduleStaffHint": "This page lists the sections a student is enrolled in. Your own teaching timetable is in the timetable search."
   },
   "timetable": {
     "title": "Timetable search",
@@ -893,7 +894,8 @@
       "after": "After",
       "showing": "Showing {{from}}–{{to}} of {{total}}",
       "pageSize": "Per page",
-      "revertAsk": "Set {{student}} back from {{from}} to {{to}}?"
+      "revertAsk": "Set {{student}} back from {{from}} to {{to}}?",
+      "emptyEver": "No grade changes yet."
     },
     "reason": {
       "title": "Why is this grade changing?",

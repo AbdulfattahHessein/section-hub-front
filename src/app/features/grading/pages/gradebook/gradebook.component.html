@@ -12,6 +12,8 @@
       </h2>
     </div>
 
+    <!-- Nothing to export and nothing to switch between while the term has no courses. -->
+    @if (!termHasNoOfferings()) {
     <div class="flex flex-wrap items-center gap-1.5">
       <button
         pButton
@@ -76,6 +78,7 @@
         </ng-template>
       </p-selectbutton>
     </div>
+    }
   </header>
 
   @if (!termHasNoOfferings()) {

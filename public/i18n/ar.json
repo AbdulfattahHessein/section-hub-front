@@ -551,7 +551,8 @@
     "clashBadge": "تعارض",
     "occupancy": "الإشغال",
     "rowOccupied": "{{occupied}} مشغول من {{capacity}} · {{available}} متاح",
-    "rowFill": "{{percent}}% من السعة"
+    "rowFill": "{{percent}}% من السعة",
+    "scheduleStaffHint": "الجدول ده بيعرض السكاشن المسجّل فيها الطالب. جدولك انت كمعيد — سكاشنك ومواعيدها — في البحث في الجدول."
   },
   "timetable": {
     "title": "البحث في الجدول",
@@ -893,7 +894,8 @@
       "after": "بعد",
       "showing": "عرض {{from}}–{{to}} من {{total}}",
       "pageSize": "لكل صفحة",
-      "revertAsk": "هترجع درجة {{student}} من {{from}} لـ{{to}}؟"
+      "revertAsk": "هترجع درجة {{student}} من {{from}} لـ{{to}}؟",
+      "emptyEver": "مفيش تعديلات على الدرجات لحد الآن."
     },
     "reason": {
       "title": "سبب تعديل الدرجة",

@@ -101,6 +101,25 @@
 
   @if (loading()) {
     <app-loading [rows]="4" height="3.25rem" (retry)="load()" />
+  } @else if (slots().length === 0 && !isStudent()) {
+    <div class="flex flex-col items-center gap-3 px-4 py-12 text-center">
+      <span
+        class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
+        aria-hidden="true"
+      >
+        <i class="pi pi-calendar"></i>
+      </span>
+      <p class="m-0 max-w-md text-xs leading-relaxed text-muted-color">
+        {{ 'sections.scheduleStaffHint' | translate }}
+      </p>
+      <a
+        pButton
+        [routerLink]="['/sections/timetable']"
+        icon="pi pi-arrow-left"
+        [label]="'timetable.title' | translate"
+        size="small"
+      ></a>
+    </div>
   } @else if (slots().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
       <span

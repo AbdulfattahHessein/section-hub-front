@@ -3,12 +3,15 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ButtonDirective } from '@openng/optimus-ui/button';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
+import { AuthStore } from '../../../../core/auth/auth.store';
+import { UserType } from '../../../../core/auth/user-type';
 import { RouterLink } from '@angular/router';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
@@ -24,6 +27,7 @@ type ScheduleView = 'auto' | 'table' | 'cards';
 
   imports: [LoadingPanelComponent, 
     FormsModule,
+    ButtonDirective,
     TranslatePipe,
     SelectButton,
     Skeleton,
@@ -38,6 +42,14 @@ type ScheduleView = 'auto' | 'table' | 'cards';
 export class ScheduleListComponent {
   private readonly api = inject(SlotsService);
   private readonly academic = inject(AcademicContextService);
+  private readonly auth = inject(AuthStore);
+
+  /**
+   * This page lists the sections a student is enrolled in. A TA is never enrolled in the
+   * sections they teach, so for staff the page is empty by construction and the search page is
+   * the one that answers the same question.
+   */
+  readonly isStudent = computed(() => this.auth.user()?.userType === UserType.Student);
   private readonly translate = inject(TranslateService);
   private readonly breakpoints = inject(BreakpointObserver);
 
