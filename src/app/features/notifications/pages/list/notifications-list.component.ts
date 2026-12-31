@@ -161,10 +161,13 @@ export class NotificationsListComponent {
     this.filterType.set(value);
   }
 
-  /** Counters are per-user, so search never affects them — they refresh on their own. */
+  /**
+   * The tile says recorded, not shown: it counts every notice the page holds — the alerts on top
+   * and the sign-ins folded into their row — on every chip. Search never affects it.
+   */
   loadStats() {
     this.statsLoading.set(true);
-    this.api.stats(true, this.excludeLogin()).subscribe({
+    this.api.stats().subscribe({
       next: (s) => {
         this.stats.set(s);
         this.statsLoading.set(false);

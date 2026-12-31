@@ -12,7 +12,7 @@ export class NotificationsService {
 
   readonly unreadCount = signal(0);
 
-  /** The tiles count the same set as the list, so the flags travel with them. */
+  /** The tiles count what the page holds, so they pass no exclusions; the list passes its own. */
   stats(excludePinned = false, excludeLogin = false) {
     let params = new HttpParams();
     if (excludePinned) params = params.set('excludePinned', true);
