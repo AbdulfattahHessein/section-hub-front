@@ -216,15 +216,18 @@
     }
 
     @if (items().length === 0) {
-      <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
-        <span
-          class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
-          aria-hidden="true"
-        >
-          <i class="pi pi-bell-slash"></i>
-        </span>
-        <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
-      </div>
+      <!-- A page that already shows the sign-in row holds records: it must not also say it is empty. -->
+      @if (!(loginCount() && excludeLogin())) {
+        <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+          <span
+            class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
+            aria-hidden="true"
+          >
+            <i class="pi pi-bell-slash"></i>
+          </span>
+          <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+        </div>
+      }
     } @else {
       <app-notification-list [items]="items()" (read)="markRead($event)" />
       <p-paginator
