@@ -81,6 +81,15 @@ export class NotificationsListComponent {
    * they sit above the list instead of scrolling away under a month of sign-in notices.
    */
   readonly pinned = signal<NotificationItem[]>([]);
+
+  /**
+   * One item, one place: an alert shown in the pinned block is not repeated in the list below it.
+   * Once it is read it leaves the block and drops into the list at its own date, like any other.
+   */
+  readonly visibleItems = computed(() => {
+    const pinnedIds = new Set(this.pinned().map((p) => p.id));
+    return this.items().filter((item) => !pinnedIds.has(item.id));
+  });
   readonly stats = signal<NotificationStats | null>(null);
   readonly statsLoading = signal(false);
   readonly page = signal(1);

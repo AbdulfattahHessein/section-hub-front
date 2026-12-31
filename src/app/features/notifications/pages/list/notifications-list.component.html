@@ -185,7 +185,7 @@
       <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
     </div>
   } @else {
-    <app-notification-list [items]="items()" (read)="markRead($event)" />
+    <app-notification-list [items]="visibleItems()" (read)="markRead($event)" />
     <p-paginator
       class="dt-paginator"
       [first]="(page() - 1) * pageSize()"
