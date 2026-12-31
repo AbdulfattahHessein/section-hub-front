@@ -32,6 +32,12 @@ export class NotificationListComponent {
 
   readonly items = input.required<NotificationItem[]>();
 
+  /**
+   * Set when the caller already draws the group row: the list then renders the sign-ins flat,
+   * because a fold inside a fold says nothing twice.
+   */
+  readonly loginsOnly = input(false);
+
   readonly read = output<NotificationItem>();
 
   /** The one title the feed never leads with: a sign-in says nothing needs doing. */
@@ -57,6 +63,7 @@ export class NotificationListComponent {
    */
   readonly groups = computed<NotificationGroup[]>(() => {
     const out: NotificationGroup[] = [];
+    if (this.loginsOnly()) return out;
     for (const n of this.items()) {
       // A sign-in is not news a TA has to act on; the sign-ins fold into one line below.
       if (n.title === NotificationListComponent.LOGIN_TITLE) continue;

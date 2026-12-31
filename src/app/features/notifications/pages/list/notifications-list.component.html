@@ -174,19 +174,10 @@
 
   @if (loading()) {
     <app-loading [rows]="4" height="3.5rem" (retry)="load()" />
-  } @else if (items().length === 0) {
-    <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
-      <span
-        class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
-        aria-hidden="true"
-      >
-        <i class="pi pi-bell-slash"></i>
-      </span>
-      <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
-    </div>
   } @else {
     <!-- Sign-in notices collapse into one row: they are a record worth keeping, not news that
-         should push the rest of the list off the screen. -->
+         should push the rest of the list off the screen. The row stands on its own, so an empty
+         list does not hide the record. -->
     @if (loginCount() && excludeLogin()) {
       <div class="flex flex-col rounded-border border border-surface">
         <button
@@ -209,7 +200,11 @@
         @if (loginOpen()) {
           <div class="border-t border-surface p-1.5">
             @if (loginRows().length) {
-              <app-notification-list [items]="loginRows()" (read)="markRead($event)" />
+              <app-notification-list
+                [items]="loginRows()"
+                [loginsOnly]="true"
+                (read)="markRead($event)"
+              />
             } @else {
               <p class="m-0 px-2 py-2 text-xs text-muted-color">
                 {{ 'common.empty' | translate }}
@@ -220,8 +215,19 @@
       </div>
     }
 
-    <app-notification-list [items]="items()" (read)="markRead($event)" />
-    <p-paginator
+    @if (items().length === 0) {
+      <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
+        <span
+          class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
+          aria-hidden="true"
+        >
+          <i class="pi pi-bell-slash"></i>
+        </span>
+        <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
+      </div>
+    } @else {
+      <app-notification-list [items]="items()" (read)="markRead($event)" />
+      <p-paginator
       class="dt-paginator"
       [first]="(page() - 1) * pageSize()"
       [rows]="pageSize()"
@@ -230,7 +236,8 @@
       [showCurrentPageReport]="true"
       [currentPageReportTemplate]="'notifications.pageReport' | translate"
       appendTo="body"
-      (onPageChange)="onPageChange($event)"
-    />
+        (onPageChange)="onPageChange($event)"
+      />
+    }
   }
 </section>

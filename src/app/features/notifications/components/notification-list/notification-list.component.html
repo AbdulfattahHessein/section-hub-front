@@ -82,7 +82,20 @@
       }
     </div>
   }
-  @if (loginItems().length) {
+  @if (loginItems().length && loginsOnly()) {
+    <ul class="m-0 flex list-none flex-col gap-0.5">
+      @for (item of loginItems(); track item.id) {
+        <li class="flex items-center gap-2 px-2 py-1">
+          <span class="min-w-0 flex-1 truncate text-[0.6875rem] text-muted-color">
+            {{ item.message }}
+          </span>
+          <span class="shrink-0 text-[0.6875rem] tabular-nums text-muted-color">
+            {{ timeOf(item) }}
+          </span>
+        </li>
+      }
+    </ul>
+  } @else if (loginItems().length) {
     <div class="mt-1 flex flex-col rounded-border border border-surface">
       <button
         type="button"
