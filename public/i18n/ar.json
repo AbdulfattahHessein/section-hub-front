@@ -96,7 +96,8 @@
       "login": "الدخول"
     },
     "pinnedTitle": "محتاج انتباهك",
-    "loginGroup": "{{count}} تسجيل دخول"
+    "loginGroup": "{{count}} تسجيل دخول",
+    "noResults": "مفيش نتائج لـ «{{term}}»"
   },
   "dashboard": {
     "title": "لوحة المتابعة",

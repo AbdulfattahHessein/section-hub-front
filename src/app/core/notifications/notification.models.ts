@@ -25,6 +25,8 @@ export interface NotificationStats {
   total: number;
   unreadCount: number;
   readCount: number;
+  /** One count per notification kind, so a chip can say how much is behind it. */
+  byType?: Record<string, number> | null;
 }
 
 /**

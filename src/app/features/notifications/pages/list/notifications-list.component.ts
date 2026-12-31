@@ -76,6 +76,14 @@ export class NotificationsListComponent {
     ];
   });
 
+  /** How many notices sit behind a chip; null while the counters are still loading. */
+  chipCount(value: number | null): number | null {
+    const s = this.stats();
+    if (!s) return null;
+    if (value === null) return s.total;
+    return s.byType?.[String(value)] ?? 0;
+  }
+
   /**
    * The absence alerts are the only items on this page that ask the reader to do something, so
    * they sit above the list instead of scrolling away under a month of sign-in notices.
@@ -102,7 +110,7 @@ export class NotificationsListComponent {
   }
 
   private loadLogins() {
-    this.api.list(undefined, 1, 100, undefined, NotificationType.login).subscribe({
+    this.api.list(this.search() || undefined, 1, 100, undefined, NotificationType.login).subscribe({
       next: (paged) => {
         this.loginRows.set(paged.items);
         this.loginCount.set(paged.pagination.totalCount);
@@ -135,13 +143,21 @@ export class NotificationsListComponent {
       this.filterRead();
       this.filterType();
       this.page.set(1);
-      untracked(() => this.load());
+      // The alerts on top and the folded sign-ins are part of what is on screen, so a term
+      // filters them too: searching one student must not leave the other's warning behind.
+      untracked(() => {
+        this.load();
+        this.loadPinned();
+        this.loginLoaded = false;
+        this.loadLoginCount();
+        if (this.loginOpen()) this.loadLogins();
+      });
     });
   }
 
   /** Just the number, for the collapsed row; the rows themselves load when it is opened. */
   private loadLoginCount() {
-    this.api.list(undefined, 1, 1, undefined, NotificationType.login).subscribe({
+    this.api.list(this.search() || undefined, 1, 1, undefined, NotificationType.login).subscribe({
       next: (paged) => this.loginCount.set(paged.pagination.totalCount),
       error: () => this.loginCount.set(0),
     });
@@ -150,7 +166,7 @@ export class NotificationsListComponent {
   /** Unread attendance alerts, regardless of the chip the reader has selected. */
   private loadPinned() {
     this.api
-      .list(undefined, 1, 5, false, NotificationType.attendance)
+      .list(this.search() || undefined, 1, 5, false, NotificationType.attendance)
       .subscribe({
         next: (paged) => this.pinned.set(paged.items),
         error: () => this.pinned.set([]),

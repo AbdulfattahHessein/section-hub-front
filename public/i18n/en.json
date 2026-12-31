@@ -96,7 +96,8 @@
       "login": "Sign-ins"
     },
     "pinnedTitle": "Needs your attention",
-    "loginGroup": "{{count}} sign-in notices"
+    "loginGroup": "{{count}} sign-in notices",
+    "noResults": "No results for “{{term}}”"
   },
   "dashboard": {
     "title": "Dashboard",

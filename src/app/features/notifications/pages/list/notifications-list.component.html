@@ -168,6 +168,9 @@
         (click)="setType(chip.value)"
       >
         {{ chip.label }}
+        @if (chipCount(chip.value) !== null) {
+          <span class="ms-1 tabular-nums opacity-70">{{ chipCount(chip.value) }}</span>
+        }
       </button>
     }
   </div>
@@ -216,8 +219,16 @@
     }
 
     @if (items().length === 0) {
-      <!-- A page that already shows the sign-in row holds records: it must not also say it is empty. -->
-      @if (!(loginCount() && excludeLogin())) {
+      @if (search()) {
+        <!-- A search that matched nothing has to say so, or it reads as a search that was ignored.
+             It speaks for the whole page: a match sitting in the alerts above is still a result. -->
+        @if (!pinned().length && loginCount() === 0) {
+          <p class="m-0 px-2 py-8 text-center text-xs text-muted-color">
+            {{ 'notifications.noResults' | translate: { term: search() } }}
+          </p>
+        }
+      } @else if (!(loginCount() && excludeLogin())) {
+        <!-- A page that already shows the sign-in row holds records: it must not also say it is empty. -->
         <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
           <span
             class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
