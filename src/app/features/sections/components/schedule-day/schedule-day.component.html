@@ -19,9 +19,11 @@
           <th scope="col" class="font-semibold whitespace-nowrap">
             {{ 'venues.title' | translate }}
           </th>
-          <th scope="col" class="font-semibold whitespace-nowrap">
-            {{ 'profile.taName' | translate }}
-          </th>
+          @if (showTa()) {
+            <th scope="col" class="font-semibold whitespace-nowrap">
+              {{ 'profile.taName' | translate }}
+            </th>
+          }
         </tr>
       </ng-template>
 
@@ -38,7 +40,9 @@
           </td>
           <td>{{ row.sectionNumber }}</td>
           <td>{{ row.venueName }}</td>
-          <td>{{ row.taName || '—' }}</td>
+          @if (showTa()) {
+            <td>{{ row.taName || '—' }}</td>
+          }
         </tr>
       </ng-template>
     </p-table>
@@ -61,10 +65,12 @@
               <dt class="shrink-0 text-muted-color">{{ 'venues.title' | translate }}</dt>
               <dd class="m-0 truncate font-semibold text-color">{{ row.venueName }}</dd>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <dt class="shrink-0 text-muted-color">{{ 'profile.taName' | translate }}</dt>
-              <dd class="m-0 truncate font-semibold text-color">{{ row.taName || '—' }}</dd>
-            </div>
+            @if (showTa()) {
+              <div class="flex items-center justify-between gap-2">
+                <dt class="shrink-0 text-muted-color">{{ 'profile.taName' | translate }}</dt>
+                <dd class="m-0 truncate font-semibold text-color">{{ row.taName || '—' }}</dd>
+              </div>
+            }
           </dl>
         </p-card>
       }

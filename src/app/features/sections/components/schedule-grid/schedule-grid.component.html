@@ -61,7 +61,7 @@
                   ' (' +
                   b.slot.sectionNumber +
                   ')' +
-                  (b.slot.taName ? ' — ' + b.slot.taName : '')
+                  (showTa() && b.slot.taName ? ' — ' + b.slot.taName : '')
                 "
               >
                 <div class="flex items-center gap-1">
@@ -80,7 +80,7 @@
                   <bdi dir="ltr">{{ b.slot.startTime | shortTime }} - {{ b.slot.endTime | shortTime }}</bdi>
                 </div>
                 <div class="truncate opacity-85">{{ b.slot.venueName }}</div>
-                @if (b.slot.taName) {
+                @if (showTa() && b.slot.taName) {
                   <div class="truncate opacity-85">{{ b.slot.taName }}</div>
                 }
               </div>

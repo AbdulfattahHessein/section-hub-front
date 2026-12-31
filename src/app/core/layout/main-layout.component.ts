@@ -231,11 +231,7 @@ export class MainLayoutComponent {
         ),
         icon: group.icon,
         expanded: true,
-        items: group.items
-          // الجدول الأسبوعي lists the sections a student is enrolled in, which a TA never is:
-          // for staff it was an empty grid beside البحث في الجدول, which does the same job properly.
-          .filter((item) => !(item.route === '/sections/schedule' && !student))
-          .map((item) => {
+        items: group.items.map((item) => {
           const entry = link(item);
           // "درجاتي" is the student's own scores; the same page is the staff gradebook.
           if (student && item.route === '/grading') {
@@ -245,9 +241,8 @@ export class MainLayoutComponent {
             entry.label = this.translate.instant('sections.mySections');
           }
           return entry;
-          }),
-      }))
-      .filter((group) => group.items.length > 0);
+        }),
+      }));
 
     return [
       {

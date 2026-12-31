@@ -18,4 +18,6 @@ export class ScheduleDayComponent {
   readonly entries = input.required<Slot[]>();
   /** `auto` is resolved by the page, so the day only renders one layout. */
   readonly mode = input<'table' | 'cards'>('table');
+  /** A TA reading their own week does not need their own name on every row. */
+  readonly showTa = input(true);
 }

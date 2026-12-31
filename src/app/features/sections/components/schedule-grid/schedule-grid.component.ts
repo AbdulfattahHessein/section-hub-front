@@ -39,6 +39,8 @@ function hash(s: string) {
 })
 export class ScheduleGridComponent {
   readonly slots = input.required<Slot[]>();
+  /** A TA reading their own week does not need their own name on every block. */
+  readonly showTa = input(true);
 
   /** Background tint per colour bucket. Static strings so Tailwind sees them. */
   protected readonly tones = [

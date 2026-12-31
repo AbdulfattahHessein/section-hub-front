@@ -552,7 +552,7 @@
     "occupancy": "الإشغال",
     "rowOccupied": "{{occupied}} مشغول من {{capacity}} · {{available}} متاح",
     "rowFill": "{{percent}}% من السعة",
-    "scheduleStaffHint": "الجدول ده بيعرض السكاشن المسجّل فيها الطالب. جدولك انت كمعيد — سكاشنك ومواعيدها — في البحث في الجدول."
+    "scheduleHintStaff": "السكاشن اللي بتدرّسها ومواعيدها في الترم ده."
   },
   "timetable": {
     "title": "البحث في الجدول",

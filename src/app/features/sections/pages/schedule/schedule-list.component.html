@@ -8,7 +8,11 @@
       <h2 class="m-0 text-xl leading-tight font-bold text-color">
         {{ 'sections.schedule' | translate }}
       </h2>
-      <p class="m-0 text-xs text-muted-color">{{ 'sections.scheduleHint' | translate }}</p>
+      <p class="m-0 text-xs text-muted-color">
+        {{
+          (isStudent() ? 'sections.scheduleHint' : 'sections.scheduleHintStaff') | translate
+        }}
+      </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
@@ -101,25 +105,8 @@
 
   @if (loading()) {
     <app-loading [rows]="4" height="3.25rem" (retry)="load()" />
-  } @else if (slots().length === 0 && !isStudent()) {
-    <div class="flex flex-col items-center gap-3 px-4 py-12 text-center">
-      <span
-        class="grid size-12 place-items-center rounded-full text-xl text-muted-color"
-        aria-hidden="true"
-      >
-        <i class="pi pi-calendar"></i>
-      </span>
-      <p class="m-0 max-w-md text-xs leading-relaxed text-muted-color">
-        {{ 'sections.scheduleStaffHint' | translate }}
-      </p>
-      <a
-        pButton
-        [routerLink]="['/sections/timetable']"
-        icon="pi pi-arrow-left"
-        [label]="'timetable.title' | translate"
-        size="small"
-      ></a>
-    </div>
+  } @else if (slots().length === 0 && termHasNoOfferings()) {
+    <app-term-empty />
   } @else if (slots().length === 0) {
     <div class="flex flex-col items-center gap-2 px-4 py-12 text-center">
       <span
@@ -131,11 +118,16 @@
       <p class="m-0 text-xs text-muted-color">{{ 'common.empty' | translate }}</p>
     </div>
   } @else if (display() === 'grid') {
-    <app-schedule-grid [slots]="slots()" />
+    <app-schedule-grid [slots]="slots()" [showTa]="isStudent()" />
   } @else {
     <div class="flex flex-col gap-4">
       @for (day of days(); track day[0]) {
-        <app-schedule-day [dayNumber]="day[0]" [entries]="day[1]" [mode]="effectiveView()" />
+        <app-schedule-day
+        [dayNumber]="day[0]"
+        [entries]="day[1]"
+        [mode]="effectiveView()"
+        [showTa]="isStudent()"
+      />
       }
     </div>
   }

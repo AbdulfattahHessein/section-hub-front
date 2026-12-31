@@ -552,7 +552,7 @@
     "rowOccupied": "{{occupied}} seated of {{capacity}} · {{available}} free",
     "rowFill": "{{percent}}% of capacity",
     "emptyHintReadOnly": "The administration is still setting up this term’s courses — your sections will appear here.",
-    "scheduleStaffHint": "This page lists the sections a student is enrolled in. Your own teaching timetable is in the timetable search."
+    "scheduleHintStaff": "The sections you teach this term, and when they meet."
   },
   "timetable": {
     "title": "Timetable search",
