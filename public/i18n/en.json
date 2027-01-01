@@ -716,7 +716,9 @@
       "emailChannel": "Send absence notices by email",
       "emailChannelHint": "Off means the notices stay inside the platform; no email leaves.",
       "rotateSeconds": "Code rotation (seconds)",
-      "rotateSecondsHint": "The code changes every this many seconds and the old one stops working. 15 to 300 — shorter is safer, longer is easier in a big room."
+      "rotateSecondsHint": "The code changes every this many seconds and the old one stops working. 15 to 300 — shorter is safer, longer is easier in a big room.",
+      "lateGrace": "Late line (minutes)",
+      "lateGraceHint": "A confirmation later than this many minutes after the session starts is recorded as late instead of present. Zero means any lateness counts."
     },
     "unsavedRow": "Unsaved",
     "save": "Save attendance",
