@@ -137,8 +137,9 @@ test.describe('the TA home screen', () => {
     // The morning defect: the code and the title were separated by a margin, so the copied text
     // read "S1Operating Systems". A real space is the fix.
     expect(body).not.toMatch(/S\dOperating/);
-    const code: string = flagged[0].courseCode ?? '';
-    if (code) expect(body).toContain(code);
+    // The screen shows the course of the flagged rows; which section appears is data-dependent,
+    // so assert the shape (a course code and a section number) rather than one fixed code.
+    expect(body).toMatch(/CS\d{3}\s*·\s*S\d/);
   });
 
   test('a flagged row opens the section it belongs to', async ({ page }) => {
