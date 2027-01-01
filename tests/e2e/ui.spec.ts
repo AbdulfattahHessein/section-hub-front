@@ -84,6 +84,35 @@ test.describe('area guards', () => {
   });
 });
 
+test.describe('an administrator following a student link', () => {
+  test.use({ storageState: storageState('admin') });
+
+  // adminTarget (area.guard.ts), shipped 2027-01-01: a student address opens the administrator's
+  // copy of the same screen instead of the student page or a dead end.
+  const cases = [
+    { from: '/student/grades', to: '/grading' },
+    { from: '/student/timetable', to: '/sections/schedule' },
+    { from: '/student/notifications', to: '/notifications' },
+  ];
+
+  for (const item of cases) {
+    test(`${item.from} opens ${item.to}`, async ({ page }) => {
+      await page.goto(item.from);
+      await expect(page).toHaveURL(new RegExp(`${item.to}$`));
+      await waitForApp(page);
+      expect((await page.locator('body').innerText()).trim().length).toBeGreaterThan(200);
+    });
+  }
+
+  test('/student/section/<id> opens the section page', async ({ page }) => {
+    const sections = await apiGet(page.context(), '/api/sections/?pageSize=1');
+    const id = (sections.body.data.items as { id: string }[])[0].id;
+    await page.goto(`/student/section/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/sections/${id}$`));
+    await waitForApp(page);
+  });
+});
+
 test.describe('unknown address', () => {
   test.use({ storageState: storageState('student') });
 
