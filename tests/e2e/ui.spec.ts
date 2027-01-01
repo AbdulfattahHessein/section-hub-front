@@ -100,7 +100,10 @@ test.describe('an administrator following a student link', () => {
       await page.goto(item.from);
       await expect(page).toHaveURL(new RegExp(`${item.to}$`));
       await waitForApp(page);
-      expect((await page.locator('body').innerText()).trim().length).toBeGreaterThan(200);
+      // The shell paints before the data arrives; poll instead of reading innerText once.
+      await expect
+        .poll(async () => (await page.locator('body').innerText()).trim().length, { timeout: 20_000 })
+        .toBeGreaterThan(200);
     });
   }
 
@@ -132,14 +135,19 @@ test.describe('the TA home screen', () => {
 
     await page.goto('/staff');
     await waitForApp(page);
+
+    // The flagged block arrives after the shell; wait for it rather than reading once.
+    await expect
+      .poll(async () => (await page.locator('body').innerText()).trim(), { timeout: 20_000 })
+      .toMatch(/CS\d{3}\s*·\s*S\d/);
+
     const body = await page.locator('body').innerText();
 
     // The morning defect: the code and the title were separated by a margin, so the copied text
     // read "S1Operating Systems". A real space is the fix.
     expect(body).not.toMatch(/S\dOperating/);
     // The screen shows the course of the flagged rows; which section appears is data-dependent,
-    // so assert the shape (a course code and a section number) rather than one fixed code.
-    expect(body).toMatch(/CS\d{3}\s*·\s*S\d/);
+    // so the shape (a course code and a section number) is what is asserted above.
   });
 
   test('a flagged row opens the section it belongs to', async ({ page }) => {
