@@ -35,11 +35,12 @@ import { FlaggedStudent } from '../../../attendance/models/attendance.models';
 import { AttendanceService } from '../../../attendance/services/attendance.service';
 import { DashboardService, StaffInsights, TaAgendaRow } from '../../services/dashboard.service';
 import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
+import { LtrDirective } from '../../../../shared/ltr/ltr.directive';
 
 @Component({
   selector: 'app-staff-dashboard',
 
-  imports: [LoadingPanelComponent, 
+  imports: [LtrDirective, LoadingPanelComponent, 
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
@@ -168,6 +169,9 @@ export class StaffDashboardComponent {
   readonly unmarkedText = computed(
     () => `${arabicCount(this.unmarkedToday().length, AR_SESSIONS)} لسه من غير تحضير`,
   );
+
+  /** This account teaches nothing in the selected term — a different empty page from a quiet day. */
+  readonly noSections = computed(() => this.insights()?.sectionsCount === 0);
 
   /** Nothing today at all: no slots, nothing running, nothing left to start. */
   readonly quietDay = computed(

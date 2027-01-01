@@ -28,6 +28,9 @@ import { UsersTableComponent } from '../../components/users-table/users-table.co
 import { Role, User, UserStats } from '../../models/user.models';
 import { RolesService } from '../../services/roles.service';
 import { UsersService } from '../../services/users.service';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
+import { HotToastService } from '@ngxpert/hot-toast';
 
 type UserView = 'table' | 'cards';
 
@@ -50,7 +53,9 @@ type UserView = 'table' | 'cards';
     UserRolesModalComponent,
     UserPasswordModalComponent,
     UsersImportModalComponent,
+    ConfirmDialog,
   ],
+  providers: [ConfirmationService],
   templateUrl: './users-list.component.html',
 })
 export class UsersListComponent {
@@ -58,6 +63,10 @@ export class UsersListComponent {
   private readonly rolesApi = inject(RolesService);
   private readonly translate = inject(TranslateService);
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly toast = inject(HotToastService);
+  /** True while a delete is in flight, so a double tap cannot send two. */
+  readonly deleting = signal(false);
   private readonly csv = inject(CsvExportService);
 
   /** Labels are resolved with `instant`, so re-run when a file lands. */
@@ -356,6 +365,43 @@ export class UsersListComponent {
       },
       error: () => {
         this.passwordSaving.set(false);
+      },
+    });
+  }
+
+  /**
+   * Deleting an account is not deactivating it: this frees the email and the university code so
+   * the same person can be added again, and it cannot be undone from the screen. The dialog says
+   * whose account it is, because the row's name is the only thing between a slip and a lost login.
+   */
+  askDelete(row: User) {
+    this.confirmation.confirm({
+      header: this.translate.instant('users.deleteTitle'),
+      message: this.translate.instant('users.deleteConfirm', {
+        name: row.name,
+        email: row.email,
+      }),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.translate.instant('users.deleteAccount'),
+      rejectLabel: this.translate.instant('common.cancel'),
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => this.deleteUser(row),
+    });
+  }
+
+  private deleteUser(row: User) {
+    if (this.deleting()) return;
+    this.deleting.set(true);
+    this.api.delete(row.id).subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.toast.success(this.translate.instant('users.deleted', { name: row.name }));
+        this.refresh();
+      },
+      error: () => {
+        this.deleting.set(false);
+        this.toast.error(this.translate.instant('users.deleteFailed'));
       },
     });
   }

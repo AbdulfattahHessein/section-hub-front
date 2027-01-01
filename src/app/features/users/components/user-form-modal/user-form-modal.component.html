@@ -77,6 +77,8 @@
         [ariaLabel]="'users.userType' | translate"
         [ngModel]="userType()"
         [ngModelOptions]="{ standalone: true }"
+        [disabled]="true"
+        [attr.title]="'users.userTypeFollowsRole' | translate"
         (ngModelChange)="setUserType($event)"
       />
     </label>

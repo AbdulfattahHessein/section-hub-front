@@ -56,6 +56,11 @@ export class UsersService {
     return this.http.put<void>(`${this.base}/${id}/deactivate`, null);
   }
 
+  /** Soft delete: the account leaves every list and its email and code are freed. */
+  delete(id: string) {
+    return this.http.delete<void>(`${this.base}/${id}`);
+  }
+
   resetPassword(id: string, newPassword: string) {
     return this.http.put<void>(`${this.base}/${id}/password`, { id, newPassword });
   }

@@ -12,6 +12,18 @@ import { UsersService } from '../../services/users.service';
   selector: 'app-users-import-modal',
   imports: [TranslatePipe, ButtonDirective, Dialog, FileUpload, Message, TableModule],
   templateUrl: './users-import-modal.component.html',
+  styles: `
+    /* A column heading is a phrase, not a code: it stays on one line. */
+    .preview-head {
+      white-space: nowrap;
+    }
+
+    /* The last column carries a sentence ("الكود الجامعي '20260001' مسجل بالفعل"), not a code.
+       Without a floor it shrank to a few characters and wrapped one letter per line. */
+    .preview-head:last-child {
+      min-width: 13rem;
+    }
+  `,
 })
 export class UsersImportModalComponent {
   private readonly api = inject(UsersService);
@@ -30,6 +42,13 @@ export class UsersImportModalComponent {
   readonly previewFailed = signal(false);
   /** True while a dragged file is over the drop zone. */
   readonly dragging = signal(false);
+
+  /**
+   * How tall the sheet's rows may get before they scroll. The dialog has to hold the hint, the
+   * picker, the summary and the footer too: a fixed 26rem pushed the last rows under the footer
+   * on a laptop screen, so the sheet takes what the viewport has left, up to a comfortable 26rem.
+   */
+  readonly sheetHeight = 'min(26rem, calc(100vh - 32rem))';
 
   private file: File | null = null;
 

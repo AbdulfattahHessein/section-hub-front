@@ -35,7 +35,7 @@
           @if (termEnded()) {
             {{ 'dashboard.admin.termEnded' | translate }}
             @if (overview.term(); as t) {
-              {{ t.endDate | localDate }}
+              <span appLtr>{{ t.endDate | localDate }}</span>
             }
           } @else {
             {{ 'dashboard.admin.sessionsThisWeek' | translate }}
@@ -51,7 +51,7 @@
             <p-skeleton height="1.5rem" width="4rem" />
           }
         } @else if (overview.lastSession(); as last) {
-          <span class="text-lg font-bold tabular-nums">{{ last.date | localDate }}</span>
+          <span appLtr class="text-lg font-bold tabular-nums">{{ last.date | localDate }}</span>
         } @else {
           <span class="text-lg font-bold tabular-nums">—</span>
         }
@@ -135,10 +135,10 @@
       @if (warningSchedule(); as sch) {
         <span>
           {{ 'dashboard.admin.warnings.schedule' | translate: { hour: sch.hourLocal } }}
-          · {{ 'dashboard.admin.warnings.nextRun' | translate }}: {{ sch.nextRunAt | localDate }}
+          · {{ 'dashboard.admin.warnings.nextRun' | translate }}: <span appLtr>{{ sch.nextRunAt | localDate }}</span>
           @if (sch.lastRunOn) {
-            · {{ 'dashboard.admin.warnings.lastRun' | translate }}: {{ sch.lastRunOn | localDate }}
-            · {{ 'dashboard.admin.warnings.sent' | translate: { n: arabic(sch.lastSent) } }}
+            · {{ 'dashboard.admin.warnings.lastRun' | translate }}: <span appLtr>{{ sch.lastRunOn | localDate }}</span>
+            · {{ (sch.lastSent > 0 ? 'dashboard.admin.warnings.sent' : 'dashboard.admin.warnings.sentNone') | translate: { n: arabic(sch.lastSent) } }}
           }
         </span>
       }
@@ -152,26 +152,22 @@
       [label]="'dashboard.admin.warnings.runNow' | translate"
       (click)="runWarningsNow()"
     ></button>
-    @if (scheduleResult(); as r) {
-      @if (r === 'error') {
-        <span class="text-xs font-semibold text-(--tone-red)">{{ 'dashboard.admin.warnings.runNowFailed' | translate }}</span>
-      } @else {
-        <span class="text-xs font-semibold text-(--tone-green)">
-          {{ 'dashboard.admin.warnings.runNowResult'
-            | translate: { sent: arabic(r.split('|')[0]), already: arabic(r.split('|')[1]) } }}
-        </span>
-      }
+    @if (scheduleResult() === 'error') {
+      <span class="text-xs font-semibold text-(--tone-red)">{{ 'dashboard.admin.warnings.runNowFailed' | translate }}</span>
+    } @else if (scheduleResult() === 'skipped') {
+      <span class="text-xs font-semibold text-(--tone-amber)">
+        {{ 'dashboard.admin.warnings.runNowSkipped' | translate }}
+      </span>
+    } @else if (scheduleSentence(); as sentence) {
+      <span class="text-xs font-semibold text-(--tone-green)">{{ sentence }}</span>
     }
     @if (warningsFailed()) {
       <span class="text-xs font-semibold text-(--tone-rose)">
         {{ 'dashboard.admin.warnings.failed' | translate }}
       </span>
-    } @else if (warningsResult(); as w) {
-      <!-- Zero is an answer, not an absence: a second run sends nothing and has to say so. -->
-      <span class="text-xs font-semibold text-(--tone-green)">
-        {{ 'dashboard.admin.warnings.recomputeResult'
-          | translate: { sent: arabic(w.split('|')[0]), already: arabic(w.split('|')[1]) } }}
-      </span>
+    } @else if (warningsSentence(); as sentence) {
+      <!-- The answer in people, never a bare "0" beside a "12": zero sent is an answer and says why. -->
+      <span class="w-full text-xs font-semibold text-(--tone-green)">{{ sentence }}</span>
     }
   </section>
 

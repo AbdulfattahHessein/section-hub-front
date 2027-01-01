@@ -18,6 +18,14 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Select } from '@openng/optimus-ui/select';
 import { UserType } from '../../../../core/auth/user-type';
+
+/** Mirrors Domain/Modules/Identity/Role.Names — the server derives the type from these. */
+const RoleNames = {
+  Admin: 'Admin',
+  LeadInstructor: 'عضو هيئة تدريس',
+  TA: 'عضو هيئة معاونة',
+  Student: 'طالب',
+} as const;
 import { DynamicValidatorMessage } from '../../../../shared/dynamic-signal-error/dynamic-error-message.directive';
 import { Role, User } from '../../models/user.models';
 
@@ -156,22 +164,39 @@ export class UserFormModalComponent implements OnInit {
         email: editing.email,
         password: '',
         roleName: editing.roles[0] ?? fallbackRole,
-        userType: editing.userType,
+        userType: this.typeForRole(editing.roles[0] ?? fallbackRole),
         universityCode: editing.universityCode ?? '',
       });
     } else {
       this.model.update((m) => ({
         ...m,
         roleName: fallbackRole,
-        userType: UserType.Student,
+        userType: this.typeForRole(fallbackRole),
       }));
     }
   }
 
-  protected setRole(value: string | null) {
-    this.model.update((m) => ({ ...m, roleName: value }));
+  /**
+   * The role decides the type, exactly as the API decides it: a «طالب» account carrying the
+   * professor type is a login that lands in the staff area with nothing to do there. Picking a
+   * role moves the type with it, so the two fields cannot contradict each other.
+   */
+  private static readonly typeByRole: Record<string, UserType> = {
+    [RoleNames.Student]: UserType.Student,
+    [RoleNames.TA]: UserType.TeachingAssistant,
+    [RoleNames.LeadInstructor]: UserType.Professor,
+    [RoleNames.Admin]: UserType.Professor,
+  };
+
+  private typeForRole(roleName: string | null): UserType {
+    return (roleName && UserFormModalComponent.typeByRole[roleName]) || UserType.Student;
   }
 
+  protected setRole(value: string | null) {
+    this.model.update((m) => ({ ...m, roleName: value, userType: this.typeForRole(value) }));
+  }
+
+  /** Kept for the disabled select's binding; the value always comes from the role. */
   protected setUserType(value: UserType) {
     this.model.update((m) => ({ ...m, userType: value }));
   }

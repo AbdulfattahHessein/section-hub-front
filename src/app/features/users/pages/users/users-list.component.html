@@ -194,6 +194,7 @@
           (roles)="openRoles($event)"
           (password)="openPassword($event)"
           (toggleActive)="toggleActive($event)"
+          (remove)="askDelete($event)"
           (activateMany)="toggleSelected(true)"
           (deactivateMany)="toggleSelected(false)"
         />
@@ -204,6 +205,7 @@
           (roles)="openRoles($event)"
           (password)="openPassword($event)"
           (toggleActive)="toggleActive($event)"
+          (remove)="askDelete($event)"
         />
       }
 
@@ -255,3 +257,5 @@
 @if (showImportModal()) {
   <app-users-import-modal (closed)="showImportModal.set(false)" (imported)="refresh()" />
 }
+
+<p-confirmdialog />

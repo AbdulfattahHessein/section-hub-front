@@ -32,6 +32,7 @@ export class UsersTableComponent {
   readonly roles = output<User>();
   readonly password = output<User>();
   readonly toggleActive = output<User>();
+  readonly remove = output<User>();
   readonly activateMany = output<User[]>();
   readonly deactivateMany = output<User[]>();
 

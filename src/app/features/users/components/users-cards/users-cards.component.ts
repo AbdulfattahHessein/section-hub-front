@@ -19,6 +19,7 @@ export class UsersCardsComponent {
   readonly roles = output<User>();
   readonly password = output<User>();
   readonly toggleActive = output<User>();
+  readonly remove = output<User>();
 
   protected readonly userInitial = userInitial;
 }

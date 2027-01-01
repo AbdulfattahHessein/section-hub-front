@@ -1,4 +1,5 @@
 import { Service, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { catchError, finalize, of, switchMap, tap } from 'rxjs';
 import { AuthService, MeUser } from './auth.service';
@@ -97,8 +98,15 @@ export class AuthStore {
           }
           this.router.navigateByUrl('/');
         }),
-        catchError(() => {
-          this.errorSig.set('auth.failed');
+        catchError((err: unknown) => {
+          // The server names the cases the login screen has its own sentence for. Everything
+          // else keeps the generic line, so a wrong password does not turn into an Arabic
+          // sentence on the English screen.
+          const code =
+            err instanceof HttpErrorResponse
+              ? (err.error as { code?: string } | null)?.code
+              : undefined;
+          this.errorSig.set(code === 'User.Deleted' ? 'auth.deleted' : 'auth.failed');
           return of(null);
         }),
         finalize(() => {

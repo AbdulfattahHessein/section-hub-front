@@ -148,13 +148,6 @@ export class CurriculumListComponent {
         this.offeringsLoading.set(false);
         this.offerings.set([]);
         if (this.filterOfferingId()) this.filterOfferingId.set(null);
-        if (term) {
-          this.weeksApi.termWeekTypes(term).subscribe({
-            next: (rows) =>
-              this.teachingWeeks.set(new Map(rows.map((r) => [r.weekNumber, r.isTeaching]))),
-            error: () => this.teachingWeeks.set(new Map()),
-          });
-        }
         // Load eagerly so the page can open on the course this person used last
         // instead of asking them to pick one on every visit.
         this.loadOfferings();
@@ -183,12 +176,36 @@ export class CurriculumListComponent {
         else this.loadOfferings();
       });
     });
+    // Week types are a staff read: ask for them only when this reader holds terms:view, so a
+    // student's page never fires a request it is not allowed to make.
+    effect(() => {
+      const term = this.academic.termId();
+      this.auth.permissions();
+      if (!term || !this.auth.has(AppPermissions.termsView)) return;
+      untracked(() => {
+        if (this.weekTypesTerm === term) return;
+        this.weekTypesTerm = term;
+        this.weeksApi.termWeekTypes(term).subscribe({
+          next: (rows) =>
+            this.teachingWeeks.set(new Map(rows.map((r) => [r.weekNumber, r.isTeaching]))),
+          error: () => this.teachingWeeks.set(new Map()),
+        });
+      });
+    });
     // Counters belong to the selected offering, so they refresh with it only.
     effect(() => {
       this.filterOfferingId();
       untracked(() => this.loadStats());
     });
   }
+
+  /**
+   * The term's week types are a staff read (terms:view). A student's page must not ask for them:
+   * the 403 it gets back puts «مش مسموحلك بالحاجة دي» over a page they are allowed to read, and
+   * the flags it fills only drive the staff editor. Without them a week counts as teaching, which
+   * is the right default for a reader who is only here for the material.
+   */
+  private weekTypesTerm: string | undefined;
 
   /** A picked course is the one this person comes back to. */
   onOfferingChange(id: string | null) {

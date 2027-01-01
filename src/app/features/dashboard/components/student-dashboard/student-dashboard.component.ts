@@ -43,6 +43,7 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { StudentDashboard, TaAgendaRow } from '../../services/dashboard.service';
 import { MeService } from '../../../student/services/me.service';
 import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.component';
+import { LtrDirective } from '../../../../shared/ltr/ltr.directive';
 
 /** An agenda row with the day it was fetched for — the week view lists several days at once. */
 type AgendaRowView = TaAgendaRow & { date: string };
@@ -50,7 +51,7 @@ type AgendaRowView = TaAgendaRow & { date: string };
 @Component({
   selector: 'app-student-dashboard',
 
-  imports: [LoadingPanelComponent, 
+  imports: [LtrDirective, LoadingPanelComponent, 
     RouterLink,
     TranslatePipe,
     Accordion,

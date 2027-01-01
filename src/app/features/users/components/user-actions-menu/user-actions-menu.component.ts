@@ -35,6 +35,7 @@ export class UserActionsMenuComponent {
   readonly roles = output<void>();
   readonly password = output<void>();
   readonly toggleActive = output<void>();
+  readonly remove = output<void>();
 
   protected readonly items = computed<MenuItem[]>(() => {
     this.langChanged();
@@ -78,6 +79,18 @@ export class UserActionsMenuComponent {
           command: () => this.toggleActive.emit(),
         },
       );
+    }
+
+    // Deleting is a different act from deactivating: it frees the email and the university code
+    // so the account can be created again, so it sits behind its own permission and its own word.
+    if (this.auth.has(AppPermissions.usersDelete)) {
+      if (items.length) items.push({ separator: true });
+      items.push({
+        label: this.translate.instant('users.deleteAccount'),
+        icon: 'pi pi-trash',
+        styleClass: 'um-menu__danger',
+        command: () => this.remove.emit(),
+      });
     }
 
     return items;

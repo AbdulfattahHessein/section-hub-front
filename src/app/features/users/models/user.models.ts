@@ -80,7 +80,10 @@ export interface UserImportPreviewRow {
   row: number;
   name: string;
   universityCode: string;
+  /** The sign-in address, generated from the university code. */
   email: string;
+  /** The mailbox the sheet named for notices, or null when it named none. */
+  notificationEmail: string | null;
   willCreate: boolean;
   reason: string | null;
 }

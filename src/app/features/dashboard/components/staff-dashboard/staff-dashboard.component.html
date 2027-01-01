@@ -1,4 +1,11 @@
 @if (insights(); as i) {
+  @if (noSections()) {
+    <section class="mb-3 flex flex-col gap-1 rounded-xl border border-surface p-4">
+      <p class="m-0 text-sm font-semibold text-color">
+        {{ 'dashboard.staff.noSectionsTerm' | translate }}
+      </p>
+    </section>
+  } @else {
   @let tile =
     'flex w-full flex-col gap-2.5 rounded-xl border border-surface bg-(--p-content-background) p-4 text-start text-color';
   @let tileButton =
@@ -97,7 +104,7 @@
           <span class="text-xs text-muted-color">
             <bdi dir="ltr">{{ pendingApprovalLabel() }}</bdi>
             @if (pendingApprovalDate(); as date) {
-              <span aria-hidden="true"> · </span>{{ date | localDate }}
+              <span aria-hidden="true"> · </span><span appLtr>{{ date | localDate }}</span>
             }
           </span>
         }
@@ -113,7 +120,7 @@
                 <i class="pi pi-check-square text-[0.625rem] text-primary" aria-hidden="true"></i>
                 <bdi dir="ltr" class="font-semibold">{{ row.label }}</bdi>
                 <span class="text-muted-color">{{ row.courseTitle }}</span>
-                <span class="text-muted-color">{{ row.date | localDate }}</span>
+                <span appLtr class="text-muted-color">{{ row.date | localDate }}</span>
               </a>
             </li>
           }
@@ -145,7 +152,7 @@
         @if (i.lastSession; as last) {
           {{ 'dashboard.staff.lastAttendedLabel' | translate }}
           <bdi dir="ltr" class="font-semibold">{{ lastSessionLabel() }}</bdi>
-          · {{ last.date | localDate }}
+          · <span appLtr>{{ last.date | localDate }}</span>
         } @else {
           {{ 'dashboard.staff.lastAbsentNone' | translate: { label: '' } }}
         }
@@ -172,7 +179,7 @@
                 [style.color]="f.level === 'denial' ? 'var(--color-error)' : 'var(--tone-amber)'"
                 style="background: color-mix(in oklab, currentColor 14%, transparent)"
               >
-                {{ f.absencePercent }}%
+                <span appLtr>{{ f.absencePercent }}%</span>
               </span>
             </a>
           </li>
@@ -180,6 +187,7 @@
       </ul>
     }
   </section>
+  }
 }
 
 <!-- The flagged card above already names the student and his rate; a second line saying the

@@ -7,6 +7,7 @@ export const AppPermissions = {
   usersView: 'users:view',
   usersCreate: 'users:create',
   usersUpdate: 'users:update',
+  usersDelete: 'users:delete',
   rolesView: 'roles:view',
   rolesCreate: 'roles:create',
   rolesUpdate: 'roles:update',

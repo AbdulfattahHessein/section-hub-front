@@ -131,7 +131,7 @@
       <!-- The big number is the one the absence line is measured on, so the student and the
            TA's list read the same figure. Held-session attendance stays, one line down. -->
       <span class="text-2xl leading-tight font-bold tabular-nums" [style.color]="rateTone()">
-        {{ a.absencePercent }}%
+        <span appLtr>{{ a.absencePercent }}%</span>
       </span>
       @if (a.teachingWeeks) {
         <span class="text-xs text-muted-color">
@@ -248,7 +248,7 @@
                    are not in it: code, section, time, room, with real gaps between them. -->
               <span class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-color">
                 @if (mode() === 'week') {
-                  <span class="font-semibold text-color">{{ row.date | localDate }}</span>
+                  <span appLtr class="font-semibold text-color">{{ row.date | localDate }}</span>
                   <span aria-hidden="true">·</span>
                 }
                 <bdi dir="ltr">{{ row.courseCode }} · {{ row.sectionNumber }}</bdi>

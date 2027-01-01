@@ -31,6 +31,11 @@ export interface StaffInsights {
   }[];
   lastSession: StaffLastSession | null;
   riskStudentsCount: number;
+  /**
+   * How many sections this account teaches in the selected term. Undefined until the API sends
+   * it; when it is 0 the dashboard says so instead of showing four different kinds of nothing.
+   */
+  sectionsCount?: number;
 }
 
 /** Agenda row for a specific day — fixed slot plus its actual session when created. */

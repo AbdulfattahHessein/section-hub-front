@@ -37,6 +37,7 @@ export function arabicCount(count: number, forms: ArabicForms): string {
 export const AR_STUDENTS: ArabicForms = { one: 'طالب', two: 'طالبين', few: 'طلاب', many: 'طالب' };
 export const AR_SESSIONS: ArabicForms = { one: 'جلسة', two: 'جلستين', few: 'جلسات', many: 'جلسة' };
 export const AR_WEEKS: ArabicForms = { one: 'أسبوع', two: 'أسبوعين', few: 'أسابيع', many: 'أسبوع' };
+export const AR_COURSES: ArabicForms = { one: 'مقرر', two: 'مقررين', few: 'مقررات', many: 'مقرر' };
 export const AR_SECTIONS: ArabicForms = { one: 'سكشن', two: 'سكشنين', few: 'سكاشن', many: 'سكشن' };
 export const AR_DAYS: ArabicForms = { one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم' };
 export const AR_HOURS: ArabicForms = { one: 'ساعة', two: 'ساعتين', few: 'ساعات', many: 'ساعة' };

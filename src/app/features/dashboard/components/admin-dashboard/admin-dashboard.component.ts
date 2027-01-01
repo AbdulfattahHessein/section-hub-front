@@ -1,16 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { AR_SESSIONS, arabicCount } from '../../../../shared/utils/arabic-count';
+import { AR_COURSES, AR_SESSIONS, AR_STUDENTS, arabicCount } from '../../../../shared/utils/arabic-count';
 import { Component, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../../../environments/environment';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { RouterLink } from '@angular/router';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
 import { AppPermissions } from '../../../../core/auth/permissions';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Skeleton } from '@openng/optimus-ui/skeleton';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import { toDigits } from '../../../../shared/utils/arabic-count';
 import { TermOverviewService } from '../../services/term-overview.service';
+import { LtrDirective } from '../../../../shared/ltr/ltr.directive';
 
 interface QuickLink {
   route: string;
@@ -20,10 +21,17 @@ interface QuickLink {
   icon: string;
 }
 
+export interface WarningsOutcome {
+  studentsOverLine: number;
+  coursesOverLine: number;
+  studentsSent: number;
+  studentsAlreadyWarned: number;
+}
+
 @Component({
   selector: 'app-admin-dashboard',
 
-  imports: [
+  imports: [LtrDirective, 
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
@@ -35,6 +43,7 @@ interface QuickLink {
 })
 export class AdminDashboardComponent {
   private readonly http = inject(HttpClient);
+  private readonly translate = inject(TranslateService);
   /** The term's numbers, each landing on its own so a slow endpoint cannot blank the page. */
   readonly overview = inject(TermOverviewService);
   readonly P = AppPermissions;
@@ -48,8 +57,12 @@ export class AdminDashboardComponent {
   /** The recompute pass: a seed or an import writes rows with no crossing, so the warnings it
    *  implies have to be sent on purpose. */
   readonly recomputingWarnings = signal(false);
-  /** "sent|already" for the last pass the button ran, so both numbers reach the card. */
-  readonly warningsResult = signal<string | null>(null);
+  /**
+   * What the last pass the button ran actually did, in people: who is over a line, over how many
+   * course-sections, and whether any of them heard about it for the first time now. The API's
+   * message counts stay out of the card — "0 sent, 12 stood" was a sentence nobody could read.
+   */
+  readonly warningsOutcome = signal<WarningsOutcome | null>(null);
   readonly warningsFailed = signal(false);
 
   /** The weekly job as the server reports it: when it next runs, when it last ran. */
@@ -65,6 +78,7 @@ export class AdminDashboardComponent {
   } | null>(null);
   readonly scheduleRunning = signal(false);
   readonly scheduleResult = signal<string | null>(null);
+  readonly scheduleOutcome = signal<WarningsOutcome | null>(null);
 
   readonly links: QuickLink[] = [
     {
@@ -135,11 +149,11 @@ export class AdminDashboardComponent {
     if (this.recomputingWarnings()) return;
 
     this.recomputingWarnings.set(true);
-    this.warningsResult.set(null);
+    this.warningsOutcome.set(null);
     this.warningsFailed.set(false);
 
     this.http
-      .post<{ data: { warningsSent: number } }>(
+      .post<{ data: Partial<WarningsOutcome> & { warningsSent?: number } }>(
         `${environment.apiBaseUrl}/api/attendance/warnings/recompute`,
         {},
       )
@@ -147,17 +161,68 @@ export class AdminDashboardComponent {
         next: (res) => {
           this.recomputingWarnings.set(false);
           const d: any = res?.data ?? res;
-          this.warningsResult.set(
-            d && typeof d.warningsSent === 'number'
-              ? `${d.warningsSent}|${d.alreadyWarned ?? 0}`
-              : null,
-          );
+          if (!d) return;
+          this.warningsOutcome.set({
+            studentsOverLine: d.studentsOverLine ?? 0,
+            coursesOverLine: d.coursesOverLine ?? 0,
+            studentsSent: d.studentsSent ?? 0,
+            studentsAlreadyWarned: d.studentsAlreadyWarned ?? 0,
+          });
         },
         error: () => {
           this.recomputingWarnings.set(false);
           this.warningsFailed.set(true);
         },
       });
+  }
+
+  /**
+   * The result as one sentence a TA can act on: nothing sent says so first, then who is over the
+   * line and over how many course-sections. Counts are written as words with their number, so
+   * "2" never arrives naked beside a "12".
+   */
+  readonly warningsSentence = computed(() => this.sentence(this.warningsOutcome()));
+  readonly scheduleSentence = computed(() => this.sentence(this.scheduleOutcome()));
+
+  private sentence(o: WarningsOutcome | null): string | null {
+    if (!o) return null;
+
+    const students = this.people(o.studentsOverLine);
+    const courses = this.courses(o.coursesOverLine);
+
+    if (o.studentsOverLine === 0)
+      return this.translate.instant('dashboard.admin.warnings.outcomeNone');
+
+    if (o.studentsSent === 0)
+      return this.translate.instant('dashboard.admin.warnings.outcomeNothingNew', {
+        students,
+        courses,
+      });
+
+    if (o.studentsAlreadyWarned === 0)
+      return this.translate.instant('dashboard.admin.warnings.outcomeSentAll', {
+        sent: this.people(o.studentsSent),
+        courses,
+      });
+
+    return this.translate.instant('dashboard.admin.warnings.outcomeSentSome', {
+      sent: this.people(o.studentsSent),
+      already: this.people(o.studentsAlreadyWarned),
+      courses,
+    });
+  }
+
+  /** "طالبين" / "2 students" — the noun agrees with the number in the language on screen. */
+  private people(n: number): string {
+    return (this.translate.currentLang() || 'ar') === 'ar' ? arabicCount(n, AR_STUDENTS) : this.english(n, 'student');
+  }
+
+  private courses(n: number): string {
+    return (this.translate.currentLang() || 'ar') === 'ar' ? arabicCount(n, AR_COURSES) : this.english(n, 'course');
+  }
+
+  private english(n: number, noun: string): string {
+    return `${toDigits(n)} ${noun}${n === 1 ? '' : 's'}`;
   }
 
   /** Arabic-Indic digits for the counts the card shows next to Arabic words. */
@@ -181,9 +246,10 @@ export class AdminDashboardComponent {
 
     this.scheduleRunning.set(true);
     this.scheduleResult.set(null);
+    this.scheduleOutcome.set(null);
 
     this.http
-      .post<{ data: { ran: boolean; sent: number; alreadyWarned: number; reason: string } }>(
+      .post<{ data: { ran: boolean; reason: string } & Partial<WarningsOutcome> }>(
         `${environment.apiBaseUrl}/api/attendance/warnings/run-now`,
         {},
       )
@@ -191,9 +257,21 @@ export class AdminDashboardComponent {
         next: (res) => {
           this.scheduleRunning.set(false);
           const d: any = res?.data ?? res;
-          this.scheduleResult.set(
-            d && typeof d.sent === 'number' ? `${d.sent}|${d.alreadyWarned}` : null,
-          );
+          if (!d) {
+            this.scheduleResult.set('error');
+            return;
+          }
+          if (d.ran === false) {
+            // Not due, or no term running: the pass did not run, and saying "0 sent" would be a lie.
+            this.scheduleResult.set('skipped');
+          } else {
+            this.scheduleOutcome.set({
+              studentsOverLine: d.studentsOverLine ?? 0,
+              coursesOverLine: d.coursesOverLine ?? 0,
+              studentsSent: d.studentsSent ?? 0,
+              studentsAlreadyWarned: d.studentsAlreadyWarned ?? 0,
+            });
+          }
           this.loadWarningSchedule();
         },
         error: () => {

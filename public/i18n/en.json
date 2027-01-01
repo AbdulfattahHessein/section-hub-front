@@ -33,6 +33,7 @@
     "required": "This field is required",
     "invalidEmail": "Invalid email format",
     "failed": "Invalid credentials or inactive account",
+    "deleted": "This account was deleted. Contact the college administration if you need it back.",
     "welcome": "Welcome",
     "changePassword": {
       "title": "Change password",
@@ -155,6 +156,7 @@
       "todayOutsideTerm": "Today is outside the term, so no session counts.",
       "quietDay": "no sessions today — a quiet day",
       "lastAttendedLabel": "last session attended:",
+      "noSectionsTerm": "No sections are assigned to you in this term. Talk to academic affairs if that isn't expected.",
       "nearLine": "{{count}} near the absence line"
     },
     "student": {
@@ -215,7 +217,13 @@
         "runNow": "Run now",
         "runNowResult": "After run: {{sent}} sent · {{already}} already standing",
         "runNowFailed": "Run failed",
-        "recomputeResult": "After recompute: {{sent}} sent · {{already}} already standing"
+        "recomputeResult": "After recompute: {{sent}} sent · {{already}} already standing",
+        "outcomeNone": "Nobody is past the absence line — there is nothing to send.",
+        "outcomeNothingNew": "Nobody new needs a warning — {{students}} are past the line in {{courses}}, and already have theirs.",
+        "outcomeSentAll": "Warnings went out to {{sent}} past the line in {{courses}}.",
+        "outcomeSentSome": "Warnings went out to {{sent}}; {{already}} more are past the line in {{courses}} and already have theirs.",
+        "runNowSkipped": "The pass did not run just now — no term is running, or today is not its day.",
+        "sentNone": "nothing new went out"
       },
       "loading": "Loading…"
     }
@@ -1114,7 +1122,9 @@
     "deactivateSelected": "Deactivate selected",
     "import": {
       "title": "Import from Excel",
-      "hint": "An xlsx file with two columns: name and university code, plus an optional Email column when the student’s notices should reach their own mailbox. The login email is generated from the code and the initial password equals it; the student changes it after login.",
+      "hint": "An xlsx file with two columns: name and university code, plus an optional \"Notification email\" column when the student's notices should reach their own mailbox. The sign-in email is generated from the code and the initial password equals it; the student changes it after login.",
+      "loginEmail": "Sign-in email (generated)",
+      "notificationEmail": "Notification email",
       "downloadTemplate": "Download template",
       "upload": "Upload and import",
       "summary": "Total: {{total}} — Created: {{created}} — Skipped: {{skipped}}",
@@ -1130,7 +1140,13 @@
     },
     "roleNames": {
       "admin": "Administrator"
-    }
+    },
+    "deleteAccount": "Delete account",
+    "deleteTitle": "Delete account",
+    "deleteConfirm": "«{{name}}» ({{email}}) will be removed from every list, signed out, and its email and university code freed so a new account can use them. Its attendance, grades and enrollments stay as they are. Delete it?",
+    "deleted": "«{{name}}» was deleted — the email and university code are free again.",
+    "deleteFailed": "The account could not be deleted.",
+    "userTypeFollowsRole": "The type follows the role"
   },
   "checkIn": {
     "title": "Confirm attendance",
