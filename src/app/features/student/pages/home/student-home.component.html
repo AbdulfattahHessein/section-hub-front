@@ -1,0 +1,15 @@
+<section
+  class="flex flex-col gap-4 rounded-xl border border-surface bg-(--p-content-background) p-3.5 text-sm md:p-5"
+>
+  <h1 class="sr-only">{{ 'nav.dashboard' | translate }}</h1>
+
+  <app-home-header
+    [name]="store.user()?.name"
+    [email]="store.user()?.email"
+    [roles]="store.user()?.roles ?? []"
+    [unreadCount]="notifications.unreadCount()"
+    notificationsRoute="/student/notifications"
+  />
+
+  <app-student-dashboard />
+</section>
