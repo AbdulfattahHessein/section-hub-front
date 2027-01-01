@@ -5,7 +5,8 @@ import { AppPermissions } from '../auth/permissions';
 export interface NavLink {
   labelKey: string;
   route: string;
-  perm: string;
+  /** Omit it for a link that every account in the area may open — the area itself is the guard. */
+  perm?: string;
   exact?: boolean;
 }
 
@@ -194,9 +195,12 @@ export const studentArea: AreaConfig = {
       titleKey: 'nav.groups.study',
       icon: 'pi pi-book',
       items: [
-        { labelKey: 'student.timetable', route: '/student/timetable', perm: AppPermissions.slotsView },
-        { labelKey: 'curriculum.title', route: '/student/content', perm: AppPermissions.weeksView },
-        { labelKey: 'student.grades', route: '/student/grades', perm: AppPermissions.gradesView },
+        // The student area is guarded by account type, not by a permission: these three pages
+        // read the student's own rows from /api/me/*, so nothing here waits on a permission
+        // the student role does not carry.
+        { labelKey: 'student.timetable', route: '/student/timetable' },
+        { labelKey: 'curriculum.title', route: '/student/content' },
+        { labelKey: 'student.grades', route: '/student/grades' },
       ],
     },
     swapsGroup('/student'),
