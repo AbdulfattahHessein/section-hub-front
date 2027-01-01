@@ -3,6 +3,7 @@ import { ResourceType } from '../../../shared/models/curriculum.enums';
 
 export interface WeekResource {
   id: string;
+  curriculumWeekId: string;
   title: string;
   resourceType: ResourceType;
   url: string;
