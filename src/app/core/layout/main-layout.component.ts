@@ -21,6 +21,7 @@ import { PanelMenu } from '@openng/optimus-ui/panelmenu';
 import { Select } from '@openng/optimus-ui/select';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { filter, map, startWith } from 'rxjs';
+import { RequestNoticeStore } from '../http/request-notice.store';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationsLiveService } from '../notifications/notifications-live.service';
 import { AcademicContextService } from '../academic/academic-context.service';
@@ -63,6 +64,9 @@ interface ShellOption {
   },
 })
 export class MainLayoutComponent {
+  /** A throttle or a server restart, said once with the way to repeat the request. */
+  readonly notices = inject(RequestNoticeStore);
+
   readonly store = inject(AuthStore);
   readonly lang = inject(LanguageService);
   readonly theme = inject(ThemeService);

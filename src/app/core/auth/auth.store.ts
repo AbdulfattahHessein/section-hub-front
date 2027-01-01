@@ -102,11 +102,22 @@ export class AuthStore {
           // The server names the cases the login screen has its own sentence for. Everything
           // else keeps the generic line, so a wrong password does not turn into an Arabic
           // sentence on the English screen.
+          const status = err instanceof HttpErrorResponse ? err.status : 0;
           const code =
             err instanceof HttpErrorResponse
               ? (err.error as { code?: string } | null)?.code
               : undefined;
-          this.errorSig.set(code === 'User.Deleted' ? 'auth.deleted' : 'auth.failed');
+          // A throttle or a server that is restarting is not a wrong password: saying so, and
+          // in the site's words, is the difference between "try again" and "check your login".
+          this.errorSig.set(
+            status === 429
+              ? 'common.tooManyRequests'
+              : status === 503
+                ? 'common.serverError'
+                : code === 'User.Deleted'
+                  ? 'auth.deleted'
+                  : 'auth.failed',
+          );
           return of(null);
         }),
         finalize(() => {
