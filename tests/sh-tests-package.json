@@ -1,0 +1,18 @@
+{
+  "name": "section-hub-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright end-to-end and permission tests for SectionHub. Separate package so the Angular build stays untouched.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:permissions": "playwright test permissions.spec.ts",
+    "test:ui": "playwright test ui.spec.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "typescript": "~6.0.2"
+  }
+}
