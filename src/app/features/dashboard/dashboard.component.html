@@ -27,11 +27,5 @@
     </div>
   </header>
 
-  @if (kind() === 'staff') {
-    <app-staff-dashboard />
-  } @else if (kind() === 'student') {
-    <app-student-dashboard />
-  } @else {
-    <app-admin-dashboard />
-  }
+  <app-admin-dashboard />
 </section>
