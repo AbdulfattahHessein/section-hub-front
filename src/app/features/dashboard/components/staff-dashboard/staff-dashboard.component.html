@@ -93,7 +93,7 @@
           <i class="pi pi-hourglass text-xs" aria-hidden="true"></i>
           <span>{{ pendingApprovalText() }} {{ 'dashboard.staff.pendingApproval' | translate }}</span>
         </span>
-        @if (pendingApprovalLabel()) {
+        @if (!pendingApprovalSessions().length && pendingApprovalLabel()) {
           <span class="text-xs text-muted-color">
             <bdi dir="ltr">{{ pendingApprovalLabel() }}</bdi>
             @if (pendingApprovalDate(); as date) {
@@ -160,8 +160,8 @@
           <li class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-surface px-2.5 py-2">
             <span class="min-w-0 flex-1 truncate text-sm font-semibold text-color">{{ f.name }}</span>
             <span class="text-xs text-muted-color">
-              {{ f.courseTitle }}
-              <bdi dir="ltr" class="ms-1">{{ f.courseCode }} · {{ f.sectionNumber }}</bdi>
+              <bdi dir="ltr" class="font-semibold">{{ f.courseCode }} · {{ f.sectionNumber }}</bdi>
+              <span class="ms-1">{{ f.courseTitle }}</span>
             </span>
             <span
               class="rounded-full px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums"
@@ -461,4 +461,4 @@
       }
     </p-accordion>
   }
-</section>
+                    </section>
