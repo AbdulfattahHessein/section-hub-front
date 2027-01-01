@@ -43,6 +43,8 @@ export interface AttendanceSettings {
   checkInWindowMinutes: number;
   /** How long one QR code stays current, in seconds. */
   checkInRotateSeconds: number;
+  /** Minutes after a session's start that a scan still counts as on time; later is «متأخر». */
+  checkInLateGraceMinutes: number;
   /** Admin kill switch for the absence email copies. */
   emailNotificationsEnabled: boolean;
 }
