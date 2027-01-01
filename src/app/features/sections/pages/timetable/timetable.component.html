@@ -25,12 +25,10 @@
         {{ 'timetable.venueTab' | translate }}
       </p-tab>
 
-      @if (canViewStudents()) {
-        <p-tab value="student">
-          <i class="pi pi-graduation-cap" aria-hidden="true"></i>
-          {{ 'timetable.studentTab' | translate }}
-        </p-tab>
-      }
+      <p-tab value="student">
+        <i class="pi pi-graduation-cap" aria-hidden="true"></i>
+        {{ 'timetable.studentTab' | translate }}
+      </p-tab>
 
       <p-tab value="live">
         <i class="pi pi-bolt" aria-hidden="true"></i>
@@ -48,9 +46,7 @@
 
       <p-tabpanel value="venue"><app-venue-tab /></p-tabpanel>
 
-      @if (canViewStudents()) {
-        <p-tabpanel value="student"><app-student-tab /></p-tabpanel>
-      }
+      <p-tabpanel value="student"><app-student-tab /></p-tabpanel>
 
       <p-tabpanel value="live"><app-live-tab /></p-tabpanel>
 

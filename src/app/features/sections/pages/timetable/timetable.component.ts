@@ -5,7 +5,6 @@ import { AcademicContextService } from '../../../../core/academic/academic-conte
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { LookupService } from '../../../../core/lookup/lookup.service';
 import { TermEmptyComponent } from '../../../../shared/empty/term-empty.component';
-import { AppPermissions } from '../../../../core/auth/permissions';
 import { FreeTabComponent } from './tabs/free-tab/free-tab.component';
 import { LiveTabComponent } from './tabs/live-tab/live-tab.component';
 import { StudentTabComponent } from './tabs/student-tab/student-tab.component';
@@ -31,7 +30,6 @@ import { VenueTabComponent } from './tabs/venue-tab/venue-tab.component';
   templateUrl: './timetable.component.html',
 })
 export class TimetableComponent {
-  private readonly auth = inject(AuthStore);
   private readonly academic = inject(AcademicContextService);
   private readonly lookup = inject(LookupService);
 
@@ -53,5 +51,4 @@ export class TimetableComponent {
 
   /** Panels are created on first visit (`ngTabContent`) and kept afterwards. */
   readonly tab = signal<string | undefined>('ta');
-  readonly canViewStudents = computed(() => this.auth.has(AppPermissions.sectionsView));
 }
