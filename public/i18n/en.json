@@ -16,7 +16,8 @@
       "people": "Users & roles",
       "swaps": "Section swaps",
       "settings": "Settings",
-      "study": "My studies"
+      "study": "My studies",
+      "notifications": "Notifications"
     }
   },
   "auth": {
@@ -1165,6 +1166,25 @@
     "sessionsHint": "Your own row on each session — your data only.",
     "notMarked": "Not marked",
     "noSessions": "No sessions recorded yet."
+  },
+  "student": {
+    "timetable": "My week",
+    "timetableHint": "Your sections and lectures this term, day by day.",
+    "contentHint": "The weeks of your courses, their resources, and your section's notices.",
+    "grades": "My grades",
+    "gradesHint": "Your marks in every course, item by item, with the year-work total.",
+    "sectionTitle": "Section",
+    "selectCourse": "Course",
+    "resources": "Resources",
+    "notices": "Section notices",
+    "noResources": "No resources are published for this week yet.",
+    "noSlots": "No sections are registered for you this term.",
+    "noCourses": "No courses are registered for you this term.",
+    "noWeeks": "No content has been published for your courses yet.",
+    "noGrades": "No grades have been recorded for you yet.",
+    "noItems": "No assessment items for this course yet.",
+    "yearWork": "Year work",
+    "bonus": "Bonus"
   },
   "notFound": {
     "title": "Page not found",
