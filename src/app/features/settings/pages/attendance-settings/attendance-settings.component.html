@@ -90,6 +90,23 @@
         </span>
       </label>
 
+      <label class="flex flex-col gap-1.5">
+        <span class="text-sm font-semibold text-color">
+          {{ 'attendance.settings.lateGrace' | translate }}
+        </span>
+        <input
+          pInputText
+          type="number"
+          inputmode="numeric"
+          dir="ltr"
+          class="text-start"
+          [formField]="settingsForm.checkInLateGraceMinutes"
+        />
+        <span class="text-xs leading-relaxed text-muted-color">
+          {{ 'attendance.settings.lateGraceHint' | translate }}
+        </span>
+      </label>
+
       <label class="flex items-start justify-between gap-3 rounded-border border border-surface px-3 py-2.5">
         <span class="flex min-w-0 flex-col gap-0.5">
           <span class="text-sm font-semibold text-color">
