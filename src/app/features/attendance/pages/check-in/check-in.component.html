@@ -71,6 +71,12 @@
             {{ d.courseTitle }}
             <bdi dir="ltr" class="ms-1 text-[0.6875rem]">{{ d.courseCode }} · {{ d.sectionNumber }}</bdi>
           </p>
+          <!-- The mark itself, so a student who came late reads «متأخر» here rather than hearing
+               it from the TA: the sheet and this screen must say the same thing. -->
+          <p-tag
+            [value]="d.status | attendanceStatus | translate"
+            [severity]="statusSeverity(d.status)"
+          />
           @if (doneTime()) {
             <p class="m-0 text-xs text-muted-color">
               {{ 'checkIn.doneHint' | translate: { time: doneTime() } }}
