@@ -1,0 +1,23 @@
+<header class="flex flex-wrap items-start justify-between gap-2">
+  <div class="flex min-w-0 flex-col gap-1">
+    <h1 class="m-0 text-xl leading-tight font-bold text-color">
+      {{ 'dashboard.welcomeUser' | translate: { name: name() } }}
+    </h1>
+
+    <p class="m-0 flex flex-wrap items-center gap-1.5 text-xs text-muted-color">
+      <bdi dir="ltr" class="truncate">{{ email() }}</bdi>
+
+      @if (roles().length) {
+        <span aria-hidden="true">•</span>
+        <span class="truncate">{{ roles().join('، ') }}</span>
+      }
+
+      @if (unreadCount() > 0) {
+        <span aria-hidden="true">•</span>
+        <a [routerLink]="notificationsRoute()" class="font-semibold text-primary hover:underline">
+          {{ 'dashboard.unread' | translate }}: {{ unreadCount() }}
+        </a>
+      }
+    </p>
+  </div>
+</header>
