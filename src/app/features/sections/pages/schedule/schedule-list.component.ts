@@ -10,10 +10,8 @@ import { LoadingPanelComponent } from '../../../../shared/loading/loading-panel.
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map } from 'rxjs';
 import { AcademicContextService } from '../../../../core/academic/academic-context.service';
-import { AuthStore } from '../../../../core/auth/auth.store';
 import { LookupService } from '../../../../core/lookup/lookup.service';
 import { TermEmptyComponent } from '../../../../shared/empty/term-empty.component';
-import { UserType } from '../../../../core/auth/user-type';
 import { RouterLink } from '@angular/router';
 import { WeekdayPipe } from '../../../../shared/pipes/weekday.pipe';
 import { ScheduleDayComponent } from '../../components/schedule-day/schedule-day.component';
@@ -45,15 +43,7 @@ type ScheduleView = 'auto' | 'table' | 'cards';
 export class ScheduleListComponent {
   private readonly api = inject(SlotsService);
   private readonly academic = inject(AcademicContextService);
-  private readonly auth = inject(AuthStore);
   private readonly lookup = inject(LookupService);
-
-  /**
-   * This page lists the sections a student is enrolled in. A TA is never enrolled in the
-   * sections they teach, so for staff the page is empty by construction and the search page is
-   * the one that answers the same question.
-   */
-  readonly isStudent = computed(() => this.auth.user()?.userType === UserType.Student);
 
   /** A term with no courses has no week to draw: that is the only case that needs explaining. */
   readonly termHasNoOfferings = signal(false);
