@@ -1144,7 +1144,8 @@
       "expired": "This code has expired — ask your TA for a fresh one.",
       "closed": "Check-in is closed for this session.",
       "notEnrolled": "You are not enrolled in this section.",
-      "alreadyMarked": "Your row for this session is already set — talk to your TA."
+      "alreadyMarked": "Your row for this session is already set — talk to your TA.",
+      "notStarted": "This session hasn't started yet — wait for the start time and try again."
     },
     "home": "Home",
     "mySection": "My section"
