@@ -225,7 +225,9 @@
         "runNowSkipped": "The pass did not run just now — no term is running, or today is not its day.",
         "sentNone": "nothing new went out"
       },
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "showAll": "Show all",
+      "showFewer": "Show fewer"
     }
   },
   "lang": {

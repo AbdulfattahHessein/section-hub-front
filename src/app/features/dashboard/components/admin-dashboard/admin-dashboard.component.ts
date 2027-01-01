@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { AR_COURSES, AR_SESSIONS, AR_STUDENTS, arabicCount } from '../../../../shared/utils/arabic-count';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { catchError, of } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { ButtonDirective } from '@openng/optimus-ui/button';
 import { RouterLink } from '@angular/router';
@@ -19,6 +20,19 @@ interface QuickLink {
   descKey: string;
   permission: string;
   icon: string;
+}
+
+/**
+ * A session whose sheet is still open: what the approval card lists. The fields are the session
+ * list's own, so the card needs no second read model.
+ */
+export interface PendingApprovalSession {
+  id: string;
+  courseCode: string;
+  courseTitle: string;
+  sectionNumber: string;
+  effectiveTA_Name: string;
+  date: string;
 }
 
 export interface WarningsOutcome {
@@ -114,7 +128,35 @@ export class AdminDashboardComponent {
   constructor() {
     this.loadWarningSchedule();
     setTimeout(() => this.gracePassed.set(true), 700);
+
+    // The sessions behind the number, so the card names them instead of leaving the reader to
+    // guess which ones they are. Same rule, same endpoint as the sessions list.
+    effect(() => {
+      const term = this.overview.term();
+      if (!term) return;
+      this.http
+        .get<{ data: PendingApprovalSession[] }>(`${environment.apiBaseUrl}/api/sessions`, {
+          params: { pendingApproval: true, termId: term.id },
+        })
+        .pipe(catchError(() => of(null)))
+        .subscribe((r) => this.pendingSessions.set(r?.data ?? []));
+    });
   }
+
+  /** The waiting sessions themselves, oldest first, as the sessions list returns them. */
+  readonly pendingSessions = signal<PendingApprovalSession[]>([]);
+  /** Whether the card is showing the whole queue or the first few. */
+  readonly showAllPending = signal(false);
+
+  readonly pendingCount = computed(() => {
+    const rows = this.pendingSessions();
+    return rows.length > 0 ? rows.length : (this.overview.pendingApproval() ?? 0);
+  });
+  readonly visiblePending = computed(() => {
+    const rows = this.pendingSessions();
+    return this.showAllPending() ? rows : rows.slice(0, 5);
+  });
+  readonly hasMorePending = computed(() => this.pendingSessions().length > 5);
 
   /** The tiles' counts in the site's digits; null while that one value is still in flight. */
   readonly sectionsText = computed(() => {
@@ -133,10 +175,7 @@ export class AdminDashboardComponent {
     const v = this.overview.teachingWeeks();
     return v === null ? null : toDigits(v);
   });
-  readonly pendingApprovalText = computed(() => {
-    const v = this.overview.pendingApproval();
-    return v === null ? null : arabicCount(v, AR_SESSIONS);
-  });
+  readonly pendingApprovalText = computed(() => arabicCount(this.pendingCount(), AR_SESSIONS));
 
   /** Whether the term's last day has passed, for the "term ended" caption. */
   readonly termEnded = computed(() => {
