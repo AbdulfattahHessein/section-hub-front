@@ -95,6 +95,11 @@ export class MainLayoutComponent {
 
   private readonly navGroups = this.area.navGroups;
 
+  /** A link without a permission belongs to everyone in the area; one with a permission is gated. */
+  private allowed(item: NavLink): boolean {
+    return !item.perm || this.store.has(item.perm);
+  }
+
   /** PanelMenu model: translated, permission-filtered, open by default. */
   readonly navModel = computed<MenuItem[]>(() => {
     this.langChanged();
@@ -103,11 +108,11 @@ export class MainLayoutComponent {
       label: this.translate.instant(item.labelKey),
       routerLink: item.route,
       routerLinkActiveOptions: { exact: !!item.exact },
-      visible: this.store.has(item.perm),
+      visible: this.allowed(item),
     });
 
     const groups = this.navGroups
-      .filter((group) => group.items.some((item) => this.store.has(item.perm)))
+      .filter((group) => group.items.some((item) => this.allowed(item)))
       .map((group) => ({
         label: this.translate.instant(group.titleKey),
         icon: group.icon,
@@ -123,7 +128,7 @@ export class MainLayoutComponent {
         routerLinkActiveOptions: { exact: true },
       },
       ...(this.area.topLinks ?? [])
-        .filter((item) => this.store.has(item.perm))
+        .filter((item) => this.allowed(item))
         .map((item) => link(item)),
       ...groups,
       ...(this.store.has(AppPermissions.venuesView)
