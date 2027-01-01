@@ -17,8 +17,13 @@
   <link rel="preload" href="fonts/tajawal-500-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/tajawal-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/tajawal-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The tab icon: one teal square with a thick white S. The SVG is the one modern browsers
+       use and stays sharp at every size; the 32px PNG is the fallback, and the 180px one is what
+       a phone puts on the home screen. The old favicon.ico is gone — it drew the bars, which turn
+       to mush at 16px. -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <script>
     /* Apply the saved theme before first paint (no flash). */
     (function () {

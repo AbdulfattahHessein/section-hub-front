@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#14b8a6"/>
-      <stop offset="1" stop-color="#115e59"/>
-    </linearGradient>
-  </defs>
-  <rect width="24" height="24" rx="6" fill="url(#g)"/>
-  <rect x="5" y="4.5" width="11" height="3.4" rx="1.7" fill="#fff" opacity=".95"/>
-  <rect x="5" y="10.3" width="14" height="3.4" rx="1.7" fill="#fff" opacity=".8"/>
-  <rect x="5" y="16.1" width="8" height="3.4" rx="1.7" fill="#fff" opacity=".95"/>
-  <circle cx="18.4" cy="17.8" r="2.1" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="SectionHub">
+  <!-- The mark at tab size: the identity's teal square, and one thick white S with room
+       around it. Anything thinner or more detailed turns to mush at 16px. -->
+  <rect width="32" height="32" rx="7" fill="#0f766e"/>
+  <path
+    d="M22 11.5C22 8.6 19.3 6.6 16 6.6C12.7 6.6 10 8.6 10 11.5C10 14.4 12.7 16 16 16C19.3 16 22 17.6 22 20.5C22 23.4 19.3 25.4 16 25.4C12.7 25.4 10 23.4 10 20.5"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>
