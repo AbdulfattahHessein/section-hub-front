@@ -3,6 +3,7 @@ import { CanActivateFn, NavigationEnd, RedirectCommand, Router } from '@angular/
 import { filter, firstValueFrom, take } from 'rxjs';
 import { AuthStore } from './auth.store';
 import { TermOverviewService } from '../../features/dashboard/services/term-overview.service';
+import { areaOf } from './user-area';
 
 // Cookie-based auth. The /me probe no longer blocks bootstrap (that stalled
 // first paint on every visit, logged-out ones included): the guarded route
@@ -23,10 +24,16 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   const store = inject(AuthStore);
   const router = inject(Router);
 
-  // The dashboard's own reads are cookie-authenticated: they need no answer from /api/auth/me,
-  // which on a cold app pool is the slowest call of the visit. Starting them here means they run
-  // beside the probe instead of queueing behind it, so the tiles are filled when the page mounts.
-  if (state.url === '/') inject(TermOverviewService).warm();
+  // The admin dashboard's own reads are cookie-authenticated: they need no answer from
+  // /api/auth/me, which on a cold app pool is the slowest call of the visit. Starting them here
+  // means they run beside the probe instead of queueing behind it, so the tiles are filled when
+  // the page mounts. Only an admin's home is that dashboard: a student or a TA landing on '/'
+  // is about to be redirected to their own area, and warming the admin tiles for them would be
+  // staff reads nobody asked for.
+  const user = store.user();
+  if (state.url === '/' && user && areaOf(user) === 'admin') {
+    inject(TermOverviewService).warm();
+  }
 
   await ensureInitialized(store);
 
