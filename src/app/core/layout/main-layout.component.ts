@@ -26,24 +26,11 @@ import { NotificationsLiveService } from '../notifications/notifications-live.se
 import { AcademicContextService } from '../academic/academic-context.service';
 import { AuthStore } from '../auth/auth.store';
 import { AppPermissions } from '../auth/permissions';
-import { UserType } from '../auth/user-type';
+import { AREA_CONFIG, NavLink } from './area-config';
 import { LanguageService } from '../i18n/language.service';
 import { ThemeService } from '../theme/theme.service';
 import { UserMenuComponent } from './user-menu/user-menu.component';
 import { academicYearSelectOption, termSelectOption } from '../../shared/utils/academic-options';
-
-interface NavLink {
-  labelKey: string;
-  route: string;
-  perm: string;
-  exact?: boolean;
-}
-
-interface NavGroup {
-  titleKey: string;
-  icon: string;
-  items: NavLink[];
-}
 
 interface ShellOption {
   value: string;
@@ -83,6 +70,8 @@ export class MainLayoutComponent {
   readonly notificationsLive = inject(NotificationsLiveService);
   readonly academic = inject(AcademicContextService);
   readonly P = AppPermissions;
+  /** What this area's shell shows. The area's route provides it; the shell never asks who is signed in. */
+  readonly area = inject(AREA_CONFIG);
   readonly sidebarOpen = signal(false);
 
   private readonly burger = viewChild<ElementRef<HTMLButtonElement>>('burger');
@@ -104,112 +93,7 @@ export class MainLayoutComponent {
     { initialValue: this.router.url },
   );
 
-  private readonly navGroups: NavGroup[] = [
-    {
-      titleKey: 'nav.groups.academic',
-      icon: 'pi pi-calendar',
-      items: [
-        { labelKey: 'academic.years', route: '/academic/years', perm: AppPermissions.yearsView },
-        { labelKey: 'academic.terms', route: '/academic/terms', perm: AppPermissions.termsView },
-        {
-          labelKey: 'academic.courses',
-          route: '/academic/courses',
-          perm: AppPermissions.coursesView,
-        },
-        {
-          labelKey: 'academic.offerings',
-          route: '/academic/offerings',
-          perm: AppPermissions.offeringsView,
-        },
-      ],
-    },
-    {
-      titleKey: 'nav.groups.teaching',
-      icon: 'pi pi-book',
-      items: [
-        {
-          labelKey: 'sections.title',
-          route: '/sections',
-          perm: AppPermissions.sectionsView,
-          exact: true,
-        },
-        {
-          labelKey: 'sections.schedule',
-          route: '/sections/schedule',
-          perm: AppPermissions.sessionsView,
-        },
-        {
-          labelKey: 'timetable.title',
-          route: '/sections/timetable',
-          perm: AppPermissions.timetableView,
-        },
-        { labelKey: 'curriculum.title', route: '/curriculum', perm: AppPermissions.weeksView },
-        {
-          labelKey: 'grading.gradebook',
-          route: '/grading',
-          perm: AppPermissions.gradesView,
-          exact: true,
-        },
-        { labelKey: 'grading.items', route: '/grading/items', perm: AppPermissions.itemsView },
-        {
-          labelKey: 'grading.audit.title',
-          route: '/grading/audit',
-          perm: AppPermissions.gradeAuditView,
-        },
-      ],
-    },
-    {
-      titleKey: 'nav.groups.people',
-      icon: 'pi pi-users',
-      items: [
-        { labelKey: 'users.title', route: '/users', perm: AppPermissions.usersView },
-        { labelKey: 'roles.title', route: '/roles', perm: AppPermissions.rolesView, exact: true },
-        {
-          labelKey: 'roles.permissionsTitle',
-          route: '/roles/permissions',
-          perm: AppPermissions.permissionsView,
-        },
-      ],
-    },
-    {
-      // Settings are their own group: they are where an administrator goes deliberately, not
-      // somewhere to scroll past on the way to a page they use every day.
-      titleKey: 'nav.groups.settings',
-      icon: 'pi pi-cog',
-      items: [
-        {
-          labelKey: 'nav.settings',
-          route: '/settings',
-          perm: AppPermissions.attendanceSettings,
-        },
-      ],
-    },
-    {
-      titleKey: 'nav.groups.swaps',
-      icon: 'pi pi-arrow-right-arrow-left',
-      items: [
-        {
-          labelKey: 'swaps.myRequests',
-          route: '/swaps',
-          perm: AppPermissions.swapsView,
-          exact: true,
-        },
-        {
-          labelKey: 'swaps.proposals',
-          route: '/swaps/proposals',
-          perm: AppPermissions.swapsView,
-        },
-        {
-          labelKey: 'swaps.review',
-          route: '/swaps/review',
-          perm: AppPermissions.swapsViewAll,
-        },
-      ],
-    },
-  ];
-
-  /** The student sees a different shelf of the same app: their study, not the teaching tools. */
-  readonly isStudent = computed(() => this.store.user()?.userType === UserType.Student);
+  private readonly navGroups = this.area.navGroups;
 
   /** PanelMenu model: translated, permission-filtered, open by default. */
   readonly navModel = computed<MenuItem[]>(() => {
@@ -222,35 +106,25 @@ export class MainLayoutComponent {
       visible: this.store.has(item.perm),
     });
 
-    const student = this.isStudent();
     const groups = this.navGroups
       .filter((group) => group.items.some((item) => this.store.has(item.perm)))
       .map((group) => ({
-        label: this.translate.instant(
-          student && group.titleKey === 'nav.groups.teaching' ? 'nav.groups.study' : group.titleKey,
-        ),
+        label: this.translate.instant(group.titleKey),
         icon: group.icon,
         expanded: true,
-        items: group.items.map((item) => {
-          const entry = link(item);
-          // "درجاتي" is the student's own scores; the same page is the staff gradebook.
-          if (student && item.route === '/grading') {
-            entry.label = this.translate.instant('grading.myGrades');
-          }
-          if (student && item.route === '/sections') {
-            entry.label = this.translate.instant('sections.mySections');
-          }
-          return entry;
-        }),
+        items: group.items.map((item) => link(item)),
       }));
 
     return [
       {
         label: this.translate.instant('nav.dashboard'),
         icon: 'pi pi-home',
-        routerLink: '/',
+        routerLink: this.area.homeRoute,
         routerLinkActiveOptions: { exact: true },
       },
+      ...(this.area.topLinks ?? [])
+        .filter((item) => this.store.has(item.perm))
+        .map((item) => link(item)),
       ...groups,
       ...(this.store.has(AppPermissions.venuesView)
         ? [
@@ -295,9 +169,6 @@ export class MainLayoutComponent {
   /** Header title: the longest nav route the current url belongs to. */
   readonly currentTitle = computed(() => {
     const match = this.currentMatch();
-    // A student's own scores are «درجاتي», the same word the nav uses; the staff screen of the
-    // same route is the sheet, and calling his page «شيت الدرجات» was the other name for it.
-    if (this.isStudent() && match?.route === '/grading') return 'grading.myGrades';
     return match?.labelKey ?? 'app.name';
   });
 
@@ -315,12 +186,7 @@ export class MainLayoutComponent {
     const candidates: { labelKey: string; route: string }[] = [
       ...this.navGroups.flatMap((group) => group.items),
       // Reached from a page rather than the nav, still worth naming.
-      { labelKey: 'attendance.watch.title', route: '/attendance/watch' },
-      { labelKey: 'attendance.title', route: '/attendance' },
-      { labelKey: 'profile.title', route: '/students' },
-      { labelKey: 'notifications.title', route: '/notifications' },
-      { labelKey: 'venues.title', route: '/venues' },
-      { labelKey: 'nav.dashboard', route: '/' },
+      ...this.area.extraTitles,
     ].sort((a, b) => b.route.length - a.route.length);
 
     return (
