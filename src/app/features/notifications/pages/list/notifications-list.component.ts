@@ -98,45 +98,25 @@ export class NotificationsListComponent {
   readonly pinned = signal<NotificationItem[]>([]);
 
   /**
-   * Sign-in notices are a record, not news: the page collapses them into one row that expands,
-   * instead of letting thirty-five of them push everything else off the screen.
+   * The two shelves: what needs the reader, and the whole record behind it. Sign-in notices are
+   * a record — a row per person per day, counted — so they live on the second shelf instead of
+   * pushing the two notices that ask for something off the screen.
    */
-  readonly loginCount = signal(0);
-  readonly loginRows = signal<NotificationItem[]>([]);
-  readonly loginOpen = signal(false);
-  /** The group opens onto the latest few; the rest is one click away, not a wall. */
-  readonly loginPreview = 10;
-  readonly loginShowAll = signal(false);
-  readonly loginVisible = computed(() =>
-    this.loginShowAll() ? this.loginRows() : this.loginRows().slice(0, this.loginPreview)
-  );
-  private loginLoaded = false;
+  readonly view = signal<'attention' | 'all'>('attention');
 
-  /** The list drops what is shown elsewhere: the pinned alerts and the collapsed sign-ins. */
-  private excludeLogin() {
-    return this.filterType() !== NotificationType.login;
+  setView(view: 'attention' | 'all') {
+    this.view.set(view);
   }
 
-  toggleLogin() {
-    this.loginOpen.update((v) => !v);
-    this.loginShowAll.set(false);
-    if (this.loginOpen() && !this.loginLoaded) this.loadLogins();
+  /** The first shelf is everything except the sign-in record. */
+  private excludeLogin() {
+    return this.view() === 'attention' && this.filterType() !== NotificationType.login;
   }
 
   clearSearch() {
     this.search.set('');
   }
 
-  private loadLogins() {
-    this.api.list(this.search() || undefined, 1, 100, undefined, NotificationType.login).subscribe({
-      next: (paged) => {
-        this.loginRows.set(paged.items);
-        this.loginCount.set(paged.pagination.totalCount);
-        this.loginLoaded = true;
-      },
-      error: () => this.loginRows.set([]),
-    });
-  }
   readonly stats = signal<NotificationStats | null>(null);
   /** The same counters under the active search term, for the chips only. */
   readonly chipStats = signal<NotificationStats | null>(null);
@@ -157,11 +137,11 @@ export class NotificationsListComponent {
   constructor() {
     this.loadStats();
     this.loadPinned();
-    this.loadLoginCount();
     effect(() => {
       this.search();
       this.filterRead();
       this.filterType();
+      this.view();
       this.page.set(1);
       // The alerts on top and the folded sign-ins are part of what is on screen, so a term
       // filters them too: searching one student must not leave the other's warning behind.
@@ -169,19 +149,7 @@ export class NotificationsListComponent {
         this.load();
         this.loadPinned();
         this.loadStats();
-        this.loginLoaded = false;
-        this.loginShowAll.set(false);
-        this.loadLoginCount();
-        if (this.loginOpen()) this.loadLogins();
       });
-    });
-  }
-
-  /** Just the number, for the collapsed row; the rows themselves load when it is opened. */
-  private loadLoginCount() {
-    this.api.list(this.search() || undefined, 1, 1, undefined, NotificationType.login).subscribe({
-      next: (paged) => this.loginCount.set(paged.pagination.totalCount),
-      error: () => this.loginCount.set(0),
     });
   }
 
@@ -196,6 +164,9 @@ export class NotificationsListComponent {
   }
 
   setType(value: number | null) {
+    // The sign-in notices are the record shelf's own; asking for them there must not land on a
+    // shelf that hides them.
+    if (value === NotificationType.login) this.view.set('all');
     this.filterType.set(value);
   }
 
@@ -231,7 +202,6 @@ export class NotificationsListComponent {
     this.load();
     this.loadStats();
     this.loadPinned();
-    this.loadLoginCount();
   }
 
   /** Clicking a card toggles the read filter. */

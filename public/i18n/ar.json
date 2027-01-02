@@ -102,7 +102,11 @@
     "noResults": "مفيش نتائج لـ «{{term}}»",
     "showAll": "عرض الكل ({{count}})",
     "showLess": "عرض أقل",
-    "clearSearch": "مسح البحث"
+    "clearSearch": "مسح البحث",
+    "view": {
+      "attention": "محتاج انتباهك",
+      "all": "كل الإشعارات"
+    }
   },
   "dashboard": {
     "title": "لوحة المتابعة",

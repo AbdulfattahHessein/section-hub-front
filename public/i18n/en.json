@@ -102,7 +102,11 @@
     "noResults": "No results for “{{term}}”",
     "showAll": "Show all ({{count}})",
     "showLess": "Show less",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "view": {
+      "attention": "Needs attention",
+      "all": "All notifications"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
