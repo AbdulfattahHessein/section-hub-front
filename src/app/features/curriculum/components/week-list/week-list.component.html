@@ -1,3 +1,7 @@
+<!-- One popup menu serves every week row, and unpublishing from it asks first. -->
+<p-menu #weekMenu [popup]="true" [model]="weekMenuItems()" appendTo="body" styleClass="week-menu" />
+<p-confirmDialog [appendTo]="'body'" styleClass="vn-confirm" />
+
 <p-accordion
   styleClass="weeks-accordion"
   [value]="expandedWeekId()"
@@ -8,8 +12,10 @@
       <p-accordion-header>
         <!-- Phone: week, dates and state on one line with the action at its end, title on the next.
              Wide: everything on one line. -->
-        <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5">
-          <span class="flex min-w-0 items-center gap-1.5">
+        <span
+          class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5"
+        >
+          <span class="flex min-w-0 flex-1 items-center gap-1.5">
             <p-tag [value]="w.weekNumber.toString()" severity="info" [rounded]="true" />
             @if (weekDates()[w.weekNumber]) {
               <bdi dir="ltr" class="text-xs tabular-nums text-muted-color">{{
@@ -23,39 +29,32 @@
                 [rounded]="true"
               />
             }
-            <span class="hidden truncate text-sm font-bold text-color sm:inline">{{ w.title }}</span>
+            <span class="hidden truncate text-sm font-bold text-color sm:inline">{{
+              w.title
+            }}</span>
             <p-tag
               [value]="(w.isPublished ? 'curriculum.published' : 'curriculum.draft') | translate"
               [severity]="w.isPublished ? 'success' : 'secondary'"
               [rounded]="true"
             />
-          <button
-            *appHasPermission="P.weeksUpdate"
-            appDisableWhenArchived
-            pButton
-            type="button"
-            [text]="true"
-            size="small"
-            class="ms-auto min-h-10 shrink-0 whitespace-nowrap"
-            [severity]="pendingUnpublishId() === w.id ? 'danger' : 'secondary'"
-            [icon]="
-              pendingUnpublishId() === w.id
-                ? 'pi pi-check'
-                : w.isPublished
-                  ? 'pi pi-eye-slash'
-                  : 'pi pi-eye'
-            "
-            [label]="
-              (pendingUnpublishId() === w.id
-                ? 'curriculum.confirmUnpublish'
-                : w.isPublished
-                  ? 'curriculum.unpublish'
-                  : 'curriculum.publish'
-              ) | translate
-            "
-            (click)="requestPublish(w); $event.stopPropagation()"
-            (blur)="disarmUnpublish()"
-          ></button>
+            <!-- Publishing is not one tap away from the week title: it sits at the far end behind
+               the row menu, past a rule, and unpublishing from there asks first. -->
+            <span class="ms-auto flex shrink-0 items-center border-s border-surface ps-1.5 sm:ps-2">
+              <button
+                *appHasPermission="P.weeksUpdate"
+                appDisableWhenArchived
+                pButton
+                type="button"
+                [text]="true"
+                size="small"
+                severity="secondary"
+                class="min-h-10 min-w-10 rounded-full"
+                icon="pi pi-ellipsis-v"
+                [attr.aria-label]="'curriculum.weekActions' | translate"
+                [attr.aria-haspopup]="true"
+                (click)="openWeekMenu(w); weekMenu.toggle($event); $event.stopPropagation()"
+              ></button>
+            </span>
           </span>
           <span class="truncate text-sm font-bold text-color sm:hidden">{{ w.title }}</span>
         </span>

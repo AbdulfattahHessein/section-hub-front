@@ -1,12 +1,15 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   Accordion,
   AccordionContent,
   AccordionHeader,
   AccordionPanel,
 } from '@openng/optimus-ui/accordion';
+import { ConfirmationService, MenuItem } from '@openng/optimus-ui/api';
 import { ButtonDirective } from '@openng/optimus-ui/button';
+import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
+import { Menu } from '@openng/optimus-ui/menu';
 import { Tag } from '@openng/optimus-ui/tag';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { HasPermissionDirective } from '../../../../core/auth/has-permission.directive';
@@ -30,7 +33,10 @@ import { ResourceType } from '../../../../shared/models/curriculum.enums';
     LocalizedDatePipe,
     HasPermissionDirective,
     DisableWhenArchivedDirective,
+    Menu,
+    ConfirmDialog,
   ],
+  providers: [ConfirmationService],
   templateUrl: './week-list.component.html',
 })
 export class WeekListComponent {
@@ -44,6 +50,8 @@ export class WeekListComponent {
   protected readonly P = AppPermissions;
 
   private readonly auth = inject(AuthStore);
+  private readonly translate = inject(TranslateService);
+  private readonly confirmation = inject(ConfirmationService);
 
   /** A reader who cannot write notices is a student: an empty panel says why it is empty. */
   protected readonly canWriteNotices = computed(() => this.auth.has(AppPermissions.noticesCreate));
@@ -90,6 +98,42 @@ export class WeekListComponent {
 
   weekNotices(weekId: string): SectionNotice[] {
     return this.notices().filter((n) => n.curriculumWeekId === weekId);
+  }
+
+  /** The row menu holds one item per row, so it is rebuilt each time it opens. */
+  protected readonly weekMenuItems = signal<MenuItem[]>([]);
+
+  openWeekMenu(row: CurriculumWeek) {
+    this.weekMenuItems.set([
+      row.isPublished
+        ? {
+            label: this.translate.instant('curriculum.unpublish'),
+            icon: 'pi pi-eye-slash',
+            command: () => this.confirmUnpublish(row),
+          }
+        : {
+            label: this.translate.instant('curriculum.publish'),
+            icon: 'pi pi-eye',
+            command: () => this.publishToggled.emit(row),
+          },
+    ]);
+  }
+
+  /**
+   * The header used to carry a full-width publish button, one stray tap away from the week
+   * title. It is a menu item now, and unpublishing from it asks before it hides the week.
+   */
+  private confirmUnpublish(row: CurriculumWeek) {
+    this.confirmation.confirm({
+      header: this.translate.instant('curriculum.unpublishTitle'),
+      message: this.translate.instant('curriculum.unpublishMessage'),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.translate.instant('curriculum.unpublish'),
+      rejectLabel: this.translate.instant('common.cancel'),
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text',
+      accept: () => this.publishToggled.emit(row),
+    });
   }
 
   /**
